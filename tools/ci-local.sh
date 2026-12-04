@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 ALL=(layers desktop cmake scripts linux-gcc ps3)
 JOBS="${JOBS:-$( (sysctl -n hw.ncpu || nproc) 2>/dev/null || echo 4)}"
 PS3DEV_TAG="${PS3DEV_TAG:-nightly-2026-07-24}"
-IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs2}"
+IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs3}"
 LOGS="build/ci-local"
 
 usage() {

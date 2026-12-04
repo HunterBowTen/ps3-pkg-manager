@@ -42,4 +42,11 @@ RUN sed -i 's/^Components: main restricted$/Components: main restricted multiver
     && printf 'void main(float4 c : COLOR0, out float4 o : COLOR) { o = c; }\n' > /tmp/t.fcg \
     && cgcomp -f /tmp/t.fcg /tmp/t.fpo && rm -f /tmp/t.fcg /tmp/t.fpo
 
+RUN apt-get update && apt-get install -y --no-install-recommends ccache \
+    && rm -rf /var/lib/apt/lists/*
+ENV CCACHE_DIR=/build/build/ccache \
+    CCACHE_BASEDIR=/build \
+    CCACHE_SLOPPINESS=include_file_mtime,include_file_ctime \
+    CCACHE_MAXSIZE=500M
+
 WORKDIR /build

@@ -68,30 +68,40 @@ jobs:
   publish:
     needs: [prepare, tests]
     if: github.event_name != 'pull_request' && needs.prepare.outputs.publish == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request') && fromJSON('["self-hosted","ps3-native"]') || 'ubuntu-24.04' }}
     permissions:
       contents: write
     env:
       PS3DEV_TAG: nightly-2026-07-24
+      ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: docker/setup-buildx-action@v3
-      - name: Build image (cached, shared with the build workflow)
+        if: env.ON_MAC != 'true'
+      - if: env.ON_MAC != 'true'
+        name: Build image (cached, shared with the build workflow)
         uses: docker/build-push-action@v6
         with:
           context: tools
           file: tools/ps3-build.Dockerfile
           platforms: linux/amd64
           build-args: PS3DEV_TAG=${{ env.PS3DEV_TAG }}
-          tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs2
+          tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs3
           load: true
           cache-from: type=gha,scope=ps3-build
           cache-to: type=gha,mode=max,scope=ps3-build
+      - name: Compiler cache
+        if: env.ON_MAC != 'true'
+        uses: actions/cache@v4
+        with:
+          path: build/ccache
+          key: ps3-ccache-release-${{ env.PS3DEV_TAG }}-${{ github.sha }}
+          restore-keys: ps3-ccache-release-${{ env.PS3DEV_TAG }}-
       - name: Build the package (no debug log)
-        run: DEBUG_LOG=0 JOBS="$(nproc)" tools/build-ps3.sh pkg
+        run: DEBUG_LOG=0 JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
       - name: Release files
         run: |
           mkdir -p release
@@ -102,7 +112,7 @@ jobs:
             exit 1
           fi
           cp "${pkgs[0]}" "release/PKGManager-$VERSION.pkg"
-          (cd release && sha256sum -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
+          (cd release && shasum -a 256 -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
           tools/release-notes.sh "$VERSION" "PKGManager-$VERSION.pkg" > notes.md
           printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [v%s](%s/%s/tree/v%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
             "$VERSION" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$VERSION" >> notes.md
@@ -115,6 +125,9 @@ jobs:
             --title "PKG Manager v$VERSION" \
             --notes-file notes.md \
             --latest
+      - name: Prune the runner's old logs (Mac)
+        if: always() && env.ON_MAC == 'true'
+        run: find "$RUNNER_WORKSPACE/../../_diag" -type f -mtime +1 -delete 2>/dev/null || true
 
   pages:
     needs: publish

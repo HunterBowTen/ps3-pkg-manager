@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PS3DEV_TAG="${PS3DEV_TAG:-$(sed -n 's/^ARG PS3DEV_TAG=//p' tools/ps3-build.Dockerfile)}"
-IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs2}"
+IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs3}"
 TARGET="${1:-pkg}"
 MAKE_TARGETS=("$TARGET")
 [ "$TARGET" = pkg ] && MAKE_TARGETS=(all pkg)

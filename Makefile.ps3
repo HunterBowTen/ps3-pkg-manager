@@ -19,6 +19,8 @@ DIST       := $(CURDIR)/dist/ps3
 include $(PSL1GHT)/ppu_rules
 include $(sort $(wildcard mk/*.mk))
 
+CCACHE ?= $(shell command -v ccache 2>/dev/null)
+
 APP_VERSION := $(shell python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')
 SFO_VERSION := $(shell python3 -c 'import re,sys; m=re.fullmatch(r"(0|[1-9][0-9]?)\.([0-9])\.([0-9])", sys.argv[1]); \
   print("%02d.%s%s" % (int(m[1]), m[2], m[3]) if m else "")' "$(APP_VERSION)")
@@ -81,11 +83,11 @@ $(OUT)/EBOOT.BIN: $(OUT)/PKGManager.self
 $(OBJ)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	@echo $<
-	$(VERB) $(CXX) -MMD -MP $(CXXFLAGS) -c $< -o $@
+	$(VERB) $(CCACHE) $(CXX) -MMD -MP $(CXXFLAGS) -c $< -o $@
 
 $(OBJ)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(VERB) $(CC) -MMD -MP $(CFLAGS) -c $< -o $@
+	$(VERB) $(CCACHE) $(CC) -MMD -MP $(CFLAGS) -c $< -o $@
 
 $(SHADER_CHECKED): $(PLATFORM_PS3_VERTEX_SHADERS) $(PLATFORM_PS3_FRAGMENT_SHADERS) $(SHADER_COMPILED)/SOURCES.sha256
 	@mkdir -p $(dir $@)
