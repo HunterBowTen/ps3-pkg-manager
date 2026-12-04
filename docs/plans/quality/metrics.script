@@ -1,0 +1,70 @@
+wait 30
+shot m01-start
+keys triangle
+wait 2
+keys down*4 right down*2 right down right
+wait 1
+shot m02-regions
+keys circle
+wait 3
+shot m03-all-regions
+hold down 10000
+wait 1
+shot m04-scrolled
+hold up 10000
+wait 1
+keys triangle
+wait 2
+keys down*2 right circle
+wait 3
+keys triangle
+wait 2
+keys down*2 right circle
+wait 3
+keys triangle
+wait 2
+keys down*2 right circle
+wait 3
+keys triangle
+wait 2
+keys down*3 right circle
+wait 3
+shot m05-sorted
+keys square
+wait 2
+keys cross start
+wait 3
+shot m06-search-1
+keys square
+wait 2
+keys right cross start
+wait 3
+shot m07-search-2
+keys square
+wait 2
+keys square*4 start
+wait 3
+shot m08-search-cleared
+keys r1*7
+wait 3
+keys down*30
+wait 1
+keys up*3
+wait 1
+shot m11-settings-language
+keys right*19
+wait 4
+shot m12-first-cycle
+keys right*19
+wait 4
+shot m13-second-cycle
+keys circle
+wait 3
+shot m14-back-on-grid
+keys circle
+wait 2
+shot m15-quit-menu
+keys down
+wait 1
+keys cross
+expect "quit: leaving" 30

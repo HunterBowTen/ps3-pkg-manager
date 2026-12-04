@@ -1,0 +1,259 @@
+#include "store/catalog.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include "core/fs.h"
+#include "core/i18n.h"
+#include "core/log.h"
+#include "core/sha256.h"
+#include "core/text.h"
+#include "net/client.h"
+#include "net/http.h"
+#include "net/url.h"
+#include "pal/services.h"
+#include "store/catalog_detail.h"
+#include "store/github.h"
+#include "store/metadata.h"
+
+namespace store {
+
+using detail::kCategories;
+using detail::kConfigSpelling;
+using detail::proper_url;
+
+namespace {
+
+struct ListVersion {
+    std::string etag, last_modified;
+    bool any() const { return !etag.empty() || !last_modified.empty(); }
+};
+
+std::string list_version_path(const std::string& web_copy) {
+    return web_copy.substr(0, web_copy.size() - 5) + ".meta";
+}
+
+ListVersion read_list_version(const std::string& web_copy) {
+    std::string text;
+    ListVersion v;
+    if (!lib::read_file(list_version_path(web_copy), text, 4096)) return v;
+    bool ok = false;
+    const lib::Json j = lib::Json::parse(text, &ok);
+    if (!ok || !j.is_object()) return v;
+    v.etag = j["etag"].str();
+    v.last_modified = j["last_modified"].str();
+    for (std::string* s : {&v.etag, &v.last_modified})
+        for (unsigned char ch : *s)
+            if (ch < 0x20 || ch == 0x7F) {
+                s->clear();
+                break;
+            }
+    return v;
+}
+
+void write_list_version(const std::string& web_copy, const lib::HttpResponse& response) {
+    const std::string path = list_version_path(web_copy);
+    if (response.etag.empty() && response.last_modified.empty()) {
+        lib::remove_file(path);
+        return;
+    }
+    lib::Json j = lib::Json::object();
+    j.set("etag", response.etag);
+    j.set("last_modified", response.last_modified);
+    lib::write_file_atomic(path, j.dump());
+}
+
+std::string etag_value(const std::string& etag) {
+    return lib::starts_with(etag, "W/") ? etag.substr(2) : etag;
+}
+
+}
+
+bool Catalog::lists_changed(const Config& config, const std::string& data_root) {
+    if (!config.populate_via_web) return false;
+    const std::string dir = lib::join_path(data_root, "ContentJSONs");
+    for (int i = 0; i < (int)Category::Count; ++i) {
+        const Category c = (Category)i;
+        const std::string& url = config.content_urls[i];
+        if (url.empty()) continue;
+        const std::string file = lib::join_path(dir, category_file(c));
+        const std::string web_copy = file.substr(0, file.size() - 5) + ".web.json";
+        std::string saved_url;
+        if (!lib::file_exists(web_copy) || !lib::read_file(web_copy.substr(0, web_copy.size() - 5) + ".url", saved_url) ||
+            lib::trim(saved_url) != url) {
+            LOG("catalog: check: %s list never saved", category_name(c));
+            return true;
+        }
+        const ListVersion saved = read_list_version(web_copy);
+        lib::HttpRequest request = lib::make_request(lib::Fetch::ListCheck, url);
+        request.method = "HEAD";
+        request.scoped_headers = config.http_headers;
+        const lib::HttpResponse head = lib::http_request(request);
+        if (!head.ok()) {
+            LOG("catalog: check: %s list not reached (%s)", category_name(c), lib::describe_failure(head).c_str());
+            continue;
+        }
+        const bool same = !head.etag.empty() && !saved.etag.empty()
+                              ? etag_value(head.etag) == etag_value(saved.etag)
+                              : !head.last_modified.empty() && head.last_modified == saved.last_modified;
+        if (!same) {
+            LOG("catalog: check: %s list changed (or its server gives no version)", category_name(c));
+            return true;
+        }
+    }
+    return false;
+}
+
+void Catalog::load_category(Category c) {
+    const std::string dir = lib::join_path(pal::storage().data_root(), "ContentJSONs");
+    const std::string file = lib::join_path(dir, category_file(c));
+    const std::string web_copy = file.substr(0, file.size() - 5) + ".web.json";
+    std::string text, problem;
+    const std::string& url = config_.content_urls[(int)c];
+    bool from_web = false;
+    const std::string url_file = web_copy.substr(0, web_copy.size() - 5) + ".url";
+    std::string saved, saved_url;
+    const bool have_copy = lib::read_file(web_copy, saved) && lib::read_file(url_file, saved_url) &&
+                           lib::trim(saved_url) == url && !saved.empty();
+    if (config_.populate_via_web && !url.empty() && have_copy && !refresh_) {
+        text = std::move(saved);
+        from_web = true;
+    } else if (config_.populate_via_web && !url.empty()) {
+        lib::HttpRequest request = lib::make_request(lib::Fetch::List, url);
+        request.scoped_headers = config_.http_headers;
+        const ListVersion version = have_copy ? read_list_version(web_copy) : ListVersion{};
+        if (!version.etag.empty()) request.headers.emplace_back("If-None-Match", version.etag);
+        if (!version.last_modified.empty()) request.headers.emplace_back("If-Modified-Since", version.last_modified);
+        const lib::HttpResponse response = lib::http_request(request);
+        const std::string list = lib::Tf("{1} list", {lib::T(category_name(c))});
+        if (response.status == 304 && have_copy) {
+            text = std::move(saved);
+            from_web = true;
+            refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
+        } else if (response.ok()) {
+            text = response.body;
+            from_web = true;
+            auto digest = [](const std::string& body) {
+                lib::Sha256 h;
+                h.update(body.data(), body.size());
+                return h.hex();
+            };
+            if (have_copy && digest(saved) == digest(text)) {
+                refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
+                write_list_version(web_copy, response);
+            } else {
+                if (have_copy) {
+                    std::vector<Item> before, after;
+                    std::string ignored;
+                    parse_content(saved, c, before, ignored);
+                    parse_content(text, c, after, ignored);
+                    const ListDiff d = diff_lists(before, after);
+                    refresh_notes_.push_back(lib::Tf("{1}: {2} new, {3} changed, {4} removed",
+                                                    {list, std::to_string(d.added), std::to_string(d.changed),
+                                                     std::to_string(d.removed)}));
+                    refresh_changes_.push_back(refresh_notes_.back());
+                } else if (refresh_) {
+                    refresh_notes_.push_back(lib::Tf("{1}: downloaded", {list}));
+                    refresh_changes_.push_back(refresh_notes_.back());
+                }
+                lib::write_file_atomic(web_copy, text);
+                lib::write_file_atomic(url_file, url);
+                write_list_version(web_copy, response);
+            }
+        } else {
+            problems_.push_back(std::string(category_name(c)) + ": " + lib::describe_failure(response));
+            if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::describe_failure(response)}));
+            if (have_copy) text = std::move(saved);
+        }
+    }
+    std::string source = from_web ? url : std::string(category_file(c));
+    if (text.empty() && !lib::read_file(file, text)) {
+        const char* pkgi = category_pkgi_file(c);
+        if (pkgi && lib::read_file(lib::join_path(dir, pkgi), text, 64ull << 20)) {
+            source = pkgi;
+        }
+        else {
+            return;
+        }
+    }
+    std::vector<Item>& out = items_[(int)c];
+    const uint64_t parse_started = pal::clock().now_ms();
+    if (!parse_content(text, c, out, problem)) {
+        problems_.push_back(source + ": " + problem);
+        return;
+    }
+    if (!problem.empty()) LOG("catalog: %s: %s", source.c_str(), problem.c_str());
+    LOG("catalog: %s: %zu titles%s (%zu KB, read in %llu ms)", category_name(c), out.size(),
+        from_web ? " from the web" : "", text.size() / 1024,
+        (unsigned long long)(pal::clock().now_ms() - parse_started));
+}
+
+void Catalog::resolve_latest_releases() {
+    const std::string cache_path = lib::join_path(pal::storage().data_root(), "PKGMANAGER-releases.json");
+    std::string cache_text;
+    lib::read_file(cache_path, cache_text);
+    bool ok = false;
+    lib::Json cache = lib::Json::parse(cache_text, &ok);
+    if (!ok || !cache.is_object()) cache = lib::Json::object();
+
+    std::vector<std::string> repos;
+    for (const auto& cat : items_)
+        for (const auto& it : cat)
+            if (!it.details().github_repo.empty() &&
+                std::find(repos.begin(), repos.end(), it.details().github_repo) == repos.end())
+                repos.push_back(it.details().github_repo);
+
+    const int64_t now = (int64_t)time(nullptr);
+    const int64_t kTtl = 6 * 3600;
+    for (const std::string& repo : repos) {
+        const int64_t checked = (int64_t)cache[repo]["checked"].integer(0);
+        if (now > 0 && checked > 0 && now - checked < kTtl && cache[repo].has("published_at")) continue;
+        const github::Answer answer = github::latest_release(repo);
+        if (answer.outcome == github::Outcome::Found) {
+            const github::Release& rel = answer.release;
+            lib::Json entry = lib::Json::object();
+            entry.set("version", rel.version);
+            entry.set("published_at", rel.published_at);
+            lib::Json sizes = lib::Json::object();
+            lib::Json urls = lib::Json::object();
+            for (const auto& a : rel.assets) {
+                sizes.set(a.name, (double)a.size);
+                urls.set(a.name, a.download_url);
+            }
+            entry.set("assets", sizes);
+            entry.set("urls", urls);
+            entry.set("checked", (double)now);
+            cache.set(repo, entry);
+        } else if (answer.outcome == github::Outcome::Limited) {
+            LOG("catalog: GitHub rate limit reached; %s and the rest keep their cached releases", repo.c_str());
+            break;
+        } else {
+            LOG("catalog: latest release for %s: %s", repo.c_str(), lib::describe_failure(answer.response).c_str());
+        }
+    }
+    lib::write_file_atomic(cache_path, cache.dump(true));
+
+    for (auto& cat : items_)
+        for (auto& it : cat) {
+            if (it.details().github_repo.empty()) continue;
+            ItemDetails& d = it.edit_details();
+            const lib::Json& entry = cache[d.github_repo];
+            if (it.category == Category::Homebrew)
+                d.latest_release_date = game_date(entry["published_at"].str().substr(0, 10));
+            if (it.url.find("/releases/latest/download/") == std::string::npos) continue;
+            const std::string url = entry["urls"][d.github_asset].str();
+            if (url.empty()) continue;
+            it.url = proper_url(url);
+            const std::string v = entry["version"].str();
+            if (!v.empty()) it.version = v;
+            const uint64_t size = (uint64_t)entry["assets"][d.github_asset].integer(0);
+            if (size > 0) it.size = size;
+        }
+}
+
+}

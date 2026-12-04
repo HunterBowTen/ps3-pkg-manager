@@ -1,0 +1,87 @@
+PKG Manager for PS3 (https://github.com/AndriiKr/ps3-pkg-manager)
+Copyright (C) 2026 AndriiKr.
+
+PKG Manager is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version (see LICENSE).
+
+PKG Manager is not affiliated with or endorsed by Sony Interactive
+Entertainment. "PlayStation" and "PS3" are trademarks of Sony Interactive
+Entertainment Inc. and are used only to name the console it runs on.
+PKG Manager comes with no content, no content-list addresses and no keys.
+
+The PS3 backend is written against the PSL1GHT API; the display set-up
+follows PSL1GHT's rsxtest and blitting samples (MIT).
+
+No PS3 keys are distributed with PKG Manager. The RAP, RIF, package and EDAT
+keys are read at run time from a keys file the user supplies; the source holds
+only their SHA-256 digests (source/content/ps3/ps3_keys.*).
+
+RIF signing (source/content/ps3/ps3_license_signer.*) uses mbedTLS, under
+Apache-2.0, for RFC 6979 deterministic ECDSA, verification and fixed-width
+signature serialization.
+
+Cover art for titles without one in their list is fetched at run time from
+GameTDB (https://www.gametdb.com), a community database; nothing from it is
+included in the package.
+
+Game details are fetched at run time from the PlayStation Store's public
+catalogue, and in-game screenshots and box art from libretro-thumbnails
+(https://github.com/libretro-thumbnails). Nothing from either is included in
+the package.
+
+Artwork and audio
+-----------------
+All artwork and audio (assets/), including assets/ps3/ICON0.PNG,
+assets/ps3/PIC1.PNG, assets/music/mood.pkgm and assets/ps3/SND0.AT3:
+Copyright (C) 2026 AndriiKr, released under the project's licence
+(GPL-3.0-or-later). The other music and the sound effects are generated at run
+time by the app's own synthesiser. Fonts and certificates are listed below.
+
+Third-party components in the package
+-------------------------------------
+Every licence text named below is in licenses/ (in the package:
+USRDIR/licenses/).
+
+Mozilla CA certificate bundle, distributed by curl (https://curl.se/docs/caextract.html),
+MPL 2.0. Unmodified bundle: assets/cacert.pem; licence: licenses/cacert-LICENSE.txt.
+stb_image 2.30, stb_image_write 1.16, stb_truetype 1.26 (Sean Barrett)
+                                                          MIT or public domain (licenses/stb-LICENSE.txt)
+libwebp 1.4.0 (Google)                                    BSD-3-Clause and Google's patent grant
+                                                          (licenses/libwebp-COPYING.txt, licenses/libwebp-PATENTS.txt)
+miniz 11.0.2 (Rich Geldreich, Tenacious Software; RAD Game Tools and Valve Software)
+                                                          MIT (licenses/miniz-LICENSE.txt)
+Noto Sans 2.015 (The Noto Project Authors)                 SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
+Noto Sans JP, KR, SC, TC 2.004 (Copyright 2014-2021 Adobe; notofonts/noto-cjk,
+  cut down: tools/cjk-fonts.sh)                           SIL Open Font License 1.1 (licenses/fonts-OFL-NotoSansCJK.txt)
+Press Start 2P 3.000 (The Press Start 2P Project Authors)  SIL Open Font License 1.1 (licenses/fonts-OFL-PressStart2P.txt)
+PSL1GHT and the ps3dev toolchain (the SDK it is built with) MIT
+  The toolchain's C and C++ runtimes are linked statically: newlib (BSD-style
+  licences, see its COPYING.NEWLIB) and libstdc++/libgcc (GPL-3.0 with the GCC
+  Runtime Library Exception). Their sources come with the ps3dev toolchain
+  (https://github.com/ps3dev/ps3toolchain; tools/ps3-toolchain.sh).
+libcurl 8.23.0 (Daniel Stenberg and contributors)          curl licence, MIT-style (licenses/curl-LICENSE.txt)
+Mbed TLS 3.6.8 (The Mbed TLS Contributors)                 Apache-2.0 (dual Apache-2.0 / GPL-2.0-or-later; licenses/mbedtls-LICENSE.txt)
+zlib 1.3.2 (Jean-loup Gailly, Mark Adler)                  zlib licence (licenses/zlib-LICENSE.txt)
+  The three are built for the PS3 by tools/ps3-portlibs/build.sh and linked
+  statically. zlib and Mbed TLS are unmodified (Mbed TLS is configured with
+  its config script, and tools/ps3-portlibs/platform_ps3.c adds the PS3's
+  entropy source and clock through its documented hooks). libcurl carries
+  one change, tools/ps3-portlibs/curl-ps3-nonblock.patch: PS3 sockets are
+  made non-blocking with setsockopt(SO_NBIO). PKG Manager uses them for HTTPS to
+  servers the firmware's TLS cannot reach and Mbed TLS for RIF signatures.
+  Host builds also link libmbedcrypto.
+libntfs_ext (Estwald; https://github.com/Estwald/libntfs_ext, commit 841e03d)
+  a PS3 port of NTFS-3G (Jean-Pierre Andre, Szabolcs Szakacsits and the
+  other ntfs-3g authors) as ported to the Wii by Rhys Koedijk and Dimok, and
+  of ext2fs (Theodore Ts'o; Wii port by Dimok)           GPL-2.0-or-later; ps3_io.c GPL-3.0-or-later
+  (licenses/libntfs_ext-LICENSE_LIBNTFS.txt, licenses/libntfs_ext-LICENSE_LIBEXT2FS.txt;
+  every author is listed in the source's AUTHORS_* and CREDITS_* files, copied
+  into the package as libntfs_ext-AUTHORS_*.txt and libntfs_ext-CREDITS_*.txt).
+  Unmodified; PKG Manager reads and writes NTFS USB drives with it (core/usb_ext.h).
+FatFs R0.16 (ChaN, https://elm-chan.org/fsw/ff/)          1-clause BSD-style (licenses/fatfs-LICENSE.txt)
+  Unmodified apart from its configuration file (ffconf.h); PKG Manager reads and
+  writes exFAT USB drives with it. Its PS3 disk layer
+  (source/platform/ps3_fatfs_disk.c) is PKG Manager's own and uses libntfs_ext's
+  PS3 sector functions.

@@ -1,0 +1,2733 @@
+# German translation of PKG Manager's interface.
+# A machine draft: not reviewed by a native speaker yet. Corrections welcome:
+# see docs/DEVELOPMENT.md (Translations).
+msgid ""
+msgstr ""
+"Project-Id-Version: PKG Manager\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Draft: machine, needs native review\n"
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "PKG Manager {1} on this computer - a catalogue and downloader for your own PS3 content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1} auf diesem Computer - ein Katalog und Downloader für Ihre eigenen PS3-Inhaltslisten. Es sind keine Spiele oder PKGs enthalten: Inhaltsquellen in den Einstellungen hinzufügen."
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "Packages are saved to {1}. Nothing is installed here: copy a PKG to a PS3 (a USB drive's packages folder, or /dev_hdd0/packages) and install it there."
+msgstr "Pakete werden in {1} gespeichert. Hier wird nichts installiert: ein PKG auf eine PS3 kopieren (in den Ordner packages eines USB-Laufwerks oder nach /dev_hdd0/packages) und dort installieren."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Free software under the GNU GPL v3; see the licenses folder beside the program."
+msgstr "Freie Software unter der GNU GPL v3; siehe den Ordner licenses neben dem Programm."
+
+#: source/content/desktop/backend_desktop.cpp source/content/ps3/backend_ps3.cpp
+msgid "Cover art from GameTDB. Game details from the PlayStation Store. Screenshots and box art from libretro-thumbnails - https://github.com/libretro-thumbnails."
+msgstr "Cover von GameTDB. Spieldetails aus dem PlayStation Store. Screenshots und Box-Art von libretro-thumbnails - https://github.com/libretro-thumbnails."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Built with SDL2 and libcurl."
+msgstr "Erstellt mit SDL2 und libcurl."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Show in folder"
+msgstr "Im Ordner zeigen"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "PKG Manager {1} for PS3 - a catalogue and downloader for your own content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1} für PS3 - ein Katalog und Downloader für Ihre eigenen Inhaltslisten. Es sind keine Spiele oder PKGs enthalten: Inhaltsquellen in den Einstellungen hinzufügen."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Free software under the GNU GPL v3; see USRDIR/licenses in the package."
+msgstr "Freie Software unter der GNU GPL v3; siehe USRDIR/licenses im Paket."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Built with PSL1GHT."
+msgstr "Erstellt mit PSL1GHT."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+msgid "This file is not a PS3 package."
+msgstr "Diese Datei ist kein PS3-Paket."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Send to XMB"
+msgstr "An XMB senden"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Packages are saved to /dev_hdd0/packages (or a USB drive). Send to XMB hands one to the console's own installer: install it from the XMB, {1}."
+msgstr "Pakete werden in /dev_hdd0/packages (oder auf einem USB-Laufwerk) gespeichert. „An XMB senden“ übergibt ein Paket an den Installer der Konsole: dann in der XMB unter {1} installieren."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Its settings, content lists and metadata live in {1}."
+msgstr "Einstellungen, Inhaltslisten und Metadaten liegen in {1}."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
+msgstr "In der XMB löschen: unter „Spiel“ {1} auswählen, Dreieck drücken und „Löschen“ wählen. Damit werden das Spiel, seine Updates und Add-ons sowie sein XMB-Eintrag entfernt. (Werden nur die Dateien über PKG Manager gelöscht, bleibt der XMB-Eintrag zurück.)"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1}: the package's content ID ({2}) is not valid."
+msgstr "{1}: Die Content-ID des Pakets ({2}) ist ungültig."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The package's content ID differs from its list's licence."
+msgstr "Die Content-ID des Pakets weicht von der Lizenz seiner Liste ab."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
+msgstr "{1} liegt auf einem USB-Laufwerk: über Package Manager > Install Package Files installieren."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not queue {1} for installing: {2}"
+msgstr "{1} konnte nicht zur Installation vorgemerkt werden: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is ready to install from the XMB: {2}."
+msgstr "{1} kann in der XMB installiert werden: {2}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "No PKG of {1} is waiting in the XMB."
+msgstr "In der XMB wartet kein PKG von {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted the PKG of {1} waiting in the XMB."
+msgstr "Das in der XMB wartende PKG von {1} wurde gelöscht."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "Could not delete all of the PKG waiting in the XMB."
+msgstr "Das in der XMB wartende PKG konnte nicht vollständig gelöscht werden."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "its list gives no content ID, which the XMB needs to name the package."
+msgstr "die Liste nennt keine Content-ID, die die XMB zur Benennung des Pakets braucht."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "the XMB's Download Manager only takes http:// links."
+msgstr "der Download Manager der XMB akzeptiert nur http://-Links."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "config.json gives custom HTTP headers for its server, which the XMB's Download Manager cannot send."
+msgstr "config.json legt eigene HTTP-Header für den Server fest, die der Download Manager der XMB nicht senden kann."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} cannot be downloaded in the background: {2}"
+msgstr "{1} kann nicht im Hintergrund heruntergeladen werden: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is already in the XMB's downloads."
+msgstr "{1} ist bereits in den XMB-Downloads."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not reach the server for {1}. Check the network and try again."
+msgstr "Der Server für {1} ist nicht erreichbar. Netzwerk prüfen und erneut versuchen."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Not enough free space for {1}: it needs {2}, {3} is free."
+msgstr "Nicht genug freier Speicher für {1}: benötigt {2}, frei sind {3}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not add {1} to the XMB's downloads: {2}"
+msgstr "{1} konnte nicht zu den XMB-Downloads hinzugefügt werden: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} was added to the XMB's downloads. Restart the PS3 to start it (the console only picks up new background downloads when it starts); once downloaded it is listed to install in {2}."
+msgstr "{1} wurde zu den XMB-Downloads hinzugefügt. Zum Starten die PS3 neu starten (die Konsole übernimmt neue Hintergrund-Downloads nur beim Hochfahren); nach dem Download steht es unter {2} zur Installation bereit."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is not in the XMB's downloads."
+msgstr "{1} ist nicht in den XMB-Downloads."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Removed {1} from the XMB's downloads."
+msgstr "{1} wurde aus den XMB-Downloads entfernt."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not remove all of {1} from the XMB's downloads."
+msgstr "{1} konnte nicht vollständig aus den XMB-Downloads entfernt werden."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The install was handed to the XMB."
+msgstr "Die Installation wurde an die XMB übergeben."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Start {1} from the XMB (Game)."
+msgstr "{1} über die XMB starten (Spiel)."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not start {1}."
+msgstr "{1} konnte nicht gestartet werden."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
+msgstr "{1} in der XMB löschen: unter „Spiel“ auswählen, Dreieck drücken und „Löschen“ wählen."
+
+#: source/content/ps3/installer_ps3.h
+msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
+msgstr "Spiel > ★ Package Manager > ★ PlayStation™Network Content"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The package is missing or empty."
+msgstr "Das Paket fehlt oder ist leer."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "This is not a PS3 package (no content ID in its header)."
+msgstr "Dies ist kein PS3-Paket (keine Content-ID im Header)."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not create {1}."
+msgstr "{1} konnte nicht erstellt werden."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the install task in {1}."
+msgstr "Die Installationsaufgabe in {1} konnte nicht vorbereitet werden."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The list gives no content ID for it."
+msgstr "Die Liste nennt keine Content-ID dafür."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its size is not known."
+msgstr "Die Größe ist unbekannt."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its link is not a web address."
+msgstr "Der Link ist keine Webadresse."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the download task in {1} (is there {2} free?)."
+msgstr "Die Download-Aufgabe in {1} konnte nicht vorbereitet werden (sind {2} frei?)."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Schlüsseldatei: nicht gefunden. PKG Manager enthält keine Schlüssel. Herunterladen und Installieren funktionieren ohne sie; Lizenzen (RIF) erstellen, Avatar- und Designbilder sowie Paketsymbole und -hintergründe sind aus. Siehe README, Schlüsseldatei."
+
+#: source/content/ps3/ps3_keys.cpp
+#, c-format
+msgid "Keys file: found, {1} of {2} keys loaded."
+msgstr "Schlüsseldatei: gefunden, {1} von {2} Schlüsseln geladen."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Some keys are missing or wrong, so the features that need them are off; the log names them."
+msgstr "Einige Schlüssel fehlen oder sind falsch, daher sind die Funktionen, die sie brauchen, aus; das Protokoll nennt sie."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
+msgstr "Eine passende Lizenz wurde gefunden, aber ihr Schlüssel hat die Integritätsprüfung des installierten Inhalts nicht bestanden."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Licence recovery needs a valid matching content ID."
+msgstr "Die Lizenzwiederherstellung erfordert eine gültige passende Content-ID."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP on console or USB"
+msgstr "Vorhandener RAP auf Konsole/USB"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Matching rap.bin record"
+msgstr "Passender rap.bin-Eintrag"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP in a user profile"
+msgstr "Vorhandener RAP im Benutzerprofil"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Separate RAP download supplied by list"
+msgstr "Separater RAP-Download aus der Liste"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's separate RAP download did not provide a usable matching key."
+msgstr "Der separate RAP-Download der Liste lieferte keinen brauchbaren passenden Schlüssel."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid licence content ID."
+msgstr "Ungültige Content-ID der Lizenz."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid or incomplete act.dat; RAP was kept."
+msgstr "act.dat ungültig oder unvollständig; RAP wurde behalten."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not read the console ID; RAP was kept."
+msgstr "Konsolen-ID nicht lesbar; RAP wurde behalten."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. Making a RIF needs the keys file; see the README."
+msgstr "RAP gespeichert. Für ein RIF wird die Schlüsseldatei benötigt; siehe README."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not sign and verify the RIF; RAP was kept."
+msgstr "RIF konnte nicht signiert und geprüft werden; RAP wurde behalten."
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "PKG Manager recovered a RAP from {1}."
+msgstr "PKG Manager hat einen RAP aus {1} wiederhergestellt."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The recovery label could not be saved."
+msgstr "Wiederherstellungsvermerk nicht gespeichert."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
+msgstr "Aus lokalen Dateien, Archiven, Profilen oder dem RAP-Link der Liste wurde keine passende Lizenz wiederhergestellt. Das PKG kann behalten werden, ist ohne Lizenz aber eventuell nicht nutzbar."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's RAP must contain exactly 32 hexadecimal digits."
+msgstr "Der RAP der Liste muss genau 32 Hexadezimalziffern enthalten."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list has no valid matching content ID for its RAP."
+msgstr "Die Liste hat keine gültige passende Content-ID für ihren RAP."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not create the RAP folder."
+msgstr "Der RAP-Ordner konnte nicht erstellt werden."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
+msgstr "RAP gespeichert. Kein aktiviertes Konto (act.dat) gefunden; RIF übersprungen."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP and RIF saved"
+msgstr "RAP und RIF gespeichert"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved; existing RIF kept"
+msgstr "RAP gespeichert; RIF behalten"
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "{1} of {2} accounts"
+msgstr "{1} von {2} Konten"
+
+#: source/content/ps3/ps3_psn_art.cpp
+msgid "Avatar and theme pictures need the keys file; see the README."
+msgstr "Avatar- und Designbilder brauchen die Schlüsseldatei; siehe README."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Missing from list - package only"
+msgstr "Fehlt in Liste - nur Paket"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not required by list"
+msgstr "Laut Liste nicht nötig"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not supplied by list"
+msgstr "Nicht in der Liste"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "RAP supplied by list"
+msgstr "RAP aus der Liste"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Invalid RAP in list"
+msgstr "Ungültiger RAP in Liste"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title cannot be removed from PKG Manager."
+msgstr "Dieser Titel kann nicht aus PKG Manager entfernt werden."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Select the installed game itself to remove it."
+msgstr "Zum Entfernen das installierte Spiel selbst auswählen."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title is not installed."
+msgstr "Dieser Titel ist nicht installiert."
+
+#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Off"
+msgstr "Aus"
+
+#: source/core/audio.cpp
+msgid "Mood"
+msgstr "Stimmung"
+
+#: source/core/audio.cpp
+msgid "Fantasy"
+msgstr "Fantasy"
+
+#: source/core/audio.cpp source/ui/theme.cpp
+msgid "Crystal"
+msgstr "Kristall"
+
+#: source/core/audio.cpp
+msgid "Music box"
+msgstr "Spieluhr"
+
+#: source/core/audio.cpp
+msgid "Lo-fi"
+msgstr "Lo-fi"
+
+#: source/core/audio.cpp
+msgid "Night drive"
+msgstr "Nachtfahrt"
+
+#: source/core/audio.cpp
+msgid "Pixel quest"
+msgstr "Pixel-Abenteuer"
+
+#: source/core/audio.cpp
+msgid "Ambient"
+msgstr "Ambient"
+
+#: source/core/audio.cpp
+msgid "Chiptune"
+msgstr "Chiptune"
+
+#: source/net/http.cpp
+msgid "The address is not a valid http:// or https:// URL."
+msgstr "Die Adresse ist keine gültige http://- oder https://-URL."
+
+#: source/net/http.cpp
+msgid "Too many redirects."
+msgstr "Zu viele Weiterleitungen."
+
+#: source/net/http.cpp
+msgid "The server sent an invalid resume range. The partial file was kept."
+msgstr "Der Server hat einen ungültigen Fortsetzungsbereich gesendet. Die Teildatei wurde behalten."
+
+#: source/net/http.cpp
+msgid "The file on the server keeps changing. Try again later."
+msgstr "Die Datei auf dem Server ändert sich ständig. Später erneut versuchen."
+
+#: source/net/http.cpp
+msgid "Not enough free space for this download."
+msgstr "Nicht genug freier Speicher für diesen Download."
+
+#: source/net/http.cpp
+msgid "Could not write the file (is the storage full?)."
+msgstr "Die Datei konnte nicht geschrieben werden (ist der Speicher voll?)."
+
+#: source/net/http.cpp
+msgid "The download ended early."
+msgstr "Download vorzeitig beendet."
+
+#: source/net/http.cpp
+msgid "No response from the server."
+msgstr "Keine Antwort vom Server."
+
+#: source/net/http.cpp
+msgid "Could not start a download worker. The partial download was kept; try again."
+msgstr "Download-Prozess konnte nicht gestartet werden. Der Teil-Download wurde behalten; erneut versuchen."
+
+#: source/net/http.cpp
+msgid "The file changed on the server during the download."
+msgstr "Die Datei hat sich während des Downloads auf dem Server geändert."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} (the secure connection stalled; this console's TLS may not support the server)."
+msgstr "Keine Antwort von {1} (die sichere Verbindung hängt; das TLS dieser Konsole unterstützt den Server möglicherweise nicht)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}: {2}."
+msgstr "Keine Antwort von {1}: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} ({2})."
+msgstr "Keine Antwort von {1} ({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}."
+msgstr "Keine Antwort von {1}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} failed: {2}."
+msgstr "Sichere Verbindung zu {1} fehlgeschlagen: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} could not be made ({2})."
+msgstr "Sichere Verbindung zu {1} konnte nicht hergestellt werden ({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The request to {1} failed: {2}."
+msgstr "Anfrage an {1} fehlgeschlagen: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not find the server {1}."
+msgstr "Server {1} nicht gefunden."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not connect to {1}."
+msgstr "Keine Verbindung zu {1} möglich."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not send the request to {1}."
+msgstr "Anfrage an {1} konnte nicht gesendet werden."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The connection to {1} stalled and was closed."
+msgstr "Die Verbindung zu {1} hing und wurde geschlossen."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not create the request ({1})."
+msgstr "Anfrage konnte nicht erstellt werden ({1})."
+
+#: source/net/http.cpp
+msgid "Cancelled."
+msgstr "Abgebrochen."
+
+#: source/net/http.cpp
+msgid "The connection closed early."
+msgstr "Verbindung vorzeitig getrennt."
+
+#: source/net/http.cpp
+msgid "The network library could not start."
+msgstr "Die Netzwerkbibliothek konnte nicht starten."
+
+#: source/net/http.cpp
+msgid "Could not start a connection."
+msgstr "Verbindungsaufbau fehlgeschlagen."
+
+#: source/net/http.cpp
+msgid "Could not start a secure connection."
+msgstr "Sicherer Verbindungsaufbau fehlgeschlagen."
+
+#: source/net/http.cpp
+msgid "Could not open a connection."
+msgstr "Verbindung nicht möglich."
+
+#: source/net/http.cpp
+msgid "Could not send the request."
+msgstr "Anfrage konnte nicht gesendet werden."
+
+#: source/net/http.cpp
+msgid "The server did not answer with HTTP."
+msgstr "Der Server hat nicht mit HTTP geantwortet."
+
+#: source/net/http.cpp
+msgid "The network is not available."
+msgstr "Das Netzwerk ist nicht verfügbar."
+
+#: source/net/http.cpp
+msgid "Invalid address."
+msgstr "Ungültige Adresse."
+
+#: source/net/http.cpp
+msgid "PKG Manager is closing."
+msgstr "PKG Manager wird beendet."
+
+#: source/net/http.cpp
+msgid "HTTPS is not available in the host build."
+msgstr "HTTPS ist im Desktop-Build nicht verfügbar."
+
+#: source/net/http.cpp
+msgid "The server asked for a sign-in, or rejected the one in config.json's HTTP headers (401)."
+msgstr "Der Server verlangt eine Anmeldung oder hat die Anmeldung aus den HTTP-Headern in config.json abgelehnt (401)."
+
+#: source/net/http.cpp
+msgid "The server refused access (403). Check the account's permissions."
+msgstr "Der Server hat den Zugriff verweigert (403). Die Berechtigungen des Kontos prüfen."
+
+#: source/net/http.cpp
+msgid "The server has no such page (404)."
+msgstr "Diese Seite gibt es auf dem Server nicht (404)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server had an internal error ({1})."
+msgstr "Interner Serverfehler ({1})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server answered with status {1}."
+msgstr "Der Server antwortete mit Status {1}."
+
+#: source/net/http.cpp
+msgid "No response from the server. Check the address and the network connection."
+msgstr "Keine Antwort vom Server. Adresse und Netzwerkverbindung prüfen."
+
+#: source/store/catalog.cpp
+msgid "Games"
+msgstr "Spiele"
+
+#: source/store/catalog.cpp
+msgid "Apps"
+msgstr "Apps"
+
+#: source/store/catalog.cpp
+msgid "Updates"
+msgstr "Updates"
+
+#: source/store/catalog.cpp source/ui/screens/options.cpp
+msgid "Demos"
+msgstr "Demos"
+
+#: source/store/catalog.cpp
+msgid "Emulators"
+msgstr "Emulatoren"
+
+#: source/store/catalog.cpp
+msgid "Themes"
+msgstr "Designs"
+
+#: source/store/catalog.cpp
+msgid "Avatars"
+msgstr "Avatare"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "All"
+msgstr "Alle"
+
+#: source/store/catalog.cpp
+msgid "Utilities"
+msgstr "Tools"
+
+#: source/store/catalog.cpp
+msgid "Media"
+msgstr "Medien"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Andere"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Asia"
+msgstr "Asien"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Europe"
+msgstr "Europa"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Japan"
+msgstr "Japan"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "USA"
+msgstr "USA"
+
+#: source/store/config.cpp source/store/list_parse.cpp
+msgid "not valid JSON"
+msgstr "kein gültiges JSON"
+
+#: source/store/config.cpp
+msgid "no http:// or https:// list addresses"
+msgstr "keine http://- oder https://-Listenadressen"
+
+#: source/store/downloads.cpp
+msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
+msgstr "Beim Beenden von PKG Manager unterbrochen. „Fortsetzen“ macht an dieser Stelle weiter."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is not connected. Reconnect it, then resume: this download stays on that drive."
+msgstr "{1} ist nicht verbunden. Wieder anschließen und dann fortsetzen: Dieser Download bleibt auf diesem Laufwerk."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "{1} ist {2} groß: Ein FAT32-USB-Laufwerk kann keine Dateien ab 4 GB speichern. Auf die Konsole oder ein exFAT- bzw. NTFS-Laufwerk herunterladen."
+
+#: source/store/downloads.cpp
+msgid "Stopped. Downloading it again continues from here."
+msgstr "Gestoppt. Ein erneuter Download setzt hier fort."
+
+#: source/store/downloads.cpp
+msgid "Paused."
+msgstr "Pausiert."
+
+#: source/store/downloads.cpp
+msgid "The server did not send a PS3 package (the file was removed)."
+msgstr "Der Server hat kein PS3-Paket gesendet (die Datei wurde entfernt)."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
+msgstr "Die Datei ist {1} groß, laut Liste aber {2}: Sie ist eventuell beschädigt oder die Liste veraltet. Die Datei wurde behalten."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Downloaded to {1}"
+msgstr "Gespeichert in {1}"
+
+#: source/store/downloads.cpp
+msgid "(the file had changed on the server, so it was downloaded again from the start)"
+msgstr "(die Datei hatte sich auf dem Server geändert und wurde daher von Anfang an neu heruntergeladen)"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "USB drive {1}"
+msgstr "USB-Laufwerk {1}"
+
+#: source/store/downloads.cpp
+msgid "read-only"
+msgstr "schreibgeschützt"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Not enough free space on {1}: {2} still to download, {3} free. Free at least {4}, then retry. The partial download is kept."
+msgstr "Nicht genug freier Speicher auf {1}: noch {2} herunterzuladen, {3} frei. Mindestens {4} freigeben, dann erneut versuchen. Der Teil-Download bleibt erhalten."
+
+#: source/store/downloads.cpp
+msgid "This download is no longer in the list."
+msgstr "Dieser Download ist nicht mehr in der Liste."
+
+#: source/store/downloads.cpp
+msgid "Removed from the queue."
+msgstr "Aus der Warteschlange entfernt."
+
+#: source/store/downloads.cpp
+msgid "This is not a downloaded PKG file."
+msgstr "Dies ist keine heruntergeladene PKG-Datei."
+
+#: source/store/downloads.cpp
+msgid "Stop this download and wait for it to finish stopping before deleting its files."
+msgstr "Vor dem Löschen der Dateien diesen Download stoppen und warten, bis er angehalten ist."
+
+#: source/store/downloads.cpp
+msgid "The installer is still using this PKG. Wait for installation to finish."
+msgstr "Der Installer verwendet dieses PKG noch. Warten, bis die Installation abgeschlossen ist."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "{1} konnte nicht gelöscht werden."
+
+#: source/store/installer.cpp
+msgid "This app has an invalid title ID."
+msgstr "Diese App hat eine ungültige Titel-ID."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} min"
+msgstr "{1} min"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} s"
+msgstr "{1} s"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered this package after {2}."
+msgstr "{1}: Kopieren abgeschlossen, aber die Konsole hat dieses Paket nach {2} noch nicht registriert."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered version {2} after {3}."
+msgstr "{1}: Kopieren abgeschlossen, aber die Konsole hat Version {2} nach {3} noch nicht registriert."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed."
+msgstr "{1}: Die Konsole hat seit {2} keinen Status zu dieser Installation gemeldet, daher kann sie nicht bestätigt werden."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed as version {3}."
+msgstr "{1}: Die Konsole hat seit {2} keinen Status zu dieser Installation gemeldet, daher kann Version {3} nicht bestätigt werden."
+
+#: source/store/installer.cpp
+msgid "It is not marked as installed and the PKG is kept. Check Notifications > Downloads on the console, then choose Check again, or Stop waiting to release the task and retry Install."
+msgstr "Der Titel wird nicht als installiert markiert und das PKG bleibt erhalten. Auf der Konsole „Benachrichtigungen > Downloads“ prüfen, dann „Erneut prüfen“ wählen – oder „Warten beenden“, um die Aufgabe freizugeben und „Installieren“ erneut zu versuchen."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the install copy finished, but the console has not released its install task."
+msgstr "{1}: Die Installationskopie ist abgeschlossen, aber die Konsole hat die Installationsaufgabe nicht freigegeben."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed and verified, but the console has not released its install task."
+msgstr "{1} ist installiert und bestätigt, aber die Konsole hat die Installationsaufgabe nicht freigegeben."
+
+#: source/store/installer.cpp
+msgid "The PKG is kept. Remove the finished entry from Notifications > Downloads, then choose Check again."
+msgstr "Das PKG bleibt erhalten. Den abgeschlossenen Eintrag unter „Benachrichtigungen > Downloads“ entfernen, dann „Erneut prüfen“ wählen."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+msgid "Preparing installation..."
+msgstr "Installation wird vorbereitet..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. The console still holds the failed task."
+msgstr "Download abgeschlossen; Installation fehlgeschlagen. {1} Heruntergeladenes PKG bleibt erhalten. Die fehlgeschlagene Aufgabe liegt noch auf der Konsole."
+
+#: source/store/installer.cpp
+msgid "The install did not start."
+msgstr "Die Installation wurde nicht gestartet."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "Dieses PKG wird bereits installiert."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "Dieser Download ist unvollständig oder kein Paket. Die Download-Dateien löschen und erneut herunterladen."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
+msgstr "Download abgeschlossen; Installation fehlgeschlagen. {1} Heruntergeladenes PKG bleibt erhalten. Fehlgeschlagene Aufgabe entfernt; „Installieren“ erneut versuchen."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept."
+msgstr "Download abgeschlossen; Installation fehlgeschlagen. {1} Heruntergeladenes PKG bleibt erhalten."
+
+#: source/store/installer.cpp
+msgid "Finalizing installation..."
+msgstr "Installation wird abgeschlossen..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: install copy completed; version could not be verified. PKG kept."
+msgstr "{1}: Installationskopie abgeschlossen; Version konnte nicht bestätigt werden. PKG bleibt erhalten."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed. Downloaded PKG kept."
+msgstr "{1} installiert. Heruntergeladenes PKG bleibt erhalten."
+
+#: source/store/installer.cpp
+msgid "No install is waiting on this PKG."
+msgstr "Für dieses PKG wartet keine Installation."
+
+#: source/store/installer.cpp
+msgid "The install task was released."
+msgstr "Die Installationsaufgabe wurde freigegeben."
+
+#: source/store/installer.cpp
+msgid "Checking again. The PKG stays protected until the console confirms the install."
+msgstr "Erneute Prüfung. Das PKG bleibt geschützt, bis die Konsole die Installation bestätigt."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is still installing. Wait for it to finish."
+msgstr "{1} wird noch installiert. Bitte warten, bis der Vorgang abgeschlossen ist."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: {2} Remove its entry from Notifications > Downloads on the console and try again, or choose Forget install task once it is gone."
+msgstr "{1}: {2} Den Eintrag auf der Konsole unter „Benachrichtigungen > Downloads“ entfernen und erneut versuchen – oder „Aufgabe vergessen“ wählen, sobald er verschwunden ist."
+
+#: source/store/installer.cpp
+msgid "Install task released."
+msgstr "Installationsaufgabe freigegeben."
+
+#: source/store/installer.cpp
+msgid "The console did not confirm releasing the task; it is no longer tracked."
+msgstr "Die Konsole hat die Freigabe der Aufgabe nicht bestätigt; sie wird nicht mehr verfolgt."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed. {2} Downloaded PKG kept."
+msgstr "{1} ist installiert. {2} Heruntergeladenes PKG bleibt erhalten."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: installation failed. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: Installation fehlgeschlagen. {2} Heruntergeladenes PKG bleibt erhalten; „Installieren“ erneut versuchen."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: Warten beendet. Die Installation wurde nicht bestätigt. {2} Heruntergeladenes PKG bleibt erhalten; „Installieren“ erneut versuchen."
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1} list"
+msgstr "{1}-Liste"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: unchanged"
+msgstr "{1}: unverändert"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: {2} new, {3} changed, {4} removed"
+msgstr "{1}: {2} neu, {3} geändert, {4} entfernt"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: downloaded"
+msgstr "{1}: heruntergeladen"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: nicht aktualisiert ({2})"
+
+#: source/store/metadata.cpp
+msgid "That game is no longer listed on the PlayStation Store."
+msgstr "Dieses Spiel ist nicht mehr im PlayStation Store gelistet."
+
+#: source/store/metadata.cpp
+msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
+msgstr "Der PlayStation Store lehnt derzeit Anfragen ab. In ein paar Minuten erneut versuchen."
+
+#: source/store/metadata.cpp
+msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
+msgstr "PlayStation Store: Antwort nicht lesbar. Später erneut versuchen."
+
+#: source/store/metadata.cpp
+msgid "Not found on the PlayStation Store. Use Options > Find game info to search by name."
+msgstr "Nicht im PlayStation Store gefunden. Über „Optionen > Spielinfo suchen“ nach dem Namen suchen."
+
+#: source/store/metadata.cpp
+msgid "No PlayStation Store matches. Try another game name."
+msgstr "Keine Treffer im PlayStation Store. Einen anderen Spielnamen versuchen."
+
+#: source/store/metadata.cpp
+msgid "That PlayStation Store entry could not be read."
+msgstr "Dieser PlayStation-Store-Eintrag konnte nicht gelesen werden."
+
+#: source/store/metadata.cpp
+msgid "Invalid PlayStation Store content ID."
+msgstr "Ungültige PlayStation-Store-Content-ID."
+
+#: source/store/prefetch.cpp
+msgid "Waiting for free memory (leave a page with large pictures)."
+msgstr "Warten auf freien Arbeitsspeicher (Seite mit großen Bildern verlassen)."
+
+#: source/store/prefetch.cpp
+#, c-format
+msgid "The PlayStation Store asked to slow down: waiting {1} min."
+msgstr "Der PlayStation Store bittet um weniger Anfragen: {1} Min. Pause."
+
+#: source/store/prefetch.cpp
+msgid "Stopped: less than 1 GB free on the hard disk."
+msgstr "Gestoppt: weniger als 1 GB frei auf der Festplatte."
+
+#: source/store/prefetch.cpp
+msgid "Stopped. Start it again to continue."
+msgstr "Gestoppt. Zum Fortsetzen erneut starten."
+
+#: source/store/prefetch.cpp
+msgid "Finished."
+msgstr "Fertig."
+
+#: source/store/ratings.cpp
+msgid "Action"
+msgstr "Action"
+
+#: source/store/ratings.cpp
+msgid "Adventure"
+msgstr "Adventure"
+
+#: source/store/ratings.cpp
+msgid "Shooter"
+msgstr "Shooter"
+
+#: source/store/ratings.cpp
+msgid "RPG"
+msgstr "RPG"
+
+#: source/store/ratings.cpp
+msgid "Racing"
+msgstr "Rennen"
+
+#: source/store/ratings.cpp
+msgid "Sports"
+msgstr "Sport"
+
+#: source/store/ratings.cpp
+msgid "Fighting"
+msgstr "Kampf"
+
+#: source/store/ratings.cpp
+msgid "Platformer"
+msgstr "Jump & Run"
+
+#: source/store/ratings.cpp
+msgid "Puzzle"
+msgstr "Puzzle"
+
+#: source/store/ratings.cpp
+msgid "Strategy"
+msgstr "Strategie"
+
+#: source/store/ratings.cpp
+msgid "Simulation"
+msgstr "Simulation"
+
+#: source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Musik"
+
+#: source/store/ratings.cpp
+msgid "Party"
+msgstr "Party"
+
+#: source/store/ratings.cpp
+msgid "Horror"
+msgstr "Horror"
+
+#: source/store/updater.cpp
+msgid "Could not reach GitHub."
+msgstr "GitHub nicht erreichbar."
+
+#: source/store/updater.cpp
+msgid "GitHub did not answer the update check."
+msgstr "GitHub hat auf die Update-Prüfung nicht geantwortet."
+
+#: source/store/updater.cpp
+msgid "The release could not be read."
+msgstr "Versionsinfo nicht lesbar."
+
+#: source/store/updater.cpp
+msgid "The new release has no package to download."
+msgstr "Die neue Version enthält kein Paket zum Herunterladen."
+
+#: source/store/updater.cpp
+msgid "The download is the wrong size."
+msgstr "Der Download hat die falsche Größe."
+
+#: source/store/updater.cpp
+msgid "The download did not match its checksum."
+msgstr "Prüfsumme des Downloads stimmt nicht."
+
+#: source/store/updater.cpp
+msgid "Could not save the package."
+msgstr "Paket konnte nicht gespeichert werden."
+
+#: source/store/updater.cpp
+msgid "Could not start."
+msgstr "Start fehlgeschlagen."
+
+#: source/ui/app.cpp
+#, c-format
+msgid "PKG Manager {1} is available: Settings > System > Software update"
+msgstr "PKG Manager {1} ist verfügbar: Einstellungen > System > Software-Update"
+
+#: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: source/ui/overlays.cpp
+msgid "Done"
+msgstr "Fertig"
+
+#: source/ui/overlays.cpp
+msgid "Letters / symbols"
+msgstr "Buchstaben / Symbole"
+
+#: source/ui/overlays.cpp
+msgid "Cursor"
+msgstr "Cursor"
+
+#: source/ui/overlays.cpp
+msgid "Caps"
+msgstr "Groß"
+
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete"
+msgstr "Löschen"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Select"
+msgstr "Wählen"
+
+#: source/ui/overlays.cpp
+msgid "Shift"
+msgstr "Umschalt"
+
+#: source/ui/overlays.cpp
+msgid "Symbols"
+msgstr "Symbole"
+
+#: source/ui/overlays.cpp
+msgid "Space"
+msgstr "Leertaste"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Close"
+msgstr "Schließen"
+
+#: source/ui/overlays.cpp
+msgid "Change"
+msgstr "Ändern"
+
+#: source/ui/theme.cpp
+msgid "Obsidian"
+msgstr "Obsidian"
+
+#: source/ui/theme.cpp
+msgid "Ember"
+msgstr "Glut"
+
+#: source/ui/theme.cpp
+msgid "Tide"
+msgstr "Flut"
+
+#: source/ui/theme.cpp
+msgid "Modern"
+msgstr "Modern"
+
+#: source/ui/theme.cpp
+msgid "Retro Grey"
+msgstr "Retro-Grau"
+
+#: source/ui/theme.cpp
+msgid "Black Tower"
+msgstr "Schwarzer Turm"
+
+#: source/ui/theme.cpp
+msgid "Wave"
+msgstr "Welle"
+
+#: source/ui/theme.cpp
+msgid "Handheld"
+msgstr "Handheld"
+
+#: source/ui/theme.cpp
+msgid "Retro arcade"
+msgstr "Retro-Arcade"
+
+#: source/ui/theme.cpp
+msgid "Graphite"
+msgstr "Graphit"
+
+#: source/ui/theme.cpp
+msgid "Midnight"
+msgstr "Mitternacht"
+
+#: source/ui/theme.cpp
+msgid "Ash"
+msgstr "Asche"
+
+#: source/ui/theme.cpp
+msgid "Amber"
+msgstr "Bernstein"
+
+#: source/ui/theme.cpp
+msgid "Crimson"
+msgstr "Karminrot"
+
+#: source/ui/theme.cpp
+msgid "Copper"
+msgstr "Kupfer"
+
+#: source/ui/theme.cpp
+msgid "Sea glass"
+msgstr "Seeglas"
+
+#: source/ui/theme.cpp
+msgid "Lagoon"
+msgstr "Lagune"
+
+#: source/ui/theme.cpp
+msgid "Moss"
+msgstr "Moos"
+
+#: source/ui/theme.cpp
+msgid "Navy"
+msgstr "Marine"
+
+#: source/ui/theme.cpp
+msgid "Ocean"
+msgstr "Ozean"
+
+#: source/ui/theme.cpp
+msgid "Forest"
+msgstr "Wald"
+
+#: source/ui/theme.cpp
+msgid "Console grey"
+msgstr "Konsolengrau"
+
+#: source/ui/theme.cpp
+msgid "Boot screen"
+msgstr "Startbild"
+
+#: source/ui/theme.cpp
+msgid "Controller"
+msgstr "Controller"
+
+#: source/ui/theme.cpp
+msgid "Deep blue"
+msgstr "Tiefblau"
+
+#: source/ui/theme.cpp
+msgid "Black"
+msgstr "Schwarz"
+
+#: source/ui/theme.cpp
+msgid "Blue"
+msgstr "Blau"
+
+#: source/ui/theme.cpp
+msgid "Silver"
+msgstr "Silber"
+
+#: source/ui/theme.cpp
+msgid "Gold"
+msgstr "Gold"
+
+#: source/ui/theme.cpp
+msgid "Green"
+msgstr "Grün"
+
+#: source/ui/theme.cpp
+msgid "Red"
+msgstr "Rot"
+
+#: source/ui/theme.cpp
+msgid "Glass blue"
+msgstr "Glasblau"
+
+#: source/ui/theme.cpp
+msgid "Glass orange"
+msgstr "Glasorange"
+
+#: source/ui/theme.cpp
+msgid "Glass green"
+msgstr "Glasgrün"
+
+#: source/ui/theme.cpp
+msgid "Neon"
+msgstr "Neon"
+
+#: source/ui/screens/about.cpp
+#, c-format
+msgid "What's new in {1}"
+msgstr "Neu in {1}"
+
+#: source/ui/screens/about.cpp
+msgid "About PKG Manager"
+msgstr "Über PKG Manager"
+
+#: source/ui/screens/about.cpp
+msgid "Credits"
+msgstr "Credits"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Back"
+msgstr "Zurück"
+
+#: source/ui/screens/about.cpp
+msgid "Page"
+msgstr "Seite"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+msgid "Scroll"
+msgstr "Scrollen"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} of {2}"
+msgstr "{1} von {2}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Could not queue {1}. Check its download destination."
+msgstr "{1} konnte nicht eingereiht werden. Das Download-Ziel prüfen."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Queued {1}"
+msgstr "{1} eingereiht"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Downloading {1}"
+msgstr "{1} wird geladen"
+
+#: source/ui/screens/common.cpp
+msgid "Already downloading in the XMB"
+msgstr "Wird bereits in der XMB geladen"
+
+#: source/ui/screens/common.cpp
+msgid "The XMB's Download Manager is downloading it in the background. Download it here as well?"
+msgstr "Der Download Manager der XMB lädt es bereits im Hintergrund. Auch hier herunterladen?"
+
+#: source/ui/screens/common.cpp
+msgid "Download here too"
+msgstr "Auch hier laden"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} title"
+msgid_plural "{1} titles"
+msgstr[0] "{1} Titel"
+msgstr[1] "{1} Titel"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} h {2} min"
+msgstr "{1} h {2} min"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} left"
+msgstr "noch {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installed"
+msgstr "Installiert"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installing"
+msgstr "Installation"
+
+#: source/ui/screens/common.cpp
+msgid "Install needs attention"
+msgstr "Installation prüfen"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded"
+msgstr "Geladen"
+
+#: source/ui/screens/common.cpp
+msgid "Install from the XMB"
+msgstr "In der XMB installieren"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading in the XMB"
+msgstr "Download in der XMB"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Partly downloaded"
+msgstr "Teilweise geladen"
+
+#: source/ui/screens/common.cpp
+msgid "Queued"
+msgstr "Wartet"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading"
+msgstr "Wird geladen"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Paused"
+msgstr "Pausiert"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation not verified; PKG kept"
+msgstr "Geladen - Installation nicht bestätigt; PKG behalten"
+
+#: source/ui/screens/common.cpp
+msgid "Installed - install task not released; PKG kept"
+msgstr "Installiert - Aufgabe nicht freigegeben; PKG behalten"
+
+#: source/ui/screens/common.cpp
+msgid "Downloaded - installation failed; task not released; PKG kept"
+msgstr "Geladen - Installation gescheitert; Aufgabe offen; PKG behalten"
+
+#: source/ui/screens/common.cpp
+msgid "Checking installation..."
+msgstr "Installation wird geprüft..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}%"
+msgstr "Installation {1} %"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}% - {2} of {3}"
+msgstr "Installation {1} % - {2} von {3}"
+
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp
+#, c-format
+msgid "Users {1}"
+msgstr "Nutzer {1}"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} critic"
+msgid_plural "{1} critics"
+msgstr[0] "{1} Kritiker"
+msgstr[1] "{1} Kritiker"
+
+#: source/ui/screens/details.cpp
+msgid "Metacritic, another platform"
+msgstr "Metacritic, andere Plattform"
+
+#: source/ui/screens/details.cpp
+msgid "must-play"
+msgstr "Must-Play"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} rating"
+msgid_plural "{1} ratings"
+msgstr[0] "{1} Bewertung"
+msgstr[1] "{1} Bewertungen"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "PS Store {1} stars"
+msgstr "PS Store {1} Sterne"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Screenshot {1} of {2}"
+msgstr "Screenshot {1} von {2}"
+
+#: source/ui/screens/details.cpp
+msgid "XMB background, from the package"
+msgstr "XMB-Hintergrund, aus dem Paket"
+
+#: source/ui/screens/details.cpp
+msgid "Artwork"
+msgstr "Artwork"
+
+#: source/ui/screens/details.cpp
+msgid "Browse"
+msgstr "Blättern"
+
+#: source/ui/screens/details.cpp
+msgid "No pictures for this title."
+msgstr "Keine Bilder für diesen Titel."
+
+#: source/ui/screens/details.cpp
+msgid "This picture could not be loaded."
+msgstr "Dieses Bild konnte nicht geladen werden."
+
+#: source/ui/screens/details.cpp
+msgid "Options"
+msgstr "Optionen"
+
+#: source/ui/screens/details.cpp
+msgid "Looking up game information..."
+msgstr "Spielinformationen werden gesucht..."
+
+#: source/ui/screens/details.cpp
+msgid "Select Resolve installation."
+msgstr "„Installation klären“ auswählen."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. Installation failed. The PKG is kept; select Install to retry."
+msgstr "Erfolgreich heruntergeladen. Installation fehlgeschlagen. Das PKG wird behalten; zum erneuten Versuch Installieren auswählen."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. The installation could not be verified, so it is not marked as installed. The PKG is kept; select Install to retry."
+msgstr "Erfolgreich heruntergeladen. Die Installation konnte nicht bestätigt werden und ist daher nicht als installiert markiert. Das PKG wird behalten; zum erneuten Versuch Installieren auswählen."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Download failed: {1}"
+msgstr "Download fehlgeschlagen: {1}"
+
+#: source/ui/screens/details.cpp
+msgid "No overview supplied for this title."
+msgstr "Für diesen Titel gibt es keine Beschreibung."
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Screenshots: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "Titel-ID"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Size"
+msgstr "Größe"
+
+#: source/ui/screens/details.cpp
+msgid "Version"
+msgstr "Version"
+
+#: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Benötigte Firmware"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Critic score"
+msgstr "Kritikerwertung"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "User score"
+msgstr "Nutzerwertung"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Popularity"
+msgstr "Beliebtheit"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Erschienen"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Publisher"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Entwickler"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Spieler"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Sprachen"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Altersfreigabe"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Informationen"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "Paket"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Quelle"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "Kategorie"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Nicht angegeben"
+
+#: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "Neueste Version"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "Projekt"
+
+#: source/ui/screens/details.cpp
+msgid "Licence"
+msgstr "Lizenz"
+
+#: source/ui/screens/details.cpp
+msgid "Pictures"
+msgstr "Bilder"
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "OK"
+msgstr "OK"
+
+#: source/ui/screens/details.cpp
+msgid "Find game info"
+msgstr "Spielinfo suchen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "Spiel deinstallieren"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}"
+msgstr "{1} löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "App deinstallieren"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}?"
+msgstr "{1} löschen?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Installierten Titel {1} entfernen. Heruntergeladene PKG-Dateien bleiben erhalten."
+
+#: source/ui/screens/details.cpp
+msgid "Delete app"
+msgstr "App löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG waiting in the XMB"
+msgstr "Wartendes PKG in der XMB löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete the waiting PKG?"
+msgstr "Wartendes PKG löschen?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PKG waiting in the XMB ({1}) is deleted. Anything already installed is kept."
+msgstr "Das in der XMB wartende PKG ({1}) wird gelöscht. Bereits Installiertes bleibt erhalten."
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG"
+msgstr "PKG löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Remove from the XMB's downloads"
+msgstr "Aus XMB-Downloads entfernen"
+
+#: source/ui/screens/details.cpp
+msgid "Stop the background download?"
+msgstr "Hintergrund-Download stoppen?"
+
+#: source/ui/screens/details.cpp
+msgid "The XMB stops downloading it and its partial package is deleted."
+msgstr "Die XMB lädt es nicht weiter herunter, und das Teilpaket wird gelöscht."
+
+#: source/ui/screens/details.cpp
+msgid "Remove"
+msgstr "Entfernen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete downloaded PKG"
+msgstr "Geladenes PKG löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete partial download"
+msgstr "Teil-Download löschen"
+
+#: source/ui/screens/details.cpp
+msgid "Delete download files?"
+msgstr "Download-Dateien löschen?"
+
+#: source/ui/screens/details.cpp
+msgid "Partial files and resume data are also deleted. The installed game or app is kept."
+msgstr "Teildateien und Fortsetzungsdaten werden ebenfalls gelöscht. Das installierte Spiel bzw. die App bleibt erhalten."
+
+#: source/ui/screens/details.cpp
+msgid "Delete download"
+msgstr "Download löschen"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Download files deleted."
+msgstr "Download-Dateien gelöscht."
+
+#: source/ui/screens/details.cpp
+msgid "Could not save game information."
+msgstr "Spielinformationen konnten nicht gespeichert werden."
+
+#: source/ui/screens/details.cpp
+msgid "Game information saved from the PlayStation Store."
+msgstr "Spielinformationen aus dem PlayStation Store gespeichert."
+
+#: source/ui/screens/details.cpp
+msgid "Find this game on the PlayStation Store"
+msgstr "Dieses Spiel im PlayStation Store suchen"
+
+#: source/ui/screens/details.cpp
+msgid "Choose the matching game"
+msgstr "Passendes Spiel wählen"
+
+#: source/ui/screens/details.cpp
+msgid "Check the name, console and title ID before selecting."
+msgstr "Vor der Auswahl Name, Konsole und Titel-ID prüfen."
+
+#: source/ui/screens/details.cpp
+msgid "Installing..."
+msgstr "Wird installiert..."
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "Resolve installation"
+msgstr "Installation klären"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Pause"
+msgstr "Pause"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Paused {1}"
+msgstr "{1} pausiert"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Stop"
+msgstr "Stopp"
+
+#: source/ui/screens/details.cpp
+msgid "Stopped. The file is kept to continue later."
+msgstr "Gestoppt. Die Datei bleibt zum späteren Fortsetzen erhalten."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Resuming {1}"
+msgstr "{1} wird fortgesetzt"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "How to install"
+msgstr "So installieren"
+
+#: source/ui/screens/details.cpp
+msgid "Where is it?"
+msgstr "Wo ist es?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
+msgstr "{1} ist in den XMB-Downloads. Zum Starten die PS3 neu starten; nach dem Download steht es unter {2} zur Installation bereit."
+
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Starten"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1} starten?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Die Konsole schließt PKG Manager, um es auszuführen. Die Warteschlange wird gespeichert: Der laufende Download ist beim nächsten Öffnen von PKG Manager pausiert und kann fortgesetzt werden."
+
+#: source/ui/screens/details.cpp
+msgid "Continue download"
+msgstr "Download fortsetzen"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Download"
+msgstr "Download"
+
+#: source/ui/screens/details.cpp
+msgid "Adding..."
+msgstr "Hinzufügen..."
+
+#: source/ui/screens/details.cpp
+msgid "Download in background"
+msgstr "Im Hintergrund laden"
+
+#: source/ui/screens/details.cpp
+msgid "Download in background?"
+msgstr "Im Hintergrund laden?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PS3's own Download Manager downloads {1}. It only starts after you restart the console: add it now, then restart the PS3 when it suits you."
+msgstr "Der Download Manager der PS3 lädt {1} herunter. Er startet erst nach einem Neustart der Konsole: jetzt hinzufügen und die PS3 bei Gelegenheit neu starten."
+
+#: source/ui/screens/details.cpp
+msgid "Add to downloads"
+msgstr "Hinzufügen"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Adding {1} to the XMB's downloads..."
+msgstr "{1} wird zu den XMB-Downloads hinzugefügt..."
+
+#: source/ui/screens/details.cpp
+msgid "Restart the PS3 to start the download"
+msgstr "PS3 neu starten, um den Download zu beginnen"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Pictures ({1})"
+msgstr "Bilder ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Versions ({1})"
+msgstr "Versionen ({1})"
+
+#: source/ui/screens/details.cpp
+msgid "Versions"
+msgstr "Versionen"
+
+#: source/ui/screens/details.cpp
+msgid "The same game, listed more than once. The first is shown in the store."
+msgstr "Dasselbe Spiel, mehrfach gelistet. Im Store wird das erste angezeigt."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Updates & add-ons ({1})"
+msgstr "Updates & Add-ons ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Update {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates & add-ons"
+msgstr "Updates & Add-ons"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install the game first, then its update, then add-ons. Official updates from Sony cannot be installed over this kind of package."
+msgstr "Für {1}. Zuerst das Spiel installieren, dann sein Update, dann Add-ons. Offizielle Updates von Sony lassen sich über diese Art von Paket nicht installieren."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Top"
+msgstr "Anfang"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Clear finished"
+msgstr "Fertige entfernen"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete file"
+msgstr "Datei löschen"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move down"
+msgstr "Nach unten"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move up"
+msgstr "Nach oben"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Resolve"
+msgstr "Klären"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Weiter"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Retry"
+msgstr "Wiederholen"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete this file?"
+msgstr "Diese Datei löschen?"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Downloads"
+msgstr "Downloads"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "USB drive"
+msgstr "USB-Laufwerk"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Saving to: {1}"
+msgstr "Speichern in: {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Nothing downloaded yet"
+msgstr "Noch nichts heruntergeladen"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Open a title and choose Download. Downloads can be paused, resumed and stopped, and they continue where they stopped."
+msgstr "Einen Titel öffnen und Download wählen. Downloads lassen sich pausieren, fortsetzen und stoppen und machen dort weiter, wo sie angehalten wurden."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
+msgstr "Wartet in der XMB - Package Manager > PlayStation Network Content"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Retry {1} of {2} in {3}"
+msgstr "Versuch {1} von {2} in {3}"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Waiting · #{1}"
+msgstr "Wartet · #{1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting · next"
+msgstr "Wartet · nächster"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation failed; PKG kept"
+msgstr "Geladen - Installation fehlgeschlagen; PKG behalten"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Installationsbereit"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "(not in your content lists, cannot continue)"
+msgstr "(nicht in Ihren Inhaltslisten, Fortsetzen nicht möglich)"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence missing from list"
+msgstr "Lizenz fehlt in Liste"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} is not connected"
+msgstr "{1} ist nicht verbunden"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "{1} frei"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "free space not reported"
+msgstr "freier Speicher unbekannt"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "console {1} free"
+msgstr "Konsole {1} frei"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install update"
+msgstr "Update installieren"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "Neu installieren"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "Installieren"
+
+#: source/ui/screens/install_flow.cpp
+msgid "After installing, select the theme in Settings > Theme Settings."
+msgstr "Nach der Installation das Design unter „Einstellungen > Design-Einstellungen“ auswählen."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Finish installing it there before trying to use it."
+msgstr "Die Installation dort abschließen, bevor es verwendet wird."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "So wird {1} installiert"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "On the XMB go to {1}, select the package and press X."
+msgstr "In der XMB zu {1} gehen, das Paket auswählen und X drücken."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being copied to the console."
+msgstr "{1} wird bereits auf die Konsole kopiert."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "{1} konnte nicht gelesen werden."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
+msgstr "Nicht genug freier Speicher auf der Konsole, um {1} zu kopieren: benötigt {2}, frei sind {3}."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} ({2}) to the console for the XMB..."
+msgstr "{1} ({2}) wird für die XMB auf die Konsole kopiert..."
+
+#: source/ui/screens/install_flow.cpp
+msgid "the PKG on the USB drive could not be opened"
+msgstr "das PKG auf dem USB-Laufwerk konnte nicht geöffnet werden"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the console's packages folder could not be written"
+msgstr "in den Ordner packages der Konsole konnte nicht geschrieben werden"
+
+#: source/ui/screens/install_flow.cpp
+msgid "writing to the console failed"
+msgstr "Schreiben auf die Konsole fehlgeschlagen"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} to the console: {2}%"
+msgstr "{1} wird auf die Konsole kopiert: {2} %"
+
+#: source/ui/screens/install_flow.cpp
+msgid "reading the USB drive failed"
+msgstr "Lesen vom USB-Laufwerk fehlgeschlagen"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the copy could not be renamed"
+msgstr "die Kopie konnte nicht umbenannt werden"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not copy {1} to the console: {2}."
+msgstr "{1} konnte nicht auf die Konsole kopiert werden: {2}."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Showing {1} in its folder."
+msgstr "{1} wird im Ordner angezeigt."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Try releasing the task again"
+msgstr "Aufgabe erneut freigeben"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Stop waiting"
+msgstr "Warten beenden"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Stop waiting for {1}?"
+msgstr "Warten auf {1} beenden?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "PKG Manager asks the console to release this install task. The title is not marked as installed and the PKG is kept, so Install can be tried again."
+msgstr "PKG Manager bittet die Konsole, diese Installationsaufgabe freizugeben. Der Titel wird nicht als installiert markiert und das PKG bleibt erhalten, sodass Installieren erneut versucht werden kann."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget install task"
+msgstr "Aufgabe vergessen"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Forget the install task for {1}?"
+msgstr "Installationsaufgabe für {1} vergessen?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Only after its entry is gone from Notifications > Downloads on the console (removed, or finished there). PKG Manager stops tracking the task and protecting the PKG. The PKG itself is kept."
+msgstr "Erst, wenn der Eintrag unter „Benachrichtigungen > Downloads“ auf der Konsole verschwunden ist (entfernt oder dort abgeschlossen). PKG Manager verfolgt die Aufgabe dann nicht mehr und schützt das PKG nicht mehr. Das PKG selbst bleibt erhalten."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget task"
+msgstr "Vergessen"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "size"
+msgstr "Größe"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "region"
+msgstr "Region"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "popularity"
+msgstr "Beliebtheit"
+
+#: source/ui/screens/options.cpp
+msgid "Name"
+msgstr "Name"
+
+#: source/ui/screens/options.cpp
+msgid "Region"
+msgstr "Region"
+
+#: source/ui/screens/options.cpp
+msgid "Release year"
+msgstr "Erscheinungsjahr"
+
+#: source/ui/screens/options.cpp
+msgid "None"
+msgstr "Keine"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "On"
+msgstr "An"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Regions"
+msgstr "Regionen"
+
+#: source/ui/screens/options.cpp
+msgid "Titles from the regions turned on are shown."
+msgstr "Titel aus den aktivierten Regionen werden angezeigt."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Language"
+msgstr "Sprache"
+
+#: source/ui/screens/options.cpp
+msgid "No lists with a web address to refresh."
+msgstr "Keine Listen mit Webadresse zum Aktualisieren."
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew category"
+msgstr "Homebrew-Kategorie"
+
+#: source/ui/screens/options.cpp
+msgid "Selected"
+msgstr "Gewählt"
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew categories"
+msgstr "Homebrew-Kategorien"
+
+#: source/ui/screens/options.cpp
+msgid "Choose the type of homebrew to browse."
+msgstr "Homebrew-Art zum Anzeigen wählen."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refresh lists"
+msgstr "Listen abrufen"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "Abruf läuft…"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "Listen werden abgerufen…"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Suchen"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Nach Name oder Titel-ID suchen"
+
+#: source/ui/screens/options.cpp
+msgid "Clear search"
+msgstr "Suche löschen"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "Nur installierte"
+
+#: source/ui/screens/options.cpp
+msgid "I'm feeling lucky"
+msgstr "Auf gut Glück"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} zufälliger Titel"
+msgstr[1] "{1} zufällige Titel"
+
+#: source/ui/screens/options.cpp
+msgid "Show all titles"
+msgstr "Alle Titel zeigen"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Sort by"
+msgstr "Sortieren"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Ascending"
+msgstr "Aufsteigend"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Descending"
+msgstr "Absteigend"
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Show {1}"
+msgstr "{1} zeigen"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "Alle"
+
+#: source/ui/screens/options.cpp
+msgid "Min critic score"
+msgstr "Min. Kritikerwertung"
+
+#: source/ui/screens/options.cpp
+msgid "Min user score"
+msgstr "Min. Nutzerwertung"
+
+#: source/ui/screens/options.cpp
+msgid "Only titles with scores"
+msgstr "Nur Titel mit Wertung"
+
+#: source/ui/screens/options.cpp
+msgid "Hidden"
+msgstr "Versteckt"
+
+#: source/ui/screens/options.cpp
+msgid "Shown"
+msgstr "Sichtbar"
+
+#: source/ui/screens/options.cpp
+msgid "Scores on covers"
+msgstr "Wertungen auf Covern"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Sort & filter"
+msgstr "Sortieren/Filter"
+
+#: source/ui/screens/options.cpp
+msgid "Download, install and system options are in the Settings tab."
+msgstr "Download-, Installations- und Systemoptionen befinden sich im Tab „Einstellungen“."
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Downloads will be saved to: {1}"
+msgstr "Downloads werden gespeichert in: {1}"
+
+#: source/ui/screens/options.cpp
+msgid "USB selected. Connect a USB drive before downloading."
+msgstr "USB gewählt. Vor dem Download ein USB-Laufwerk anschließen."
+
+#: source/ui/screens/options.cpp
+msgid "Choose a USB drive"
+msgstr "USB-Laufwerk wählen"
+
+#: source/ui/screens/options.cpp
+msgid "More than one USB drive is connected."
+msgstr "Mehr als ein USB-Laufwerk ist angeschlossen."
+
+#: source/ui/screens/options.cpp
+msgid "In use"
+msgstr "Aktiv"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Console"
+msgstr "Konsole"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Download destination"
+msgstr "Download-Ziel"
+
+#: source/ui/screens/options.cpp
+msgid "One USB drive is selected automatically; choose a drive when several are connected."
+msgstr "Ein einzelnes USB-Laufwerk wird automatisch gewählt; sind mehrere angeschlossen, eines auswählen."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1}: {2}"
+msgstr "{1}: {2}"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} list addresses imported from {2}."
+msgstr "{1} Listenadressen aus {2} importiert."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "No {1} at the root of a USB drive."
+msgstr "{1} fehlt im Stammverzeichnis des USB-Laufwerks."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} content list URL (empty: local files)"
+msgstr "{1}: URL der Inhaltsliste (leer: lokale Dateien)"
+
+#: source/ui/screens/settings.cpp
+msgid "Enter an http:// or https:// URL."
+msgstr "Eine http://- oder https://-URL eingeben."
+
+#: source/ui/screens/settings.cpp
+msgid "Import from USB"
+msgstr "Von USB importieren"
+
+#: source/ui/screens/settings.cpp
+msgid "Local files"
+msgstr "Lokale Dateien"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Webquelle"
+
+#: source/ui/screens/settings.cpp
+msgid "Content sources"
+msgstr "Inhaltsquellen"
+
+#: source/ui/screens/settings.cpp
+msgid "Use your own content lists."
+msgstr "Eigene Inhaltslisten verwenden."
+
+#: source/ui/screens/settings.cpp
+msgid "Not run yet"
+msgstr "Noch nie"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1} left"
+msgstr "noch etwa {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info?"
+msgstr "Bilder & Infos vorladen?"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "Details, Cover und Screenshot-Miniaturen sowie Miniaturen der XMB-Hintergründe werden heruntergeladen und komprimiert gespeichert: etwa {1} ({2} frei)."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "Details, Cover und Screenshot-Miniaturen werden heruntergeladen und komprimiert gespeichert: etwa {1} ({2} frei)."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
+msgstr "Es dauert {1} und läuft, solange PKG Manager geöffnet ist; bereits gespeicherte Titel werden übersprungen, daher lässt es sich stoppen und neu starten. Vollbilder werden beim Öffnen geladen. Es stoppt, wenn weniger als 1 GB frei ist."
+
+#: source/ui/screens/settings.cpp
+msgid "a while"
+msgstr "eine Weile"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1}"
+msgstr "etwa {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Start"
+msgstr "Start"
+
+#: source/ui/screens/settings.cpp
+msgid "Caching images & info in the background."
+msgstr "Bilder & Infos werden im Hintergrund vorgeladen."
+
+#: source/ui/screens/settings.cpp
+msgid "Caching is already running."
+msgstr "Vorladen läuft bereits."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop caching?"
+msgstr "Vorladen stoppen?"
+
+#: source/ui/screens/settings.cpp
+msgid "What is cached so far is kept; starting again continues from there."
+msgstr "Bisher Gespeichertes bleibt erhalten; ein Neustart setzt dort fort."
+
+#: source/ui/screens/settings.cpp
+msgid "XMB background thumbnails"
+msgstr "XMB-Hintergrundminiaturen"
+
+#: source/ui/screens/settings.cpp
+msgid "Every tab"
+msgstr "Alle Tabs"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info"
+msgstr "Bilder & Infos vorladen"
+
+#: source/ui/screens/settings.cpp
+msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
+msgstr "Welche Titel vorladen? Cover, Details und Screenshot-Miniaturen werden auf der Festplatte gespeichert, damit die Store-Seiten sie ohne Wartezeit zeigen. XMB-Hintergrundminiaturen sind langsam (je 1-2 MB Download); wenn aus, erstellt eine Seite ihre eigene beim Öffnen."
+
+#: source/ui/screens/settings.cpp
+msgid "Sections"
+msgstr "Bereiche"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "Download-Ordner"
+
+#: source/ui/screens/settings.cpp
+msgid "Connections per download"
+msgstr "Verbindungen pro Download"
+
+#: source/ui/screens/settings.cpp
+msgid "(slowest)"
+msgstr "(langsam)"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Inhalte"
+
+#: source/ui/screens/settings.cpp
+msgid "Populate via web"
+msgstr "Aus dem Web laden"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "Inhaltslisten neu laden"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "Lädt neu…"
+
+#: source/ui/screens/settings.cpp
+msgid "Download changes"
+msgstr "Änderungen laden"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists at start"
+msgstr "Listen beim Start laden"
+
+#: source/ui/screens/settings.cpp
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: source/ui/screens/settings.cpp
+msgid "Theme"
+msgstr "Design"
+
+#: source/ui/screens/settings.cpp
+msgid "Colours"
+msgstr "Farben"
+
+#: source/ui/screens/settings.cpp
+msgid "Grid size"
+msgstr "Rastergröße"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} a row"
+msgstr "{1} pro Zeile"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache covers automatically"
+msgstr "Cover automatisch laden"
+
+#: source/ui/screens/settings.cpp
+msgid "Resolution"
+msgstr "Auflösung"
+
+#: source/ui/screens/settings.cpp
+msgid "1080p (sharper)"
+msgstr "1080p (schärfer)"
+
+#: source/ui/screens/settings.cpp
+msgid "720p (smoother)"
+msgstr "720p (flüssiger)"
+
+#: source/ui/screens/settings.cpp
+msgid "Restart PKG Manager to use the new resolution."
+msgstr "PKG Manager neu starten, um die neue Auflösung zu verwenden."
+
+#: source/ui/screens/settings.cpp
+msgid "Sound"
+msgstr "Ton"
+
+#: source/ui/screens/settings.cpp
+msgid "Sound effects"
+msgstr "Soundeffekte"
+
+#: source/ui/screens/settings.cpp
+msgid "Music volume"
+msgstr "Musiklautstärke"
+
+#: source/ui/screens/settings.cpp
+msgid "Defaults"
+msgstr "Standard"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Start-Tab"
+
+#: source/ui/screens/settings.cpp
+msgid "System"
+msgstr "System"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Debug-Protokoll"
+
+#: source/ui/screens/settings.cpp
+msgid "Software update"
+msgstr "Software-Update"
+
+#: source/ui/screens/settings.cpp
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+#: source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Wird geprüft…"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Aktuell ({1})"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} available"
+msgstr "{1} verfügbar"
+
+#: source/ui/screens/settings.cpp
+msgid "Failed: select to try again"
+msgstr "Fehler: zum Wiederholen wählen"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Download PKG Manager {1}?"
+msgstr "PKG Manager {1} herunterladen?"
+
+#: source/ui/screens/settings.cpp
+msgid "Not now"
+msgstr "Später"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Es wird in {1} gespeichert und geprüft. Danach PKG Manager schließen und es über {2} installieren. PKG Manager installiert seine eigenen Updates nicht."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop the download?"
+msgstr "Download stoppen?"
+
+#: source/ui/screens/settings.cpp
+msgid "Keep downloading"
+msgstr "Weiterladen"
+
+#: source/ui/screens/settings.cpp
+msgid "Update ready"
+msgstr "Update bereit"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} wurde in {2} gespeichert. PKG Manager schließen und es dann über {3} installieren."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installed, launch it"
+msgstr "Öffnen · installiert, starten"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installation in progress"
+msgstr "Öffnen · Installation läuft"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · resolve installation"
+msgstr "Öffnen · Installation klären"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to install"
+msgstr "Öffnen · installationsbereit"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloaded"
+msgstr "Öffnen · geladen"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · install it from the XMB"
+msgstr "Öffnen · in der XMB installieren"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading in the XMB"
+msgstr "Öffnen · Download in der XMB"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · continue download"
+msgstr "Öffnen · Download fortsetzen"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading"
+msgstr "Öffnen · wird geladen"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · paused"
+msgstr "Öffnen · pausiert"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Open · download ({1})"
+msgstr "Öffnen · Download ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Beenden"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Queue"
+msgstr "Einreihen"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open"
+msgstr "Öffnen"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} ({2}%) is downloading."
+msgstr "{1} ({2} %) wird heruntergeladen."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is downloading."
+msgstr "{1} wird heruntergeladen."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} more waiting."
+msgid_plural "{1} more waiting."
+msgstr[0] "{1} weiterer wartet."
+msgstr[1] "{1} weitere warten."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} download is waiting."
+msgid_plural "{1} downloads are waiting."
+msgstr[0] "{1} Download wartet."
+msgstr[1] "{1} Downloads warten."
+
+#: source/ui/screens/store_grid.cpp
+msgid "It continues from where it stopped the next time you open PKG Manager. Installs the console has started carry on."
+msgstr "Er wird beim nächsten Öffnen von PKG Manager dort fortgesetzt, wo er angehalten hat. Von der Konsole begonnene Installationen laufen weiter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "Bleiben"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
+msgstr "Oder sie dem Download Manager der PS3 übergeben: Er lädt sie nach einem Neustart der Konsole von vorn herunter, während PKG Manager geschlossen ist."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} of them cannot be handed over and stays in PKG Manager's downloads."
+msgid_plural "{1} of them cannot be handed over and stay in PKG Manager's downloads."
+msgstr[0] "{1} davon kann nicht übergeben werden und bleibt in den Downloads von PKG Manager."
+msgstr[1] "{1} davon können nicht übergeben werden und bleiben in den Downloads von PKG Manager."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Hand {1} download to the PS3 and quit"
+msgid_plural "Hand {1} downloads to the PS3 and quit"
+msgstr[0] "{1} Download an PS3 übergeben und beenden"
+msgstr[1] "{1} Downloads an PS3 übergeben und beenden"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager?"
+msgstr "PKG Manager beenden?"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is already installed."
+msgstr "{1} ist bereits installiert."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Reading your content lists…"
+msgstr "Inhaltslisten werden gelesen…"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Add content list URLs in Settings > Content sources, or place GAMES.json and other category files in {1}."
+msgstr "Inhaltslisten-URLs unter Einstellungen > Inhaltsquellen hinzufügen oder GAMES.json und weitere Kategoriedateien in {1} ablegen."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No content yet"
+msgstr "Noch keine Inhalte"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Search: {1}"
+msgstr "Suche: {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No title's name contains \"{1}\", and no title ID starts with it."
+msgstr "Kein Titelname enthält „{1}“, und keine Titel-ID beginnt damit."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Titles match \"{1}\" only in regions turned off in Sort & filter."
+msgstr "Treffer für „{1}“ gibt es nur in Regionen, die unter „Sortieren/Filter“ ausgeschaltet sind."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No title here passes the score filters in Sort & filter."
+msgstr "Kein Titel hier erfüllt die Wertungsfilter unter „Sortieren/Filter“."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing here is installed. Installed only is on in Sort & filter."
+msgstr "Hier ist nichts installiert. „Nur installierte“ ist unter „Sortieren/Filter“ aktiviert."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No titles here in the regions chosen in Sort & filter."
+msgstr "Keine Titel in den unter „Sortieren/Filter“ gewählten Regionen."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing matches"
+msgstr "Keine Treffer"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Handing {1} download to the PS3..."
+msgid_plural "Handing {1} downloads to the PS3..."
+msgstr[0] "{1} Download wird an die PS3 übergeben..."
+msgstr[1] "{1} Downloads werden an die PS3 übergeben..."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Not every download was handed over"
+msgstr "Nicht alle Downloads wurden übergeben"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
+msgstr "Diese bleiben in den Downloads von PKG Manager und werden beim nächsten Öffnen fortgesetzt."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}"
+msgstr "Sortiert nach {1}"
+
+#: source/ui/screens/store_grid.cpp
+msgid "name"
+msgstr "Name"
+
+#: source/ui/screens/store_grid.cpp
+msgid "title ID"
+msgstr "Titel-ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "critic score"
+msgstr "Kritikerwertung"
+
+#: source/ui/screens/store_grid.cpp
+msgid "user score"
+msgstr "Nutzerwertung"
+
+#: source/ui/screens/store_grid.cpp
+msgid "release year"
+msgstr "Erscheinungsjahr"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}, reversed"
+msgstr "Sortiert nach {1}, umgekehrt"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Latest release {1}"
+msgstr "Neueste Version {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Released {1}"
+msgstr "Erschienen {1}"
+
+#: source/ui/screens/tabs.cpp
+msgid "Store"
+msgstr "Store"

@@ -1,0 +1,123 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mbedTLS and ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmbedtls-dev ripgrep
+      - name: Layers (platform ties may only go down)
+        run: tools/check-layers.sh --check
+      - name: Build
+        run: make -j"$(nproc)" host
+      - name: Unit tests
+        run: make -j"$(nproc)" tests
+      - name: Script tests (changelog, landing page)
+        run: |
+          python3 -I tools/test_changelog.py
+          python3 -I tools/test_site.py
+      - name: Translations (the template matches the code; each language's coverage)
+        run: |
+          python3 -I tools/test_i18n.py
+          python3 -I tools/i18n.py check
+
+  desktop-cmake:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mbedTLS, SDL2, libcurl and CMake
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libmbedtls-dev libsdl2-dev libcurl4-openssl-dev cmake
+      - name: Configure
+        run: cmake -S . -B build/cmake -DPKGM_SDL=ON
+      - name: Build
+        run: cmake --build build/cmake -j"$(nproc)"
+      - name: Unit tests
+        run: build/cmake/pkg-manager-tests
+
+  ps3:
+    runs-on: ubuntu-24.04
+    env:
+      PS3DEV_TAG: nightly-2026-07-24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: tools
+          file: tools/ps3-build.Dockerfile
+          platforms: linux/amd64
+          build-args: PS3DEV_TAG=${{ env.PS3DEV_TAG }}
+          tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs2
+          load: true
+          cache-from: type=gha,scope=ps3-build
+          cache-to: type=gha,mode=max,scope=ps3-build
+      - name: Build package and EBOOT
+        run: |
+          JOBS="$(nproc)" tools/build-ps3.sh pkg
+          JOBS="$(nproc)" tools/build-ps3.sh eboot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PKGManager-PS3
+          path: |
+            dist/ps3/*.pkg
+            build/ps3/out/EBOOT.BIN
+          if-no-files-found: error
+
+  nightly:
+    needs: [desktop, desktop-cmake, ps3]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: nightly
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PKGManager-PS3
+          path: artifact
+      - name: Files and notes
+        run: |
+          short="${GITHUB_SHA::8}"
+          version="$(python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')"
+          mkdir -p nightly
+          shopt -s nullglob globstar
+          pkgs=(artifact/**/*.pkg)
+          [ ${#pkgs[@]} -eq 1 ] || { echo "::error::expected one package, found ${#pkgs[@]}"; exit 1; }
+          cp "${pkgs[0]}" "nightly/PKGManager-nightly-$short.pkg"
+          cp artifact/**/EBOOT.BIN nightly/EBOOT.BIN
+          (cd nightly && sha256sum -- * > SHA256SUMS)
+          {
+            echo "Test build of [\`$short\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}) on main ($(date -u '+%Y-%m-%d %H:%M UTC')), after v$version. Built with the debug log on; replaced on every push to main. The in-app updater does not offer pre-releases: install this package by hand. To try it without reinstalling, copy \`EBOOT.BIN\` over FTP to \`/dev_hdd0/game/PKG228000/USRDIR/\`."
+            echo
+            if python3 -I tools/changelog.py unreleased > unreleased.md; then
+              echo "### Unreleased"
+              echo
+              cat unreleased.md
+            fi
+          } > notes.md
+      - name: Replace the nightly pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
+          gh release create nightly nightly/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Nightly ${GITHUB_SHA::8}" \
+            --notes-file notes.md

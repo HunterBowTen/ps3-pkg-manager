@@ -1,0 +1,157 @@
+#include "ui/screens/common.h"
+
+#include "core/i18n.h"
+
+namespace ui {
+namespace detail {
+
+std::string install_label(const Context& ctx, bool installed, bool update) {
+    if (const char* label = ctx.content.strings().install_label) return label;
+    return update ? N_("Install update") : installed ? N_("Reinstall") : N_("Install");
+}
+
+void show_install_help(const Context& ctx, const Item& item, const std::string& detail) {
+    const char* after = item.category == Category::Themes
+        ? N_("After installing, select the theme in Settings > Theme Settings.")
+        : N_("Finish installing it there before trying to use it.");
+    open_menu(ctx, Tf("How to install {1}", {item.name}), {{N_("OK"), nullptr, [] {}, nullptr}},
+              Tf("On the XMB go to {1}, select the package and press X.", {T(ctx.content.strings().pending_place)}) +
+                  " " + T(after) + (detail.empty() ? "" : "\n\n" + T(detail)));
+}
+
+namespace {
+
+std::set<std::string> g_copying;
+
+void copy_then_install(const Context& ctx, const std::string& path, const Item& item) {
+    if (g_copying.count(path)) {
+        ctx.app.toast(Tf("{1} is already being copied to the console.", {item.name}));
+        return;
+    }
+    const std::string dest = lib::join_path(store::console_download_path(), lib::file_name(path));
+    const uint64_t size = lib::file_size(path);
+    if (size == 0) { ctx.app.toast(Tf("Could not read {1}.", {lib::file_name(path)})); return; }
+    if (lib::file_exists(dest) && lib::file_size(dest) == size) { run_install(ctx, dest, item); return; }
+    uint64_t free_bytes = 0;
+    if (lib::free_space(store::console_download_path(), free_bytes) && free_bytes < size + store::kStorageReserve) {
+        ctx.app.toast(Tf("Not enough free space on the console to copy {1}: it needs {2}, {3} is free.",
+                       {item.name, lib::format_bytes(size), lib::format_bytes(free_bytes)}));
+        return;
+    }
+    g_copying.insert(path);
+    ctx.app.toast(Tf("Copying {1} ({2}) to the console for the XMB...", {item.name, lib::format_bytes(size)}));
+    lib::start_thread([path, dest, size, item, &ctx = ctx] {
+        ctx.threads().set_background_priority();
+        std::string problem;
+        const std::string temp = dest + ".copy";
+        lib::make_dirs(store::console_download_path());
+        lib::remove_file(temp);
+        FILE* in = lib::open_file(path, "rb");
+        FILE* out = in ? fopen(temp.c_str(), "wb") : nullptr;
+        if (!in) problem = N_("the PKG on the USB drive could not be opened");
+        else if (!out) problem = N_("the console's packages folder could not be written");
+        uint64_t done = 0, told_at = ctx.clock().now_ms();
+        if (in && out) {
+            constexpr size_t kChunk = 1 << 20;
+            std::unique_ptr<char[]> buffer(new char[kChunk]);
+            size_t n;
+            while ((n = fread(buffer.get(), 1, kChunk, in)) > 0) {
+                if (fwrite(buffer.get(), 1, n, out) != n) { problem = N_("writing to the console failed"); break; }
+                done += n;
+                if (ctx.clock().now_ms() - told_at >= 15000) {
+                    told_at = ctx.clock().now_ms();
+                    const int percent = (int)(done * 100 / size);
+                    const std::string name = item.name;
+                    lib::post([name, percent, &ctx = ctx] {
+                        ctx.app.toast(Tf("Copying {1} to the console: {2}%", {name, std::to_string(percent)}));
+                    });
+                }
+            }
+            if (problem.empty() && (ferror(in) || done != size)) problem = N_("reading the USB drive failed");
+        }
+        if (in) fclose(in);
+        if (out && fclose(out) != 0 && problem.empty()) problem = N_("writing to the console failed");
+        if (problem.empty() && !lib::rename_file(temp, dest)) problem = N_("the copy could not be renamed");
+        if (!problem.empty()) lib::remove_file(temp);
+        LOG("usb: copy %s -> %s: %s", path.c_str(), dest.c_str(), problem.empty() ? "done" : problem.c_str());
+        lib::post([path, dest, item, problem, &ctx = ctx] {
+            g_copying.erase(path);
+            forget_file_states();
+            if (!problem.empty()) {
+                ctx.app.toast(Tf("Could not copy {1} to the console: {2}.", {item.name, T(problem)}));
+                return;
+            }
+            run_install(ctx, dest, item);
+        });
+    });
+}
+
+}
+
+void run_install(const Context& ctx, const std::string& path, const Item& item) {
+    const content::Capabilities& caps = ctx.content.caps();
+    if (!caps.installs) {
+        std::string problem;
+        if (ctx.content.show_in_folder(path, problem)) ctx.app.toast(Tf("Showing {1} in its folder.", {lib::file_name(path)}));
+        else ctx.app.toast(T(problem));
+        return;
+    }
+    if (caps.copy_from_ext_drives && lib::usb_ext::handles(path)) {
+        if (const std::string self = store::self_install_problem(path, item); !self.empty()) {
+            ctx.app.toast(self);
+            return;
+        }
+        copy_then_install(ctx, path, item);
+        return;
+    }
+    const auto result = store::install_local(path, item);
+    forget_file_states();
+    if (result.ok && caps.pending_tasks) {
+        show_install_help(ctx, item, result.note);
+        return;
+    }
+    ctx.app.toast(result.message);
+}
+
+void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name) {
+    const auto progress = store::installation_progress(path);
+    if (!store::installation_uses_file(path) || progress.attention == store::InstallAttention::None) return;
+    const auto report = [&ctx = ctx](const std::string& message) {
+        forget_file_states();
+        ctx.app.toast(message);
+    };
+    std::vector<MenuItem> items;
+    items.push_back({progress.attention == store::InstallAttention::FailedTaskHeld ? N_("Try releasing the task again") : N_("Check again"),
+                     nullptr, [path, report] {
+                         std::string message;
+                         store::recheck_installation(path, message);
+                         report(message);
+                     }, nullptr});
+    if (progress.attention == store::InstallAttention::VerificationStalled)
+        items.push_back({N_("Stop waiting"), nullptr, [path, name, report, &ctx = ctx] {
+            confirm(ctx, Tf("Stop waiting for {1}?", {name}),
+                    N_("PKG Manager asks the console to release this install task. The title is not marked as installed and the "
+                    "PKG is kept, so Install can be tried again."),
+                    N_("Stop waiting"), [path, report] {
+                        std::string message;
+                        store::abandon_installation(path, false, message);
+                        report(message);
+                    });
+        }, nullptr});
+    MenuItem forget{N_("Forget install task"), nullptr, [path, name, report, &ctx = ctx] {
+        confirm(ctx, Tf("Forget the install task for {1}?", {name}),
+                N_("Only after its entry is gone from Notifications > Downloads on the console (removed, or finished there). "
+                "PKG Manager stops tracking the task and protecting the PKG. The PKG itself is kept."),
+                N_("Forget task"), [path, report] {
+                    std::string message;
+                    store::abandon_installation(path, true, message);
+                    report(message);
+                });
+    }, nullptr};
+    forget.destructive = true;
+    items.push_back(forget);
+    open_menu(ctx, N_("Resolve installation"), std::move(items), progress.message);
+}
+
+}
+}

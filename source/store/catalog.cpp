@@ -1,0 +1,406 @@
+#include "store/catalog.h"
+#include "core/i18n.h"
+#include "store/catalog_detail.h"
+#include "store/metadata.h"
+
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#include <algorithm>
+#include <functional>
+#include <unordered_map>
+
+#include "core/fs.h"
+#include "core/log.h"
+#include "core/sha256.h"
+#include "core/text.h"
+#include "net/url.h"
+#include "content/api/backend.h"
+#include "pal/services.h"
+
+namespace store {
+
+namespace detail {
+
+const CategoryInfo kCategories[] = {
+    {"PS1", "PS1.json", "ps1", nullptr},
+    {"PS2", "PS2.json", "ps2", nullptr},
+    {"PSP", "PSP.json", "psp", nullptr},
+    {N_("Games"), "GAMES.json", "games", "pkgi_games.txt"},
+    {N_("Apps"), "APPS.json", "apps", nullptr},
+    {N_("Updates"), "UPDATES.json", "updates", nullptr},
+    {"DLC", "DLC.json", "dlc", "pkgi_dlcs.txt"},
+    {N_("Demos"), "DEMOS.json", "demos", "pkgi_demos.txt"},
+    {"Homebrew", "HOMEBREW.json", "homebrew", nullptr},
+    {N_("Emulators"), "EMULATORS.json", "emulators", nullptr},
+    {N_("Themes"), "THEMES.json", "themes", "pkgi_themes.txt"},
+    {N_("Avatars"), "AVATARS.json", "avatars", "pkgi_avatars.txt"},
+};
+static_assert(sizeof kCategories / sizeof kCategories[0] == (size_t)Category::Count, "one entry per category");
+const char* const kConfigSpelling[] = {"PS1", "PS2", "PSP", "games", "apps", "updates", "DLC", "demos",
+                                 "homebrew", "emulators", "themes", "avatars"};
+
+}
+
+using detail::kCategories;
+using detail::text_of;
+
+std::string game_date(const std::string& value) {
+    const std::string s = lib::trim(value);
+    if (s.size() != 4 && s.size() != 7 && s.size() != 10) return "";
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (i == 4 || i == 7) { if (s[i] != '-') return ""; }
+        else if (s[i] < '0' || s[i] > '9') return "";
+    }
+    const int year = atoi(s.c_str());
+    if (year < 1970 || year > 2199) return "";
+    if (s.size() == 4) return s;
+    const int month = atoi(s.c_str() + 5);
+    const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month < 1 || month > 12) return "";
+    if (s.size() == 7) return s;
+    const int day = atoi(s.c_str() + 8);
+    const bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    if (day < 1 || day > days[month - 1] + (month == 2 && leap ? 1 : 0)) return "";
+    return s;
+}
+
+static const ItemDetails kNoDetails;
+
+const ItemDetails& Item::details() const { return details_.get() ? *details_.get() : kNoDetails; }
+
+void apply_metadata(Item& item, const lib::Json& v) {
+    if (!v.is_object()) return;
+    const auto set = [&](const char* key, std::string ItemDetails::*field, bool utf8 = false) {
+        if (!v.has(key)) return;
+        std::string value = text_of(v[key]);
+        item.edit_details().*field = utf8 ? lib::to_utf8(value) : std::move(value);
+    };
+    if (v.has("homebrew_category")) {
+        std::string& group_of = item.edit_details().homebrew_category;
+        group_of = "Other";
+        for (const auto& group : homebrew_categories())
+            if (group != "All" && lib::iequals(group, v["homebrew_category"].str())) group_of = group;
+    }
+    if (v.has("release_date")) {
+        ItemDetails& d = item.edit_details();
+        d.release_date = game_date(text_of(v["release_date"]));
+        d.release_date_scope = text_of(v["release_date_scope"]);
+    }
+    set("metadata_source", &ItemDetails::metadata_source);
+    set("description", &ItemDetails::description, true);
+    set("developer", &ItemDetails::developer);
+    set("publisher", &ItemDetails::publisher);
+    set("genres", &ItemDetails::genres);
+    set("players", &ItemDetails::players);
+    set("languages", &ItemDetails::languages);
+    set("rating", &ItemDetails::rating);
+    const auto pictures = [](const lib::Json& list, std::vector<std::string>& out) {
+        out.clear();
+        for (const auto& entry : list.items()) {
+            const std::string ref = entry.str();
+            if (lib::is_web_url(ref) || lib::starts_with(ref, "pkg:"))
+                out.push_back(ref);
+        }
+    };
+    if (v.has("screenshots")) pictures(v["screenshots"], item.edit_details().screenshots);
+    if (v.has("artwork")) pictures(v["artwork"], item.edit_details().artwork);
+    if (v.has("checked")) item.metadata_checked = v["checked"].boolean();
+}
+
+std::string metadata_key(const Item& item) { return item.content_id.empty() ? item.title_id : item.content_id; }
+
+const char* category_name(Category c) {
+    if (c == Category::Games)
+        if (const char* games = content::backend().strings().games_tab) return games;
+    return kCategories[(int)c].name;
+}
+
+const char* category_file(Category c) { return kCategories[(int)c].file; }
+const char* category_pkgi_file(Category c) { return kCategories[(int)c].pkgi; }
+
+static const std::vector<std::string> kHomebrewGroups{N_("All"), N_("Utilities"), N_("Media"), N_("Emulators"), N_("Games"), N_("Other")};
+
+const std::vector<std::string>& homebrew_categories() { return kHomebrewGroups; }
+
+std::string region_label(const std::string& region) {
+    const std::string r = lib::lower(lib::trim(region));
+    if (r == "usa" || r == "us") return "USA";
+    if (r == "eur" || r == "eu" || r == "europe") return "EUR";
+    if (r == "jap" || r == "jp" || r == "jpn" || r == "japan") return "JAP";
+    if (r == "asia" || r == "as" || r == "asa" || r == "hk" || r == "kor" || r == "kr") return "ASIA";
+    if (r == "all" || r == "int") return "ALL";
+    return "???";
+}
+
+namespace {
+
+bool has_word(const std::string& text, const char* word) {
+    const std::string t = lib::lower(text), w = word;
+    for (size_t at = t.find(w); at != std::string::npos; at = t.find(w, at + 1)) {
+        const bool left = at == 0 || !isalnum((unsigned char)t[at - 1]);
+        const size_t end = at + w.size();
+        const bool right = end >= t.size() || !isalnum((unsigned char)t[end]);
+        if (left && right) return true;
+    }
+    return false;
+}
+
+bool sony_title_id(const std::string& id) {
+    if (id.size() != 9) return false;
+    const bool np = id[0] == 'N' && id[1] == 'P';
+    const bool disc = (id[0] == 'B' || id[0] == 'U') && (id[1] == 'L' || id[1] == 'C');
+    if (!np && !disc) return false;
+    for (int i = 2; i < 4; ++i)
+        if (!isupper((unsigned char)id[i])) return false;
+    for (int i = 4; i < 9; ++i)
+        if (!isdigit((unsigned char)id[i])) return false;
+    return true;
+}
+
+}
+
+bool is_app(const Item& item) {
+    const std::string& id = item.title_id;
+    if (id.size() == 9 && !sony_title_id(id)) {
+        bool plain = true;
+        for (char ch : id) plain = plain && (isupper((unsigned char)ch) || isdigit((unsigned char)ch));
+        if (plain) return true;
+    }
+    if (sony_title_id(id) && id[0] == 'N' && (id[3] == 'P' || id[3] == 'O')) return true;
+    static const char* const kApps[] = {
+        "youtube", "netflix", "hulu", "amazon instant video", "amazon video", "plex", "crunchyroll", "vudu",
+        "spotify", "vidzone", "mubi", "lovefilm", "iplayer", "qello", "twitch", "tunein", "iheartradio",
+        "red bull tv", "mlb.tv", "nfl sunday ticket", "yupptv", "gaiam tv", "video unlimited", "music unlimited",
+        "headset companion app", "joysound", "webman", "brewstore"};
+    for (const char* name : kApps)
+        if (has_word(item.name, name)) return true;
+    return false;
+}
+
+std::string version_key(const std::string& name) {
+    std::string key;
+    int depth = 0;
+    for (size_t i = 0; i < name.size(); ++i) {
+        const unsigned char ch = (unsigned char)name[i];
+        if (ch == '(' || ch == '[') ++depth;
+        else if ((ch == ')' || ch == ']') && depth > 0) --depth;
+        else if (depth == 0 && isalnum(ch)) key += (char)tolower(ch);
+    }
+    return key;
+}
+
+ListDiff diff_lists(const std::vector<Item>& before, const std::vector<Item>& after) {
+    auto key = [](const Item& it) { return it.content_id.empty() ? "u|" + it.url : "c|" + it.content_id; };
+    auto fingerprint = [](const Item& it) {
+        lib::Sha256 h;
+        for (const std::string* f : {&it.name, &it.url, &it.rap, &it.region, &it.version, &it.title_id}) {
+            h.update(f->data(), f->size());
+            h.update("\n", 1);
+        }
+        h.update(&it.size, sizeof it.size);
+        return h.hex();
+    };
+    std::unordered_map<std::string, std::string> old;
+    for (const Item& it : before) old[key(it)] = fingerprint(it);
+    ListDiff d;
+    std::unordered_map<std::string, bool> seen;
+    for (const Item& it : after) {
+        const std::string k = key(it);
+        if (seen.count(k)) continue;
+        seen[k] = true;
+        auto found = old.find(k);
+        if (found == old.end()) ++d.added;
+        else if (found->second != fingerprint(it)) ++d.changed;
+        else ++d.same;
+    }
+    for (const auto& entry : old)
+        if (!seen.count(entry.first)) ++d.removed;
+    return d;
+}
+
+void group_versions(std::vector<Item>& items) {
+    const int n = (int)items.size();
+    for (Item& it : items) {
+        if (it.has_details()) it.edit_details().versions.clear();
+        it.other_version = false;
+    }
+    std::vector<int> parent(n);
+    for (int i = 0; i < n; ++i) parent[i] = i;
+    std::function<int(int)> root = [&](int i) { return parent[i] == i ? i : parent[i] = root(parent[i]); };
+    std::unordered_map<std::string, int> first;
+    auto link = [&](const std::string& key, int i) {
+        auto [at, fresh] = first.emplace(key, i);
+        if (!fresh) parent[root(i)] = root(at->second);
+    };
+    for (int i = 0; i < n; ++i) {
+        const Item& it = items[i];
+        const std::string name = version_key(it.name);
+        if (!name.empty()) link("n|" + region_label(it.region) + "|" + name, i);
+        if (it.content_id.size() > 7) link("c|" + it.content_id, i);
+    }
+    std::unordered_map<int, std::vector<int>> groups;
+    for (int i = 0; i < n; ++i) groups[root(i)].push_back(i);
+    auto better = [&](int a, int b) {
+        const bool ta = lib::icontains(items[a].name, "trial"), tb = lib::icontains(items[b].name, "trial");
+        if (ta != tb) return !ta;
+        if (items[a].release != items[b].release) return items[a].release > items[b].release;
+        if (items[a].size != items[b].size) return items[a].size > items[b].size;
+        return a < b;
+    };
+    for (auto& group : groups) {
+        auto& members = group.second;
+        if (members.size() < 2) continue;
+        int shown = members[0];
+        for (int m : members)
+            if (better(m, shown)) shown = m;
+        for (int m : members) {
+            if (m == shown) continue;
+            items[m].other_version = true;
+            items[shown].edit_details().versions.push_back(m);
+        }
+    }
+}
+
+namespace {
+
+size_t heap_block(size_t n) { return n == 0 ? 0 : std::max<size_t>(32, (n + 8 + 15) & ~(size_t)15); }
+
+size_t string_heap(const std::string& s, size_t in_place) {
+    return s.capacity() > in_place ? heap_block(s.capacity() + 1) : 0;
+}
+
+}
+
+size_t item_heap_bytes(const Item& it) {
+    const size_t sso = std::string().capacity();
+    size_t n = 0;
+    for (const std::string* s : {&it.url, &it.title_id, &it.region, &it.name, &it.version, &it.release, &it.min_fw,
+                                 &it.cover_url, &it.content_id, &it.rap})
+        n += string_heap(*s, sso);
+    if (!it.has_details()) return n;
+    const ItemDetails& d = it.details();
+    n += heap_block(sizeof(ItemDetails));
+    for (const std::string* s : {&d.release_date, &d.description, &d.developer, &d.publisher, &d.genres, &d.players,
+                                 &d.languages, &d.rating, &d.release_date_scope, &d.metadata_source,
+                                 &d.latest_release_date, &d.rap_url, &d.homebrew_category, &d.github_repo,
+                                 &d.github_asset})
+        n += string_heap(*s, sso);
+    for (const auto* list : {&d.screenshots, &d.artwork}) {
+        n += heap_block(list->capacity() * sizeof(std::string));
+        for (const std::string& s : *list) n += string_heap(s, sso);
+    }
+    n += heap_block(d.versions.capacity() * sizeof(int));
+    return n;
+}
+
+bool region_shown(const Config& config, const std::string& region) {
+    const bool label = region == "USA" || region == "EUR" || region == "JAP" || region == "ASIA" ||
+                       region == "ALL" || region == "???";
+    std::string converted;
+    const std::string& r = label ? region : (converted = region_label(region));
+    auto has = [&](const char* name) {
+        return std::find(config.regions.begin(), config.regions.end(), std::string(name)) != config.regions.end();
+    };
+    if (r == "USA") return has("USA");
+    if (r == "EUR") return has("Europe");
+    if (r == "JAP") return has("Japan");
+    if (r == "ASIA") return has("Asia");
+    return true;
+}
+
+void Catalog::load(bool refresh) {
+    refresh_ = refresh;
+    load_config();
+    if (config_.download_to_usb) resolve_download_destination(config_, connected_usb_drives());
+    content::backend().first_start(config_, [this] { save_config(); });
+    const uint64_t lists_started = pal::clock().now_ms();
+    for (int i = 0; i < (int)Category::Count; ++i) load_category((Category)i);
+    LOG("catalog: lists read in %llu ms", (unsigned long long)(pal::clock().now_ms() - lists_started));
+    {
+        std::vector<Item>& games = items_[(int)Category::Games];
+        std::vector<Item> kept;
+        kept.reserve(games.size());
+        size_t moved[(int)Category::Count] = {};
+        for (Item& item : games) {
+            const Category to = content::backend().classify_game(item);
+            if (to == Category::Games) {
+                kept.push_back(std::move(item));
+                continue;
+            }
+            item.category = to;
+            items_[(int)to].push_back(std::move(item));
+            ++moved[(int)to];
+        }
+        games.swap(kept);
+        LOG("catalog: games split: %zu PS3, %zu PS2, %zu PS1, %zu PSP, %zu demos, %zu apps", games.size(),
+            moved[(int)Category::PS2], moved[(int)Category::PS1], moved[(int)Category::PSP],
+            moved[(int)Category::Demos], moved[(int)Category::Apps]);
+    }
+    {
+        size_t hidden = 0;
+        for (Category c : {Category::Games, Category::PS1, Category::PS2, Category::PSP, Category::Demos,
+                           Category::Apps}) {
+            group_versions(items_[(int)c]);
+            for (const Item& it : items_[(int)c]) hidden += it.other_version;
+        }
+        LOG("catalog: %zu duplicate listings shown as versions of another", hidden);
+    }
+    if (content::backend().caps().github_releases) resolve_latest_releases();
+    {
+        const uint64_t ratings_started = pal::clock().now_ms();
+        const std::vector<RatingRow> rows = load_ratings_file();
+        size_t rated = 0;
+        if (!rows.empty())
+            for (auto& category : items_)
+                for (auto& item : category)
+                    if (const Score* s = find_rating(rows, item.title_id)) {
+                        item.score = *s;
+                        ++rated;
+                    }
+        if (!rows.empty())
+            LOG("ratings: %zu titles of the lists have scores (%llu ms)", rated,
+                (unsigned long long)(pal::clock().now_ms() - ratings_started));
+    }
+    std::string metadata;
+    lib::Json local_metadata;
+    if (lib::read_file(lib::join_path(pal::storage().data_root(), "metadata.json"), metadata)) {
+        bool ok = false;
+        const lib::Json root = lib::Json::parse(metadata, &ok);
+        if (!ok || !root.is_object()) problems_.push_back("metadata.json: not a JSON object");
+        else {
+            for (auto& category : items_) for (auto& item : category)
+                apply_metadata(item, root[item.title_id]);
+            local_metadata = root;
+        }
+    }
+    set_local_metadata(local_metadata);
+    for (auto& category : items_) category.shrink_to_fit();
+    {
+        size_t titles = 0, in_lists = 0, on_heap = 0;
+        for (const auto& category : items_) {
+            titles += category.size();
+            in_lists += heap_block(category.capacity() * sizeof(Item));
+            for (const auto& item : category) on_heap += item_heap_bytes(item);
+        }
+        LOG("catalog: memory: %zu titles take about %zu KB (Item %zu bytes; %zu KB in the lists, %zu KB on the heap)",
+            titles, (in_lists + on_heap) / 1024, sizeof(Item), in_lists / 1024, on_heap / 1024);
+    }
+    if (!lib::file_exists(lib::join_path(pal::storage().data_root(), "config.json"))) save_config();
+    loaded_ = true;
+}
+
+size_t Catalog::total() const {
+    size_t n = 0;
+    for (const auto& v : items_) n += v.size();
+    return n;
+}
+
+void Catalog::update_game_metadata(const std::string& key, const lib::Json& fields) {
+    for (auto& category : items_) for (auto& item : category)
+        if (metadata_key(item) == key) apply_game_metadata(item, fields);
+}
+
+}

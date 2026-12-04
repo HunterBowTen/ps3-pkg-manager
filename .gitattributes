@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+*.pem -text
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary

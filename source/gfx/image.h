@@ -1,0 +1,64 @@
+#pragma once
+#include <stdint.h>
+
+#include <string>
+#include <vector>
+
+namespace gfx {
+
+struct ImageTexture {
+    uint32_t id = 0;
+    const void* pixels = nullptr;
+    size_t count = 0;
+    ImageTexture() = default;
+    ImageTexture(const ImageTexture&) {}
+    ImageTexture(ImageTexture&& o) noexcept : id(o.id), pixels(o.pixels), count(o.count) { o.id = 0; }
+    ImageTexture& operator=(const ImageTexture& o) {
+        if (this != &o) reset();
+        return *this;
+    }
+    ImageTexture& operator=(ImageTexture&& o) noexcept {
+        if (this != &o) {
+            reset();
+            id = o.id;
+            pixels = o.pixels;
+            count = o.count;
+            o.id = 0;
+        }
+        return *this;
+    }
+    ~ImageTexture() { reset(); }
+    void reset();
+};
+
+struct Image {
+    int w = 0, h = 0;
+    std::vector<uint32_t> px;
+    bool opaque = true;
+    float density = 1.f;
+    int lw() const { return density == 1.f ? w : (int)(w / density + 0.5f); }
+    int lh() const { return density == 1.f ? h : (int)(h / density + 0.5f); }
+
+    bool empty() const { return px.empty(); }
+    size_t bytes() const { return px.size() * 4; }
+    mutable ImageTexture texture;
+};
+
+bool decode_image(const std::string& data, Image& out, int max_w = 4096, int max_h = 4096);
+
+class BigDecodeLock {
+public:
+    BigDecodeLock();
+    ~BigDecodeLock();
+    BigDecodeLock(const BigDecodeLock&) = delete;
+    BigDecodeLock& operator=(const BigDecodeLock&) = delete;
+};
+bool image_dimensions(const std::string& data, int& w, int& h);
+Image scale_image(const Image& src, int w, int h);
+Image cover_image(const Image& src, int w, int h);
+Image fit_image(const Image& src, int w, int h);
+constexpr double kSmartCrop = 1.22;
+Image smart_image(const Image& src, int w, int h);
+bool encode_jpeg(const Image& image, int quality, std::string& out);
+
+}

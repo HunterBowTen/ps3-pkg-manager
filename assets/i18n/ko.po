@@ -1,0 +1,2724 @@
+# Korean translation of PKG Manager's interface.
+# A machine draft: not reviewed by a native speaker yet. Corrections welcome:
+# see docs/DEVELOPMENT.md (Translations).
+msgid ""
+msgstr ""
+"Project-Id-Version: PKG Manager\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Draft: machine, needs native review\n"
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "PKG Manager {1} on this computer - a catalogue and downloader for your own PS3 content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "이 컴퓨터용 PKG Manager {1} - 직접 준비한 PS3 콘텐츠 목록을 위한 카탈로그 겸 다운로더입니다. 게임이나 PKG는 포함되어 있지 않습니다. 설정에서 콘텐츠 소스를 추가하십시오."
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "Packages are saved to {1}. Nothing is installed here: copy a PKG to a PS3 (a USB drive's packages folder, or /dev_hdd0/packages) and install it there."
+msgstr "패키지는 {1}에 저장됩니다. 여기서는 설치되지 않습니다. PKG를 PS3에 복사한 다음(USB 드라이브의 packages 폴더 또는 /dev_hdd0/packages) 그곳에서 설치하십시오."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Free software under the GNU GPL v3; see the licenses folder beside the program."
+msgstr "GNU GPL v3에 따른 자유 소프트웨어입니다. 프로그램 옆의 licenses 폴더를 참조하십시오."
+
+#: source/content/desktop/backend_desktop.cpp source/content/ps3/backend_ps3.cpp
+msgid "Cover art from GameTDB. Game details from the PlayStation Store. Screenshots and box art from libretro-thumbnails - https://github.com/libretro-thumbnails."
+msgstr "커버 아트: GameTDB. 게임 정보: PlayStation Store. 스크린샷과 박스 아트: libretro-thumbnails - https://github.com/libretro-thumbnails."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Built with SDL2 and libcurl."
+msgstr "SDL2와 libcurl로 제작되었습니다."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Show in folder"
+msgstr "폴더에서 보기"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "PKG Manager {1} for PS3 - a catalogue and downloader for your own content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PS3용 PKG Manager {1} - 직접 준비한 콘텐츠 목록을 위한 카탈로그 겸 다운로더입니다. 게임이나 PKG는 포함되어 있지 않습니다. 설정에서 콘텐츠 소스를 추가하십시오."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Free software under the GNU GPL v3; see USRDIR/licenses in the package."
+msgstr "GNU GPL v3에 따른 자유 소프트웨어입니다. 패키지의 USRDIR/licenses를 참조하십시오."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Built with PSL1GHT."
+msgstr "PSL1GHT로 제작되었습니다."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+msgid "This file is not a PS3 package."
+msgstr "이 파일은 PS3 패키지가 아닙니다."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Send to XMB"
+msgstr "XMB로 보내기"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Packages are saved to /dev_hdd0/packages (or a USB drive). Send to XMB hands one to the console's own installer: install it from the XMB, {1}."
+msgstr "패키지는 /dev_hdd0/packages(또는 USB 드라이브)에 저장됩니다. XMB로 보내기를 하면 본체 자체 설치 프로그램에 넘겨집니다. XMB의 {1}에서 설치하십시오."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Its settings, content lists and metadata live in {1}."
+msgstr "설정, 콘텐츠 목록, 메타데이터는 {1}에 있습니다."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
+msgstr "XMB에서 삭제하십시오. 게임에서 {1}을(를) 선택하고 △ 버튼을 누른 다음 [삭제]를 선택합니다. 게임과 업데이트, 추가 콘텐츠, XMB 항목이 모두 삭제됩니다. (PKG Manager에서 파일만 삭제하면 XMB 항목이 남습니다.)"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1}: the package's content ID ({2}) is not valid."
+msgstr "{1}: 패키지의 콘텐츠 ID({2})가 올바르지 않습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The package's content ID differs from its list's licence."
+msgstr "패키지의 콘텐츠 ID가 목록의 라이선스와 다릅니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
+msgstr "{1}은(는) USB 드라이브에 있습니다. Package Manager > Install Package Files에서 설치하십시오."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not queue {1} for installing: {2}"
+msgstr "{1}을(를) 설치 대기열에 추가할 수 없습니다: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is ready to install from the XMB: {2}."
+msgstr "{1}을(를) XMB에서 설치할 수 있습니다: {2}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "No PKG of {1} is waiting in the XMB."
+msgstr "XMB에서 대기 중인 {1}의 PKG가 없습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted the PKG of {1} waiting in the XMB."
+msgstr "XMB에서 대기 중이던 {1}의 PKG를 삭제했습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "Could not delete all of the PKG waiting in the XMB."
+msgstr "XMB에서 대기 중인 PKG를 모두 삭제하지 못했습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "its list gives no content ID, which the XMB needs to name the package."
+msgstr "목록에 콘텐츠 ID가 없습니다. XMB에서 패키지 이름을 정하려면 콘텐츠 ID가 필요합니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "the XMB's Download Manager only takes http:// links."
+msgstr "XMB의 Download Manager는 http:// 링크만 받습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "config.json gives custom HTTP headers for its server, which the XMB's Download Manager cannot send."
+msgstr "config.json에 이 서버용 사용자 지정 HTTP 헤더가 있는데, XMB의 Download Manager는 이를 보낼 수 없습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} cannot be downloaded in the background: {2}"
+msgstr "{1}은(는) 백그라운드에서 다운로드할 수 없습니다: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is already in the XMB's downloads."
+msgstr "{1}은(는) 이미 XMB의 다운로드에 있습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not reach the server for {1}. Check the network and try again."
+msgstr "{1}의 서버에 연결할 수 없습니다. 네트워크를 확인한 후 다시 시도하십시오."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Not enough free space for {1}: it needs {2}, {3} is free."
+msgstr "{1}의 여유 공간이 부족합니다. {2}이(가) 필요하지만 {3}만 남아 있습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not add {1} to the XMB's downloads: {2}"
+msgstr "{1}을(를) XMB의 다운로드에 추가할 수 없습니다: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} was added to the XMB's downloads. Restart the PS3 to start it (the console only picks up new background downloads when it starts); once downloaded it is listed to install in {2}."
+msgstr "{1}을(를) XMB의 다운로드에 추가했습니다. 다운로드를 시작하려면 PS3를 다시 시작하십시오(본체는 시작할 때만 새 백그라운드 다운로드를 가져옵니다). 다운로드가 끝나면 {2}에서 설치할 수 있습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is not in the XMB's downloads."
+msgstr "{1}은(는) XMB의 다운로드에 없습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Removed {1} from the XMB's downloads."
+msgstr "{1}을(를) XMB의 다운로드에서 제거했습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not remove all of {1} from the XMB's downloads."
+msgstr "XMB의 다운로드에서 {1}을(를) 모두 제거하지 못했습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The install was handed to the XMB."
+msgstr "설치를 XMB에 넘겼습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Start {1} from the XMB (Game)."
+msgstr "XMB의 게임에서 {1}을(를) 시작하십시오."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not start {1}."
+msgstr "{1}을(를) 시작할 수 없습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
+msgstr "XMB에서 {1}을(를) 삭제하십시오. 게임에서 선택하고 △ 버튼을 누른 다음 [삭제]를 선택합니다."
+
+#: source/content/ps3/installer_ps3.h
+msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
+msgstr "게임 > ★ Package Manager > ★ PlayStation™Network Content"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The package is missing or empty."
+msgstr "패키지가 없거나 비어 있습니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "This is not a PS3 package (no content ID in its header)."
+msgstr "PS3 패키지가 아닙니다(헤더에 콘텐츠 ID가 없음)."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not create {1}."
+msgstr "{1}을(를) 만들 수 없습니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the install task in {1}."
+msgstr "{1}에 설치 작업을 준비할 수 없습니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The list gives no content ID for it."
+msgstr "목록에 이 항목의 콘텐츠 ID가 없습니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its size is not known."
+msgstr "크기를 알 수 없습니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its link is not a web address."
+msgstr "링크가 웹 주소가 아닙니다."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the download task in {1} (is there {2} free?)."
+msgstr "{1}에 다운로드 작업을 준비할 수 없습니다(여유 공간이 {2} 있나요?)."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "키 파일: 찾을 수 없습니다. PKG Manager에는 키가 들어 있지 않습니다. 다운로드와 설치는 키 파일 없이도 되지만, 라이선스(RIF) 만들기, 아바타와 테마 그림, 패키지 아이콘과 배경은 꺼집니다. README의 '키 파일'을 참고하세요."
+
+#: source/content/ps3/ps3_keys.cpp
+#, c-format
+msgid "Keys file: found, {1} of {2} keys loaded."
+msgstr "키 파일: 찾았습니다. 키 {2}개 중 {1}개를 불러왔습니다."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Some keys are missing or wrong, so the features that need them are off; the log names them."
+msgstr "일부 키가 없거나 잘못되어 그 키가 필요한 기능은 꺼져 있습니다. 로그에 이름이 남아 있습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
+msgstr "일치하는 라이선스를 찾았지만, 키가 설치된 콘텐츠의 무결성 검사를 통과하지 못했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Licence recovery needs a valid matching content ID."
+msgstr "라이선스를 복구하려면 일치하는 올바른 콘텐츠 ID가 필요합니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP on console or USB"
+msgstr "본체 또는 USB의 기존 RAP"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Matching rap.bin record"
+msgstr "일치하는 rap.bin 레코드"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP in a user profile"
+msgstr "사용자 프로필의 기존 RAP"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Separate RAP download supplied by list"
+msgstr "목록이 제공한 별도 RAP 다운로드"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's separate RAP download did not provide a usable matching key."
+msgstr "목록의 별도 RAP 다운로드에서 쓸 수 있는 일치하는 키를 얻지 못했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid licence content ID."
+msgstr "라이선스 콘텐츠 ID가 올바르지 않습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid or incomplete act.dat; RAP was kept."
+msgstr "act.dat가 올바르지 않거나 불완전합니다. RAP는 유지했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not read the console ID; RAP was kept."
+msgstr "본체 ID를 읽을 수 없습니다. RAP는 유지했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. Making a RIF needs the keys file; see the README."
+msgstr "RAP를 저장했습니다. RIF를 만들려면 키 파일이 필요합니다. README를 참고하세요."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not sign and verify the RIF; RAP was kept."
+msgstr "RIF에 서명하고 검증할 수 없습니다. RAP는 유지했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "PKG Manager recovered a RAP from {1}."
+msgstr "PKG Manager가 {1}에서 RAP를 복구했습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The recovery label could not be saved."
+msgstr "복구 레이블을 저장할 수 없습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
+msgstr "로컬 파일, 아카이브, 프로필, 목록의 RAP 링크에서 일치하는 라이선스를 복구하지 못했습니다. PKG는 보존할 수 있지만, 라이선스 없이는 사용할 수 없을 수도 있습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's RAP must contain exactly 32 hexadecimal digits."
+msgstr "목록의 RAP는 정확히 32자리의 16진수여야 합니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list has no valid matching content ID for its RAP."
+msgstr "목록에 RAP와 일치하는 올바른 콘텐츠 ID가 없습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not create the RAP folder."
+msgstr "RAP 폴더를 만들 수 없습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
+msgstr "RAP를 저장했습니다. 활성화된 계정(act.dat)이 없어 RIF는 건너뛰었습니다."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP and RIF saved"
+msgstr "RAP, RIF 저장됨"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved; existing RIF kept"
+msgstr "RAP 저장, 기존 RIF 유지"
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "{1} of {2} accounts"
+msgstr "계정 {2}개 중 {1}개"
+
+#: source/content/ps3/ps3_psn_art.cpp
+msgid "Avatar and theme pictures need the keys file; see the README."
+msgstr "아바타와 테마 그림에는 키 파일이 필요합니다. README를 참고하세요."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Missing from list - package only"
+msgstr "목록에 없음 - 패키지만"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not required by list"
+msgstr "목록상 불필요"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not supplied by list"
+msgstr "목록에서 미제공"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "RAP supplied by list"
+msgstr "목록에서 RAP 제공"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Invalid RAP in list"
+msgstr "목록의 RAP 오류"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title cannot be removed from PKG Manager."
+msgstr "이 타이틀은 PKG Manager에서 삭제할 수 없습니다."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Select the installed game itself to remove it."
+msgstr "삭제하려면 설치된 게임 자체를 선택하십시오."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title is not installed."
+msgstr "이 타이틀은 설치되어 있지 않습니다."
+
+#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Off"
+msgstr "끔"
+
+#: source/core/audio.cpp
+msgid "Mood"
+msgstr "무드"
+
+#: source/core/audio.cpp
+msgid "Fantasy"
+msgstr "판타지"
+
+#: source/core/audio.cpp source/ui/theme.cpp
+msgid "Crystal"
+msgstr "크리스털"
+
+#: source/core/audio.cpp
+msgid "Music box"
+msgstr "오르골"
+
+#: source/core/audio.cpp
+msgid "Lo-fi"
+msgstr "로파이"
+
+#: source/core/audio.cpp
+msgid "Night drive"
+msgstr "나이트 드라이브"
+
+#: source/core/audio.cpp
+msgid "Pixel quest"
+msgstr "픽셀 퀘스트"
+
+#: source/core/audio.cpp
+msgid "Ambient"
+msgstr "앰비언트"
+
+#: source/core/audio.cpp
+msgid "Chiptune"
+msgstr "칩튠"
+
+#: source/net/http.cpp
+msgid "The address is not a valid http:// or https:// URL."
+msgstr "주소가 올바른 http:// 또는 https:// URL이 아닙니다."
+
+#: source/net/http.cpp
+msgid "Too many redirects."
+msgstr "리디렉션이 너무 많습니다."
+
+#: source/net/http.cpp
+msgid "The server sent an invalid resume range. The partial file was kept."
+msgstr "서버가 잘못된 이어받기 범위를 보냈습니다. 부분 파일은 유지했습니다."
+
+#: source/net/http.cpp
+msgid "The file on the server keeps changing. Try again later."
+msgstr "서버의 파일이 계속 바뀌고 있습니다. 나중에 다시 시도하십시오."
+
+#: source/net/http.cpp
+msgid "Not enough free space for this download."
+msgstr "이 다운로드에 필요한 여유 공간이 부족합니다."
+
+#: source/net/http.cpp
+msgid "Could not write the file (is the storage full?)."
+msgstr "파일을 쓸 수 없습니다(저장 공간이 가득 찼나요?)."
+
+#: source/net/http.cpp
+msgid "The download ended early."
+msgstr "다운로드가 도중에 중단되었습니다."
+
+#: source/net/http.cpp
+msgid "No response from the server."
+msgstr "서버에서 응답이 없습니다."
+
+#: source/net/http.cpp
+msgid "Could not start a download worker. The partial download was kept; try again."
+msgstr "다운로드 작업을 시작할 수 없습니다. 부분 다운로드는 유지했습니다. 다시 시도하십시오."
+
+#: source/net/http.cpp
+msgid "The file changed on the server during the download."
+msgstr "다운로드 중에 서버의 파일이 바뀌었습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} (the secure connection stalled; this console's TLS may not support the server)."
+msgstr "{1}에서 응답이 없습니다(보안 연결이 멈췄습니다. 이 본체의 TLS가 서버를 지원하지 않을 수 있습니다)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}: {2}."
+msgstr "{1}에서 응답이 없습니다: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} ({2})."
+msgstr "{1}에서 응답이 없습니다({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}."
+msgstr "{1}에서 응답이 없습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} failed: {2}."
+msgstr "{1}과(와)의 보안 연결에 실패했습니다: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} could not be made ({2})."
+msgstr "{1}과(와) 보안 연결을 할 수 없습니다({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The request to {1} failed: {2}."
+msgstr "{1}에 대한 요청이 실패했습니다: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not find the server {1}."
+msgstr "서버 {1}을(를) 찾을 수 없습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not connect to {1}."
+msgstr "{1}에 연결할 수 없습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not send the request to {1}."
+msgstr "{1}에 요청을 보낼 수 없습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The connection to {1} stalled and was closed."
+msgstr "{1}과(와)의 연결이 응답하지 않아 종료되었습니다."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not create the request ({1})."
+msgstr "요청을 만들 수 없습니다({1})."
+
+#: source/net/http.cpp
+msgid "Cancelled."
+msgstr "취소되었습니다."
+
+#: source/net/http.cpp
+msgid "The connection closed early."
+msgstr "연결이 도중에 끊어졌습니다."
+
+#: source/net/http.cpp
+msgid "The network library could not start."
+msgstr "네트워크 라이브러리를 시작할 수 없습니다."
+
+#: source/net/http.cpp
+msgid "Could not start a connection."
+msgstr "연결을 시작할 수 없습니다."
+
+#: source/net/http.cpp
+msgid "Could not start a secure connection."
+msgstr "보안 연결을 시작할 수 없습니다."
+
+#: source/net/http.cpp
+msgid "Could not open a connection."
+msgstr "연결을 열 수 없습니다."
+
+#: source/net/http.cpp
+msgid "Could not send the request."
+msgstr "요청을 보낼 수 없습니다."
+
+#: source/net/http.cpp
+msgid "The server did not answer with HTTP."
+msgstr "서버가 HTTP로 응답하지 않았습니다."
+
+#: source/net/http.cpp
+msgid "The network is not available."
+msgstr "네트워크를 사용할 수 없습니다."
+
+#: source/net/http.cpp
+msgid "Invalid address."
+msgstr "잘못된 주소입니다."
+
+#: source/net/http.cpp
+msgid "PKG Manager is closing."
+msgstr "PKG Manager를 종료하는 중입니다."
+
+#: source/net/http.cpp
+msgid "HTTPS is not available in the host build."
+msgstr "데스크톱 버전에서는 HTTPS를 사용할 수 없습니다."
+
+#: source/net/http.cpp
+msgid "The server asked for a sign-in, or rejected the one in config.json's HTTP headers (401)."
+msgstr "서버가 로그인을 요구했거나, config.json의 HTTP 헤더에 있는 로그인을 거부했습니다(401)."
+
+#: source/net/http.cpp
+msgid "The server refused access (403). Check the account's permissions."
+msgstr "서버가 접근을 거부했습니다(403). 계정 권한을 확인하십시오."
+
+#: source/net/http.cpp
+msgid "The server has no such page (404)."
+msgstr "서버에 해당 페이지가 없습니다(404)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server had an internal error ({1})."
+msgstr "서버에 내부 오류가 발생했습니다({1})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server answered with status {1}."
+msgstr "서버가 상태 {1}(으)로 응답했습니다."
+
+#: source/net/http.cpp
+msgid "No response from the server. Check the address and the network connection."
+msgstr "서버에서 응답이 없습니다. 주소와 네트워크 연결을 확인하십시오."
+
+#: source/store/catalog.cpp
+msgid "Games"
+msgstr "게임"
+
+#: source/store/catalog.cpp
+msgid "Apps"
+msgstr "앱"
+
+#: source/store/catalog.cpp
+msgid "Updates"
+msgstr "업데이트"
+
+#: source/store/catalog.cpp source/ui/screens/options.cpp
+msgid "Demos"
+msgstr "체험판"
+
+#: source/store/catalog.cpp
+msgid "Emulators"
+msgstr "에뮬레이터"
+
+#: source/store/catalog.cpp
+msgid "Themes"
+msgstr "테마"
+
+#: source/store/catalog.cpp
+msgid "Avatars"
+msgstr "아바타"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "All"
+msgstr "전체"
+
+#: source/store/catalog.cpp
+msgid "Utilities"
+msgstr "유틸리티"
+
+#: source/store/catalog.cpp
+msgid "Media"
+msgstr "미디어"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "기타"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Asia"
+msgstr "아시아"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Europe"
+msgstr "유럽"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Japan"
+msgstr "일본"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "USA"
+msgstr "미국"
+
+#: source/store/config.cpp source/store/list_parse.cpp
+msgid "not valid JSON"
+msgstr "JSON 형식 오류"
+
+#: source/store/config.cpp
+msgid "no http:// or https:// list addresses"
+msgstr "http:// 또는 https:// 목록 주소 없음"
+
+#: source/store/downloads.cpp
+msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
+msgstr "PKG Manager가 종료되어 중단되었습니다. 재개하면 멈춘 곳부터 계속합니다."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is not connected. Reconnect it, then resume: this download stays on that drive."
+msgstr "{1}이(가) 연결되어 있지 않습니다. 다시 연결한 후 재개하십시오. 이 다운로드는 해당 드라이브에 저장됩니다."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "{1}은(는) {2}입니다. FAT32 USB 드라이브에는 4 GB 이상인 파일을 저장할 수 없습니다. 본체나 exFAT 또는 NTFS 드라이브에 다운로드하십시오."
+
+#: source/store/downloads.cpp
+msgid "Stopped. Downloading it again continues from here."
+msgstr "중지되었습니다. 다시 다운로드하면 여기서부터 계속합니다."
+
+#: source/store/downloads.cpp
+msgid "Paused."
+msgstr "일시 정지됨."
+
+#: source/store/downloads.cpp
+msgid "The server did not send a PS3 package (the file was removed)."
+msgstr "서버가 PS3 패키지를 보내지 않았습니다(파일은 삭제했습니다)."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
+msgstr "파일 크기는 {1}인데 목록에는 {2}(으)로 되어 있습니다. 파일이 손상되었거나 목록이 오래되었을 수 있습니다. 파일은 유지했습니다."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Downloaded to {1}"
+msgstr "{1}에 다운로드됨"
+
+#: source/store/downloads.cpp
+msgid "(the file had changed on the server, so it was downloaded again from the start)"
+msgstr "(서버의 파일이 바뀌어 처음부터 다시 다운로드했습니다)"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "USB drive {1}"
+msgstr "USB 드라이브 {1}"
+
+#: source/store/downloads.cpp
+msgid "read-only"
+msgstr "읽기 전용"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Not enough free space on {1}: {2} still to download, {3} free. Free at least {4}, then retry. The partial download is kept."
+msgstr "{1}의 여유 공간이 부족합니다. 남은 다운로드 {2}, 여유 공간 {3}입니다. {4} 이상 확보한 후 다시 시도하십시오. 부분 다운로드는 유지됩니다."
+
+#: source/store/downloads.cpp
+msgid "This download is no longer in the list."
+msgstr "이 다운로드는 더 이상 목록에 없습니다."
+
+#: source/store/downloads.cpp
+msgid "Removed from the queue."
+msgstr "대기열에서 제거했습니다."
+
+#: source/store/downloads.cpp
+msgid "This is not a downloaded PKG file."
+msgstr "다운로드한 PKG 파일이 아닙니다."
+
+#: source/store/downloads.cpp
+msgid "Stop this download and wait for it to finish stopping before deleting its files."
+msgstr "파일을 삭제하기 전에 이 다운로드를 중지하고 완전히 멈출 때까지 기다리십시오."
+
+#: source/store/downloads.cpp
+msgid "The installer is still using this PKG. Wait for installation to finish."
+msgstr "설치 프로그램이 아직 이 PKG를 사용 중입니다. 설치가 끝날 때까지 기다리십시오."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "{1}을(를) 삭제할 수 없습니다."
+
+#: source/store/installer.cpp
+msgid "This app has an invalid title ID."
+msgstr "이 앱의 타이틀 ID가 올바르지 않습니다."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} min"
+msgstr "{1}분"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} s"
+msgstr "{1}초"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered this package after {2}."
+msgstr "{1}: 복사는 완료되었지만 {2}이(가) 지나도록 본체에 이 패키지가 등록되지 않았습니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered version {2} after {3}."
+msgstr "{1}: 복사는 완료되었지만 {3}이(가) 지나도록 본체에 버전 {2}이(가) 등록되지 않았습니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed."
+msgstr "{1}: {2} 동안 본체에서 이 설치에 대한 응답이 없어 설치를 확인할 수 없습니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed as version {3}."
+msgstr "{1}: {2} 동안 본체에서 이 설치에 대한 응답이 없어 버전 {3}(으)로 설치되었는지 확인할 수 없습니다."
+
+#: source/store/installer.cpp
+msgid "It is not marked as installed and the PKG is kept. Check Notifications > Downloads on the console, then choose Check again, or Stop waiting to release the task and retry Install."
+msgstr "설치됨으로 표시하지 않았으며 PKG는 유지됩니다. 본체의 알림 > 다운로드를 확인한 후 [다시 확인]을 선택하거나, [대기 중지]로 작업을 해제한 다음 [설치]를 다시 시도하십시오."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the install copy finished, but the console has not released its install task."
+msgstr "{1}: 설치용 복사는 완료되었지만 본체가 설치 작업을 해제하지 않았습니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed and verified, but the console has not released its install task."
+msgstr "{1}은(는) 설치 및 확인이 완료되었지만 본체가 설치 작업을 해제하지 않았습니다."
+
+#: source/store/installer.cpp
+msgid "The PKG is kept. Remove the finished entry from Notifications > Downloads, then choose Check again."
+msgstr "PKG는 유지됩니다. 알림 > 다운로드에서 완료된 항목을 삭제한 후 [다시 확인]을 선택하십시오."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+msgid "Preparing installation..."
+msgstr "설치 준비 중..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. The console still holds the failed task."
+msgstr "다운로드는 완료되었지만 설치에 실패했습니다. {1} 다운로드한 PKG는 유지됩니다. 실패한 작업이 아직 본체에 남아 있습니다."
+
+#: source/store/installer.cpp
+msgid "The install did not start."
+msgstr "설치가 시작되지 않았습니다."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "이 PKG는 이미 설치 중입니다."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "이 다운로드는 완료되지 않았거나 패키지가 아닙니다. 다운로드 파일을 삭제하고 다시 다운로드하십시오."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
+msgstr "다운로드는 완료되었지만 설치에 실패했습니다. {1} 다운로드한 PKG는 유지됩니다. 실패한 작업을 정리했으니 [설치]를 다시 시도하십시오."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept."
+msgstr "다운로드는 완료되었지만 설치에 실패했습니다. {1} 다운로드한 PKG는 유지됩니다."
+
+#: source/store/installer.cpp
+msgid "Finalizing installation..."
+msgstr "설치 마무리 중..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: install copy completed; version could not be verified. PKG kept."
+msgstr "{1}: 설치용 복사는 완료되었지만 버전을 확인할 수 없습니다. PKG는 유지됩니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed. Downloaded PKG kept."
+msgstr "{1}을(를) 설치했습니다. 다운로드한 PKG는 유지됩니다."
+
+#: source/store/installer.cpp
+msgid "No install is waiting on this PKG."
+msgstr "이 PKG로 대기 중인 설치가 없습니다."
+
+#: source/store/installer.cpp
+msgid "The install task was released."
+msgstr "설치 작업을 해제했습니다."
+
+#: source/store/installer.cpp
+msgid "Checking again. The PKG stays protected until the console confirms the install."
+msgstr "다시 확인하는 중입니다. 본체에서 설치가 확인될 때까지 PKG는 보호됩니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is still installing. Wait for it to finish."
+msgstr "{1}은(는) 아직 설치 중입니다. 완료될 때까지 기다리십시오."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: {2} Remove its entry from Notifications > Downloads on the console and try again, or choose Forget install task once it is gone."
+msgstr "{1}: {2} 본체의 알림 > 다운로드에서 해당 항목을 삭제한 후 다시 시도하거나, 항목이 사라지면 [설치 작업 추적 중지]를 선택하십시오."
+
+#: source/store/installer.cpp
+msgid "Install task released."
+msgstr "설치 작업을 해제했습니다."
+
+#: source/store/installer.cpp
+msgid "The console did not confirm releasing the task; it is no longer tracked."
+msgstr "본체에서 작업 해제가 확인되지 않았지만, 더 이상 추적하지 않습니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed. {2} Downloaded PKG kept."
+msgstr "{1}이(가) 설치되었습니다. {2} 다운로드한 PKG는 유지됩니다."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: installation failed. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: 설치에 실패했습니다. {2} 다운로드한 PKG는 유지됩니다. [설치]를 다시 시도하십시오."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: 대기를 중지했습니다. 설치가 확인되지 않았습니다. {2} 다운로드한 PKG는 유지됩니다. [설치]를 다시 시도하십시오."
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1} list"
+msgstr "{1} 목록"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: unchanged"
+msgstr "{1}: 변경 없음"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: {2} new, {3} changed, {4} removed"
+msgstr "{1}: 신규 {2}, 변경 {3}, 삭제 {4}"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: downloaded"
+msgstr "{1}: 다운로드됨"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: 새로 고치지 못함({2})"
+
+#: source/store/metadata.cpp
+msgid "That game is no longer listed on the PlayStation Store."
+msgstr "이 게임은 더 이상 PlayStation Store에 없습니다."
+
+#: source/store/metadata.cpp
+msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
+msgstr "PlayStation Store가 지금은 요청을 거부하고 있습니다. 몇 분 후에 다시 시도하십시오."
+
+#: source/store/metadata.cpp
+msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
+msgstr "PlayStation Store: PKG Manager가 읽을 수 없는 응답입니다. 나중에 다시 시도하십시오."
+
+#: source/store/metadata.cpp
+msgid "Not found on the PlayStation Store. Use Options > Find game info to search by name."
+msgstr "PlayStation Store에서 찾을 수 없습니다. 옵션 > 게임 정보 찾기에서 이름으로 검색하십시오."
+
+#: source/store/metadata.cpp
+msgid "No PlayStation Store matches. Try another game name."
+msgstr "일치하는 PlayStation Store 항목이 없습니다. 다른 게임 이름으로 시도하십시오."
+
+#: source/store/metadata.cpp
+msgid "That PlayStation Store entry could not be read."
+msgstr "PlayStation Store 항목을 읽을 수 없습니다."
+
+#: source/store/metadata.cpp
+msgid "Invalid PlayStation Store content ID."
+msgstr "PlayStation Store 콘텐츠 ID가 올바르지 않습니다."
+
+#: source/store/prefetch.cpp
+msgid "Waiting for free memory (leave a page with large pictures)."
+msgstr "메모리 확보를 기다리는 중입니다(큰 그림이 있는 페이지에서 나가십시오)."
+
+#: source/store/prefetch.cpp
+#, c-format
+msgid "The PlayStation Store asked to slow down: waiting {1} min."
+msgstr "PlayStation Store의 요청 제한으로 {1}분 대기 중입니다."
+
+#: source/store/prefetch.cpp
+msgid "Stopped: less than 1 GB free on the hard disk."
+msgstr "중지됨: 하드 디스크의 여유 공간이 1 GB 미만입니다."
+
+#: source/store/prefetch.cpp
+msgid "Stopped. Start it again to continue."
+msgstr "중지되었습니다. 다시 시작하면 계속합니다."
+
+#: source/store/prefetch.cpp
+msgid "Finished."
+msgstr "완료되었습니다."
+
+#: source/store/ratings.cpp
+msgid "Action"
+msgstr "액션"
+
+#: source/store/ratings.cpp
+msgid "Adventure"
+msgstr "어드벤처"
+
+#: source/store/ratings.cpp
+msgid "Shooter"
+msgstr "슈팅"
+
+#: source/store/ratings.cpp
+msgid "RPG"
+msgstr "RPG"
+
+#: source/store/ratings.cpp
+msgid "Racing"
+msgstr "레이싱"
+
+#: source/store/ratings.cpp
+msgid "Sports"
+msgstr "스포츠"
+
+#: source/store/ratings.cpp
+msgid "Fighting"
+msgstr "격투"
+
+#: source/store/ratings.cpp
+msgid "Platformer"
+msgstr "플랫포머"
+
+#: source/store/ratings.cpp
+msgid "Puzzle"
+msgstr "퍼즐"
+
+#: source/store/ratings.cpp
+msgid "Strategy"
+msgstr "전략"
+
+#: source/store/ratings.cpp
+msgid "Simulation"
+msgstr "시뮬레이션"
+
+#: source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "음악"
+
+#: source/store/ratings.cpp
+msgid "Party"
+msgstr "파티"
+
+#: source/store/ratings.cpp
+msgid "Horror"
+msgstr "호러"
+
+#: source/store/updater.cpp
+msgid "Could not reach GitHub."
+msgstr "GitHub에 연결할 수 없습니다."
+
+#: source/store/updater.cpp
+msgid "GitHub did not answer the update check."
+msgstr "GitHub가 업데이트 확인에 응답하지 않았습니다."
+
+#: source/store/updater.cpp
+msgid "The release could not be read."
+msgstr "릴리스 정보를 읽을 수 없습니다."
+
+#: source/store/updater.cpp
+msgid "The new release has no package to download."
+msgstr "새 릴리스에 다운로드할 패키지가 없습니다."
+
+#: source/store/updater.cpp
+msgid "The download is the wrong size."
+msgstr "다운로드한 파일의 크기가 다릅니다."
+
+#: source/store/updater.cpp
+msgid "The download did not match its checksum."
+msgstr "다운로드한 파일의 체크섬이 일치하지 않습니다."
+
+#: source/store/updater.cpp
+msgid "Could not save the package."
+msgstr "패키지를 저장할 수 없습니다."
+
+#: source/store/updater.cpp
+msgid "Could not start."
+msgstr "시작할 수 없습니다."
+
+#: source/ui/app.cpp
+#, c-format
+msgid "PKG Manager {1} is available: Settings > System > Software update"
+msgstr "PKG Manager {1}을(를) 사용할 수 있습니다: 설정 > 시스템 > 소프트웨어 업데이트"
+
+#: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
+msgid "Cancel"
+msgstr "취소"
+
+#: source/ui/overlays.cpp
+msgid "Done"
+msgstr "완료"
+
+#: source/ui/overlays.cpp
+msgid "Letters / symbols"
+msgstr "문자 / 기호"
+
+#: source/ui/overlays.cpp
+msgid "Cursor"
+msgstr "커서"
+
+#: source/ui/overlays.cpp
+msgid "Caps"
+msgstr "대문자"
+
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete"
+msgstr "삭제"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Select"
+msgstr "선택"
+
+#: source/ui/overlays.cpp
+msgid "Shift"
+msgstr "Shift"
+
+#: source/ui/overlays.cpp
+msgid "Symbols"
+msgstr "기호"
+
+#: source/ui/overlays.cpp
+msgid "Space"
+msgstr "스페이스"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Close"
+msgstr "닫기"
+
+#: source/ui/overlays.cpp
+msgid "Change"
+msgstr "변경"
+
+#: source/ui/theme.cpp
+msgid "Obsidian"
+msgstr "흑요석"
+
+#: source/ui/theme.cpp
+msgid "Ember"
+msgstr "불씨"
+
+#: source/ui/theme.cpp
+msgid "Tide"
+msgstr "밀물"
+
+#: source/ui/theme.cpp
+msgid "Modern"
+msgstr "모던"
+
+#: source/ui/theme.cpp
+msgid "Retro Grey"
+msgstr "레트로 회색"
+
+#: source/ui/theme.cpp
+msgid "Black Tower"
+msgstr "검은 탑"
+
+#: source/ui/theme.cpp
+msgid "Wave"
+msgstr "물결"
+
+#: source/ui/theme.cpp
+msgid "Handheld"
+msgstr "휴대용"
+
+#: source/ui/theme.cpp
+msgid "Retro arcade"
+msgstr "레트로 오락실"
+
+#: source/ui/theme.cpp
+msgid "Graphite"
+msgstr "흑연"
+
+#: source/ui/theme.cpp
+msgid "Midnight"
+msgstr "한밤"
+
+#: source/ui/theme.cpp
+msgid "Ash"
+msgstr "잿빛"
+
+#: source/ui/theme.cpp
+msgid "Amber"
+msgstr "호박색"
+
+#: source/ui/theme.cpp
+msgid "Crimson"
+msgstr "진홍"
+
+#: source/ui/theme.cpp
+msgid "Copper"
+msgstr "구리"
+
+#: source/ui/theme.cpp
+msgid "Sea glass"
+msgstr "씨글라스"
+
+#: source/ui/theme.cpp
+msgid "Lagoon"
+msgstr "석호"
+
+#: source/ui/theme.cpp
+msgid "Moss"
+msgstr "이끼"
+
+#: source/ui/theme.cpp
+msgid "Navy"
+msgstr "남색"
+
+#: source/ui/theme.cpp
+msgid "Ocean"
+msgstr "바다"
+
+#: source/ui/theme.cpp
+msgid "Forest"
+msgstr "숲"
+
+#: source/ui/theme.cpp
+msgid "Console grey"
+msgstr "콘솔 회색"
+
+#: source/ui/theme.cpp
+msgid "Boot screen"
+msgstr "부팅 화면"
+
+#: source/ui/theme.cpp
+msgid "Controller"
+msgstr "컨트롤러"
+
+#: source/ui/theme.cpp
+msgid "Deep blue"
+msgstr "짙은 파랑"
+
+#: source/ui/theme.cpp
+msgid "Black"
+msgstr "검정"
+
+#: source/ui/theme.cpp
+msgid "Blue"
+msgstr "파랑"
+
+#: source/ui/theme.cpp
+msgid "Silver"
+msgstr "은색"
+
+#: source/ui/theme.cpp
+msgid "Gold"
+msgstr "금색"
+
+#: source/ui/theme.cpp
+msgid "Green"
+msgstr "초록"
+
+#: source/ui/theme.cpp
+msgid "Red"
+msgstr "빨강"
+
+#: source/ui/theme.cpp
+msgid "Glass blue"
+msgstr "유리 파랑"
+
+#: source/ui/theme.cpp
+msgid "Glass orange"
+msgstr "유리 주황"
+
+#: source/ui/theme.cpp
+msgid "Glass green"
+msgstr "유리 초록"
+
+#: source/ui/theme.cpp
+msgid "Neon"
+msgstr "네온"
+
+#: source/ui/screens/about.cpp
+#, c-format
+msgid "What's new in {1}"
+msgstr "{1}의 새로운 기능"
+
+#: source/ui/screens/about.cpp
+msgid "About PKG Manager"
+msgstr "PKG Manager 정보"
+
+#: source/ui/screens/about.cpp
+msgid "Credits"
+msgstr "제작진"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Back"
+msgstr "뒤로"
+
+#: source/ui/screens/about.cpp
+msgid "Page"
+msgstr "페이지"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+msgid "Scroll"
+msgstr "스크롤"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} of {2}"
+msgstr "{1}/{2}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Could not queue {1}. Check its download destination."
+msgstr "{1}을(를) 대기열에 추가할 수 없습니다. 다운로드 위치를 확인하십시오."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Queued {1}"
+msgstr "{1} 대기 중"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Downloading {1}"
+msgstr "{1} 다운로드 중"
+
+#: source/ui/screens/common.cpp
+msgid "Already downloading in the XMB"
+msgstr "이미 XMB에서 다운로드 중"
+
+#: source/ui/screens/common.cpp
+msgid "The XMB's Download Manager is downloading it in the background. Download it here as well?"
+msgstr "XMB의 Download Manager가 이미 백그라운드에서 다운로드하고 있습니다. 여기서도 다운로드하시겠습니까?"
+
+#: source/ui/screens/common.cpp
+msgid "Download here too"
+msgstr "여기서도 다운로드"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} title"
+msgid_plural "{1} titles"
+msgstr[0] "타이틀 {1}개"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} h {2} min"
+msgstr "{1}시간 {2}분"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} left"
+msgstr "{1} 남음"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installed"
+msgstr "설치됨"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installing"
+msgstr "설치 중"
+
+#: source/ui/screens/common.cpp
+msgid "Install needs attention"
+msgstr "설치 확인 필요"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded"
+msgstr "다운로드됨"
+
+#: source/ui/screens/common.cpp
+msgid "Install from the XMB"
+msgstr "XMB에서 설치"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading in the XMB"
+msgstr "XMB에서 다운로드 중"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Partly downloaded"
+msgstr "일부 다운로드됨"
+
+#: source/ui/screens/common.cpp
+msgid "Queued"
+msgstr "대기 중"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading"
+msgstr "다운로드 중"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Paused"
+msgstr "일시 정지"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation not verified; PKG kept"
+msgstr "다운로드됨 - 설치 미확인, PKG 유지"
+
+#: source/ui/screens/common.cpp
+msgid "Installed - install task not released; PKG kept"
+msgstr "설치됨 - 설치 작업 미해제, PKG 유지"
+
+#: source/ui/screens/common.cpp
+msgid "Downloaded - installation failed; task not released; PKG kept"
+msgstr "다운로드됨 - 설치 실패, 작업 미해제, PKG 유지"
+
+#: source/ui/screens/common.cpp
+msgid "Checking installation..."
+msgstr "설치 확인 중..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}%"
+msgstr "설치 중 {1}%"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}% - {2} of {3}"
+msgstr "설치 중 {1}% - {3} 중 {2}"
+
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp
+#, c-format
+msgid "Users {1}"
+msgstr "사용자 {1}"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} critic"
+msgid_plural "{1} critics"
+msgstr[0] "평론가 {1}명"
+
+#: source/ui/screens/details.cpp
+msgid "Metacritic, another platform"
+msgstr "Metacritic(다른 플랫폼)"
+
+#: source/ui/screens/details.cpp
+msgid "must-play"
+msgstr "필수 플레이"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} rating"
+msgid_plural "{1} ratings"
+msgstr[0] "평가 {1}개"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "PS Store {1} stars"
+msgstr "PS Store 별점 {1}"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Screenshot {1} of {2}"
+msgstr "스크린샷 {1}/{2}"
+
+#: source/ui/screens/details.cpp
+msgid "XMB background, from the package"
+msgstr "XMB 배경(패키지에서 가져옴)"
+
+#: source/ui/screens/details.cpp
+msgid "Artwork"
+msgstr "아트워크"
+
+#: source/ui/screens/details.cpp
+msgid "Browse"
+msgstr "탐색"
+
+#: source/ui/screens/details.cpp
+msgid "No pictures for this title."
+msgstr "이 타이틀의 그림이 없습니다."
+
+#: source/ui/screens/details.cpp
+msgid "This picture could not be loaded."
+msgstr "이 그림을 불러올 수 없습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Options"
+msgstr "옵션"
+
+#: source/ui/screens/details.cpp
+msgid "Looking up game information..."
+msgstr "게임 정보를 찾는 중..."
+
+#: source/ui/screens/details.cpp
+msgid "Select Resolve installation."
+msgstr "설치 문제 해결을 선택하십시오."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. Installation failed. The PKG is kept; select Install to retry."
+msgstr "다운로드는 완료되었지만 설치에 실패했습니다. PKG는 유지했습니다. 다시 시도하려면 설치를 선택하십시오."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. The installation could not be verified, so it is not marked as installed. The PKG is kept; select Install to retry."
+msgstr "다운로드는 완료되었지만 설치를 확인할 수 없어 설치됨으로 표시하지 않았습니다. PKG는 유지했습니다. 다시 시도하려면 설치를 선택하십시오."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Download failed: {1}"
+msgstr "다운로드 실패: {1}"
+
+#: source/ui/screens/details.cpp
+msgid "No overview supplied for this title."
+msgstr "이 타이틀의 개요가 제공되지 않았습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "스크린샷: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "타이틀 ID"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Size"
+msgstr "크기"
+
+#: source/ui/screens/details.cpp
+msgid "Version"
+msgstr "버전"
+
+#: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "필요 펌웨어"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Critic score"
+msgstr "평론가 점수"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "User score"
+msgstr "사용자 점수"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Popularity"
+msgstr "인기도"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "발매일"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "퍼블리셔"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "개발사"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "장르"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "플레이 인원"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "언어"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "연령 등급"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "정보"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "패키지"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "소스"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "카테고리"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "미제공"
+
+#: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "알 수 없음"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "최신 릴리스"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "프로젝트"
+
+#: source/ui/screens/details.cpp
+msgid "Licence"
+msgstr "라이선스"
+
+#: source/ui/screens/details.cpp
+msgid "Pictures"
+msgstr "그림"
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "OK"
+msgstr "확인"
+
+#: source/ui/screens/details.cpp
+msgid "Find game info"
+msgstr "게임 정보 찾기"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "설치된 게임 삭제"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}"
+msgstr "{1} 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "설치된 앱 삭제"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}?"
+msgstr "{1}을(를) 삭제하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "설치된 타이틀 {1}을(를) 삭제합니다. 다운로드한 PKG 파일은 유지됩니다."
+
+#: source/ui/screens/details.cpp
+msgid "Delete app"
+msgstr "앱 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG waiting in the XMB"
+msgstr "XMB 대기 PKG 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete the waiting PKG?"
+msgstr "대기 중인 PKG를 삭제하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PKG waiting in the XMB ({1}) is deleted. Anything already installed is kept."
+msgstr "XMB에서 대기 중인 PKG({1})가 삭제됩니다. 이미 설치된 것은 유지됩니다."
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG"
+msgstr "PKG 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Remove from the XMB's downloads"
+msgstr "XMB 다운로드에서 제거"
+
+#: source/ui/screens/details.cpp
+msgid "Stop the background download?"
+msgstr "백그라운드 다운로드를 중지하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+msgid "The XMB stops downloading it and its partial package is deleted."
+msgstr "XMB가 다운로드를 중지하고 부분 패키지를 삭제합니다."
+
+#: source/ui/screens/details.cpp
+msgid "Remove"
+msgstr "제거"
+
+#: source/ui/screens/details.cpp
+msgid "Delete downloaded PKG"
+msgstr "다운로드한 PKG 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete partial download"
+msgstr "부분 다운로드 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete download files?"
+msgstr "다운로드 파일을 삭제하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+msgid "Partial files and resume data are also deleted. The installed game or app is kept."
+msgstr "부분 파일과 이어받기 데이터도 삭제됩니다. 설치된 게임이나 앱은 유지됩니다."
+
+#: source/ui/screens/details.cpp
+msgid "Delete download"
+msgstr "다운로드 삭제"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Download files deleted."
+msgstr "다운로드 파일을 삭제했습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Could not save game information."
+msgstr "게임 정보를 저장할 수 없습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Game information saved from the PlayStation Store."
+msgstr "PlayStation Store에서 게임 정보를 저장했습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Find this game on the PlayStation Store"
+msgstr "PlayStation Store에서 이 게임 찾기"
+
+#: source/ui/screens/details.cpp
+msgid "Choose the matching game"
+msgstr "일치하는 게임 선택"
+
+#: source/ui/screens/details.cpp
+msgid "Check the name, console and title ID before selecting."
+msgstr "선택하기 전에 이름, 본체, 타이틀 ID를 확인하십시오."
+
+#: source/ui/screens/details.cpp
+msgid "Installing..."
+msgstr "설치 중..."
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "Resolve installation"
+msgstr "설치 문제 해결"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Pause"
+msgstr "일시 정지"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Paused {1}"
+msgstr "{1} 일시 정지"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Stop"
+msgstr "중지"
+
+#: source/ui/screens/details.cpp
+msgid "Stopped. The file is kept to continue later."
+msgstr "중지되었습니다. 나중에 계속할 수 있도록 파일을 유지합니다."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Resume"
+msgstr "재개"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Resuming {1}"
+msgstr "{1} 재개 중"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "How to install"
+msgstr "설치 방법"
+
+#: source/ui/screens/details.cpp
+msgid "Where is it?"
+msgstr "어디에 있나요?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
+msgstr "{1}은(는) XMB의 다운로드에 있습니다. 시작하려면 PS3를 다시 시작하십시오. 다운로드가 끝나면 {2}에서 설치할 수 있습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "실행"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1}을(를) 실행하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
+
+#: source/ui/screens/details.cpp
+msgid "Continue download"
+msgstr "다운로드 계속"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Download"
+msgstr "다운로드"
+
+#: source/ui/screens/details.cpp
+msgid "Adding..."
+msgstr "추가 중..."
+
+#: source/ui/screens/details.cpp
+msgid "Download in background"
+msgstr "백그라운드 다운로드"
+
+#: source/ui/screens/details.cpp
+msgid "Download in background?"
+msgstr "백그라운드에서 다운로드하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PS3's own Download Manager downloads {1}. It only starts after you restart the console: add it now, then restart the PS3 when it suits you."
+msgstr "PS3 자체 Download Manager가 {1}을(를) 다운로드합니다. 본체를 다시 시작해야 다운로드가 시작됩니다. 지금 추가하고, 편할 때 PS3를 다시 시작하십시오."
+
+#: source/ui/screens/details.cpp
+msgid "Add to downloads"
+msgstr "다운로드에 추가"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Adding {1} to the XMB's downloads..."
+msgstr "{1}을(를) XMB의 다운로드에 추가하는 중..."
+
+#: source/ui/screens/details.cpp
+msgid "Restart the PS3 to start the download"
+msgstr "다운로드를 시작하려면 PS3를 다시 시작하십시오"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Pictures ({1})"
+msgstr "그림({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Versions ({1})"
+msgstr "버전({1})"
+
+#: source/ui/screens/details.cpp
+msgid "Versions"
+msgstr "버전"
+
+#: source/ui/screens/details.cpp
+msgid "The same game, listed more than once. The first is shown in the store."
+msgstr "같은 게임이 여러 번 등록되어 있습니다. 스토어에는 첫 번째 항목이 표시됩니다."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Updates & add-ons ({1})"
+msgstr "업데이트·추가 콘텐츠({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "업데이트 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates & add-ons"
+msgstr "업데이트·추가 콘텐츠"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install the game first, then its update, then add-ons. Official updates from Sony cannot be installed over this kind of package."
+msgstr "{1}용입니다. 게임을 먼저 설치한 다음 업데이트, 그다음 추가 콘텐츠를 설치하십시오. 이런 종류의 패키지 위에는 Sony의 공식 업데이트를 설치할 수 없습니다."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Top"
+msgstr "맨 위"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Clear finished"
+msgstr "완료 항목 지우기"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete file"
+msgstr "파일 삭제"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move down"
+msgstr "아래로"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move up"
+msgstr "위로"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Resolve"
+msgstr "해결"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "계속"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Retry"
+msgstr "재시도"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete this file?"
+msgstr "이 파일을 삭제하시겠습니까?"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Downloads"
+msgstr "다운로드"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "USB drive"
+msgstr "USB 드라이브"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Saving to: {1}"
+msgstr "저장 위치: {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Nothing downloaded yet"
+msgstr "다운로드한 항목 없음"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Open a title and choose Download. Downloads can be paused, resumed and stopped, and they continue where they stopped."
+msgstr "타이틀을 열고 다운로드를 선택하십시오. 다운로드는 일시 정지, 재개, 중지할 수 있으며 멈춘 곳부터 계속됩니다."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
+msgstr "XMB에서 대기 중 - Package Manager > PlayStation Network Content"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Retry {1} of {2} in {3}"
+msgstr "{3} 후 다시 시도 ({1}/{2})"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Waiting · #{1}"
+msgstr "대기 중 · #{1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting · next"
+msgstr "대기 중 · 다음"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation failed; PKG kept"
+msgstr "다운로드됨 - 설치 실패, PKG 유지"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "설치 준비 완료"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "(not in your content lists, cannot continue)"
+msgstr "(콘텐츠 목록에 없어 계속할 수 없음)"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence missing from list"
+msgstr "목록에 라이선스 없음"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} is not connected"
+msgstr "{1}이(가) 연결되어 있지 않음"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "여유 {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "free space not reported"
+msgstr "여유 공간 정보 없음"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "console {1} free"
+msgstr "본체 여유 {1}"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install update"
+msgstr "업데이트 설치"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "재설치"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "설치"
+
+#: source/ui/screens/install_flow.cpp
+msgid "After installing, select the theme in Settings > Theme Settings."
+msgstr "설치한 후 설정 > 테마 설정에서 테마를 선택하십시오."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Finish installing it there before trying to use it."
+msgstr "사용하기 전에 그곳에서 설치를 완료하십시오."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "{1} 설치 방법"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "On the XMB go to {1}, select the package and press X."
+msgstr "XMB의 {1}에서 패키지를 선택하고 × 버튼을 누르십시오."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being copied to the console."
+msgstr "{1}은(는) 이미 본체로 복사 중입니다."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "{1}을(를) 읽을 수 없습니다."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
+msgstr "본체에 {1}을(를) 복사할 여유 공간이 부족합니다. {2}이(가) 필요하지만 {3}만 남아 있습니다."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} ({2}) to the console for the XMB..."
+msgstr "XMB용으로 {1}({2})을(를) 본체에 복사하는 중..."
+
+#: source/ui/screens/install_flow.cpp
+msgid "the PKG on the USB drive could not be opened"
+msgstr "USB 드라이브의 PKG를 열 수 없음"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the console's packages folder could not be written"
+msgstr "본체의 packages 폴더에 쓸 수 없음"
+
+#: source/ui/screens/install_flow.cpp
+msgid "writing to the console failed"
+msgstr "본체에 쓰기 실패"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} to the console: {2}%"
+msgstr "{1}을(를) 본체에 복사하는 중: {2}%"
+
+#: source/ui/screens/install_flow.cpp
+msgid "reading the USB drive failed"
+msgstr "USB 드라이브 읽기 실패"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the copy could not be renamed"
+msgstr "복사본의 이름을 바꿀 수 없음"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not copy {1} to the console: {2}."
+msgstr "{1}을(를) 본체에 복사할 수 없습니다: {2}."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Showing {1} in its folder."
+msgstr "{1}을(를) 폴더에서 표시합니다."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Try releasing the task again"
+msgstr "작업 해제 재시도"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Check again"
+msgstr "다시 확인"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Stop waiting"
+msgstr "대기 중지"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Stop waiting for {1}?"
+msgstr "{1}의 대기를 중지하시겠습니까?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "PKG Manager asks the console to release this install task. The title is not marked as installed and the PKG is kept, so Install can be tried again."
+msgstr "PKG Manager가 본체에 이 설치 작업의 해제를 요청합니다. 타이틀은 설치됨으로 표시되지 않고 PKG는 유지되므로 다시 설치를 시도할 수 있습니다."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget install task"
+msgstr "설치 작업 추적 중지"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Forget the install task for {1}?"
+msgstr "{1}의 설치 작업 추적을 중지하시겠습니까?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Only after its entry is gone from Notifications > Downloads on the console (removed, or finished there). PKG Manager stops tracking the task and protecting the PKG. The PKG itself is kept."
+msgstr "본체의 알림 > 다운로드에서 해당 항목이 사라진 후(삭제했거나 그곳에서 완료된 경우)에만 선택하십시오. PKG Manager가 작업 추적과 PKG 보호를 중지합니다. PKG 자체는 유지됩니다."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget task"
+msgstr "추적 중지"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "size"
+msgstr "크기"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "region"
+msgstr "지역"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "popularity"
+msgstr "인기도"
+
+#: source/ui/screens/options.cpp
+msgid "Name"
+msgstr "이름"
+
+#: source/ui/screens/options.cpp
+msgid "Region"
+msgstr "지역"
+
+#: source/ui/screens/options.cpp
+msgid "Release year"
+msgstr "발매 연도"
+
+#: source/ui/screens/options.cpp
+msgid "None"
+msgstr "없음"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "On"
+msgstr "켬"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Regions"
+msgstr "지역"
+
+#: source/ui/screens/options.cpp
+msgid "Titles from the regions turned on are shown."
+msgstr "켜진 지역의 타이틀만 표시됩니다."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Language"
+msgstr "언어"
+
+#: source/ui/screens/options.cpp
+msgid "No lists with a web address to refresh."
+msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew category"
+msgstr "홈브루 카테고리"
+
+#: source/ui/screens/options.cpp
+msgid "Selected"
+msgstr "선택됨"
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew categories"
+msgstr "홈브루 카테고리"
+
+#: source/ui/screens/options.cpp
+msgid "Choose the type of homebrew to browse."
+msgstr "둘러볼 홈브루 종류를 선택하십시오."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refresh lists"
+msgstr "목록 새로 고침"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "새로 고침 중…"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "목록을 새로 고치는 중…"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "검색"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "이름 또는 타이틀 ID로 검색"
+
+#: source/ui/screens/options.cpp
+msgid "Clear search"
+msgstr "검색 지우기"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "설치된 항목만"
+
+#: source/ui/screens/options.cpp
+msgid "I'm feeling lucky"
+msgstr "운에 맡기기"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "무작위 {1}개"
+
+#: source/ui/screens/options.cpp
+msgid "Show all titles"
+msgstr "모두 보기"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Sort by"
+msgstr "정렬"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Order"
+msgstr "순서"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Ascending"
+msgstr "오름차순"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Descending"
+msgstr "내림차순"
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Show {1}"
+msgstr "{1} 표시"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "전체"
+
+#: source/ui/screens/options.cpp
+msgid "Min critic score"
+msgstr "최소 평론가 점수"
+
+#: source/ui/screens/options.cpp
+msgid "Min user score"
+msgstr "최소 사용자 점수"
+
+#: source/ui/screens/options.cpp
+msgid "Only titles with scores"
+msgstr "점수 있는 타이틀만"
+
+#: source/ui/screens/options.cpp
+msgid "Hidden"
+msgstr "숨김"
+
+#: source/ui/screens/options.cpp
+msgid "Shown"
+msgstr "표시"
+
+#: source/ui/screens/options.cpp
+msgid "Scores on covers"
+msgstr "커버에 점수 표시"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Sort & filter"
+msgstr "정렬 및 필터"
+
+#: source/ui/screens/options.cpp
+msgid "Download, install and system options are in the Settings tab."
+msgstr "다운로드, 설치, 시스템 옵션은 설정 탭에 있습니다."
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Downloads will be saved to: {1}"
+msgstr "다운로드 저장 위치: {1}"
+
+#: source/ui/screens/options.cpp
+msgid "USB selected. Connect a USB drive before downloading."
+msgstr "USB가 선택되었습니다. 다운로드하기 전에 USB 드라이브를 연결하십시오."
+
+#: source/ui/screens/options.cpp
+msgid "Choose a USB drive"
+msgstr "USB 드라이브 선택"
+
+#: source/ui/screens/options.cpp
+msgid "More than one USB drive is connected."
+msgstr "USB 드라이브가 두 개 이상 연결되어 있습니다."
+
+#: source/ui/screens/options.cpp
+msgid "In use"
+msgstr "사용 중"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Console"
+msgstr "본체"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Download destination"
+msgstr "다운로드 위치"
+
+#: source/ui/screens/options.cpp
+msgid "One USB drive is selected automatically; choose a drive when several are connected."
+msgstr "USB 드라이브가 하나면 자동으로 선택됩니다. 여러 개가 연결되어 있으면 드라이브를 선택하십시오."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1}: {2}"
+msgstr "{1}: {2}"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} list addresses imported from {2}."
+msgstr "{2}에서 목록 주소 {1}개를 가져왔습니다."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "No {1} at the root of a USB drive."
+msgstr "USB 드라이브의 루트에 {1}이(가) 없습니다."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} content list URL (empty: local files)"
+msgstr "{1} 콘텐츠 목록 URL(비우면 로컬 파일)"
+
+#: source/ui/screens/settings.cpp
+msgid "Enter an http:// or https:// URL."
+msgstr "http:// 또는 https:// URL을 입력하십시오."
+
+#: source/ui/screens/settings.cpp
+msgid "Import from USB"
+msgstr "USB에서 가져오기"
+
+#: source/ui/screens/settings.cpp
+msgid "Local files"
+msgstr "로컬 파일"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "웹 소스"
+
+#: source/ui/screens/settings.cpp
+msgid "Content sources"
+msgstr "콘텐츠 소스"
+
+#: source/ui/screens/settings.cpp
+msgid "Use your own content lists."
+msgstr "직접 준비한 콘텐츠 목록을 사용합니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Not run yet"
+msgstr "아직 실행 안 함"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1} left"
+msgstr "약 {1} 남음"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info?"
+msgstr "그림과 정보를 캐시하시겠습니까?"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "상세 정보, 커버, 스크린샷 썸네일, XMB 배경 썸네일을 다운로드해 압축하여 보관합니다. 약 {1}(여유 공간 {2})."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "상세 정보, 커버, 스크린샷 썸네일을 다운로드해 압축하여 보관합니다. 약 {1}(여유 공간 {2})."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
+msgstr "{1} 걸리며 PKG Manager가 열려 있는 동안 진행됩니다. 이미 캐시된 타이틀은 건너뛰므로 중지했다가 다시 시작할 수 있습니다. 전체 화면 그림은 열 때 가져옵니다. 남은 공간이 1 GB 미만이면 중지됩니다."
+
+#: source/ui/screens/settings.cpp
+msgid "a while"
+msgstr "시간이 꽤"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1}"
+msgstr "약 {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Start"
+msgstr "시작"
+
+#: source/ui/screens/settings.cpp
+msgid "Caching images & info in the background."
+msgstr "백그라운드에서 그림과 정보를 캐시하는 중입니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Caching is already running."
+msgstr "이미 캐시하는 중입니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop caching?"
+msgstr "캐시를 중지하시겠습니까?"
+
+#: source/ui/screens/settings.cpp
+msgid "What is cached so far is kept; starting again continues from there."
+msgstr "지금까지 캐시한 것은 유지되며, 다시 시작하면 그곳부터 계속합니다."
+
+#: source/ui/screens/settings.cpp
+msgid "XMB background thumbnails"
+msgstr "XMB 배경 썸네일"
+
+#: source/ui/screens/settings.cpp
+msgid "Every tab"
+msgstr "모든 탭"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info"
+msgstr "그림과 정보 캐시"
+
+#: source/ui/screens/settings.cpp
+msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
+msgstr "어떤 타이틀을 캐시하시겠습니까? 커버, 상세 정보, 스크린샷 썸네일을 하드 디스크에 보관하여 스토어 페이지에서 기다리지 않고 표시합니다. XMB 배경 썸네일은 시간이 걸립니다(각각 1~2 MB 다운로드). 끄면 페이지를 열 때 해당 페이지에서 만듭니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Sections"
+msgstr "항목"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "설정"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "다운로드 폴더"
+
+#: source/ui/screens/settings.cpp
+msgid "Connections per download"
+msgstr "다운로드당 연결 수"
+
+#: source/ui/screens/settings.cpp
+msgid "(slowest)"
+msgstr "(가장 느림)"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "콘텐츠"
+
+#: source/ui/screens/settings.cpp
+msgid "Populate via web"
+msgstr "웹에서 채우기"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "목록 다시 불러오기"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "불러오는 중…"
+
+#: source/ui/screens/settings.cpp
+msgid "Download changes"
+msgstr "변경 사항 다운로드"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists at start"
+msgstr "시작 시 목록 새로 고침"
+
+#: source/ui/screens/settings.cpp
+msgid "Appearance"
+msgstr "화면"
+
+#: source/ui/screens/settings.cpp
+msgid "Theme"
+msgstr "테마"
+
+#: source/ui/screens/settings.cpp
+msgid "Colours"
+msgstr "색상"
+
+#: source/ui/screens/settings.cpp
+msgid "Grid size"
+msgstr "격자 크기"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} a row"
+msgstr "줄당 {1}개"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache covers automatically"
+msgstr "커버 자동 캐시"
+
+#: source/ui/screens/settings.cpp
+msgid "Resolution"
+msgstr "해상도"
+
+#: source/ui/screens/settings.cpp
+msgid "1080p (sharper)"
+msgstr "1080p(선명)"
+
+#: source/ui/screens/settings.cpp
+msgid "720p (smoother)"
+msgstr "720p(부드러움)"
+
+#: source/ui/screens/settings.cpp
+msgid "Restart PKG Manager to use the new resolution."
+msgstr "새 해상도를 적용하려면 PKG Manager를 다시 시작하십시오."
+
+#: source/ui/screens/settings.cpp
+msgid "Sound"
+msgstr "사운드"
+
+#: source/ui/screens/settings.cpp
+msgid "Sound effects"
+msgstr "효과음"
+
+#: source/ui/screens/settings.cpp
+msgid "Music volume"
+msgstr "음악 볼륨"
+
+#: source/ui/screens/settings.cpp
+msgid "Defaults"
+msgstr "기본값"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "시작 탭"
+
+#: source/ui/screens/settings.cpp
+msgid "System"
+msgstr "시스템"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "디버그 로그"
+
+#: source/ui/screens/settings.cpp
+msgid "Software update"
+msgstr "소프트웨어 업데이트"
+
+#: source/ui/screens/settings.cpp
+msgid "Check now"
+msgstr "지금 확인"
+
+#: source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "확인 중…"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "최신 버전({1})"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} available"
+msgstr "{1} 사용 가능"
+
+#: source/ui/screens/settings.cpp
+msgid "Failed: select to try again"
+msgstr "실패: 선택하여 재시도"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Download PKG Manager {1}?"
+msgstr "PKG Manager {1}을(를) 다운로드하시겠습니까?"
+
+#: source/ui/screens/settings.cpp
+msgid "Not now"
+msgstr "나중에"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "{1}에 저장하고 검사합니다. 그다음 PKG Manager를 닫고 {2}에서 설치하십시오. PKG Manager는 자신의 업데이트를 직접 설치하지 않습니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop the download?"
+msgstr "다운로드를 중지하시겠습니까?"
+
+#: source/ui/screens/settings.cpp
+msgid "Keep downloading"
+msgstr "계속 다운로드"
+
+#: source/ui/screens/settings.cpp
+msgid "Update ready"
+msgstr "업데이트 준비됨"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1}을(를) {2}에 저장했습니다. PKG Manager를 닫은 다음 {3}에서 설치하십시오."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installed, launch it"
+msgstr "열기 · 설치됨, 실행 가능"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installation in progress"
+msgstr "열기 · 설치 진행 중"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · resolve installation"
+msgstr "열기 · 설치 문제 해결"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to install"
+msgstr "열기 · 설치 준비 완료"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloaded"
+msgstr "열기 · 다운로드됨"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · install it from the XMB"
+msgstr "열기 · XMB에서 설치"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading in the XMB"
+msgstr "열기 · XMB에서 다운로드 중"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · continue download"
+msgstr "열기 · 다운로드 계속"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading"
+msgstr "열기 · 다운로드 중"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · paused"
+msgstr "열기 · 일시 정지"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Open · download ({1})"
+msgstr "열기 · 다운로드({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "종료"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Queue"
+msgstr "대기열"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open"
+msgstr "열기"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} ({2}%) is downloading."
+msgstr "{1}({2}%) 다운로드 중입니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is downloading."
+msgstr "{1} 다운로드 중입니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} more waiting."
+msgid_plural "{1} more waiting."
+msgstr[0] "{1}개 더 대기 중입니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} download is waiting."
+msgid_plural "{1} downloads are waiting."
+msgstr[0] "다운로드 {1}개가 대기 중입니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "It continues from where it stopped the next time you open PKG Manager. Installs the console has started carry on."
+msgstr "다음에 PKG Manager를 열면 멈춘 곳부터 계속합니다. 본체가 이미 시작한 설치는 계속 진행됩니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "취소"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
+msgstr "또는 PS3의 Download Manager에 넘길 수 있습니다. PKG Manager가 닫혀 있는 동안 본체를 다시 시작한 뒤 처음부터 다운로드합니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} of them cannot be handed over and stays in PKG Manager's downloads."
+msgid_plural "{1} of them cannot be handed over and stay in PKG Manager's downloads."
+msgstr[0] "그중 {1}개는 넘길 수 없어 PKG Manager에 남아 있습니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Hand {1} download to the PS3 and quit"
+msgid_plural "Hand {1} downloads to the PS3 and quit"
+msgstr[0] "다운로드 {1}개를 PS3에 넘기고 종료"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager?"
+msgstr "PKG Manager를 종료하시겠습니까?"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is already installed."
+msgstr "{1}은(는) 이미 설치되어 있습니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Reading your content lists…"
+msgstr "콘텐츠 목록을 읽는 중…"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Add content list URLs in Settings > Content sources, or place GAMES.json and other category files in {1}."
+msgstr "설정 > 콘텐츠 소스에서 콘텐츠 목록 URL을 추가하거나, GAMES.json 및 다른 카테고리 파일을 {1}에 넣으십시오."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No content yet"
+msgstr "콘텐츠 없음"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Search: {1}"
+msgstr "검색: {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No title's name contains \"{1}\", and no title ID starts with it."
+msgstr "\"{1}\"이(가) 들어간 이름도, 그것으로 시작하는 타이틀 ID도 없습니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Titles match \"{1}\" only in regions turned off in Sort & filter."
+msgstr "\"{1}\"와(과) 일치하는 타이틀은 정렬 및 필터에서 끈 지역에만 있습니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No title here passes the score filters in Sort & filter."
+msgstr "정렬 및 필터의 점수 조건을 통과하는 타이틀이 없습니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing here is installed. Installed only is on in Sort & filter."
+msgstr "설치된 항목이 없습니다. 정렬 및 필터에서 '설치된 항목만'이 켜져 있습니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No titles here in the regions chosen in Sort & filter."
+msgstr "정렬 및 필터에서 선택한 지역에 해당하는 타이틀이 없습니다."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing matches"
+msgstr "일치하는 항목 없음"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Handing {1} download to the PS3..."
+msgid_plural "Handing {1} downloads to the PS3..."
+msgstr[0] "다운로드 {1}개를 PS3에 넘기는 중..."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Not every download was handed over"
+msgstr "일부 다운로드를 넘기지 못했습니다"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
+msgstr "이 다운로드는 PKG Manager에 남아 있으며 다음에 열 때 이어서 진행됩니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}"
+msgstr "{1}순 정렬"
+
+#: source/ui/screens/store_grid.cpp
+msgid "name"
+msgstr "이름"
+
+#: source/ui/screens/store_grid.cpp
+msgid "title ID"
+msgstr "타이틀 ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "critic score"
+msgstr "평론가 점수"
+
+#: source/ui/screens/store_grid.cpp
+msgid "user score"
+msgstr "사용자 점수"
+
+#: source/ui/screens/store_grid.cpp
+msgid "release year"
+msgstr "발매 연도"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}, reversed"
+msgstr "{1}순 역정렬"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Latest release {1}"
+msgstr "최신 릴리스 {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Released {1}"
+msgstr "발매 {1}"
+
+#: source/ui/screens/tabs.cpp
+msgid "Store"
+msgstr "스토어"

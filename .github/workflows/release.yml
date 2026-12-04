@@ -1,0 +1,125 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('release-dry-run-{0}', github.ref) || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.v.outputs.publish }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version and notes
+        id: v
+        run: |
+          version="$(python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "### No release: v$version is released already (bump version.json to release)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 -I tools/changelog.py check-version "$version"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          tools/release-notes.sh "$version" > notes.md
+          {
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+              echo "### Dry run: merging this publishes v$version"
+            else
+              echo "### Publishing v$version"
+            fi
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    needs: prepare
+    if: github.event_name != 'pull_request' && needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mbedTLS and ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmbedtls-dev ripgrep
+      - name: Layers (platform ties may only go down)
+        run: tools/check-layers.sh --check
+      - name: Unit tests
+        run: make -j"$(nproc)" tests
+      - name: Script tests
+        run: |
+          python3 -I tools/test_ratings_maps.py
+          python3 -I tools/test_changelog.py
+          python3 -I tools/test_site.py
+
+  publish:
+    needs: [prepare, tests]
+    if: github.event_name != 'pull_request' && needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      PS3DEV_TAG: nightly-2026-07-24
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image (cached, shared with the build workflow)
+        uses: docker/build-push-action@v6
+        with:
+          context: tools
+          file: tools/ps3-build.Dockerfile
+          platforms: linux/amd64
+          build-args: PS3DEV_TAG=${{ env.PS3DEV_TAG }}
+          tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs2
+          load: true
+          cache-from: type=gha,scope=ps3-build
+          cache-to: type=gha,mode=max,scope=ps3-build
+      - name: Build the package (no debug log)
+        run: DEBUG_LOG=0 JOBS="$(nproc)" tools/build-ps3.sh pkg
+      - name: Release files
+        run: |
+          mkdir -p release
+          shopt -s nullglob
+          pkgs=(dist/ps3/*.pkg)
+          if [ ${#pkgs[@]} -ne 1 ]; then
+            echo "::error::expected one package in dist/ps3, found ${#pkgs[@]}: ${pkgs[*]}"
+            exit 1
+          fi
+          cp "${pkgs[0]}" "release/PKGManager-$VERSION.pkg"
+          (cd release && sha256sum -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
+          tools/release-notes.sh "$VERSION" "PKGManager-$VERSION.pkg" > notes.md
+          printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [v%s](%s/%s/tree/v%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
+            "$VERSION" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$VERSION" >> notes.md
+      - name: Publish v${{ env.VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "PKG Manager v$VERSION" \
+            --notes-file notes.md \
+            --latest
+
+  pages:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

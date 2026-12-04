@@ -1,0 +1,113 @@
+name: ratings
+
+on:
+  schedule:
+    - cron: "17 5 1 * *"
+  workflow_dispatch:
+    inputs:
+      max_age_days:
+        description: "Ask again for cached answers older than about this many days (0: only new titles)"
+        default: "180"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ratings
+  cancel-in-progress: false
+
+jobs:
+  ratings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      MAX_AGE: ${{ inputs.max_age_days || '180' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Content lists
+        id: lists
+        env:
+          RATINGS_LISTS: ${{ secrets.RATINGS_LISTS }}
+        run: |
+          if [ -z "$RATINGS_LISTS" ]; then
+            echo "::error::Set the secret RATINGS_LISTS: the content lists' addresses, one per line"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/lists"
+          n=0
+          while IFS= read -r url; do
+            url="$(printf '%s' "$url" | tr -d '\r' | xargs)"
+            [ -z "$url" ] && continue
+            echo "::add-mask::$url"
+            n=$((n + 1))
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/lists/$n" "$url"
+            echo "list $n: $(wc -c < "$RUNNER_TEMP/lists/$n") bytes"
+          done <<< "$RATINGS_LISTS"
+          [ "$n" -gt 0 ] || { echo "::error::RATINGS_LISTS has no addresses"; exit 1; }
+
+      - name: Restore the cache (branch ratings-cache)
+        run: |
+          mkdir -p build/ratings
+          if git fetch --depth 1 origin ratings-cache 2>/dev/null; then
+            git show FETCH_HEAD:ratings-cache.tgz | tar xzf - -C build/ratings
+            echo "cache: $(find build/ratings/cache -type f | wc -l) answers"
+          else
+            echo "::notice::No ratings-cache branch yet: everything is asked for (about 25 minutes)"
+          fi
+
+      - name: Ask for what is new or old
+        id: run
+        run: |
+          cp assets/ratings.tsv "$RUNNER_TEMP/ratings.before.tsv"
+          args=()
+          for f in "$RUNNER_TEMP"/lists/*; do args+=(--list "$f"); done
+          python3 -I tools/ratings-maps.py "${args[@]}" -o build/ratings --max-age "$MAX_AGE" \
+            --compact assets/ratings.tsv
+
+      - name: Keep the cache (branch ratings-cache)
+        if: always() && steps.lists.outcome == 'success'
+        run: |
+          [ -d build/ratings/cache ] || exit 0
+          tar czf "$RUNNER_TEMP/ratings-cache.tgz" -C build/ratings cache
+          ls -la "$RUNNER_TEMP/ratings-cache.tgz"
+          blob="$(git hash-object -w "$RUNNER_TEMP/ratings-cache.tgz")"
+          tree="$(printf '100644 blob %s\tratings-cache.tgz\n' "$blob" | git mktree)"
+          commit="$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" -m "Ratings cache ($(date -u +%Y-%m-%d), run $GITHUB_RUN_ID)")"
+          git push --force origin "$commit:refs/heads/ratings-cache"
+
+      - name: What changed
+        id: diff
+        run: |
+          set +e
+          python3 -I tools/ratings-diff.py "$RUNNER_TEMP/ratings.before.tsv" assets/ratings.tsv > "$RUNNER_TEMP/body.md"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 3 ]; then
+            git checkout -- assets/ratings.tsv
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif [ "$status" -eq 0 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$status"
+          fi
+          {
+            echo
+            echo "Made by the [ratings workflow](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) (answers older than about $MAX_AGE days asked again). The package gets the new scores once this is merged and a release is built."
+          } >> "$RUNNER_TEMP/body.md"
+          echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: ratings/update
+          delete-branch: true
+          add-paths: assets/ratings.tsv
+          commit-message: "Update ratings (${{ steps.diff.outputs.month }})"
+          title: "Update ratings (${{ steps.diff.outputs.month }})"
+          body-path: ${{ runner.temp }}/body.md

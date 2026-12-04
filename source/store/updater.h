@@ -1,0 +1,23 @@
+#pragma once
+#include <stdint.h>
+
+#include <string>
+
+namespace store::updater {
+
+enum class State { Idle, Checking, Current, Available, Downloading, Downloaded, Failed };
+
+void check(int delay_ms = 0);
+void download();
+void cancel();
+State state();
+std::string available_version();
+std::string error();
+void progress(uint64_t& done, uint64_t& total);
+std::string current_version();
+void shutdown();
+
+bool newer(const std::string& release, const std::string& running);
+bool parse_release(const std::string& json, std::string& tag, std::string& url, uint64_t& size, std::string& sha256);
+
+}

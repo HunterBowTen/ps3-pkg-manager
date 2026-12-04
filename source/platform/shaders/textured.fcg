@@ -1,0 +1,8 @@
+ 
+void main(float4 color : COLOR0,
+          float2 uv : TEXCOORD0,
+          uniform sampler2D image : TEXUNIT0,
+          out float4 oColor : COLOR)
+{
+    oColor = tex2D(image, uv) * color;
+}

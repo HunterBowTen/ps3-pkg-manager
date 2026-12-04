@@ -1,0 +1,2724 @@
+# Chinese (Traditional) translation of PKG Manager's interface.
+# A machine draft: not reviewed by a native speaker yet. Corrections welcome:
+# see docs/DEVELOPMENT.md (Translations).
+msgid ""
+msgstr ""
+"Project-Id-Version: PKG Manager\n"
+"Language: zh-Hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Draft: machine, needs native review\n"
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "PKG Manager {1} on this computer - a catalogue and downloader for your own PS3 content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1}（電腦版）：用來瀏覽與下載自有 PS3 內容清單的工具。本程式不含任何遊戲或 PKG，請在「設定」中新增內容來源。"
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "Packages are saved to {1}. Nothing is installed here: copy a PKG to a PS3 (a USB drive's packages folder, or /dev_hdd0/packages) and install it there."
+msgstr "套件會儲存至 {1}。電腦上不會進行安裝：請將 PKG 複製到 PS3（USB 隨身碟的 packages 資料夾，或 /dev_hdd0/packages），再於主機上安裝。"
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Free software under the GNU GPL v3; see the licenses folder beside the program."
+msgstr "採用 GNU GPL v3 授權的自由軟體；請參閱程式旁的 licenses 資料夾。"
+
+#: source/content/desktop/backend_desktop.cpp source/content/ps3/backend_ps3.cpp
+msgid "Cover art from GameTDB. Game details from the PlayStation Store. Screenshots and box art from libretro-thumbnails - https://github.com/libretro-thumbnails."
+msgstr "封面圖片來自 GameTDB。遊戲資訊來自 PlayStation Store。截圖與包裝圖片來自 libretro-thumbnails：https://github.com/libretro-thumbnails"
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Built with SDL2 and libcurl."
+msgstr "使用 SDL2 與 libcurl 建置。"
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Show in folder"
+msgstr "在資料夾中顯示"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "PKG Manager {1} for PS3 - a catalogue and downloader for your own content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1}（PS3 版）：用來瀏覽與下載自有內容清單的工具。本程式不含任何遊戲或 PKG，請在「設定」中新增內容來源。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Free software under the GNU GPL v3; see USRDIR/licenses in the package."
+msgstr "採用 GNU GPL v3 授權的自由軟體；請參閱套件中的 USRDIR/licenses。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Built with PSL1GHT."
+msgstr "使用 PSL1GHT 建置。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+msgid "This file is not a PS3 package."
+msgstr "此檔案不是 PS3 套件。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Send to XMB"
+msgstr "傳送至 XMB"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Packages are saved to /dev_hdd0/packages (or a USB drive). Send to XMB hands one to the console's own installer: install it from the XMB, {1}."
+msgstr "套件會儲存至 /dev_hdd0/packages（或 USB 隨身碟）。「傳送至 XMB」會將套件交給主機內建的安裝程式，請從 XMB 的 {1} 安裝。"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Its settings, content lists and metadata live in {1}."
+msgstr "其設定、內容清單與詮釋資料存放於 {1}。"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
+msgstr "請從 XMB 刪除：在「遊戲」中選擇 {1}，按 △ 按鈕後選擇「刪除」。這樣會一併移除遊戲本體、更新、追加內容及 XMB 上的圖示。（若只在 PKG Manager 中刪除檔案，XMB 上的圖示會殘留。）"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1}: the package's content ID ({2}) is not valid."
+msgstr "{1}：套件的內容 ID（{2}）無效。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The package's content ID differs from its list's licence."
+msgstr "套件的內容 ID 與清單中的授權不符。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
+msgstr "{1} 位於 USB 隨身碟：請從 Package Manager > Install Package Files 安裝。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not queue {1} for installing: {2}"
+msgstr "無法將 {1} 加入安裝佇列：{2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is ready to install from the XMB: {2}."
+msgstr "{1} 已可從 XMB 安裝：{2}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "No PKG of {1} is waiting in the XMB."
+msgstr "XMB 中沒有等待安裝的 {1} PKG。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted the PKG of {1} waiting in the XMB."
+msgstr "已刪除 XMB 中等待安裝的 {1} PKG。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "Could not delete all of the PKG waiting in the XMB."
+msgstr "無法完整刪除 XMB 中等待安裝的 PKG。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "its list gives no content ID, which the XMB needs to name the package."
+msgstr "清單未提供內容 ID，XMB 需要它來為套件命名。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "the XMB's Download Manager only takes http:// links."
+msgstr "XMB 的 Download Manager 只接受 http:// 連結。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "config.json gives custom HTTP headers for its server, which the XMB's Download Manager cannot send."
+msgstr "config.json 為該伺服器指定了自訂 HTTP 標頭，而 XMB 的 Download Manager 無法傳送這些標頭。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} cannot be downloaded in the background: {2}"
+msgstr "無法在背景下載 {1}：{2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is already in the XMB's downloads."
+msgstr "{1} 已在 XMB 的下載項目中。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not reach the server for {1}. Check the network and try again."
+msgstr "無法連線至 {1} 的伺服器。請檢查網路後再試一次。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Not enough free space for {1}: it needs {2}, {3} is free."
+msgstr "{1} 的可用空間不足：需要 {2}，目前可用 {3}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not add {1} to the XMB's downloads: {2}"
+msgstr "無法將 {1} 加入 XMB 的下載項目：{2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} was added to the XMB's downloads. Restart the PS3 to start it (the console only picks up new background downloads when it starts); once downloaded it is listed to install in {2}."
+msgstr "已將 {1} 加入 XMB 的下載項目。請重新啟動 PS3 以開始下載（主機只在啟動時讀取新的背景下載）；下載完成後，會列在 {2} 中等待安裝。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is not in the XMB's downloads."
+msgstr "{1} 不在 XMB 的下載項目中。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Removed {1} from the XMB's downloads."
+msgstr "已從 XMB 的下載項目移除 {1}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not remove all of {1} from the XMB's downloads."
+msgstr "無法從 XMB 的下載項目完全移除 {1}。"
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The install was handed to the XMB."
+msgstr "已將安裝交由 XMB 處理。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Start {1} from the XMB (Game)."
+msgstr "請從 XMB 的「遊戲」啟動 {1}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not start {1}."
+msgstr "無法啟動 {1}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
+msgstr "請從 XMB 刪除 {1}：在「遊戲」中選擇它，按 △ 按鈕後選擇「刪除」。"
+
+#: source/content/ps3/installer_ps3.h
+msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
+msgstr "遊戲 > ★ Package Manager > ★ PlayStation™Network Content"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The package is missing or empty."
+msgstr "套件不存在或是空的。"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "This is not a PS3 package (no content ID in its header)."
+msgstr "這不是 PS3 套件（標頭中沒有內容 ID）。"
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not create {1}."
+msgstr "無法建立 {1}。"
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the install task in {1}."
+msgstr "無法在 {1} 中準備安裝工作。"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The list gives no content ID for it."
+msgstr "清單未提供它的內容 ID。"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its size is not known."
+msgstr "大小不明。"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its link is not a web address."
+msgstr "連結不是網址。"
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the download task in {1} (is there {2} free?)."
+msgstr "無法在 {1} 中準備下載工作（是否有 {2} 的可用空間？）。"
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "金鑰檔案：找不到。PKG Manager 不附帶任何金鑰。沒有它也能下載和安裝；但建立授權（RIF）、頭像與主題圖片，以及套件圖示和背景都會關閉。請參閱 README 的「金鑰檔案」。"
+
+#: source/content/ps3/ps3_keys.cpp
+#, c-format
+msgid "Keys file: found, {1} of {2} keys loaded."
+msgstr "金鑰檔案：已找到，已載入 {1}/{2} 個金鑰。"
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Some keys are missing or wrong, so the features that need them are off; the log names them."
+msgstr "部分金鑰缺少或錯誤，需要這些金鑰的功能已關閉；記錄檔中列有名稱。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
+msgstr "找到了相符的授權，但其金鑰未通過已安裝內容的完整性檢查。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Licence recovery needs a valid matching content ID."
+msgstr "復原授權需要有效且相符的內容 ID。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP on console or USB"
+msgstr "主機或 USB 上現有的 RAP"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Matching rap.bin record"
+msgstr "相符的 rap.bin 記錄"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP in a user profile"
+msgstr "使用者設定檔中現有的 RAP"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Separate RAP download supplied by list"
+msgstr "清單另外提供的 RAP 下載"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's separate RAP download did not provide a usable matching key."
+msgstr "清單另外提供的 RAP 下載中，沒有可用的相符金鑰。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid licence content ID."
+msgstr "授權內容 ID 無效。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid or incomplete act.dat; RAP was kept."
+msgstr "act.dat 無效或不完整；已保留 RAP。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not read the console ID; RAP was kept."
+msgstr "無法讀取主機 ID；已保留 RAP。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. Making a RIF needs the keys file; see the README."
+msgstr "已儲存 RAP。建立 RIF 需要金鑰檔案；請參閱 README。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not sign and verify the RIF; RAP was kept."
+msgstr "無法簽署並驗證 RIF；已保留 RAP。"
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "PKG Manager recovered a RAP from {1}."
+msgstr "PKG Manager 已從 {1} 復原 RAP。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The recovery label could not be saved."
+msgstr "無法儲存復原標籤。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
+msgstr "在本機檔案、壓縮檔、使用者設定檔及清單的 RAP 連結中，都找不到相符的授權。PKG 仍可保留，但沒有授權可能無法使用。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's RAP must contain exactly 32 hexadecimal digits."
+msgstr "清單的 RAP 必須剛好包含 32 個十六進位數字。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list has no valid matching content ID for its RAP."
+msgstr "清單中沒有與其 RAP 相符的有效內容 ID。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not create the RAP folder."
+msgstr "無法建立 RAP 資料夾。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
+msgstr "已儲存 RAP。找不到已啟用的帳號（act.dat）；已略過 RIF。"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP and RIF saved"
+msgstr "已儲存 RAP 與 RIF"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved; existing RIF kept"
+msgstr "已儲存 RAP；保留現有 RIF"
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "{1} of {2} accounts"
+msgstr "{1}/{2} 個帳號"
+
+#: source/content/ps3/ps3_psn_art.cpp
+msgid "Avatar and theme pictures need the keys file; see the README."
+msgstr "頭像與主題圖片需要金鑰檔案；請參閱 README。"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Missing from list - package only"
+msgstr "清單中缺少：僅有套件"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not required by list"
+msgstr "清單未要求"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not supplied by list"
+msgstr "清單未提供"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "RAP supplied by list"
+msgstr "RAP 由清單提供"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Invalid RAP in list"
+msgstr "清單中的 RAP 無效"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title cannot be removed from PKG Manager."
+msgstr "無法從 PKG Manager 移除此項目。"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Select the installed game itself to remove it."
+msgstr "請選擇已安裝的遊戲本身來移除。"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title is not installed."
+msgstr "此項目尚未安裝。"
+
+#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Off"
+msgstr "關"
+
+#: source/core/audio.cpp
+msgid "Mood"
+msgstr "情調"
+
+#: source/core/audio.cpp
+msgid "Fantasy"
+msgstr "奇幻"
+
+#: source/core/audio.cpp source/ui/theme.cpp
+msgid "Crystal"
+msgstr "水晶"
+
+#: source/core/audio.cpp
+msgid "Music box"
+msgstr "音樂盒"
+
+#: source/core/audio.cpp
+msgid "Lo-fi"
+msgstr "低傳真"
+
+#: source/core/audio.cpp
+msgid "Night drive"
+msgstr "夜間兜風"
+
+#: source/core/audio.cpp
+msgid "Pixel quest"
+msgstr "像素冒險"
+
+#: source/core/audio.cpp
+msgid "Ambient"
+msgstr "環境音樂"
+
+#: source/core/audio.cpp
+msgid "Chiptune"
+msgstr "晶片音樂"
+
+#: source/net/http.cpp
+msgid "The address is not a valid http:// or https:// URL."
+msgstr "此位址不是有效的 http:// 或 https:// URL。"
+
+#: source/net/http.cpp
+msgid "Too many redirects."
+msgstr "重新導向次數過多。"
+
+#: source/net/http.cpp
+msgid "The server sent an invalid resume range. The partial file was kept."
+msgstr "伺服器傳回無效的續傳範圍。已下載的部分已保留。"
+
+#: source/net/http.cpp
+msgid "The file on the server keeps changing. Try again later."
+msgstr "伺服器上的檔案持續變動中。請稍後再試。"
+
+#: source/net/http.cpp
+msgid "Not enough free space for this download."
+msgstr "可用空間不足，無法下載。"
+
+#: source/net/http.cpp
+msgid "Could not write the file (is the storage full?)."
+msgstr "無法寫入檔案（儲存空間是否已滿？）。"
+
+#: source/net/http.cpp
+msgid "The download ended early."
+msgstr "下載提前結束。"
+
+#: source/net/http.cpp
+msgid "No response from the server."
+msgstr "伺服器沒有回應。"
+
+#: source/net/http.cpp
+msgid "Could not start a download worker. The partial download was kept; try again."
+msgstr "無法啟動下載程序。已下載的部分已保留，請再試一次。"
+
+#: source/net/http.cpp
+msgid "The file changed on the server during the download."
+msgstr "下載期間伺服器上的檔案已變更。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} (the secure connection stalled; this console's TLS may not support the server)."
+msgstr "{1} 沒有回應（安全連線停滯；這台主機的 TLS 可能不支援該伺服器）。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}: {2}."
+msgstr "{1} 沒有回應：{2}。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} ({2})."
+msgstr "{1} 沒有回應（{2}）。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}."
+msgstr "{1} 沒有回應。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} failed: {2}."
+msgstr "與 {1} 的安全連線失敗：{2}。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} could not be made ({2})."
+msgstr "無法與 {1} 建立安全連線（{2}）。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "The request to {1} failed: {2}."
+msgstr "對 {1} 的要求失敗：{2}。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not find the server {1}."
+msgstr "找不到伺服器 {1}。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not connect to {1}."
+msgstr "無法連線到 {1}。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not send the request to {1}."
+msgstr "無法向 {1} 傳送要求。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "The connection to {1} stalled and was closed."
+msgstr "與 {1} 的連線停滯，已中斷。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not create the request ({1})."
+msgstr "無法建立要求（{1}）。"
+
+#: source/net/http.cpp
+msgid "Cancelled."
+msgstr "已取消。"
+
+#: source/net/http.cpp
+msgid "The connection closed early."
+msgstr "連線提前中斷。"
+
+#: source/net/http.cpp
+msgid "The network library could not start."
+msgstr "網路程式庫無法啟動。"
+
+#: source/net/http.cpp
+msgid "Could not start a connection."
+msgstr "無法開始連線。"
+
+#: source/net/http.cpp
+msgid "Could not start a secure connection."
+msgstr "無法開始安全連線。"
+
+#: source/net/http.cpp
+msgid "Could not open a connection."
+msgstr "無法開啟連線。"
+
+#: source/net/http.cpp
+msgid "Could not send the request."
+msgstr "無法傳送要求。"
+
+#: source/net/http.cpp
+msgid "The server did not answer with HTTP."
+msgstr "伺服器未以 HTTP 回應。"
+
+#: source/net/http.cpp
+msgid "The network is not available."
+msgstr "網路無法使用。"
+
+#: source/net/http.cpp
+msgid "Invalid address."
+msgstr "位址無效。"
+
+#: source/net/http.cpp
+msgid "PKG Manager is closing."
+msgstr "PKG Manager 正在關閉。"
+
+#: source/net/http.cpp
+msgid "HTTPS is not available in the host build."
+msgstr "此測試版本不支援 HTTPS。"
+
+#: source/net/http.cpp
+msgid "The server asked for a sign-in, or rejected the one in config.json's HTTP headers (401)."
+msgstr "伺服器要求登入，或拒絕了 config.json 的 HTTP 標頭中的登入資訊（401）。"
+
+#: source/net/http.cpp
+msgid "The server refused access (403). Check the account's permissions."
+msgstr "伺服器拒絕存取（403）。請檢查帳號權限。"
+
+#: source/net/http.cpp
+msgid "The server has no such page (404)."
+msgstr "伺服器上沒有此頁面（404）。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server had an internal error ({1})."
+msgstr "伺服器發生內部錯誤（{1}）。"
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server answered with status {1}."
+msgstr "伺服器回應狀態碼 {1}。"
+
+#: source/net/http.cpp
+msgid "No response from the server. Check the address and the network connection."
+msgstr "伺服器沒有回應。請檢查位址與網路連線。"
+
+#: source/store/catalog.cpp
+msgid "Games"
+msgstr "遊戲"
+
+#: source/store/catalog.cpp
+msgid "Apps"
+msgstr "應用程式"
+
+#: source/store/catalog.cpp
+msgid "Updates"
+msgstr "更新"
+
+#: source/store/catalog.cpp source/ui/screens/options.cpp
+msgid "Demos"
+msgstr "試玩"
+
+#: source/store/catalog.cpp
+msgid "Emulators"
+msgstr "模擬器"
+
+#: source/store/catalog.cpp
+msgid "Themes"
+msgstr "主題"
+
+#: source/store/catalog.cpp
+msgid "Avatars"
+msgstr "頭像"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "All"
+msgstr "全部"
+
+#: source/store/catalog.cpp
+msgid "Utilities"
+msgstr "工具"
+
+#: source/store/catalog.cpp
+msgid "Media"
+msgstr "媒體"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "其他"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Asia"
+msgstr "亞洲"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Europe"
+msgstr "歐洲"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Japan"
+msgstr "日本"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "USA"
+msgstr "美國"
+
+#: source/store/config.cpp source/store/list_parse.cpp
+msgid "not valid JSON"
+msgstr "JSON 無效"
+
+#: source/store/config.cpp
+msgid "no http:// or https:// list addresses"
+msgstr "沒有 http:// 或 https:// 清單位址"
+
+#: source/store/downloads.cpp
+msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
+msgstr "PKG Manager 關閉時中斷。選擇「繼續」即可從中斷處接續。"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is not connected. Reconnect it, then resume: this download stays on that drive."
+msgstr "{1} 未連接。請重新連接後再繼續：此下載會保留在該隨身碟上。"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "{1} 大小為 {2}：FAT32 格式的 USB 隨身碟無法存放 4 GB 以上的檔案。請下載至主機，或 exFAT／NTFS 格式的隨身碟。"
+
+#: source/store/downloads.cpp
+msgid "Stopped. Downloading it again continues from here."
+msgstr "已停止。再次下載會從這裡接續。"
+
+#: source/store/downloads.cpp
+msgid "Paused."
+msgstr "已暫停。"
+
+#: source/store/downloads.cpp
+msgid "The server did not send a PS3 package (the file was removed)."
+msgstr "伺服器傳送的不是 PS3 套件（已移除該檔案）。"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
+msgstr "檔案大小為 {1}，但清單標示為 {2}：檔案可能已損壞，或清單已過時。已保留檔案。"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Downloaded to {1}"
+msgstr "已下載至 {1}"
+
+#: source/store/downloads.cpp
+msgid "(the file had changed on the server, so it was downloaded again from the start)"
+msgstr "（伺服器上的檔案已變更，因此已從頭重新下載）"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "USB drive {1}"
+msgstr "USB 隨身碟 {1}"
+
+#: source/store/downloads.cpp
+msgid "read-only"
+msgstr "唯讀"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Not enough free space on {1}: {2} still to download, {3} free. Free at least {4}, then retry. The partial download is kept."
+msgstr "{1} 的可用空間不足：尚需下載 {2}，目前可用 {3}。請至少釋放 {4} 後再試。已下載的部分會保留。"
+
+#: source/store/downloads.cpp
+msgid "This download is no longer in the list."
+msgstr "此下載已不在清單中。"
+
+#: source/store/downloads.cpp
+msgid "Removed from the queue."
+msgstr "已從佇列移除。"
+
+#: source/store/downloads.cpp
+msgid "This is not a downloaded PKG file."
+msgstr "這不是已下載的 PKG 檔案。"
+
+#: source/store/downloads.cpp
+msgid "Stop this download and wait for it to finish stopping before deleting its files."
+msgstr "請先停止此下載，待完全停止後再刪除其檔案。"
+
+#: source/store/downloads.cpp
+msgid "The installer is still using this PKG. Wait for installation to finish."
+msgstr "安裝程式仍在使用此 PKG。請等待安裝完成。"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "無法刪除 {1}。"
+
+#: source/store/installer.cpp
+msgid "This app has an invalid title ID."
+msgstr "此應用程式的遊戲 ID 無效。"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} min"
+msgstr "{1} 分鐘"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} s"
+msgstr "{1} 秒"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered this package after {2}."
+msgstr "{1}：複製已完成，但經過 {2} 後主機仍未登錄此套件。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered version {2} after {3}."
+msgstr "{1}：複製已完成，但經過 {3} 後主機仍未登錄版本 {2}。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed."
+msgstr "{1}：主機已有 {2} 未回報此安裝的狀態，因此無法確認。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed as version {3}."
+msgstr "{1}：主機已有 {2} 未回報此安裝的狀態，因此無法確認是否為版本 {3}。"
+
+#: source/store/installer.cpp
+msgid "It is not marked as installed and the PKG is kept. Check Notifications > Downloads on the console, then choose Check again, or Stop waiting to release the task and retry Install."
+msgstr "此項目未標示為已安裝，PKG 已保留。請查看主機的 Notifications > Downloads，再選擇「重新檢查」；或選擇「停止等待」釋放工作，然後重新「安裝」。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the install copy finished, but the console has not released its install task."
+msgstr "{1}：安裝用的複製已完成，但主機尚未釋放其安裝工作。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed and verified, but the console has not released its install task."
+msgstr "{1} 已安裝並通過確認，但主機尚未釋放其安裝工作。"
+
+#: source/store/installer.cpp
+msgid "The PKG is kept. Remove the finished entry from Notifications > Downloads, then choose Check again."
+msgstr "PKG 已保留。請從 Notifications > Downloads 移除已完成的項目，再選擇「重新檢查」。"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+msgid "Preparing installation..."
+msgstr "正在準備安裝…"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. The console still holds the failed task."
+msgstr "下載完成，但安裝失敗。{1}已下載的 PKG 已保留。主機仍保有失敗的工作。"
+
+#: source/store/installer.cpp
+msgid "The install did not start."
+msgstr "安裝未開始。"
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "此 PKG 已在安裝中。"
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "此下載不完整，或不是套件。請刪除其下載檔案後重新下載。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
+msgstr "下載完成，但安裝失敗。{1}已下載的 PKG 已保留。失敗的工作已清除，請重新「安裝」。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept."
+msgstr "下載完成，但安裝失敗。{1}已下載的 PKG 已保留。"
+
+#: source/store/installer.cpp
+msgid "Finalizing installation..."
+msgstr "正在完成安裝…"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: install copy completed; version could not be verified. PKG kept."
+msgstr "{1}：安裝用的複製已完成，但無法確認版本。PKG 已保留。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed. Downloaded PKG kept."
+msgstr "{1} 已安裝。已下載的 PKG 已保留。"
+
+#: source/store/installer.cpp
+msgid "No install is waiting on this PKG."
+msgstr "沒有等待此 PKG 的安裝工作。"
+
+#: source/store/installer.cpp
+msgid "The install task was released."
+msgstr "已釋放安裝工作。"
+
+#: source/store/installer.cpp
+msgid "Checking again. The PKG stays protected until the console confirms the install."
+msgstr "正在重新檢查。在主機確認安裝完成前，PKG 會持續受到保護。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is still installing. Wait for it to finish."
+msgstr "{1} 仍在安裝中。請等待安裝完成。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: {2} Remove its entry from Notifications > Downloads on the console and try again, or choose Forget install task once it is gone."
+msgstr "{1}：{2}請從主機的 Notifications > Downloads 移除此項目後再試一次；或在項目消失後選擇「忽略安裝工作」。"
+
+#: source/store/installer.cpp
+msgid "Install task released."
+msgstr "已釋放安裝工作。"
+
+#: source/store/installer.cpp
+msgid "The console did not confirm releasing the task; it is no longer tracked."
+msgstr "主機未確認已釋放工作；此工作已不再追蹤。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed. {2} Downloaded PKG kept."
+msgstr "{1} 已安裝。{2}已下載的 PKG 已保留。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: installation failed. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}：安裝失敗。{2}已下載的 PKG 已保留，請重新「安裝」。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}：已停止等待，安裝未經確認。{2}已下載的 PKG 已保留，請重新「安裝」。"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1} list"
+msgstr "{1} 清單"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: unchanged"
+msgstr "{1}：無變更"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: {2} new, {3} changed, {4} removed"
+msgstr "{1}：新增 {2}、變更 {3}、移除 {4}"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: downloaded"
+msgstr "{1}：已下載"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}：未重新整理（{2}）"
+
+#: source/store/metadata.cpp
+msgid "That game is no longer listed on the PlayStation Store."
+msgstr "該遊戲已不在 PlayStation Store 上架。"
+
+#: source/store/metadata.cpp
+msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
+msgstr "PlayStation Store 暫時拒絕要求。請過幾分鐘再試。"
+
+#: source/store/metadata.cpp
+msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
+msgstr "PlayStation Store：PKG Manager 無法解讀回應內容。請稍後再試。"
+
+#: source/store/metadata.cpp
+msgid "Not found on the PlayStation Store. Use Options > Find game info to search by name."
+msgstr "在 PlayStation Store 上找不到。請使用「選項 > 尋找遊戲資訊」依名稱搜尋。"
+
+#: source/store/metadata.cpp
+msgid "No PlayStation Store matches. Try another game name."
+msgstr "PlayStation Store 上沒有符合的結果。請嘗試其他遊戲名稱。"
+
+#: source/store/metadata.cpp
+msgid "That PlayStation Store entry could not be read."
+msgstr "無法讀取該 PlayStation Store 項目。"
+
+#: source/store/metadata.cpp
+msgid "Invalid PlayStation Store content ID."
+msgstr "PlayStation Store 內容 ID 無效。"
+
+#: source/store/prefetch.cpp
+msgid "Waiting for free memory (leave a page with large pictures)."
+msgstr "正在等待可用記憶體（請離開含有大型圖片的頁面）。"
+
+#: source/store/prefetch.cpp
+#, c-format
+msgid "The PlayStation Store asked to slow down: waiting {1} min."
+msgstr "PlayStation Store 要求降低存取頻率：等待 {1} 分鐘。"
+
+#: source/store/prefetch.cpp
+msgid "Stopped: less than 1 GB free on the hard disk."
+msgstr "已停止：硬碟可用空間不足 1 GB。"
+
+#: source/store/prefetch.cpp
+msgid "Stopped. Start it again to continue."
+msgstr "已停止。重新開始即可繼續。"
+
+#: source/store/prefetch.cpp
+msgid "Finished."
+msgstr "已完成。"
+
+#: source/store/ratings.cpp
+msgid "Action"
+msgstr "動作"
+
+#: source/store/ratings.cpp
+msgid "Adventure"
+msgstr "冒險"
+
+#: source/store/ratings.cpp
+msgid "Shooter"
+msgstr "射擊"
+
+#: source/store/ratings.cpp
+msgid "RPG"
+msgstr "RPG"
+
+#: source/store/ratings.cpp
+msgid "Racing"
+msgstr "競速"
+
+#: source/store/ratings.cpp
+msgid "Sports"
+msgstr "運動"
+
+#: source/store/ratings.cpp
+msgid "Fighting"
+msgstr "格鬥"
+
+#: source/store/ratings.cpp
+msgid "Platformer"
+msgstr "平台動作"
+
+#: source/store/ratings.cpp
+msgid "Puzzle"
+msgstr "益智"
+
+#: source/store/ratings.cpp
+msgid "Strategy"
+msgstr "策略"
+
+#: source/store/ratings.cpp
+msgid "Simulation"
+msgstr "模擬"
+
+#: source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "音樂"
+
+#: source/store/ratings.cpp
+msgid "Party"
+msgstr "派對"
+
+#: source/store/ratings.cpp
+msgid "Horror"
+msgstr "恐怖"
+
+#: source/store/updater.cpp
+msgid "Could not reach GitHub."
+msgstr "無法連線至 GitHub。"
+
+#: source/store/updater.cpp
+msgid "GitHub did not answer the update check."
+msgstr "GitHub 未回應更新檢查。"
+
+#: source/store/updater.cpp
+msgid "The release could not be read."
+msgstr "無法讀取此版本資訊。"
+
+#: source/store/updater.cpp
+msgid "The new release has no package to download."
+msgstr "新版本沒有可下載的套件。"
+
+#: source/store/updater.cpp
+msgid "The download is the wrong size."
+msgstr "下載的檔案大小不正確。"
+
+#: source/store/updater.cpp
+msgid "The download did not match its checksum."
+msgstr "下載的檔案與校驗碼不符。"
+
+#: source/store/updater.cpp
+msgid "Could not save the package."
+msgstr "無法儲存套件。"
+
+#: source/store/updater.cpp
+msgid "Could not start."
+msgstr "無法開始。"
+
+#: source/ui/app.cpp
+#, c-format
+msgid "PKG Manager {1} is available: Settings > System > Software update"
+msgstr "PKG Manager {1} 已推出：設定 > 系統 > 軟體更新"
+
+#: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
+msgid "Cancel"
+msgstr "取消"
+
+#: source/ui/overlays.cpp
+msgid "Done"
+msgstr "完成"
+
+#: source/ui/overlays.cpp
+msgid "Letters / symbols"
+msgstr "字母／符號"
+
+#: source/ui/overlays.cpp
+msgid "Cursor"
+msgstr "游標"
+
+#: source/ui/overlays.cpp
+msgid "Caps"
+msgstr "大寫"
+
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete"
+msgstr "刪除"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Select"
+msgstr "選擇"
+
+#: source/ui/overlays.cpp
+msgid "Shift"
+msgstr "Shift"
+
+#: source/ui/overlays.cpp
+msgid "Symbols"
+msgstr "符號"
+
+#: source/ui/overlays.cpp
+msgid "Space"
+msgstr "空白"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Close"
+msgstr "關閉"
+
+#: source/ui/overlays.cpp
+msgid "Change"
+msgstr "變更"
+
+#: source/ui/theme.cpp
+msgid "Obsidian"
+msgstr "黑曜石"
+
+#: source/ui/theme.cpp
+msgid "Ember"
+msgstr "餘燼"
+
+#: source/ui/theme.cpp
+msgid "Tide"
+msgstr "潮汐"
+
+#: source/ui/theme.cpp
+msgid "Modern"
+msgstr "現代"
+
+#: source/ui/theme.cpp
+msgid "Retro Grey"
+msgstr "復古灰"
+
+#: source/ui/theme.cpp
+msgid "Black Tower"
+msgstr "黑塔"
+
+#: source/ui/theme.cpp
+msgid "Wave"
+msgstr "波浪"
+
+#: source/ui/theme.cpp
+msgid "Handheld"
+msgstr "掌機"
+
+#: source/ui/theme.cpp
+msgid "Retro arcade"
+msgstr "復古街機"
+
+#: source/ui/theme.cpp
+msgid "Graphite"
+msgstr "石墨"
+
+#: source/ui/theme.cpp
+msgid "Midnight"
+msgstr "午夜"
+
+#: source/ui/theme.cpp
+msgid "Ash"
+msgstr "灰燼"
+
+#: source/ui/theme.cpp
+msgid "Amber"
+msgstr "琥珀"
+
+#: source/ui/theme.cpp
+msgid "Crimson"
+msgstr "深紅"
+
+#: source/ui/theme.cpp
+msgid "Copper"
+msgstr "紅銅"
+
+#: source/ui/theme.cpp
+msgid "Sea glass"
+msgstr "海玻璃"
+
+#: source/ui/theme.cpp
+msgid "Lagoon"
+msgstr "潟湖"
+
+#: source/ui/theme.cpp
+msgid "Moss"
+msgstr "苔綠"
+
+#: source/ui/theme.cpp
+msgid "Navy"
+msgstr "藏青"
+
+#: source/ui/theme.cpp
+msgid "Ocean"
+msgstr "海洋"
+
+#: source/ui/theme.cpp
+msgid "Forest"
+msgstr "森林"
+
+#: source/ui/theme.cpp
+msgid "Console grey"
+msgstr "主機灰"
+
+#: source/ui/theme.cpp
+msgid "Boot screen"
+msgstr "開機畫面"
+
+#: source/ui/theme.cpp
+msgid "Controller"
+msgstr "控制器"
+
+#: source/ui/theme.cpp
+msgid "Deep blue"
+msgstr "深藍"
+
+#: source/ui/theme.cpp
+msgid "Black"
+msgstr "黑色"
+
+#: source/ui/theme.cpp
+msgid "Blue"
+msgstr "藍色"
+
+#: source/ui/theme.cpp
+msgid "Silver"
+msgstr "銀色"
+
+#: source/ui/theme.cpp
+msgid "Gold"
+msgstr "金色"
+
+#: source/ui/theme.cpp
+msgid "Green"
+msgstr "綠色"
+
+#: source/ui/theme.cpp
+msgid "Red"
+msgstr "紅色"
+
+#: source/ui/theme.cpp
+msgid "Glass blue"
+msgstr "玻璃藍"
+
+#: source/ui/theme.cpp
+msgid "Glass orange"
+msgstr "玻璃橘"
+
+#: source/ui/theme.cpp
+msgid "Glass green"
+msgstr "玻璃綠"
+
+#: source/ui/theme.cpp
+msgid "Neon"
+msgstr "霓虹"
+
+#: source/ui/screens/about.cpp
+#, c-format
+msgid "What's new in {1}"
+msgstr "{1} 的新功能"
+
+#: source/ui/screens/about.cpp
+msgid "About PKG Manager"
+msgstr "關於 PKG Manager"
+
+#: source/ui/screens/about.cpp
+msgid "Credits"
+msgstr "製作群"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Back"
+msgstr "返回"
+
+#: source/ui/screens/about.cpp
+msgid "Page"
+msgstr "翻頁"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+msgid "Scroll"
+msgstr "捲動"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} of {2}"
+msgstr "{1}/{2}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Could not queue {1}. Check its download destination."
+msgstr "無法將 {1} 排入佇列。請檢查其下載位置。"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Queued {1}"
+msgstr "已將 {1} 加入佇列"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Downloading {1}"
+msgstr "正在下載 {1}"
+
+#: source/ui/screens/common.cpp
+msgid "Already downloading in the XMB"
+msgstr "XMB 已在下載"
+
+#: source/ui/screens/common.cpp
+msgid "The XMB's Download Manager is downloading it in the background. Download it here as well?"
+msgstr "XMB 的 Download Manager 正在背景下載此項目。要在這裡同時下載嗎？"
+
+#: source/ui/screens/common.cpp
+msgid "Download here too"
+msgstr "也在這裡下載"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} title"
+msgid_plural "{1} titles"
+msgstr[0] "{1} 個項目"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} h {2} min"
+msgstr "{1} 小時 {2} 分"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} left"
+msgstr "剩餘 {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installed"
+msgstr "已安裝"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installing"
+msgstr "安裝中"
+
+#: source/ui/screens/common.cpp
+msgid "Install needs attention"
+msgstr "安裝待處理"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded"
+msgstr "已下載"
+
+#: source/ui/screens/common.cpp
+msgid "Install from the XMB"
+msgstr "請從 XMB 安裝"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading in the XMB"
+msgstr "XMB 下載中"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Partly downloaded"
+msgstr "部分已下載"
+
+#: source/ui/screens/common.cpp
+msgid "Queued"
+msgstr "等待中"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading"
+msgstr "下載中"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Paused"
+msgstr "已暫停"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation not verified; PKG kept"
+msgstr "已下載，無法確認安裝；PKG 已保留"
+
+#: source/ui/screens/common.cpp
+msgid "Installed - install task not released; PKG kept"
+msgstr "已安裝，安裝工作未釋放；PKG 已保留"
+
+#: source/ui/screens/common.cpp
+msgid "Downloaded - installation failed; task not released; PKG kept"
+msgstr "已下載，安裝失敗，工作未釋放；PKG 已保留"
+
+#: source/ui/screens/common.cpp
+msgid "Checking installation..."
+msgstr "正在檢查安裝…"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}%"
+msgstr "安裝中 {1}%"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}% - {2} of {3}"
+msgstr "安裝中 {1}%（{2}/{3}）"
+
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp
+#, c-format
+msgid "Users {1}"
+msgstr "玩家 {1}"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} critic"
+msgid_plural "{1} critics"
+msgstr[0] "{1} 則評論"
+
+#: source/ui/screens/details.cpp
+msgid "Metacritic, another platform"
+msgstr "Metacritic（其他平台）"
+
+#: source/ui/screens/details.cpp
+msgid "must-play"
+msgstr "必玩"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} rating"
+msgid_plural "{1} ratings"
+msgstr[0] "{1} 則評分"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "PS Store {1} stars"
+msgstr "PS Store {1} 星"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Screenshot {1} of {2}"
+msgstr "截圖 {1}/{2}"
+
+#: source/ui/screens/details.cpp
+msgid "XMB background, from the package"
+msgstr "XMB 背景（取自套件）"
+
+#: source/ui/screens/details.cpp
+msgid "Artwork"
+msgstr "圖片"
+
+#: source/ui/screens/details.cpp
+msgid "Browse"
+msgstr "瀏覽"
+
+#: source/ui/screens/details.cpp
+msgid "No pictures for this title."
+msgstr "此項目沒有圖片。"
+
+#: source/ui/screens/details.cpp
+msgid "This picture could not be loaded."
+msgstr "無法載入此圖片。"
+
+#: source/ui/screens/details.cpp
+msgid "Options"
+msgstr "選項"
+
+#: source/ui/screens/details.cpp
+msgid "Looking up game information..."
+msgstr "正在查詢遊戲資訊…"
+
+#: source/ui/screens/details.cpp
+msgid "Select Resolve installation."
+msgstr "請選擇「處理安裝」。"
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. Installation failed. The PKG is kept; select Install to retry."
+msgstr "下載成功，但安裝失敗。PKG 已保留，請選擇「安裝」重試。"
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. The installation could not be verified, so it is not marked as installed. The PKG is kept; select Install to retry."
+msgstr "下載成功，但無法確認安裝，因此未標示為已安裝。PKG 已保留，請選擇「安裝」重試。"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Download failed: {1}"
+msgstr "下載失敗：{1}"
+
+#: source/ui/screens/details.cpp
+msgid "No overview supplied for this title."
+msgstr "此項目未提供簡介。"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "截圖：libretro-thumbnails"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "遊戲 ID"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Size"
+msgstr "大小"
+
+#: source/ui/screens/details.cpp
+msgid "Version"
+msgstr "版本"
+
+#: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "所需韌體"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Critic score"
+msgstr "媒體評分"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "User score"
+msgstr "玩家評分"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Popularity"
+msgstr "熱門度"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "發售日期"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "發行商"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "開發商"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "類型"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "人數"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "語言"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "年齡分級"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "資訊"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "套件"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "來源"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "類別"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "未提供"
+
+#: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "不明"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "最新版本"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "專案"
+
+#: source/ui/screens/details.cpp
+msgid "Licence"
+msgstr "授權"
+
+#: source/ui/screens/details.cpp
+msgid "Pictures"
+msgstr "圖片"
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "OK"
+msgstr "確定"
+
+#: source/ui/screens/details.cpp
+msgid "Find game info"
+msgstr "尋找遊戲資訊"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "刪除已安裝的遊戲"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}"
+msgstr "刪除 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "刪除已安裝的應用程式"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}?"
+msgstr "要刪除 {1} 嗎？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "將移除已安裝的 {1}。已下載的 PKG 檔案會保留。"
+
+#: source/ui/screens/details.cpp
+msgid "Delete app"
+msgstr "刪除應用程式"
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG waiting in the XMB"
+msgstr "刪除 XMB 中等待安裝的 PKG"
+
+#: source/ui/screens/details.cpp
+msgid "Delete the waiting PKG?"
+msgstr "要刪除等待中的 PKG 嗎？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PKG waiting in the XMB ({1}) is deleted. Anything already installed is kept."
+msgstr "將刪除 XMB 中等待安裝的 PKG（{1}）。已安裝的內容會保留。"
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG"
+msgstr "刪除 PKG"
+
+#: source/ui/screens/details.cpp
+msgid "Remove from the XMB's downloads"
+msgstr "從 XMB 的下載項目移除"
+
+#: source/ui/screens/details.cpp
+msgid "Stop the background download?"
+msgstr "要停止背景下載嗎？"
+
+#: source/ui/screens/details.cpp
+msgid "The XMB stops downloading it and its partial package is deleted."
+msgstr "XMB 會停止下載，並刪除已下載的部分套件。"
+
+#: source/ui/screens/details.cpp
+msgid "Remove"
+msgstr "移除"
+
+#: source/ui/screens/details.cpp
+msgid "Delete downloaded PKG"
+msgstr "刪除已下載的 PKG"
+
+#: source/ui/screens/details.cpp
+msgid "Delete partial download"
+msgstr "刪除未完成的下載"
+
+#: source/ui/screens/details.cpp
+msgid "Delete download files?"
+msgstr "要刪除下載檔案嗎？"
+
+#: source/ui/screens/details.cpp
+msgid "Partial files and resume data are also deleted. The installed game or app is kept."
+msgstr "未完成的檔案與續傳資料也會一併刪除。已安裝的遊戲或應用程式會保留。"
+
+#: source/ui/screens/details.cpp
+msgid "Delete download"
+msgstr "刪除下載"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Download files deleted."
+msgstr "已刪除下載檔案。"
+
+#: source/ui/screens/details.cpp
+msgid "Could not save game information."
+msgstr "無法儲存遊戲資訊。"
+
+#: source/ui/screens/details.cpp
+msgid "Game information saved from the PlayStation Store."
+msgstr "已從 PlayStation Store 儲存遊戲資訊。"
+
+#: source/ui/screens/details.cpp
+msgid "Find this game on the PlayStation Store"
+msgstr "在 PlayStation Store 上尋找此遊戲"
+
+#: source/ui/screens/details.cpp
+msgid "Choose the matching game"
+msgstr "選擇相符的遊戲"
+
+#: source/ui/screens/details.cpp
+msgid "Check the name, console and title ID before selecting."
+msgstr "選擇前請確認名稱、主機與遊戲 ID。"
+
+#: source/ui/screens/details.cpp
+msgid "Installing..."
+msgstr "正在安裝…"
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "Resolve installation"
+msgstr "處理安裝"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Pause"
+msgstr "暫停"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Paused {1}"
+msgstr "已暫停 {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Stop"
+msgstr "停止"
+
+#: source/ui/screens/details.cpp
+msgid "Stopped. The file is kept to continue later."
+msgstr "已停止。檔案已保留，稍後可繼續下載。"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Resume"
+msgstr "繼續"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Resuming {1}"
+msgstr "正在繼續 {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "How to install"
+msgstr "安裝方式"
+
+#: source/ui/screens/details.cpp
+msgid "Where is it?"
+msgstr "在哪裡？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
+msgstr "{1} 已在 XMB 的下載項目中。請重新啟動 PS3 以開始下載；下載完成後，會列在 {2} 中等待安裝。"
+
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "啟動"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "要啟動 {1} 嗎？"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "主機會關閉 PKG Manager 再執行它。佇列會保存下來：下次開啟 PKG Manager 時，進行中的下載會以暫停狀態恢復，可隨時繼續。"
+
+#: source/ui/screens/details.cpp
+msgid "Continue download"
+msgstr "繼續下載"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Download"
+msgstr "下載"
+
+#: source/ui/screens/details.cpp
+msgid "Adding..."
+msgstr "正在加入…"
+
+#: source/ui/screens/details.cpp
+msgid "Download in background"
+msgstr "背景下載"
+
+#: source/ui/screens/details.cpp
+msgid "Download in background?"
+msgstr "要在背景下載嗎？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PS3's own Download Manager downloads {1}. It only starts after you restart the console: add it now, then restart the PS3 when it suits you."
+msgstr "將由 PS3 內建的 Download Manager 下載 {1}。下載會在重新啟動主機後才開始：請先加入，再於方便時重新啟動 PS3。"
+
+#: source/ui/screens/details.cpp
+msgid "Add to downloads"
+msgstr "加入下載"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Adding {1} to the XMB's downloads..."
+msgstr "正在將 {1} 加入 XMB 的下載項目…"
+
+#: source/ui/screens/details.cpp
+msgid "Restart the PS3 to start the download"
+msgstr "重新啟動 PS3 以開始下載"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Pictures ({1})"
+msgstr "圖片（{1}）"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Versions ({1})"
+msgstr "版本（{1}）"
+
+#: source/ui/screens/details.cpp
+msgid "Versions"
+msgstr "版本"
+
+#: source/ui/screens/details.cpp
+msgid "The same game, listed more than once. The first is shown in the store."
+msgstr "同一款遊戲在清單中出現多次。商店只顯示第一筆。"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Updates & add-ons ({1})"
+msgstr "更新與追加內容（{1}）"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "更新 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates & add-ons"
+msgstr "更新與追加內容"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install the game first, then its update, then add-ons. Official updates from Sony cannot be installed over this kind of package."
+msgstr "適用於 {1}。請先安裝遊戲，再安裝更新，最後安裝追加內容。此類套件無法再安裝 Sony 的官方更新。"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Top"
+msgstr "頂端"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Clear finished"
+msgstr "清除已完成"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete file"
+msgstr "刪除檔案"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move down"
+msgstr "下移"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move up"
+msgstr "上移"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Resolve"
+msgstr "處理"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "繼續"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Retry"
+msgstr "重試"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete this file?"
+msgstr "要刪除此檔案嗎？"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Downloads"
+msgstr "下載"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "USB drive"
+msgstr "USB 隨身碟"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Saving to: {1}"
+msgstr "儲存至：{1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Nothing downloaded yet"
+msgstr "尚未下載任何內容"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Open a title and choose Download. Downloads can be paused, resumed and stopped, and they continue where they stopped."
+msgstr "開啟項目並選擇「下載」。下載可以暫停、繼續或停止，並會從中斷處接續。"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
+msgstr "在 XMB 中等待：Package Manager > PlayStation Network Content"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Retry {1} of {2} in {3}"
+msgstr "{3}後重試（第 {1}/{2} 次）"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Waiting · #{1}"
+msgstr "等待中 · #{1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting · next"
+msgstr "等待中 · 下一個"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation failed; PKG kept"
+msgstr "已下載，安裝失敗；PKG 已保留"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "可安裝"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "(not in your content lists, cannot continue)"
+msgstr "（不在內容清單中，無法繼續）"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence missing from list"
+msgstr "清單中缺少授權"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} is not connected"
+msgstr "{1} 未連接"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "可用 {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "free space not reported"
+msgstr "無法取得可用空間"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "console {1} free"
+msgstr "主機可用 {1}"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install update"
+msgstr "安裝更新"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "重新安裝"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "安裝"
+
+#: source/ui/screens/install_flow.cpp
+msgid "After installing, select the theme in Settings > Theme Settings."
+msgstr "安裝後，請在「設定 > 主題設定」中選擇主題。"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Finish installing it there before trying to use it."
+msgstr "請先在該處完成安裝，再開始使用。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "如何安裝 {1}"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "On the XMB go to {1}, select the package and press X."
+msgstr "在 XMB 前往 {1}，選擇套件後按 × 按鈕。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being copied to the console."
+msgstr "{1} 正在複製到主機中。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "無法讀取 {1}。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
+msgstr "主機可用空間不足，無法複製 {1}：需要 {2}，目前可用 {3}。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} ({2}) to the console for the XMB..."
+msgstr "正在將 {1}（{2}）複製到主機，以供 XMB 安裝…"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the PKG on the USB drive could not be opened"
+msgstr "無法開啟 USB 隨身碟上的 PKG"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the console's packages folder could not be written"
+msgstr "無法寫入主機的 packages 資料夾"
+
+#: source/ui/screens/install_flow.cpp
+msgid "writing to the console failed"
+msgstr "寫入主機失敗"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} to the console: {2}%"
+msgstr "正在將 {1} 複製到主機：{2}%"
+
+#: source/ui/screens/install_flow.cpp
+msgid "reading the USB drive failed"
+msgstr "讀取 USB 隨身碟失敗"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the copy could not be renamed"
+msgstr "無法重新命名複製的檔案"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not copy {1} to the console: {2}."
+msgstr "無法將 {1} 複製到主機：{2}。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Showing {1} in its folder."
+msgstr "正在資料夾中顯示 {1}。"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Try releasing the task again"
+msgstr "重新嘗試釋放工作"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Check again"
+msgstr "重新檢查"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Stop waiting"
+msgstr "停止等待"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Stop waiting for {1}?"
+msgstr "要停止等待 {1} 嗎？"
+
+#: source/ui/screens/install_flow.cpp
+msgid "PKG Manager asks the console to release this install task. The title is not marked as installed and the PKG is kept, so Install can be tried again."
+msgstr "PKG Manager 會要求主機釋放此安裝工作。該項目不會標示為已安裝，PKG 也會保留，之後可再次選擇「安裝」。"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget install task"
+msgstr "忽略安裝工作"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Forget the install task for {1}?"
+msgstr "要忽略 {1} 的安裝工作嗎？"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Only after its entry is gone from Notifications > Downloads on the console (removed, or finished there). PKG Manager stops tracking the task and protecting the PKG. The PKG itself is kept."
+msgstr "請在主機的 Notifications > Downloads 中已不見此項目（已移除或已完成）後再執行。PKG Manager 將不再追蹤此工作，也不再保護 PKG。PKG 本身會保留。"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget task"
+msgstr "忽略工作"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "size"
+msgstr "大小"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "region"
+msgstr "地區"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "popularity"
+msgstr "熱門度"
+
+#: source/ui/screens/options.cpp
+msgid "Name"
+msgstr "名稱"
+
+#: source/ui/screens/options.cpp
+msgid "Region"
+msgstr "地區"
+
+#: source/ui/screens/options.cpp
+msgid "Release year"
+msgstr "發售年份"
+
+#: source/ui/screens/options.cpp
+msgid "None"
+msgstr "無"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "On"
+msgstr "開"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Regions"
+msgstr "地區"
+
+#: source/ui/screens/options.cpp
+msgid "Titles from the regions turned on are shown."
+msgstr "只顯示已開啟地區的項目。"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Language"
+msgstr "語言"
+
+#: source/ui/screens/options.cpp
+msgid "No lists with a web address to refresh."
+msgstr "沒有含網址、可重新整理的清單。"
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew category"
+msgstr "自製軟體類別"
+
+#: source/ui/screens/options.cpp
+msgid "Selected"
+msgstr "已選擇"
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew categories"
+msgstr "自製軟體類別"
+
+#: source/ui/screens/options.cpp
+msgid "Choose the type of homebrew to browse."
+msgstr "選擇要瀏覽的自製軟體類型。"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refresh lists"
+msgstr "重新整理清單"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "重新整理中…"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "正在重新整理清單…"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "搜尋"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "依名稱或遊戲 ID 搜尋"
+
+#: source/ui/screens/options.cpp
+msgid "Clear search"
+msgstr "清除搜尋"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "僅已安裝"
+
+#: source/ui/screens/options.cpp
+msgid "I'm feeling lucky"
+msgstr "好手氣"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "隨機 {1} 個"
+
+#: source/ui/screens/options.cpp
+msgid "Show all titles"
+msgstr "顯示全部"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Sort by"
+msgstr "排序"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Order"
+msgstr "順序"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Ascending"
+msgstr "遞增"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Descending"
+msgstr "遞減"
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Show {1}"
+msgstr "顯示{1}"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "不限"
+
+#: source/ui/screens/options.cpp
+msgid "Min critic score"
+msgstr "最低媒體評分"
+
+#: source/ui/screens/options.cpp
+msgid "Min user score"
+msgstr "最低玩家評分"
+
+#: source/ui/screens/options.cpp
+msgid "Only titles with scores"
+msgstr "僅限有評分的項目"
+
+#: source/ui/screens/options.cpp
+msgid "Hidden"
+msgstr "隱藏"
+
+#: source/ui/screens/options.cpp
+msgid "Shown"
+msgstr "顯示"
+
+#: source/ui/screens/options.cpp
+msgid "Scores on covers"
+msgstr "封面顯示評分"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Sort & filter"
+msgstr "排序與篩選"
+
+#: source/ui/screens/options.cpp
+msgid "Download, install and system options are in the Settings tab."
+msgstr "下載、安裝與系統選項位於「設定」分頁。"
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Downloads will be saved to: {1}"
+msgstr "下載將儲存至：{1}"
+
+#: source/ui/screens/options.cpp
+msgid "USB selected. Connect a USB drive before downloading."
+msgstr "已選擇 USB。下載前請先連接 USB 隨身碟。"
+
+#: source/ui/screens/options.cpp
+msgid "Choose a USB drive"
+msgstr "選擇 USB 隨身碟"
+
+#: source/ui/screens/options.cpp
+msgid "More than one USB drive is connected."
+msgstr "已連接多個 USB 隨身碟。"
+
+#: source/ui/screens/options.cpp
+msgid "In use"
+msgstr "使用中"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Console"
+msgstr "主機"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Download destination"
+msgstr "下載位置"
+
+#: source/ui/screens/options.cpp
+msgid "One USB drive is selected automatically; choose a drive when several are connected."
+msgstr "只連接一個 USB 隨身碟時會自動選擇；連接多個時請自行選擇。"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1}: {2}"
+msgstr "{1}：{2}"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} list addresses imported from {2}."
+msgstr "已從 {2} 匯入 {1} 個清單位址。"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "No {1} at the root of a USB drive."
+msgstr "USB 隨身碟根目錄中沒有 {1}。"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} content list URL (empty: local files)"
+msgstr "{1} 內容清單 URL（留空：本機檔案）"
+
+#: source/ui/screens/settings.cpp
+msgid "Enter an http:// or https:// URL."
+msgstr "請輸入 http:// 或 https:// URL。"
+
+#: source/ui/screens/settings.cpp
+msgid "Import from USB"
+msgstr "從 USB 匯入"
+
+#: source/ui/screens/settings.cpp
+msgid "Local files"
+msgstr "本機檔案"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "網路來源"
+
+#: source/ui/screens/settings.cpp
+msgid "Content sources"
+msgstr "內容來源"
+
+#: source/ui/screens/settings.cpp
+msgid "Use your own content lists."
+msgstr "使用自有的內容清單。"
+
+#: source/ui/screens/settings.cpp
+msgid "Not run yet"
+msgstr "尚未執行"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1} left"
+msgstr "約剩 {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info?"
+msgstr "要快取圖片與資訊嗎？"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "將下載並壓縮保存詳細資訊、封面、截圖縮圖及 XMB 背景縮圖：約 {1}（可用 {2}）。"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "將下載並壓縮保存詳細資訊、封面與截圖縮圖：約 {1}（可用 {2}）。"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
+msgstr "需時 {1}，會在 PKG Manager 開啟期間執行；已快取的項目會略過，因此可隨時停止再重新開始。全螢幕圖片會在開啟時才下載。剩餘空間不足 1 GB 時會自動停止。"
+
+#: source/ui/screens/settings.cpp
+msgid "a while"
+msgstr "一段時間"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1}"
+msgstr "約 {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Start"
+msgstr "開始"
+
+#: source/ui/screens/settings.cpp
+msgid "Caching images & info in the background."
+msgstr "正在背景快取圖片與資訊。"
+
+#: source/ui/screens/settings.cpp
+msgid "Caching is already running."
+msgstr "快取已在執行中。"
+
+#: source/ui/screens/settings.cpp
+msgid "Stop caching?"
+msgstr "要停止快取嗎？"
+
+#: source/ui/screens/settings.cpp
+msgid "What is cached so far is kept; starting again continues from there."
+msgstr "已快取的內容會保留；重新開始時會從該處繼續。"
+
+#: source/ui/screens/settings.cpp
+msgid "XMB background thumbnails"
+msgstr "XMB 背景縮圖"
+
+#: source/ui/screens/settings.cpp
+msgid "Every tab"
+msgstr "所有分頁"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info"
+msgstr "快取圖片與資訊"
+
+#: source/ui/screens/settings.cpp
+msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
+msgstr "要快取哪些項目？封面、詳細資訊與截圖縮圖會保存在硬碟上，商店頁面即可直接顯示。XMB 背景縮圖較慢（每張需下載 1–2 MB）；關閉時，會在開啟頁面時才產生。"
+
+#: source/ui/screens/settings.cpp
+msgid "Sections"
+msgstr "分類"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "設定"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "下載資料夾"
+
+#: source/ui/screens/settings.cpp
+msgid "Connections per download"
+msgstr "單一下載連線數"
+
+#: source/ui/screens/settings.cpp
+msgid "(slowest)"
+msgstr "（最慢）"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "內容"
+
+#: source/ui/screens/settings.cpp
+msgid "Populate via web"
+msgstr "從網路取得清單"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "重新載入內容清單"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "重新載入中…"
+
+#: source/ui/screens/settings.cpp
+msgid "Download changes"
+msgstr "下載變更內容"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists at start"
+msgstr "啟動時更新清單"
+
+#: source/ui/screens/settings.cpp
+msgid "Appearance"
+msgstr "外觀"
+
+#: source/ui/screens/settings.cpp
+msgid "Theme"
+msgstr "主題"
+
+#: source/ui/screens/settings.cpp
+msgid "Colours"
+msgstr "配色"
+
+#: source/ui/screens/settings.cpp
+msgid "Grid size"
+msgstr "網格大小"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} a row"
+msgstr "每列 {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache covers automatically"
+msgstr "自動快取封面"
+
+#: source/ui/screens/settings.cpp
+msgid "Resolution"
+msgstr "解析度"
+
+#: source/ui/screens/settings.cpp
+msgid "1080p (sharper)"
+msgstr "1080p（較清晰）"
+
+#: source/ui/screens/settings.cpp
+msgid "720p (smoother)"
+msgstr "720p（較流暢）"
+
+#: source/ui/screens/settings.cpp
+msgid "Restart PKG Manager to use the new resolution."
+msgstr "請重新啟動 PKG Manager 以套用新解析度。"
+
+#: source/ui/screens/settings.cpp
+msgid "Sound"
+msgstr "聲音"
+
+#: source/ui/screens/settings.cpp
+msgid "Sound effects"
+msgstr "音效"
+
+#: source/ui/screens/settings.cpp
+msgid "Music volume"
+msgstr "音樂音量"
+
+#: source/ui/screens/settings.cpp
+msgid "Defaults"
+msgstr "預設值"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "起始分頁"
+
+#: source/ui/screens/settings.cpp
+msgid "System"
+msgstr "系統"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "除錯記錄"
+
+#: source/ui/screens/settings.cpp
+msgid "Software update"
+msgstr "軟體更新"
+
+#: source/ui/screens/settings.cpp
+msgid "Check now"
+msgstr "立即檢查"
+
+#: source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "正在檢查…"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "已是最新版本（{1}）"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} available"
+msgstr "{1} 已推出"
+
+#: source/ui/screens/settings.cpp
+msgid "Failed: select to try again"
+msgstr "失敗：選擇即可重試"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Download PKG Manager {1}?"
+msgstr "要下載 PKG Manager {1} 嗎？"
+
+#: source/ui/screens/settings.cpp
+msgid "Not now"
+msgstr "稍後"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "檔案會儲存至 {1} 並進行檢查。之後請關閉 PKG Manager，再從 {2} 安裝。PKG Manager 不會自行安裝更新。"
+
+#: source/ui/screens/settings.cpp
+msgid "Stop the download?"
+msgstr "要停止下載嗎？"
+
+#: source/ui/screens/settings.cpp
+msgid "Keep downloading"
+msgstr "繼續下載"
+
+#: source/ui/screens/settings.cpp
+msgid "Update ready"
+msgstr "更新已就緒"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} 已儲存至 {2}。請關閉 PKG Manager，再從 {3} 安裝。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installed, launch it"
+msgstr "開啟 · 已安裝，可啟動"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installation in progress"
+msgstr "開啟 · 正在安裝"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · resolve installation"
+msgstr "開啟 · 處理安裝"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to install"
+msgstr "開啟 · 可安裝"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloaded"
+msgstr "開啟 · 已下載"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · install it from the XMB"
+msgstr "開啟 · 請從 XMB 安裝"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading in the XMB"
+msgstr "開啟 · XMB 下載中"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · continue download"
+msgstr "開啟 · 繼續下載"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading"
+msgstr "開啟 · 下載中"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · paused"
+msgstr "開啟 · 已暫停"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Open · download ({1})"
+msgstr "開啟 · 下載（{1}）"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "結束"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Queue"
+msgstr "佇列"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open"
+msgstr "開啟"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} ({2}%) is downloading."
+msgstr "{1}（{2}%）下載中。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is downloading."
+msgstr "{1} 下載中。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} more waiting."
+msgid_plural "{1} more waiting."
+msgstr[0] "另有 {1} 個在等待。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} download is waiting."
+msgid_plural "{1} downloads are waiting."
+msgstr[0] "{1} 個下載等待中。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "It continues from where it stopped the next time you open PKG Manager. Installs the console has started carry on."
+msgstr "下次開啟 PKG Manager 時會從中斷處繼續。主機已開始的安裝不受影響。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "不結束"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
+msgstr "也可以交給 PS3 的 Download Manager：重新啟動主機後，它會在 PKG Manager 關閉期間從頭開始下載。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} of them cannot be handed over and stays in PKG Manager's downloads."
+msgid_plural "{1} of them cannot be handed over and stay in PKG Manager's downloads."
+msgstr[0] "其中 {1} 個無法移交，將留在 PKG Manager 的下載中。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Hand {1} download to the PS3 and quit"
+msgid_plural "Hand {1} downloads to the PS3 and quit"
+msgstr[0] "將 {1} 個下載交給 PS3 並結束"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager?"
+msgstr "要結束 PKG Manager 嗎？"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is already installed."
+msgstr "{1} 已安裝。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Reading your content lists…"
+msgstr "正在讀取內容清單…"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Add content list URLs in Settings > Content sources, or place GAMES.json and other category files in {1}."
+msgstr "請在「設定 > 內容來源」中新增內容清單 URL，或將 GAMES.json 等類別檔案放在 {1}。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "No content yet"
+msgstr "尚無內容"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Search: {1}"
+msgstr "搜尋：{1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No title's name contains \"{1}\", and no title ID starts with it."
+msgstr "沒有項目的名稱包含「{1}」，也沒有以此開頭的遊戲 ID。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Titles match \"{1}\" only in regions turned off in Sort & filter."
+msgstr "符合「{1}」的項目只在「排序與篩選」中已關閉的地區。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "No title here passes the score filters in Sort & filter."
+msgstr "這裡沒有項目符合「排序與篩選」中的評分條件。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing here is installed. Installed only is on in Sort & filter."
+msgstr "這裡沒有已安裝的項目。「排序與篩選」中已開啟「僅已安裝」。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "No titles here in the regions chosen in Sort & filter."
+msgstr "在「排序與篩選」所選的地區中，這裡沒有任何項目。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing matches"
+msgstr "沒有符合的項目"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Handing {1} download to the PS3..."
+msgid_plural "Handing {1} downloads to the PS3..."
+msgstr[0] "正在將 {1} 個下載交給 PS3…"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Not every download was handed over"
+msgstr "並非所有下載都已移交"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
+msgstr "這些下載會留在 PKG Manager 中，下次開啟時繼續。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}"
+msgstr "依{1}排序"
+
+#: source/ui/screens/store_grid.cpp
+msgid "name"
+msgstr "名稱"
+
+#: source/ui/screens/store_grid.cpp
+msgid "title ID"
+msgstr "遊戲 ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "critic score"
+msgstr "媒體評分"
+
+#: source/ui/screens/store_grid.cpp
+msgid "user score"
+msgstr "玩家評分"
+
+#: source/ui/screens/store_grid.cpp
+msgid "release year"
+msgstr "發售年份"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}, reversed"
+msgstr "依{1}排序（反向）"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Latest release {1}"
+msgstr "最新版本 {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Released {1}"
+msgstr "發售於 {1}"
+
+#: source/ui/screens/tabs.cpp
+msgid "Store"
+msgstr "商店"

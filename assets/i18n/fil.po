@@ -1,0 +1,2733 @@
+# Filipino translation of PKG Manager's interface.
+# A machine draft: not reviewed by a native speaker yet. Corrections welcome:
+# see docs/DEVELOPMENT.md (Translations).
+msgid ""
+msgstr ""
+"Project-Id-Version: PKG Manager\n"
+"Language: fil\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1 && n != 2 && n != 3 && (n % 10 == 4 || n % 10 == 6 || n % 10 == 9));\n"
+"X-Draft: machine, needs native review\n"
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "PKG Manager {1} on this computer - a catalogue and downloader for your own PS3 content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1} sa computer na ito - catalogue at downloader para sa sarili mong mga PS3 content list. Walang kasamang games o PKG: idagdag ang iyong mga content source sa Mga Setting."
+
+#: source/content/desktop/backend_desktop.cpp
+#, c-format
+msgid "Packages are saved to {1}. Nothing is installed here: copy a PKG to a PS3 (a USB drive's packages folder, or /dev_hdd0/packages) and install it there."
+msgstr "Sine-save ang mga package sa {1}. Walang ini-install dito: kopyahin ang PKG sa PS3 (sa packages folder ng USB drive, o sa /dev_hdd0/packages) at doon ito i-install."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Free software under the GNU GPL v3; see the licenses folder beside the program."
+msgstr "Free software sa ilalim ng GNU GPL v3; tingnan ang licenses folder katabi ng program."
+
+#: source/content/desktop/backend_desktop.cpp source/content/ps3/backend_ps3.cpp
+msgid "Cover art from GameTDB. Game details from the PlayStation Store. Screenshots and box art from libretro-thumbnails - https://github.com/libretro-thumbnails."
+msgstr "Cover art mula sa GameTDB. Mga detalye ng game mula sa PlayStation Store. Mga screenshot at box art mula sa libretro-thumbnails - https://github.com/libretro-thumbnails."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Built with SDL2 and libcurl."
+msgstr "Ginawa gamit ang SDL2 at libcurl."
+
+#: source/content/desktop/backend_desktop.cpp
+msgid "Show in folder"
+msgstr "Ipakita sa folder"
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "PKG Manager {1} for PS3 - a catalogue and downloader for your own content lists. No games or PKGs are included: add your content sources in Settings."
+msgstr "PKG Manager {1} para sa PS3 - catalogue at downloader para sa sarili mong mga content list. Walang kasamang games o PKG: idagdag ang iyong mga content source sa Mga Setting."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Free software under the GNU GPL v3; see USRDIR/licenses in the package."
+msgstr "Free software sa ilalim ng GNU GPL v3; tingnan ang USRDIR/licenses sa package."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Built with PSL1GHT."
+msgstr "Ginawa gamit ang PSL1GHT."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+msgid "This file is not a PS3 package."
+msgstr "Hindi PS3 package ang file na ito."
+
+#: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
+msgid "Send to XMB"
+msgstr "Ipadala sa XMB"
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Packages are saved to /dev_hdd0/packages (or a USB drive). Send to XMB hands one to the console's own installer: install it from the XMB, {1}."
+msgstr "Sine-save ang mga package sa /dev_hdd0/packages (o sa USB drive). Ipinapasa ng Ipadala sa XMB ang package sa sariling installer ng console: i-install ito mula sa XMB, {1}."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Its settings, content lists and metadata live in {1}."
+msgstr "Nasa {1} ang settings, mga content list at metadata nito."
+
+#: source/content/ps3/backend_ps3.cpp
+#, c-format
+msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
+msgstr "I-delete ito mula sa XMB: sa ilalim ng Game, piliin ang {1}, pindutin ang Triangle at piliin ang Delete. Matatanggal nito ang game, ang mga update at add-on nito, at ang entry nito sa XMB. (Kung ang mga file lang nito ang ide-delete mula sa PKG Manager, maiiwan ang entry sa XMB.)"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1}: the package's content ID ({2}) is not valid."
+msgstr "{1}: hindi valid ang content ID ng package ({2})."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The package's content ID differs from its list's licence."
+msgstr "Iba ang content ID ng package sa lisensya ng list nito."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
+msgstr "Nasa USB drive ang {1}: i-install ito mula sa Package Manager > Install Package Files."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not queue {1} for installing: {2}"
+msgstr "Hindi mailagay sa pila ang {1} para i-install: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is ready to install from the XMB: {2}."
+msgstr "Handa nang i-install ang {1} mula sa XMB: {2}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "No PKG of {1} is waiting in the XMB."
+msgstr "Walang PKG ng {1} na naghihintay sa XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted the PKG of {1} waiting in the XMB."
+msgstr "Na-delete ang PKG ng {1} na naghihintay sa XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "Could not delete all of the PKG waiting in the XMB."
+msgstr "Hindi ma-delete nang buo ang PKG na naghihintay sa XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "its list gives no content ID, which the XMB needs to name the package."
+msgstr "walang content ID sa list nito, na kailangan ng XMB para pangalanan ang package."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "the XMB's Download Manager only takes http:// links."
+msgstr "http:// na link lang ang tinatanggap ng Download Manager ng XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "config.json gives custom HTTP headers for its server, which the XMB's Download Manager cannot send."
+msgstr "may custom na HTTP header ang config.json para sa server nito, na hindi kayang ipadala ng Download Manager ng XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} cannot be downloaded in the background: {2}"
+msgstr "Hindi ma-download sa background ang {1}: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is already in the XMB's downloads."
+msgstr "Nasa mga download na ng XMB ang {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not reach the server for {1}. Check the network and try again."
+msgstr "Hindi maabot ang server para sa {1}. Tingnan ang network at subukan ulit."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Not enough free space for {1}: it needs {2}, {3} is free."
+msgstr "Kulang ang free space para sa {1}: kailangan ng {2}, {3} lang ang libre."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not add {1} to the XMB's downloads: {2}"
+msgstr "Hindi maidagdag ang {1} sa mga download ng XMB: {2}"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} was added to the XMB's downloads. Restart the PS3 to start it (the console only picks up new background downloads when it starts); once downloaded it is listed to install in {2}."
+msgstr "Naidagdag ang {1} sa mga download ng XMB. I-restart ang PS3 para magsimula ito (pag-start lang ng console kinukuha nito ang mga bagong background download); kapag na-download na, makikita ito para i-install sa {2}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is not in the XMB's downloads."
+msgstr "Wala ang {1} sa mga download ng XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Removed {1} from the XMB's downloads."
+msgstr "Tinanggal ang {1} sa mga download ng XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not remove all of {1} from the XMB's downloads."
+msgstr "Hindi matanggal nang buo ang {1} sa mga download ng XMB."
+
+#: source/content/ps3/installer_ps3.cpp
+msgid "The install was handed to the XMB."
+msgstr "Ipinasa na sa XMB ang install."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Start {1} from the XMB (Game)."
+msgstr "Simulan ang {1} mula sa XMB (Game)."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not start {1}."
+msgstr "Hindi masimulan ang {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
+msgstr "I-delete ang {1} mula sa XMB: sa ilalim ng Game, piliin ito, pindutin ang Triangle at piliin ang Delete."
+
+#: source/content/ps3/installer_ps3.h
+msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
+msgstr "Game > ★ Package Manager > ★ PlayStation™Network Content"
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The package is missing or empty."
+msgstr "Nawawala o walang laman ang package."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "This is not a PS3 package (no content ID in its header)."
+msgstr "Hindi ito PS3 package (walang content ID sa header nito)."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not create {1}."
+msgstr "Hindi magawa ang {1}."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the install task in {1}."
+msgstr "Hindi maihanda ang install task sa {1}."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "The list gives no content ID for it."
+msgstr "Walang content ID para dito sa list."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its size is not known."
+msgstr "Hindi alam ang laki nito."
+
+#: source/content/ps3/ps3_install_task.cpp
+msgid "Its link is not a web address."
+msgstr "Hindi web address ang link nito."
+
+#: source/content/ps3/ps3_install_task.cpp
+#, c-format
+msgid "Could not prepare the download task in {1} (is there {2} free?)."
+msgstr "Hindi maihanda ang download task sa {1} (may {2} bang libre?)."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Keys file: hindi nakita. Walang kasamang key ang PKG Manager. Gumagana ang pag-download at pag-install kahit wala ito; naka-off ang paggawa ng lisensya (RIF), ang mga larawan ng avatar at tema, at ang mga icon at background ng package. Tingnan ang README, Keys file."
+
+#: source/content/ps3/ps3_keys.cpp
+#, c-format
+msgid "Keys file: found, {1} of {2} keys loaded."
+msgstr "Keys file: nakita, {1} sa {2} key ang na-load."
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Some keys are missing or wrong, so the features that need them are off; the log names them."
+msgstr "May mga key na kulang o mali, kaya naka-off ang mga feature na nangangailangan nito; nakasulat sa log ang mga pangalan nila."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
+msgstr "May nakitang tugmang lisensya, pero hindi pumasa ang key nito sa integrity check ng naka-install na content."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Licence recovery needs a valid matching content ID."
+msgstr "Kailangan ng valid at tugmang content ID para ma-recover ang lisensya."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP on console or USB"
+msgstr "Dating RAP sa console o USB"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Matching rap.bin record"
+msgstr "Tugmang record sa rap.bin"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Existing RAP in a user profile"
+msgstr "Dating RAP sa user profile"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Separate RAP download supplied by list"
+msgstr "Hiwalay na RAP download mula sa list"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's separate RAP download did not provide a usable matching key."
+msgstr "Walang magagamit na tugmang key mula sa hiwalay na RAP download ng list."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid licence content ID."
+msgstr "Invalid ang content ID ng lisensya."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Invalid or incomplete act.dat; RAP was kept."
+msgstr "Invalid o kulang ang act.dat; itinabi ang RAP."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not read the console ID; RAP was kept."
+msgstr "Hindi mabasa ang console ID; itinabi ang RAP."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. Making a RIF needs the keys file; see the README."
+msgstr "Na-save ang RAP. Kailangan ang keys file para gumawa ng RIF; tingnan ang README."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not sign and verify the RIF; RAP was kept."
+msgstr "Hindi ma-sign at ma-verify ang RIF; itinabi ang RAP."
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "PKG Manager recovered a RAP from {1}."
+msgstr "Nag-recover ang PKG Manager ng RAP mula sa {1}."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The recovery label could not be saved."
+msgstr "Hindi ma-save ang recovery label."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
+msgstr "Walang na-recover na tugmang lisensya mula sa mga lokal na file, archive, profile o sa RAP link ng list. Puwedeng itabi ang PKG, pero baka hindi ito magamit nang walang lisensya."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list's RAP must contain exactly 32 hexadecimal digits."
+msgstr "Dapat eksaktong 32 hexadecimal digit ang RAP ng list."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "The list has no valid matching content ID for its RAP."
+msgstr "Walang valid at tugmang content ID ang list para sa RAP nito."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "Could not create the RAP folder."
+msgstr "Hindi magawa ang RAP folder."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
+msgstr "Na-save ang RAP. Walang nakitang activated account (act.dat); nilaktawan ang RIF."
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP and RIF saved"
+msgstr "Na-save ang RAP at RIF"
+
+#: source/content/ps3/ps3_license.cpp
+msgid "RAP saved; existing RIF kept"
+msgstr "Na-save ang RAP; itinabi ang dating RIF"
+
+#: source/content/ps3/ps3_license.cpp
+#, c-format
+msgid "{1} of {2} accounts"
+msgstr "{1} sa {2} account"
+
+#: source/content/ps3/ps3_psn_art.cpp
+msgid "Avatar and theme pictures need the keys file; see the README."
+msgstr "Kailangan ng mga larawan ng avatar at tema ang keys file; tingnan ang README."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Missing from list - package only"
+msgstr "Wala sa list - package lang"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not required by list"
+msgstr "Hindi kailangan ng list"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Not supplied by list"
+msgstr "Hindi ibinigay ng list"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "RAP supplied by list"
+msgstr "RAP mula sa list"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Invalid RAP in list"
+msgstr "Invalid na RAP sa list"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title cannot be removed from PKG Manager."
+msgstr "Hindi matatanggal ang title na ito mula sa PKG Manager."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Select the installed game itself to remove it."
+msgstr "Piliin mismo ang naka-install na game para tanggalin ito."
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "This title is not installed."
+msgstr "Hindi naka-install ang title na ito."
+
+#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Off"
+msgstr "Off"
+
+#: source/core/audio.cpp
+msgid "Mood"
+msgstr "Mood"
+
+#: source/core/audio.cpp
+msgid "Fantasy"
+msgstr "Pantasya"
+
+#: source/core/audio.cpp source/ui/theme.cpp
+msgid "Crystal"
+msgstr "Kristal"
+
+#: source/core/audio.cpp
+msgid "Music box"
+msgstr "Music box"
+
+#: source/core/audio.cpp
+msgid "Lo-fi"
+msgstr "Lo-fi"
+
+#: source/core/audio.cpp
+msgid "Night drive"
+msgstr "Night drive"
+
+#: source/core/audio.cpp
+msgid "Pixel quest"
+msgstr "Pixel quest"
+
+#: source/core/audio.cpp
+msgid "Ambient"
+msgstr "Ambient"
+
+#: source/core/audio.cpp
+msgid "Chiptune"
+msgstr "Chiptune"
+
+#: source/net/http.cpp
+msgid "The address is not a valid http:// or https:// URL."
+msgstr "Hindi valid na http:// o https:// URL ang address."
+
+#: source/net/http.cpp
+msgid "Too many redirects."
+msgstr "Masyadong maraming redirect."
+
+#: source/net/http.cpp
+msgid "The server sent an invalid resume range. The partial file was kept."
+msgstr "Nagpadala ang server ng invalid na resume range. Itinabi ang partial file."
+
+#: source/net/http.cpp
+msgid "The file on the server keeps changing. Try again later."
+msgstr "Paulit-ulit na nagbabago ang file sa server. Subukan ulit mamaya."
+
+#: source/net/http.cpp
+msgid "Not enough free space for this download."
+msgstr "Kulang ang free space para sa download na ito."
+
+#: source/net/http.cpp
+msgid "Could not write the file (is the storage full?)."
+msgstr "Hindi maisulat ang file (puno ba ang storage?)."
+
+#: source/net/http.cpp
+msgid "The download ended early."
+msgstr "Maagang natapos ang download."
+
+#: source/net/http.cpp
+msgid "No response from the server."
+msgstr "Walang sagot mula sa server."
+
+#: source/net/http.cpp
+msgid "Could not start a download worker. The partial download was kept; try again."
+msgstr "Hindi masimulan ang download worker. Itinabi ang partial download; subukan ulit."
+
+#: source/net/http.cpp
+msgid "The file changed on the server during the download."
+msgstr "Nagbago ang file sa server habang nagda-download."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} (the secure connection stalled; this console's TLS may not support the server)."
+msgstr "Walang sagot mula sa {1} (natigil ang secure na koneksyon; baka hindi suportado ng TLS ng console na ito ang server)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}: {2}."
+msgstr "Walang sagot mula sa {1}: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1} ({2})."
+msgstr "Walang sagot mula sa {1} ({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "No answer from {1}."
+msgstr "Walang sagot mula sa {1}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} failed: {2}."
+msgstr "Nabigo ang secure na koneksyon sa {1}: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "A secure connection to {1} could not be made ({2})."
+msgstr "Hindi makagawa ng secure na koneksyon sa {1} ({2})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The request to {1} failed: {2}."
+msgstr "Nabigo ang request sa {1}: {2}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not find the server {1}."
+msgstr "Hindi mahanap ang server na {1}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not connect to {1}."
+msgstr "Hindi makakonekta sa {1}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not send the request to {1}."
+msgstr "Hindi maipadala ang request sa {1}."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The connection to {1} stalled and was closed."
+msgstr "Natigil ang koneksyon sa {1} at isinara."
+
+#: source/net/http.cpp
+#, c-format
+msgid "Could not create the request ({1})."
+msgstr "Hindi magawa ang request ({1})."
+
+#: source/net/http.cpp
+msgid "Cancelled."
+msgstr "Kinansela."
+
+#: source/net/http.cpp
+msgid "The connection closed early."
+msgstr "Maagang naputol ang koneksyon."
+
+#: source/net/http.cpp
+msgid "The network library could not start."
+msgstr "Hindi masimulan ang network library."
+
+#: source/net/http.cpp
+msgid "Could not start a connection."
+msgstr "Hindi makapagsimula ng koneksyon."
+
+#: source/net/http.cpp
+msgid "Could not start a secure connection."
+msgstr "Hindi makapagsimula ng secure na koneksyon."
+
+#: source/net/http.cpp
+msgid "Could not open a connection."
+msgstr "Hindi makapagbukas ng koneksyon."
+
+#: source/net/http.cpp
+msgid "Could not send the request."
+msgstr "Hindi maipadala ang request."
+
+#: source/net/http.cpp
+msgid "The server did not answer with HTTP."
+msgstr "Hindi sumagot ang server gamit ang HTTP."
+
+#: source/net/http.cpp
+msgid "The network is not available."
+msgstr "Walang available na network."
+
+#: source/net/http.cpp
+msgid "Invalid address."
+msgstr "Hindi wastong address."
+
+#: source/net/http.cpp
+msgid "PKG Manager is closing."
+msgstr "Nagsasara ang PKG Manager."
+
+#: source/net/http.cpp
+msgid "HTTPS is not available in the host build."
+msgstr "Walang HTTPS sa desktop build."
+
+#: source/net/http.cpp
+msgid "The server asked for a sign-in, or rejected the one in config.json's HTTP headers (401)."
+msgstr "Humingi ng sign-in ang server, o tinanggihan nito ang nasa HTTP header ng config.json (401)."
+
+#: source/net/http.cpp
+msgid "The server refused access (403). Check the account's permissions."
+msgstr "Tinanggihan ng server ang access (403). Tingnan ang mga permission ng account."
+
+#: source/net/http.cpp
+msgid "The server has no such page (404)."
+msgstr "Walang ganitong page ang server (404)."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server had an internal error ({1})."
+msgstr "Nagka-internal error ang server ({1})."
+
+#: source/net/http.cpp
+#, c-format
+msgid "The server answered with status {1}."
+msgstr "Sumagot ang server ng status {1}."
+
+#: source/net/http.cpp
+msgid "No response from the server. Check the address and the network connection."
+msgstr "Walang sagot mula sa server. Tingnan ang address at ang network connection."
+
+#: source/store/catalog.cpp
+msgid "Games"
+msgstr "Games"
+
+#: source/store/catalog.cpp
+msgid "Apps"
+msgstr "Apps"
+
+#: source/store/catalog.cpp
+msgid "Updates"
+msgstr "Updates"
+
+#: source/store/catalog.cpp source/ui/screens/options.cpp
+msgid "Demos"
+msgstr "Demos"
+
+#: source/store/catalog.cpp
+msgid "Emulators"
+msgstr "Emulators"
+
+#: source/store/catalog.cpp
+msgid "Themes"
+msgstr "Mga tema"
+
+#: source/store/catalog.cpp
+msgid "Avatars"
+msgstr "Avatars"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "All"
+msgstr "Lahat"
+
+#: source/store/catalog.cpp
+msgid "Utilities"
+msgstr "Mga utility"
+
+#: source/store/catalog.cpp
+msgid "Media"
+msgstr "Media"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Iba pa"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Asia"
+msgstr "Asya"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Europe"
+msgstr "Europa"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "Japan"
+msgstr "Japan"
+
+#: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
+msgid "USA"
+msgstr "USA"
+
+#: source/store/config.cpp source/store/list_parse.cpp
+msgid "not valid JSON"
+msgstr "hindi valid na JSON"
+
+#: source/store/config.cpp
+msgid "no http:// or https:// list addresses"
+msgstr "walang http:// o https:// na list address"
+
+#: source/store/downloads.cpp
+msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
+msgstr "Naputol nang magsara ang PKG Manager. I-resume para ituloy kung saan ito huminto."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is not connected. Reconnect it, then resume: this download stays on that drive."
+msgstr "Hindi naka-connect ang {1}. I-connect ulit, saka i-resume: sa drive na iyon nananatili ang download na ito."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "{2} ang {1}: hindi kaya ng FAT32 USB drive ang file na 4 GB pataas. I-download ito sa console, o sa exFAT o NTFS drive."
+
+#: source/store/downloads.cpp
+msgid "Stopped. Downloading it again continues from here."
+msgstr "Huminto. Kapag ida-download ulit, itutuloy mula rito."
+
+#: source/store/downloads.cpp
+msgid "Paused."
+msgstr "Naka-pause."
+
+#: source/store/downloads.cpp
+msgid "The server did not send a PS3 package (the file was removed)."
+msgstr "Hindi PS3 package ang ipinadala ng server (tinanggal ang file)."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
+msgstr "{1} ang file pero {2} ang sabi ng list: baka sira ito, o luma na ang list. Itinabi ang file."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Downloaded to {1}"
+msgstr "Na-download sa {1}"
+
+#: source/store/downloads.cpp
+msgid "(the file had changed on the server, so it was downloaded again from the start)"
+msgstr "(nagbago ang file sa server, kaya na-download ulit mula sa simula)"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "USB drive {1}"
+msgstr "USB drive {1}"
+
+#: source/store/downloads.cpp
+msgid "read-only"
+msgstr "read-only"
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Not enough free space on {1}: {2} still to download, {3} free. Free at least {4}, then retry. The partial download is kept."
+msgstr "Kulang ang free space sa {1}: {2} pa ang ida-download, {3} ang libre. Magbakante ng kahit {4}, saka subukan ulit. Itinatabi ang partial download."
+
+#: source/store/downloads.cpp
+msgid "This download is no longer in the list."
+msgstr "Wala na sa list ang download na ito."
+
+#: source/store/downloads.cpp
+msgid "Removed from the queue."
+msgstr "Tinanggal sa pila."
+
+#: source/store/downloads.cpp
+msgid "This is not a downloaded PKG file."
+msgstr "Hindi ito na-download na PKG file."
+
+#: source/store/downloads.cpp
+msgid "Stop this download and wait for it to finish stopping before deleting its files."
+msgstr "Ihinto ang download na ito at hintaying tuluyang huminto bago i-delete ang mga file nito."
+
+#: source/store/downloads.cpp
+msgid "The installer is still using this PKG. Wait for installation to finish."
+msgstr "Ginagamit pa ng installer ang PKG na ito. Hintaying matapos ang installation."
+
+#: source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "Hindi ma-delete ang {1}."
+
+#: source/store/installer.cpp
+msgid "This app has an invalid title ID."
+msgstr "Invalid ang title ID ng app na ito."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} min"
+msgstr "{1} min"
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+#, c-format
+msgid "{1} s"
+msgstr "{1} s"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered this package after {2}."
+msgstr "{1}: tapos na ang pagkopya, pero hindi pa nire-register ng console ang package na ito pagkalipas ng {2}."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: copying finished, but the console has not registered version {2} after {3}."
+msgstr "{1}: tapos na ang pagkopya, pero hindi pa nire-register ng console ang bersyon {2} pagkalipas ng {3}."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed."
+msgstr "{1}: walang balita ang console tungkol sa install na ito sa loob ng {2}, kaya hindi ito makumpirma."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the console has not reported on this install for {2}, so it cannot be confirmed as version {3}."
+msgstr "{1}: walang balita ang console tungkol sa install na ito sa loob ng {2}, kaya hindi makumpirmang bersyon {3} ito."
+
+#: source/store/installer.cpp
+msgid "It is not marked as installed and the PKG is kept. Check Notifications > Downloads on the console, then choose Check again, or Stop waiting to release the task and retry Install."
+msgstr "Hindi ito minarkahang naka-install at itinabi ang PKG. Tingnan ang Notifications > Downloads sa console, saka piliin ang Tingnan ulit, o ang Huwag nang hintayin para i-release ang task at subukan ulit ang I-install."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: the install copy finished, but the console has not released its install task."
+msgstr "{1}: tapos na ang pagkopya para sa install, pero hindi pa nire-release ng console ang install task nito."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed and verified, but the console has not released its install task."
+msgstr "Naka-install at na-verify na ang {1}, pero hindi pa nire-release ng console ang install task nito."
+
+#: source/store/installer.cpp
+msgid "The PKG is kept. Remove the finished entry from Notifications > Downloads, then choose Check again."
+msgstr "Itinabi ang PKG. Tanggalin ang tapos nang entry sa Notifications > Downloads, saka piliin ang Tingnan ulit."
+
+#: source/store/installer.cpp source/ui/screens/common.cpp
+msgid "Preparing installation..."
+msgstr "Inihahanda ang installation..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. The console still holds the failed task."
+msgstr "Tapos na ang download; nabigo ang installation. {1} Itinabi ang na-download na PKG. Hawak pa ng console ang nabigong task."
+
+#: source/store/installer.cpp
+msgid "The install did not start."
+msgstr "Hindi nagsimula ang install."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "Ini-install na ang PKG na ito."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "Kulang ang download na ito o hindi ito package. I-delete ang mga download file nito at i-download ito ulit."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
+msgstr "Tapos na ang download; nabigo ang installation. {1} Itinabi ang na-download na PKG. Na-clear ang nabigong task; subukan ulit ang I-install."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "Download complete; installation failed. {1} Downloaded PKG kept."
+msgstr "Tapos na ang download; nabigo ang installation. {1} Itinabi ang na-download na PKG."
+
+#: source/store/installer.cpp
+msgid "Finalizing installation..."
+msgstr "Tinatapos ang installation..."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: install copy completed; version could not be verified. PKG kept."
+msgstr "{1}: tapos na ang pagkopya para sa install; hindi ma-verify ang bersyon. Itinabi ang PKG."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed. Downloaded PKG kept."
+msgstr "Na-install ang {1}. Itinabi ang na-download na PKG."
+
+#: source/store/installer.cpp
+msgid "No install is waiting on this PKG."
+msgstr "Walang install na naghihintay sa PKG na ito."
+
+#: source/store/installer.cpp
+msgid "The install task was released."
+msgstr "Na-release ang install task."
+
+#: source/store/installer.cpp
+msgid "Checking again. The PKG stays protected until the console confirms the install."
+msgstr "Tinitingnan ulit. Protektado ang PKG hanggang kumpirmahin ng console ang install."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is still installing. Wait for it to finish."
+msgstr "Ini-install pa ang {1}. Hintaying matapos ito."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: {2} Remove its entry from Notifications > Downloads on the console and try again, or choose Forget install task once it is gone."
+msgstr "{1}: {2} Tanggalin ang entry nito sa Notifications > Downloads sa console at subukan ulit, o piliin ang Kalimutan ang install task kapag wala na ito."
+
+#: source/store/installer.cpp
+msgid "Install task released."
+msgstr "Na-release ang install task."
+
+#: source/store/installer.cpp
+msgid "The console did not confirm releasing the task; it is no longer tracked."
+msgstr "Hindi kinumpirma ng console na na-release ang task; hindi na ito tina-track."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} is installed. {2} Downloaded PKG kept."
+msgstr "Naka-install ang {1}. {2} Itinabi ang na-download na PKG."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: installation failed. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: nabigo ang installation. {2} Itinabi ang na-download na PKG; subukan ulit ang I-install."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
+msgstr "{1}: hindi na hinintay. Hindi na-verify ang installation. {2} Itinabi ang na-download na PKG; subukan ulit ang I-install."
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1} list"
+msgstr "List ng {1}"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: unchanged"
+msgstr "{1}: walang pagbabago"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: {2} new, {3} changed, {4} removed"
+msgstr "{1}: {2} bago, {3} binago, {4} tinanggal"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: downloaded"
+msgstr "{1}: na-download"
+
+#: source/store/list_fetch.cpp
+#, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: hindi na-refresh ({2})"
+
+#: source/store/metadata.cpp
+msgid "That game is no longer listed on the PlayStation Store."
+msgstr "Wala na sa PlayStation Store ang game na iyon."
+
+#: source/store/metadata.cpp
+msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
+msgstr "Tumatanggi muna sa mga request ang PlayStation Store. Subukan ulit pagkalipas ng ilang minuto."
+
+#: source/store/metadata.cpp
+msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
+msgstr "PlayStation Store: may sagot na hindi mabasa ng PKG Manager. Subukan ulit mamaya."
+
+#: source/store/metadata.cpp
+msgid "Not found on the PlayStation Store. Use Options > Find game info to search by name."
+msgstr "Hindi nakita sa PlayStation Store. Gamitin ang Mga opsyon > Hanapin ang game info para maghanap ayon sa pangalan."
+
+#: source/store/metadata.cpp
+msgid "No PlayStation Store matches. Try another game name."
+msgstr "Walang tugma sa PlayStation Store. Sumubok ng ibang pangalan ng game."
+
+#: source/store/metadata.cpp
+msgid "That PlayStation Store entry could not be read."
+msgstr "Hindi mabasa ang entry na iyon sa PlayStation Store."
+
+#: source/store/metadata.cpp
+msgid "Invalid PlayStation Store content ID."
+msgstr "Invalid na PlayStation Store content ID."
+
+#: source/store/prefetch.cpp
+msgid "Waiting for free memory (leave a page with large pictures)."
+msgstr "Naghihintay ng libreng memory (umalis sa page na may malalaking larawan)."
+
+#: source/store/prefetch.cpp
+#, c-format
+msgid "The PlayStation Store asked to slow down: waiting {1} min."
+msgstr "Pinapabagal ng PlayStation Store: naghihintay nang {1} min."
+
+#: source/store/prefetch.cpp
+msgid "Stopped: less than 1 GB free on the hard disk."
+msgstr "Huminto: wala pang 1 GB ang libre sa hard disk."
+
+#: source/store/prefetch.cpp
+msgid "Stopped. Start it again to continue."
+msgstr "Huminto. Simulan ulit para ituloy."
+
+#: source/store/prefetch.cpp
+msgid "Finished."
+msgstr "Tapos na."
+
+#: source/store/ratings.cpp
+msgid "Action"
+msgstr "Aksyon"
+
+#: source/store/ratings.cpp
+msgid "Adventure"
+msgstr "Adventure"
+
+#: source/store/ratings.cpp
+msgid "Shooter"
+msgstr "Shooter"
+
+#: source/store/ratings.cpp
+msgid "RPG"
+msgstr "RPG"
+
+#: source/store/ratings.cpp
+msgid "Racing"
+msgstr "Karera"
+
+#: source/store/ratings.cpp
+msgid "Sports"
+msgstr "Sports"
+
+#: source/store/ratings.cpp
+msgid "Fighting"
+msgstr "Fighting"
+
+#: source/store/ratings.cpp
+msgid "Platformer"
+msgstr "Platformer"
+
+#: source/store/ratings.cpp
+msgid "Puzzle"
+msgstr "Puzzle"
+
+#: source/store/ratings.cpp
+msgid "Strategy"
+msgstr "Strategy"
+
+#: source/store/ratings.cpp
+msgid "Simulation"
+msgstr "Simulasyon"
+
+#: source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Musika"
+
+#: source/store/ratings.cpp
+msgid "Party"
+msgstr "Party"
+
+#: source/store/ratings.cpp
+msgid "Horror"
+msgstr "Horror"
+
+#: source/store/updater.cpp
+msgid "Could not reach GitHub."
+msgstr "Hindi maabot ang GitHub."
+
+#: source/store/updater.cpp
+msgid "GitHub did not answer the update check."
+msgstr "Hindi sumagot ang GitHub sa update check."
+
+#: source/store/updater.cpp
+msgid "The release could not be read."
+msgstr "Hindi mabasa ang release."
+
+#: source/store/updater.cpp
+msgid "The new release has no package to download."
+msgstr "Walang package na ida-download ang bagong release."
+
+#: source/store/updater.cpp
+msgid "The download is the wrong size."
+msgstr "Mali ang laki ng download."
+
+#: source/store/updater.cpp
+msgid "The download did not match its checksum."
+msgstr "Hindi tugma ang download sa checksum nito."
+
+#: source/store/updater.cpp
+msgid "Could not save the package."
+msgstr "Hindi ma-save ang package."
+
+#: source/store/updater.cpp
+msgid "Could not start."
+msgstr "Hindi masimulan."
+
+#: source/ui/app.cpp
+#, c-format
+msgid "PKG Manager {1} is available: Settings > System > Software update"
+msgstr "May PKG Manager {1} na: Mga Setting > Sistema > Update ng software"
+
+#: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
+msgid "Cancel"
+msgstr "Kanselahin"
+
+#: source/ui/overlays.cpp
+msgid "Done"
+msgstr "Tapos na"
+
+#: source/ui/overlays.cpp
+msgid "Letters / symbols"
+msgstr "Letra / simbolo"
+
+#: source/ui/overlays.cpp
+msgid "Cursor"
+msgstr "Cursor"
+
+#: source/ui/overlays.cpp
+msgid "Caps"
+msgstr "Caps"
+
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete"
+msgstr "I-delete"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Select"
+msgstr "Piliin"
+
+#: source/ui/overlays.cpp
+msgid "Shift"
+msgstr "Shift"
+
+#: source/ui/overlays.cpp
+msgid "Symbols"
+msgstr "Simbolo"
+
+#: source/ui/overlays.cpp
+msgid "Space"
+msgstr "Espasyo"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Close"
+msgstr "Isara"
+
+#: source/ui/overlays.cpp
+msgid "Change"
+msgstr "Palitan"
+
+#: source/ui/theme.cpp
+msgid "Obsidian"
+msgstr "Obsidian"
+
+#: source/ui/theme.cpp
+msgid "Ember"
+msgstr "Baga"
+
+#: source/ui/theme.cpp
+msgid "Tide"
+msgstr "Alon"
+
+#: source/ui/theme.cpp
+msgid "Modern"
+msgstr "Moderno"
+
+#: source/ui/theme.cpp
+msgid "Retro Grey"
+msgstr "Retro Grey"
+
+#: source/ui/theme.cpp
+msgid "Black Tower"
+msgstr "Itim na Tore"
+
+#: source/ui/theme.cpp
+msgid "Wave"
+msgstr "Wave"
+
+#: source/ui/theme.cpp
+msgid "Handheld"
+msgstr "Handheld"
+
+#: source/ui/theme.cpp
+msgid "Retro arcade"
+msgstr "Retro arcade"
+
+#: source/ui/theme.cpp
+msgid "Graphite"
+msgstr "Graphite"
+
+#: source/ui/theme.cpp
+msgid "Midnight"
+msgstr "Hatinggabi"
+
+#: source/ui/theme.cpp
+msgid "Ash"
+msgstr "Abo"
+
+#: source/ui/theme.cpp
+msgid "Amber"
+msgstr "Amber"
+
+#: source/ui/theme.cpp
+msgid "Crimson"
+msgstr "Crimson"
+
+#: source/ui/theme.cpp
+msgid "Copper"
+msgstr "Tanso"
+
+#: source/ui/theme.cpp
+msgid "Sea glass"
+msgstr "Sea glass"
+
+#: source/ui/theme.cpp
+msgid "Lagoon"
+msgstr "Lagoon"
+
+#: source/ui/theme.cpp
+msgid "Moss"
+msgstr "Lumot"
+
+#: source/ui/theme.cpp
+msgid "Navy"
+msgstr "Navy"
+
+#: source/ui/theme.cpp
+msgid "Ocean"
+msgstr "Dagat"
+
+#: source/ui/theme.cpp
+msgid "Forest"
+msgstr "Gubat"
+
+#: source/ui/theme.cpp
+msgid "Console grey"
+msgstr "Console grey"
+
+#: source/ui/theme.cpp
+msgid "Boot screen"
+msgstr "Boot screen"
+
+#: source/ui/theme.cpp
+msgid "Controller"
+msgstr "Controller"
+
+#: source/ui/theme.cpp
+msgid "Deep blue"
+msgstr "Deep blue"
+
+#: source/ui/theme.cpp
+msgid "Black"
+msgstr "Itim"
+
+#: source/ui/theme.cpp
+msgid "Blue"
+msgstr "Asul"
+
+#: source/ui/theme.cpp
+msgid "Silver"
+msgstr "Pilak"
+
+#: source/ui/theme.cpp
+msgid "Gold"
+msgstr "Ginto"
+
+#: source/ui/theme.cpp
+msgid "Green"
+msgstr "Berde"
+
+#: source/ui/theme.cpp
+msgid "Red"
+msgstr "Pula"
+
+#: source/ui/theme.cpp
+msgid "Glass blue"
+msgstr "Asul na salamin"
+
+#: source/ui/theme.cpp
+msgid "Glass orange"
+msgstr "Orange na salamin"
+
+#: source/ui/theme.cpp
+msgid "Glass green"
+msgstr "Berdeng salamin"
+
+#: source/ui/theme.cpp
+msgid "Neon"
+msgstr "Neon"
+
+#: source/ui/screens/about.cpp
+#, c-format
+msgid "What's new in {1}"
+msgstr "Mga bago sa {1}"
+
+#: source/ui/screens/about.cpp
+msgid "About PKG Manager"
+msgstr "Tungkol sa PKG Manager"
+
+#: source/ui/screens/about.cpp
+msgid "Credits"
+msgstr "Credits"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Back"
+msgstr "Bumalik"
+
+#: source/ui/screens/about.cpp
+msgid "Page"
+msgstr "Pahina"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+msgid "Scroll"
+msgstr "Scroll"
+
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} of {2}"
+msgstr "{1} sa {2}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Could not queue {1}. Check its download destination."
+msgstr "Hindi mailagay sa pila ang {1}. Tingnan kung saan ito ida-download."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Queued {1}"
+msgstr "Nakapila ang {1}"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Downloading {1}"
+msgstr "Dina-download ang {1}"
+
+#: source/ui/screens/common.cpp
+msgid "Already downloading in the XMB"
+msgstr "Dina-download na sa XMB"
+
+#: source/ui/screens/common.cpp
+msgid "The XMB's Download Manager is downloading it in the background. Download it here as well?"
+msgstr "Dina-download na ito ng Download Manager ng XMB sa background. I-download din dito?"
+
+#: source/ui/screens/common.cpp
+msgid "Download here too"
+msgstr "I-download din dito"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} title"
+msgid_plural "{1} titles"
+msgstr[0] "{1} title"
+msgstr[1] "{1} title"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} h {2} min"
+msgstr "{1} h {2} min"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "{1} left"
+msgstr "{1} pa"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installed"
+msgstr "Naka-install"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Installing"
+msgstr "Ini-install"
+
+#: source/ui/screens/common.cpp
+msgid "Install needs attention"
+msgstr "May isyu sa install"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded"
+msgstr "Na-download"
+
+#: source/ui/screens/common.cpp
+msgid "Install from the XMB"
+msgstr "I-install mula sa XMB"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading in the XMB"
+msgstr "Dina-download sa XMB"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Partly downloaded"
+msgstr "Bahagyang na-download"
+
+#: source/ui/screens/common.cpp
+msgid "Queued"
+msgstr "Nakapila"
+
+#: source/ui/screens/common.cpp
+msgid "Downloading"
+msgstr "Dina-download"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Paused"
+msgstr "Naka-pause"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation not verified; PKG kept"
+msgstr "Na-download - hindi na-verify ang install; itinabi ang PKG"
+
+#: source/ui/screens/common.cpp
+msgid "Installed - install task not released; PKG kept"
+msgstr "Naka-install - hindi na-release ang install task; itinabi ang PKG"
+
+#: source/ui/screens/common.cpp
+msgid "Downloaded - installation failed; task not released; PKG kept"
+msgstr "Na-download - nabigo ang install; hindi na-release ang task; itinabi ang PKG"
+
+#: source/ui/screens/common.cpp
+msgid "Checking installation..."
+msgstr "Tinitingnan ang installation..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}%"
+msgstr "Ini-install {1}%"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Installing {1}% - {2} of {3}"
+msgstr "Ini-install {1}% - {2} sa {3}"
+
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp
+#, c-format
+msgid "Users {1}"
+msgstr "Mga user {1}"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} critic"
+msgid_plural "{1} critics"
+msgstr[0] "{1} kritiko"
+msgstr[1] "{1} kritiko"
+
+#: source/ui/screens/details.cpp
+msgid "Metacritic, another platform"
+msgstr "Metacritic, ibang platform"
+
+#: source/ui/screens/details.cpp
+msgid "must-play"
+msgstr "must-play"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} rating"
+msgid_plural "{1} ratings"
+msgstr[0] "{1} rating"
+msgstr[1] "{1} rating"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "PS Store {1} stars"
+msgstr "PS Store {1} star"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Screenshot {1} of {2}"
+msgstr "Screenshot {1} sa {2}"
+
+#: source/ui/screens/details.cpp
+msgid "XMB background, from the package"
+msgstr "XMB background, mula sa package"
+
+#: source/ui/screens/details.cpp
+msgid "Artwork"
+msgstr "Artwork"
+
+#: source/ui/screens/details.cpp
+msgid "Browse"
+msgstr "Mag-browse"
+
+#: source/ui/screens/details.cpp
+msgid "No pictures for this title."
+msgstr "Walang larawan para sa title na ito."
+
+#: source/ui/screens/details.cpp
+msgid "This picture could not be loaded."
+msgstr "Hindi ma-load ang larawang ito."
+
+#: source/ui/screens/details.cpp
+msgid "Options"
+msgstr "Mga opsyon"
+
+#: source/ui/screens/details.cpp
+msgid "Looking up game information..."
+msgstr "Hinahanap ang game info..."
+
+#: source/ui/screens/details.cpp
+msgid "Select Resolve installation."
+msgstr "Piliin ang Ayusin ang install."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. Installation failed. The PKG is kept; select Install to retry."
+msgstr "Matagumpay na na-download. Nabigo ang installation. Itinabi ang PKG; piliin ang I-install para subukan ulit."
+
+#: source/ui/screens/details.cpp
+msgid "Downloaded successfully. The installation could not be verified, so it is not marked as installed. The PKG is kept; select Install to retry."
+msgstr "Matagumpay na na-download. Hindi ma-verify ang installation, kaya hindi ito minarkahang naka-install. Itinabi ang PKG; piliin ang I-install para subukan ulit."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Download failed: {1}"
+msgstr "Nabigo ang download: {1}"
+
+#: source/ui/screens/details.cpp
+msgid "No overview supplied for this title."
+msgstr "Walang overview para sa title na ito."
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Screenshots: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "Title ID"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Size"
+msgstr "Laki"
+
+#: source/ui/screens/details.cpp
+msgid "Version"
+msgstr "Bersyon"
+
+#: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Kailangang firmware"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Critic score"
+msgstr "Score ng kritiko"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "User score"
+msgstr "Score ng user"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Popularity"
+msgstr "Kasikatan"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Petsa ng release"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Publisher"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Developer"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Manlalaro"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Mga wika"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Rating sa edad"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Impormasyon"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "Package"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Source"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "Kategorya"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Hindi ibinigay"
+
+#: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "Hindi alam"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "Pinakabagong release"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "Project"
+
+#: source/ui/screens/details.cpp
+msgid "Licence"
+msgstr "Lisensya"
+
+#: source/ui/screens/details.cpp
+msgid "Pictures"
+msgstr "Mga larawan"
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "OK"
+msgstr "OK"
+
+#: source/ui/screens/details.cpp
+msgid "Find game info"
+msgstr "Hanapin ang game info"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "I-delete ang naka-install na game"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}"
+msgstr "I-delete ang {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "I-delete ang naka-install na app"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Delete {1}?"
+msgstr "I-delete ang {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Tatanggalin ang naka-install na title na {1}. Itatabi ang mga na-download na PKG file."
+
+#: source/ui/screens/details.cpp
+msgid "Delete app"
+msgstr "I-delete ang app"
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG waiting in the XMB"
+msgstr "I-delete ang PKG na naghihintay sa XMB"
+
+#: source/ui/screens/details.cpp
+msgid "Delete the waiting PKG?"
+msgstr "I-delete ang naghihintay na PKG?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PKG waiting in the XMB ({1}) is deleted. Anything already installed is kept."
+msgstr "Ide-delete ang PKG na naghihintay sa XMB ({1}). Mananatili ang anumang naka-install na."
+
+#: source/ui/screens/details.cpp
+msgid "Delete PKG"
+msgstr "I-delete ang PKG"
+
+#: source/ui/screens/details.cpp
+msgid "Remove from the XMB's downloads"
+msgstr "Tanggalin sa mga download ng XMB"
+
+#: source/ui/screens/details.cpp
+msgid "Stop the background download?"
+msgstr "Ihinto ang background download?"
+
+#: source/ui/screens/details.cpp
+msgid "The XMB stops downloading it and its partial package is deleted."
+msgstr "Ihihinto ng XMB ang pag-download nito at ide-delete ang partial package nito."
+
+#: source/ui/screens/details.cpp
+msgid "Remove"
+msgstr "Tanggalin"
+
+#: source/ui/screens/details.cpp
+msgid "Delete downloaded PKG"
+msgstr "I-delete ang na-download na PKG"
+
+#: source/ui/screens/details.cpp
+msgid "Delete partial download"
+msgstr "I-delete ang partial download"
+
+#: source/ui/screens/details.cpp
+msgid "Delete download files?"
+msgstr "I-delete ang mga download file?"
+
+#: source/ui/screens/details.cpp
+msgid "Partial files and resume data are also deleted. The installed game or app is kept."
+msgstr "Ide-delete din ang mga partial file at resume data. Mananatili ang naka-install na game o app."
+
+#: source/ui/screens/details.cpp
+msgid "Delete download"
+msgstr "I-delete ang download"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Download files deleted."
+msgstr "Na-delete ang mga download file."
+
+#: source/ui/screens/details.cpp
+msgid "Could not save game information."
+msgstr "Hindi ma-save ang game info."
+
+#: source/ui/screens/details.cpp
+msgid "Game information saved from the PlayStation Store."
+msgstr "Na-save ang game info mula sa PlayStation Store."
+
+#: source/ui/screens/details.cpp
+msgid "Find this game on the PlayStation Store"
+msgstr "Hanapin ang game na ito sa PlayStation Store"
+
+#: source/ui/screens/details.cpp
+msgid "Choose the matching game"
+msgstr "Piliin ang tugmang game"
+
+#: source/ui/screens/details.cpp
+msgid "Check the name, console and title ID before selecting."
+msgstr "Tingnan ang pangalan, console at title ID bago pumili."
+
+#: source/ui/screens/details.cpp
+msgid "Installing..."
+msgstr "Ini-install..."
+
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+msgid "Resolve installation"
+msgstr "Ayusin ang install"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Pause"
+msgstr "I-pause"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Paused {1}"
+msgstr "Na-pause ang {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Stop"
+msgstr "Ihinto"
+
+#: source/ui/screens/details.cpp
+msgid "Stopped. The file is kept to continue later."
+msgstr "Huminto. Itinabi ang file para maituloy mamaya."
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Resume"
+msgstr "I-resume"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Resuming {1}"
+msgstr "Itinutuloy ang {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "How to install"
+msgstr "Paano i-install"
+
+#: source/ui/screens/details.cpp
+msgid "Where is it?"
+msgstr "Nasaan ito?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
+msgstr "Nasa mga download ng XMB ang {1}. I-restart ang PS3 para magsimula ito; kapag na-download na, makikita ito para i-install sa {2}."
+
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "I-launch"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "I-launch ang {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
+
+#: source/ui/screens/details.cpp
+msgid "Continue download"
+msgstr "Ituloy ang download"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Download"
+msgstr "I-download"
+
+#: source/ui/screens/details.cpp
+msgid "Adding..."
+msgstr "Idinadagdag..."
+
+#: source/ui/screens/details.cpp
+msgid "Download in background"
+msgstr "I-download sa background"
+
+#: source/ui/screens/details.cpp
+msgid "Download in background?"
+msgstr "I-download sa background?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "The PS3's own Download Manager downloads {1}. It only starts after you restart the console: add it now, then restart the PS3 when it suits you."
+msgstr "Ang sariling Download Manager ng PS3 ang magda-download ng {1}. Magsisimula lang ito pagkatapos mong i-restart ang console: idagdag ito ngayon, saka i-restart ang PS3 kapag maginhawa sa iyo."
+
+#: source/ui/screens/details.cpp
+msgid "Add to downloads"
+msgstr "Idagdag sa mga download"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Adding {1} to the XMB's downloads..."
+msgstr "Idinadagdag ang {1} sa mga download ng XMB..."
+
+#: source/ui/screens/details.cpp
+msgid "Restart the PS3 to start the download"
+msgstr "I-restart ang PS3 para simulan ang download"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Pictures ({1})"
+msgstr "Mga larawan ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Versions ({1})"
+msgstr "Mga bersyon ({1})"
+
+#: source/ui/screens/details.cpp
+msgid "Versions"
+msgstr "Mga bersyon"
+
+#: source/ui/screens/details.cpp
+msgid "The same game, listed more than once. The first is shown in the store."
+msgstr "Iisang game, nakalista nang higit sa isang beses. Ang una ang ipinapakita sa store."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Updates & add-ons ({1})"
+msgstr "Mga update at add-on ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Update {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates & add-ons"
+msgstr "Mga update at add-on"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install the game first, then its update, then add-ons. Official updates from Sony cannot be installed over this kind of package."
+msgstr "Para sa {1}. I-install muna ang game, sunod ang update nito, saka ang mga add-on. Hindi mai-install ang mga opisyal na update ng Sony sa ibabaw ng ganitong klase ng package."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Top"
+msgstr "Sa itaas"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Clear finished"
+msgstr "Alisin ang tapos na"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete file"
+msgstr "I-delete ang file"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move down"
+msgstr "Ibaba"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Move up"
+msgstr "Itaas"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Resolve"
+msgstr "Ayusin"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Ituloy"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Retry"
+msgstr "Ulitin"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Delete this file?"
+msgstr "I-delete ang file na ito?"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Downloads"
+msgstr "Downloads"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "USB drive"
+msgstr "USB drive"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Saving to: {1}"
+msgstr "Sine-save sa: {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Nothing downloaded yet"
+msgstr "Wala pang na-download"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Open a title and choose Download. Downloads can be paused, resumed and stopped, and they continue where they stopped."
+msgstr "Magbukas ng title at piliin ang I-download. Puwedeng i-pause, i-resume at ihinto ang mga download, at itutuloy ang mga ito kung saan huminto."
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
+msgstr "Naghihintay sa XMB - Package Manager > PlayStation Network Content"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Retry {1} of {2} in {3}"
+msgstr "Pagsubok {1} sa {2} sa loob ng {3}"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Waiting · #{1}"
+msgstr "Naghihintay · #{1}"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Waiting · next"
+msgstr "Naghihintay · susunod"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "Downloaded - installation failed; PKG kept"
+msgstr "Na-download - nabigo ang install; itinabi ang PKG"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Handa nang i-install"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "(not in your content lists, cannot continue)"
+msgstr "(wala sa iyong mga content list, hindi maituloy)"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence missing from list"
+msgstr "walang lisensya sa list"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} is not connected"
+msgstr "Hindi naka-connect ang {1}"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "{1} libre"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "free space not reported"
+msgstr "hindi alam ang free space"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "console {1} free"
+msgstr "console {1} libre"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install update"
+msgstr "I-install ang update"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "I-reinstall"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "I-install"
+
+#: source/ui/screens/install_flow.cpp
+msgid "After installing, select the theme in Settings > Theme Settings."
+msgstr "Pagkatapos i-install, piliin ang tema sa Settings > Theme Settings."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Finish installing it there before trying to use it."
+msgstr "Tapusin muna ang pag-install doon bago ito gamitin."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "Paano i-install ang {1}"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "On the XMB go to {1}, select the package and press X."
+msgstr "Sa XMB, pumunta sa {1}, piliin ang package at pindutin ang X."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being copied to the console."
+msgstr "Kinokopya na ang {1} sa console."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "Hindi mabasa ang {1}."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
+msgstr "Kulang ang free space sa console para kopyahin ang {1}: kailangan ng {2}, {3} ang libre."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} ({2}) to the console for the XMB..."
+msgstr "Kinokopya ang {1} ({2}) sa console para sa XMB..."
+
+#: source/ui/screens/install_flow.cpp
+msgid "the PKG on the USB drive could not be opened"
+msgstr "hindi mabuksan ang PKG sa USB drive"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the console's packages folder could not be written"
+msgstr "hindi masulatan ang packages folder ng console"
+
+#: source/ui/screens/install_flow.cpp
+msgid "writing to the console failed"
+msgstr "nabigo ang pagsulat sa console"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copying {1} to the console: {2}%"
+msgstr "Kinokopya ang {1} sa console: {2}%"
+
+#: source/ui/screens/install_flow.cpp
+msgid "reading the USB drive failed"
+msgstr "nabigo ang pagbasa sa USB drive"
+
+#: source/ui/screens/install_flow.cpp
+msgid "the copy could not be renamed"
+msgstr "hindi ma-rename ang kopya"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not copy {1} to the console: {2}."
+msgstr "Hindi makopya ang {1} sa console: {2}."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Showing {1} in its folder."
+msgstr "Ipinapakita ang {1} sa folder nito."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Try releasing the task again"
+msgstr "Subukang i-release ulit ang task"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Check again"
+msgstr "Tingnan ulit"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Stop waiting"
+msgstr "Huwag nang hintayin"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Stop waiting for {1}?"
+msgstr "Huwag nang hintayin ang {1}?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "PKG Manager asks the console to release this install task. The title is not marked as installed and the PKG is kept, so Install can be tried again."
+msgstr "Hihilingin ng PKG Manager sa console na i-release ang install task na ito. Hindi mamarkahang naka-install ang title at itatabi ang PKG, kaya puwedeng subukan ulit ang I-install."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget install task"
+msgstr "Kalimutan ang install task"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Forget the install task for {1}?"
+msgstr "Kalimutan ang install task para sa {1}?"
+
+#: source/ui/screens/install_flow.cpp
+msgid "Only after its entry is gone from Notifications > Downloads on the console (removed, or finished there). PKG Manager stops tracking the task and protecting the PKG. The PKG itself is kept."
+msgstr "Gawin lang ito kapag wala na ang entry nito sa Notifications > Downloads ng console (tinanggal, o natapos doon). Hihinto ang PKG Manager sa pag-track ng task at sa pagprotekta sa PKG. Itatabi pa rin ang PKG."
+
+#: source/ui/screens/install_flow.cpp
+msgid "Forget task"
+msgstr "Kalimutan"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "size"
+msgstr "laki"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "region"
+msgstr "rehiyon"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "popularity"
+msgstr "kasikatan"
+
+#: source/ui/screens/options.cpp
+msgid "Name"
+msgstr "Pangalan"
+
+#: source/ui/screens/options.cpp
+msgid "Region"
+msgstr "Rehiyon"
+
+#: source/ui/screens/options.cpp
+msgid "Release year"
+msgstr "Taon ng release"
+
+#: source/ui/screens/options.cpp
+msgid "None"
+msgstr "Wala"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "On"
+msgstr "On"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Regions"
+msgstr "Mga rehiyon"
+
+#: source/ui/screens/options.cpp
+msgid "Titles from the regions turned on are shown."
+msgstr "Ipinapakita ang mga title mula sa mga naka-on na rehiyon."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Language"
+msgstr "Wika"
+
+#: source/ui/screens/options.cpp
+msgid "No lists with a web address to refresh."
+msgstr "Walang list na may web address na ire-refresh."
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew category"
+msgstr "Kategorya ng homebrew"
+
+#: source/ui/screens/options.cpp
+msgid "Selected"
+msgstr "Napili"
+
+#: source/ui/screens/options.cpp
+msgid "Homebrew categories"
+msgstr "Mga kategorya ng homebrew"
+
+#: source/ui/screens/options.cpp
+msgid "Choose the type of homebrew to browse."
+msgstr "Piliin ang uri ng homebrew na ibo-browse."
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refresh lists"
+msgstr "I-refresh ang mga list"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "Nire-refresh…"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "Nire-refresh ang mga list…"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Hanapin"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hanapin ayon sa pangalan o title ID"
+
+#: source/ui/screens/options.cpp
+msgid "Clear search"
+msgstr "I-clear ang search"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "Naka-install lang"
+
+#: source/ui/screens/options.cpp
+msgid "I'm feeling lucky"
+msgstr "Sinuswerte ako"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} random na title"
+msgstr[1] "{1} random na title"
+
+#: source/ui/screens/options.cpp
+msgid "Show all titles"
+msgstr "Ipakita lahat"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Sort by"
+msgstr "I-sort ayon sa"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Order"
+msgstr "Order"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Ascending"
+msgstr "Pataas"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Descending"
+msgstr "Pababa"
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Show {1}"
+msgstr "Ipakita ang {1}"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "Anuman"
+
+#: source/ui/screens/options.cpp
+msgid "Min critic score"
+msgstr "Min score ng kritiko"
+
+#: source/ui/screens/options.cpp
+msgid "Min user score"
+msgstr "Min score ng user"
+
+#: source/ui/screens/options.cpp
+msgid "Only titles with scores"
+msgstr "Mga title na may score lang"
+
+#: source/ui/screens/options.cpp
+msgid "Hidden"
+msgstr "Nakatago"
+
+#: source/ui/screens/options.cpp
+msgid "Shown"
+msgstr "Nakikita"
+
+#: source/ui/screens/options.cpp
+msgid "Scores on covers"
+msgstr "Score sa mga cover"
+
+#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
+msgid "Sort & filter"
+msgstr "Sort at filter"
+
+#: source/ui/screens/options.cpp
+msgid "Download, install and system options are in the Settings tab."
+msgstr "Nasa tab na Mga Setting ang mga opsyon sa download, install at sistema."
+
+#: source/ui/screens/options.cpp
+#, c-format
+msgid "Downloads will be saved to: {1}"
+msgstr "Dito ise-save ang mga download: {1}"
+
+#: source/ui/screens/options.cpp
+msgid "USB selected. Connect a USB drive before downloading."
+msgstr "USB ang napili. Mag-connect ng USB drive bago mag-download."
+
+#: source/ui/screens/options.cpp
+msgid "Choose a USB drive"
+msgstr "Pumili ng USB drive"
+
+#: source/ui/screens/options.cpp
+msgid "More than one USB drive is connected."
+msgstr "Higit sa isang USB drive ang naka-connect."
+
+#: source/ui/screens/options.cpp
+msgid "In use"
+msgstr "Ginagamit"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Console"
+msgstr "Console"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Download destination"
+msgstr "Saan ida-download"
+
+#: source/ui/screens/options.cpp
+msgid "One USB drive is selected automatically; choose a drive when several are connected."
+msgstr "Kusang pinipili kapag iisa ang USB drive; pumili ng drive kapag marami ang naka-connect."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1}: {2}"
+msgstr "{1}: {2}"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} list addresses imported from {2}."
+msgstr "{1} list address ang na-import mula sa {2}."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "No {1} at the root of a USB drive."
+msgstr "Walang {1} sa root ng USB drive."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} content list URL (empty: local files)"
+msgstr "URL ng {1} content list (blangko: mga lokal na file)"
+
+#: source/ui/screens/settings.cpp
+msgid "Enter an http:// or https:// URL."
+msgstr "Maglagay ng http:// o https:// URL."
+
+#: source/ui/screens/settings.cpp
+msgid "Import from USB"
+msgstr "I-import mula sa USB"
+
+#: source/ui/screens/settings.cpp
+msgid "Local files"
+msgstr "Mga lokal na file"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Mula sa web"
+
+#: source/ui/screens/settings.cpp
+msgid "Content sources"
+msgstr "Mga content source"
+
+#: source/ui/screens/settings.cpp
+msgid "Use your own content lists."
+msgstr "Gamitin ang sarili mong mga content list."
+
+#: source/ui/screens/settings.cpp
+msgid "Not run yet"
+msgstr "Hindi pa nasimulan"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1} left"
+msgstr "mga {1} pa"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info?"
+msgstr "I-cache ang larawan at info?"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "Ida-download at itatabi nang naka-compress ang kanilang mga detalye, cover at screenshot thumbnail, pati ang thumbnail ng kanilang XMB background: mga {1} ({2} libre)."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
+msgstr "Ida-download at itatabi nang naka-compress ang kanilang mga detalye, cover at screenshot thumbnail: mga {1} ({2} libre)."
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
+msgstr "Aabutin ito ng {1} at tumatakbo habang bukas ang PKG Manager; nilalaktawan ang mga title na naka-cache na, kaya puwede itong ihinto at simulan ulit. Kinukuha ang mga full-screen na larawan kapag binuksan mo ang mga ito. Hihinto ito kapag kulang na sa 1 GB ang natitira."
+
+#: source/ui/screens/settings.cpp
+msgid "a while"
+msgstr "matagal"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "about {1}"
+msgstr "mga {1}"
+
+#: source/ui/screens/settings.cpp
+msgid "Start"
+msgstr "Simulan"
+
+#: source/ui/screens/settings.cpp
+msgid "Caching images & info in the background."
+msgstr "Kina-cache ang mga larawan at info sa background."
+
+#: source/ui/screens/settings.cpp
+msgid "Caching is already running."
+msgstr "Tumatakbo na ang caching."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop caching?"
+msgstr "Ihinto ang caching?"
+
+#: source/ui/screens/settings.cpp
+msgid "What is cached so far is kept; starting again continues from there."
+msgstr "Itatabi ang na-cache na; kapag sinimulan ulit, itutuloy mula roon."
+
+#: source/ui/screens/settings.cpp
+msgid "XMB background thumbnails"
+msgstr "XMB background thumbnails"
+
+#: source/ui/screens/settings.cpp
+msgid "Every tab"
+msgstr "Lahat ng tab"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache images & info"
+msgstr "I-cache ang larawan at info"
+
+#: source/ui/screens/settings.cpp
+msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
+msgstr "Aling mga title ang ika-cache? Itinatabi sa hard disk ang mga cover, detalye at screenshot thumbnail para agad itong maipakita ng mga page ng store. Mabagal ang XMB background thumbnail (1-2 MB na download bawat isa); kapag naka-off, gagawa ang page ng sarili nito pagbukas."
+
+#: source/ui/screens/settings.cpp
+msgid "Sections"
+msgstr "Mga seksyon"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "Mga Setting"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "Folder ng download"
+
+#: source/ui/screens/settings.cpp
+msgid "Connections per download"
+msgstr "Koneksyon bawat download"
+
+#: source/ui/screens/settings.cpp
+msgid "(slowest)"
+msgstr "(pinakamabagal)"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Content"
+
+#: source/ui/screens/settings.cpp
+msgid "Populate via web"
+msgstr "Punan mula sa web"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "I-reload ang mga content list"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "Nire-reload…"
+
+#: source/ui/screens/settings.cpp
+msgid "Download changes"
+msgstr "Kunin ang bago"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists at start"
+msgstr "I-update ang mga list pagbukas"
+
+#: source/ui/screens/settings.cpp
+msgid "Appearance"
+msgstr "Itsura"
+
+#: source/ui/screens/settings.cpp
+msgid "Theme"
+msgstr "Tema"
+
+#: source/ui/screens/settings.cpp
+msgid "Colours"
+msgstr "Kulay"
+
+#: source/ui/screens/settings.cpp
+msgid "Grid size"
+msgstr "Laki ng grid"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} a row"
+msgstr "{1} bawat row"
+
+#: source/ui/screens/settings.cpp
+msgid "Cache covers automatically"
+msgstr "Kusang i-cache ang mga cover"
+
+#: source/ui/screens/settings.cpp
+msgid "Resolution"
+msgstr "Resolusyon"
+
+#: source/ui/screens/settings.cpp
+msgid "1080p (sharper)"
+msgstr "1080p (mas malinaw)"
+
+#: source/ui/screens/settings.cpp
+msgid "720p (smoother)"
+msgstr "720p (mas smooth)"
+
+#: source/ui/screens/settings.cpp
+msgid "Restart PKG Manager to use the new resolution."
+msgstr "I-restart ang PKG Manager para magamit ang bagong resolution."
+
+#: source/ui/screens/settings.cpp
+msgid "Sound"
+msgstr "Tunog"
+
+#: source/ui/screens/settings.cpp
+msgid "Sound effects"
+msgstr "Mga sound effect"
+
+#: source/ui/screens/settings.cpp
+msgid "Music volume"
+msgstr "Lakas ng musika"
+
+#: source/ui/screens/settings.cpp
+msgid "Defaults"
+msgstr "Mga default"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Simulan sa"
+
+#: source/ui/screens/settings.cpp
+msgid "System"
+msgstr "Sistema"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Debug logging"
+
+#: source/ui/screens/settings.cpp
+msgid "Software update"
+msgstr "Update ng software"
+
+#: source/ui/screens/settings.cpp
+msgid "Check now"
+msgstr "Tingnan ngayon"
+
+#: source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Tinitingnan…"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Updated na ({1})"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "{1} available"
+msgstr "May {1} na"
+
+#: source/ui/screens/settings.cpp
+msgid "Failed: select to try again"
+msgstr "Nabigo: piliin para subukan ulit"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Download PKG Manager {1}?"
+msgstr "I-download ang PKG Manager {1}?"
+
+#: source/ui/screens/settings.cpp
+msgid "Not now"
+msgstr "Mamaya na"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Ise-save ito sa {1} at susuriin. Pagkatapos, isara ang PKG Manager at i-install ito mula sa {2}. Hindi ini-install ng PKG Manager ang sarili nitong mga update."
+
+#: source/ui/screens/settings.cpp
+msgid "Stop the download?"
+msgstr "Ihinto ang download?"
+
+#: source/ui/screens/settings.cpp
+msgid "Keep downloading"
+msgstr "Ituloy ang download"
+
+#: source/ui/screens/settings.cpp
+msgid "Update ready"
+msgstr "Handa na ang update"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "Na-save ang PKG Manager {1} sa {2}. Isara ang PKG Manager, saka i-install ito mula sa {3}."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installed, launch it"
+msgstr "Buksan · naka-install, i-launch ito"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · installation in progress"
+msgstr "Buksan · ini-install pa"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · resolve installation"
+msgstr "Buksan · ayusin ang install"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to install"
+msgstr "Buksan · handa nang i-install"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloaded"
+msgstr "Buksan · na-download"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · install it from the XMB"
+msgstr "Buksan · i-install mula sa XMB"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading in the XMB"
+msgstr "Buksan · dina-download sa XMB"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · continue download"
+msgstr "Buksan · ituloy ang download"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · downloading"
+msgstr "Buksan · dina-download"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · paused"
+msgstr "Buksan · naka-pause"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Open · download ({1})"
+msgstr "Buksan · i-download ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Lumabas"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Queue"
+msgstr "Pila"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open"
+msgstr "Buksan"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} ({2}%) is downloading."
+msgstr "Dina-download ang {1} ({2}%)."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is downloading."
+msgstr "Dina-download ang {1}."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} more waiting."
+msgid_plural "{1} more waiting."
+msgstr[0] "{1} pa ang naghihintay."
+msgstr[1] "{1} pa ang naghihintay."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} download is waiting."
+msgid_plural "{1} downloads are waiting."
+msgstr[0] "{1} download ang naghihintay."
+msgstr[1] "{1} download ang naghihintay."
+
+#: source/ui/screens/store_grid.cpp
+msgid "It continues from where it stopped the next time you open PKG Manager. Installs the console has started carry on."
+msgstr "Itutuloy ito mula sa kung saan huminto sa susunod mong pagbukas ng PKG Manager. Tuloy pa rin ang mga install na sinimulan na ng console."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "Manatili"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
+msgstr "O ipasa ang mga ito sa Download Manager ng PS3: ida-download nito ang mga ito habang sarado ang PKG Manager, mula sa simula, pagkatapos mong i-restart ang console."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} of them cannot be handed over and stays in PKG Manager's downloads."
+msgid_plural "{1} of them cannot be handed over and stay in PKG Manager's downloads."
+msgstr[0] "Hindi maipapasa ang {1} sa mga iyon; mananatili ang mga ito sa mga download ng PKG Manager."
+msgstr[1] "Hindi maipapasa ang {1} sa mga iyon; mananatili ang mga ito sa mga download ng PKG Manager."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Hand {1} download to the PS3 and quit"
+msgid_plural "Hand {1} downloads to the PS3 and quit"
+msgstr[0] "Ipasa ang {1} download sa PS3 at lumabas"
+msgstr[1] "Ipasa ang {1} download sa PS3 at lumabas"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager?"
+msgstr "Lumabas sa PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} is already installed."
+msgstr "Naka-install na ang {1}."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Reading your content lists…"
+msgstr "Binabasa ang iyong mga content list…"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Add content list URLs in Settings > Content sources, or place GAMES.json and other category files in {1}."
+msgstr "Magdagdag ng mga content list URL sa Mga Setting > Mga content source, o ilagay ang GAMES.json at iba pang category file sa {1}."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No content yet"
+msgstr "Wala pang content"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Search: {1}"
+msgstr "Hanapin: {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No title's name contains \"{1}\", and no title ID starts with it."
+msgstr "Walang pangalan ng title na may \"{1}\", at walang title ID na nagsisimula rito."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Titles match \"{1}\" only in regions turned off in Sort & filter."
+msgstr "May tumutugma sa \"{1}\" pero nasa mga rehiyong naka-off lang sa Sort at filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No title here passes the score filters in Sort & filter."
+msgstr "Walang title dito na pumasa sa mga score filter sa Sort at filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing here is installed. Installed only is on in Sort & filter."
+msgstr "Walang naka-install dito. Naka-on ang Naka-install lang sa Sort at filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "No titles here in the regions chosen in Sort & filter."
+msgstr "Walang title dito sa mga rehiyong pinili sa Sort at filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Nothing matches"
+msgstr "Walang tugma"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Handing {1} download to the PS3..."
+msgid_plural "Handing {1} downloads to the PS3..."
+msgstr[0] "Ipinapasa ang {1} download sa PS3..."
+msgstr[1] "Ipinapasa ang {1} download sa PS3..."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Not every download was handed over"
+msgstr "Hindi lahat ng download ay naipasa"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
+msgstr "Mananatili ang mga iyon sa mga download ng PKG Manager at itutuloy sa susunod mong pagbukas nito."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}"
+msgstr "Ayon sa {1}"
+
+#: source/ui/screens/store_grid.cpp
+msgid "name"
+msgstr "pangalan"
+
+#: source/ui/screens/store_grid.cpp
+msgid "title ID"
+msgstr "title ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "critic score"
+msgstr "score ng kritiko"
+
+#: source/ui/screens/store_grid.cpp
+msgid "user score"
+msgstr "score ng user"
+
+#: source/ui/screens/store_grid.cpp
+msgid "release year"
+msgstr "taon ng release"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Sorted by {1}, reversed"
+msgstr "Ayon sa {1}, baligtad"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Latest release {1}"
+msgstr "Pinakabagong release {1}"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "Released {1}"
+msgstr "Na-release {1}"
+
+#: source/ui/screens/tabs.cpp
+msgid "Store"
+msgstr "Store"

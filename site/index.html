@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1020">
+<link rel="canonical" href="${site_url}">
+<link rel="icon" type="image/png" href="img/ICON0.PNG">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${site_url}">
+<meta property="og:image" content="${og_image}">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="540">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+<header class="hero">
+  <img class="icon" src="img/ICON0.PNG" alt="" width="320" height="176">
+  <div class="intro">
+    <h1>${title}</h1>
+    <p class="tagline">${description}</p>
+  </div>
+</header>
+
+<section id="download" class="card">
+${download}
+</section>
+
+${whats_new}
+
+${screenshots}
+
+${readme}
+</main>
+
+<footer>
+  <p>Free software under the <a href="${license_url}">GNU GPL v3</a>. <a href="${repo_url}">Source on GitHub</a>.</p>
+  <p>No games or PKGs come with it. Not affiliated with or endorsed by Sony Interactive Entertainment.</p>
+</footer>
+</body>
+</html>

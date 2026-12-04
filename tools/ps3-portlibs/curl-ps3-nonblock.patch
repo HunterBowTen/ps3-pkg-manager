@@ -1,0 +1,14 @@
+--- a/lib/curlx/nonblock.c
++++ b/lib/curlx/nonblock.c
+@@ -45,7 +45,10 @@
+ int curlx_nonblock(curl_socket_t sockfd,    /* operate on this */
+                    int nonblock   /* TRUE or FALSE */)
+ {
+-#ifdef HAVE_FCNTL_O_NONBLOCK
++#ifdef __PPU__
++  int b = nonblock ? 1 : 0;
++  return setsockopt(sockfd, SOL_SOCKET, SO_NBIO, &b, sizeof(b));
++#elif defined(HAVE_FCNTL_O_NONBLOCK)
+   /* most recent Unix versions */
+   int flags;
+   flags = sfcntl(sockfd, F_GETFL, 0);

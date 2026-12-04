@@ -1,0 +1,32 @@
+name: pkg-manager-rpcs3
+services:
+  rpcs3:
+    image: lscr.io/linuxserver/rpcs3:latest
+    container_name: pkg-manager-rpcs3
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - PIXELFLUX_WAYLAND=false
+      - SELKIES_MANUAL_WIDTH=1280
+      - SELKIES_MANUAL_HEIGHT=720
+      - LP_NUM_THREADS=${RPCS3_LP_THREADS:-2}
+    volumes:
+      - config:/config
+    ports:
+      - "127.0.0.1:${RPCS3_HTTP_PORT:-3300}:3000"
+      - "127.0.0.1:${RPCS3_HTTPS_PORT:-3301}:3001"
+    shm_size: "1gb"
+    cpus: ${RPCS3_CPUS:-4}
+    mem_limit: 4g
+    memswap_limit: 4g
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "DISPLAY=:1 xdpyinfo >/dev/null 2>&1 && pgrep -x openbox >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+volumes:
+  config:
+    name: pkg-manager-rpcs3-config

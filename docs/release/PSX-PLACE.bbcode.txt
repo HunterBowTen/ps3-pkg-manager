@@ -1,0 +1,58 @@
+[CENTER][IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/assets/ps3/ICON0.PNG[/IMG]
+
+[SIZE=6][B]PKG Manager for PS3 v<version>[/B][/SIZE]
+A store-style package manager for your own content lists[/CENTER]
+
+PKG Manager is a homebrew package manager that runs entirely on the PS3. Add your own lists, browse them like a store, download the packages fast to the console or a USB drive, and install them through the XMB.
+
+[B]PKG Manager ships no content, no list addresses and no keys.[/B] It is empty until you add your own lists and files, and you are responsible for having the right to download and install what they point to. Browsing, downloading and installing need no keys. Licences from a RAP you supply, and previews read out of packages (avatar and theme pictures, package icons, XMB backgrounds), need the PS3 format keys in an optional keys.txt that you provide yourself (see the README's "Keys file").
+
+[SIZE=5][B]Features[/B][/SIZE]
+[LIST]
+[*]Standalone: no PC needed
+[*]Lists in the PKGi-PS3 database format, PKGi-style CSV/TSV, or JSON, from a web address, a USB drive or files on the console; existing PKGi lists are imported on first start
+[*]A tab per package type: PS3, PS2 Classics, PS1 Classics, PSP and minis, add-ons, themes, avatars and demos
+[*]Covers, details pages, search, and Sort & filter by name, size, region, year, popularity or score, plus "Installed only" and "I'm feeling lucky"
+[*]Scores: critic and user scores (Metacritic and PlayStation Store data, shipped with the app)
+[*]Fast, resumable downloads (up to 8 connections), a reorderable queue, automatic retries after network failures
+[*]Internal disk or USB (FAT32, exFAT, NTFS), or background downloads through the PS3's Download Manager
+[*]Send to XMB: finished packages go to Game > Package Manager
+[*]19 interface languages, themes, sound effects and background music
+[*]In-app software updates
+[/LIST]
+
+[SIZE=5][B]What's new in v<version>[/B][/SIZE]
+<paste the version's CHANGELOG.md section here, as a [LIST] of [*] lines>
+
+[SIZE=5][B]Requirements[/B][/SIZE]
+[LIST]
+[*]PS3 with CFW or PS3HEN
+[*]A network connection
+[*]Also runs in RPCS3
+[/LIST]
+
+[SIZE=5][B]Install[/B][/SIZE]
+[LIST=1]
+[*]Download [FONT=courier new]PKGManager-<version>.pkg[/FONT] from the release page (check it with the [FONT=courier new].sha256[/FONT] file if you like).
+[*]Copy it to a USB drive (or to /dev_hdd0/packages/ over FTP) and install it from Game > Package Manager.
+[*]Start PKG Manager from the XMB's Network column and add your lists in Settings > Content sources.
+[/LIST]
+
+[SIZE=5][B]Screenshots[/B][/SIZE]
+[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/store-grid.png[/IMG]
+[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/game-details.png[/IMG]
+[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/downloads.png[/IMG]
+[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/settings.png[/IMG]
+(Only after the screenshots are retaken with homebrew-only lists; see docs/release/BREWOLOGY.md.)
+
+[SIZE=5][B]Links[/B][/SIZE]
+[LIST]
+[*]Download: [URL]https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v<version>[/URL]
+[*]Source code (GPL-3.0-or-later): [URL]https://github.com/AndriiKr/ps3-pkg-manager[/URL]
+[*]List formats and settings: [URL]https://github.com/AndriiKr/ps3-pkg-manager#add-your-lists[/URL]
+[/LIST]
+
+[SIZE=5][B]Credits[/B][/SIZE]
+Third-party libraries, fonts and certificates are listed in NOTICE.
+
+[I]PKG Manager is not affiliated with or endorsed by Sony Interactive Entertainment. "PlayStation" and "PS3" are trademarks of Sony Interactive Entertainment Inc., used only to name the console it runs on.[/I]

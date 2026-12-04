@@ -1,0 +1,175 @@
+#pragma once
+#include <stdint.h>
+
+#include <memory>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "core/i18n.h"
+#include "core/json.h"
+#include "net/http.h"
+#include "store/ratings.h"
+
+namespace store {
+
+enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew, Emulators, Themes, Avatars, Count };
+
+const char* category_name(Category c);
+const char* category_file(Category c);
+const char* category_pkgi_file(Category c);
+
+struct ItemDetails {
+    std::string release_date, description, developer, publisher, genres, players, languages, rating;
+    std::string release_date_scope, metadata_source;
+    std::string latest_release_date;
+    std::string rap_url;
+    std::vector<std::string> screenshots, artwork;
+    std::string homebrew_category = N_("Other");
+    std::string github_repo;
+    std::string github_asset;
+    std::vector<int> versions;
+};
+
+class ItemDetailsBox {
+public:
+    ItemDetailsBox() = default;
+    ItemDetailsBox(const ItemDetailsBox& o) : p_(o.p_ ? std::make_unique<ItemDetails>(*o.p_) : nullptr) {}
+    ItemDetailsBox(ItemDetailsBox&&) noexcept = default;
+    ItemDetailsBox& operator=(const ItemDetailsBox& o) {
+        if (this != &o) p_ = o.p_ ? std::make_unique<ItemDetails>(*o.p_) : nullptr;
+        return *this;
+    }
+    ItemDetailsBox& operator=(ItemDetailsBox&&) noexcept = default;
+    const ItemDetails* get() const { return p_.get(); }
+    ItemDetails& make() {
+        if (!p_) p_ = std::make_unique<ItemDetails>();
+        return *p_;
+    }
+
+private:
+    std::unique_ptr<ItemDetails> p_;
+};
+
+struct Item {
+    std::string url;
+    std::string title_id, region, name, version, release, min_fw, cover_url;
+    std::string content_id;
+    std::string rap;
+    uint64_t size = 0;
+    Score score;
+    Category category = Category::Games;
+    bool size_exact = true;
+    bool metadata_checked = false;
+    bool other_version = false;
+
+    const ItemDetails& details() const;
+    ItemDetails& edit_details() { return details_.make(); }
+    bool has_details() const { return details_.get() != nullptr; }
+
+private:
+    ItemDetailsBox details_;
+};
+
+std::string console_download_path();
+std::vector<std::string> connected_usb_drives();
+const std::vector<std::string>& homebrew_categories();
+
+struct Config {
+    std::string download_path;
+    bool download_to_usb = false;
+    bool populate_via_web = false;
+    bool auto_refresh_lists = true;
+    int64_t lists_checked_at = 0;
+    bool debug_log = false;
+    int connections = 4;
+    std::string theme = "obsidian";
+    bool theme_chosen = false;
+    std::map<std::string, int> palettes;
+    int grid_columns = 5;
+    std::string start_tab;
+    std::string language = "en";
+    std::string background = "plain";
+    bool auto_cache_covers = true;
+    bool sound_effects = true;
+    std::string music = "ambient";
+    int music_volume = 40;
+    std::string homebrew_category = N_("All");
+    std::string sort = "name";
+    bool ascending = true;
+    ScoreFilter score_filter;
+    bool score_chips = true;
+    bool only_installed = false;
+    std::vector<std::string> regions{N_("Asia"), N_("Europe"), N_("Japan"), N_("USA")};
+    bool regions_chosen = false;
+    bool sort_chosen = false;
+    std::string content_urls[(int)Category::Count];
+    using HttpHeader = lib::ScopedHeader;
+    std::vector<HttpHeader> http_headers;
+};
+
+constexpr int64_t kListCheckSeconds = 6 * 60 * 60;
+
+std::vector<Config::HttpHeader> parse_http_headers(const lib::Json& preferences, std::vector<std::string>* problems);
+std::vector<std::pair<std::string, std::string>> request_headers(const Config& config, const std::string& url);
+std::vector<std::pair<std::string, std::string>> request_headers(const std::string& url);
+std::vector<Config::HttpHeader> configured_headers();
+
+bool resolve_download_destination(Config& config, const std::vector<std::string>& drives);
+
+class Catalog {
+public:
+    void load(bool refresh = false);
+    bool loaded() const { return loaded_; }
+    const std::vector<Item>& items(Category c) const { return items_[(int)c]; }
+    size_t total() const;
+    const std::vector<std::string>& problems() const { return problems_; }
+    const std::vector<std::string>& refresh_notes() const { return refresh_notes_; }
+    bool refresh_changed() const { return !refresh_changes_.empty(); }
+    const std::vector<std::string>& refresh_changes() const { return refresh_changes_; }
+
+    static bool lists_changed(const Config& config, const std::string& data_root);
+
+    Config& config() { return config_; }
+    void save_config();
+    void update_game_metadata(const std::string& key, const lib::Json& fields);
+
+private:
+    void load_config();
+    void resolve_latest_releases();
+    void load_category(Category c);
+
+    bool loaded_ = false;
+    bool refresh_ = false;
+    std::vector<std::string> refresh_notes_, refresh_changes_;
+    Config config_;
+    lib::Json config_json_;
+    std::vector<Item> items_[(int)Category::Count];
+    std::vector<std::string> problems_;
+};
+
+std::shared_ptr<Catalog> catalog();
+void set_catalog(std::shared_ptr<Catalog> c);
+
+constexpr const char* kSourcesFile = "pkg-manager-sources.json";
+int import_content_urls(const std::string& text, Config& config, std::string& problem);
+
+bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem);
+std::string game_date(const std::string& value);
+void apply_metadata(Item& item, const lib::Json& fields);
+std::string metadata_key(const Item& item);
+
+std::string region_label(const std::string& region);
+bool region_shown(const Config& config, const std::string& region);
+std::string default_region(const std::string& language, int utc_offset_seconds);
+
+bool is_app(const Item& item);
+std::string version_key(const std::string& name);
+struct ListDiff {
+    size_t added = 0, changed = 0, removed = 0, same = 0;
+};
+ListDiff diff_lists(const std::vector<Item>& before, const std::vector<Item>& after);
+void group_versions(std::vector<Item>& items);
+size_t item_heap_bytes(const Item& item);
+
+}

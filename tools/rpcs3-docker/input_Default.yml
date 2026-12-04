@@ -1,0 +1,21 @@
+Player 1 Input:
+  Handler: Keyboard
+  Device: Keyboard
+  Config:
+    Start: Return
+    Select: Space
+    PS Button: Backspace
+    Square: PgUp
+    Cross: Home
+    Circle: End
+    Triangle: PgDown
+    Left: Left
+    Down: Down
+    Right: Right
+    Up: Up
+    R1: E
+    L1: Q
+    R2: R
+    L2: W
+    R3: F
+    L3: V

@@ -1,0 +1,180 @@
+ifeq ($(strip $(PSL1GHT)),)
+$(error "Set PSL1GHT (the PS3 build image does)")
+endif
+
+TITLE      := PKG Manager
+APPID      := PKG228000
+UPDATE_REPO ?= AndriiKr/ps3-pkg-manager
+DEBUG_LOG  ?= 1
+RSX_CHECK  ?= $(DEBUG_LOG)
+CONTENTID  := UP0001-$(APPID)_00-PKGMANAGERPS3001
+SFOXML     := $(CURDIR)/build/ps3/sfo.xml
+ICON0      := $(CURDIR)/assets/ps3/ICON0.PNG
+OUT        := $(CURDIR)/build/ps3/out
+BUILDDIR   := $(CURDIR)/build/ps3/pkgwork
+OBJ        := $(CURDIR)/build/ps3/obj
+PKGFILES   := $(CURDIR)/build/ps3/pkgfiles
+DIST       := $(CURDIR)/dist/ps3
+
+include $(PSL1GHT)/ppu_rules
+include $(sort $(wildcard mk/*.mk))
+
+APP_VERSION := $(shell python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')
+SFO_VERSION := $(shell python3 -c 'import re,sys; m=re.fullmatch(r"(0|[1-9][0-9]?)\.([0-9])\.([0-9])", sys.argv[1]); \
+  print("%02d.%s%s" % (int(m[1]), m[2], m[3]) if m else "")' "$(APP_VERSION)")
+ifeq ($(SFO_VERSION),)
+$(error version.json app_version "$(APP_VERSION)" must be MAJOR.MINOR.PATCH with MAJOR 0-99 and MINOR and PATCH 0-9 (PARAM.SFO takes NN.NN))
+endif
+
+APP_SOURCES := $(filter-out $(CORE_USB_EXT_NONE),$(PAL_SOURCES) $(CORE_SOURCES) $(GFX_SOURCES) $(UI_SOURCES)) \
+               $(PLATFORM_PS3_USB_SOURCES) \
+               $(STORE_SOURCES) \
+               $(CONTENT_API_SOURCES) $(CONTENT_PS3_SOURCES) \
+               $(NET_SOURCES) \
+               $(PLATFORM_PS3_SOURCES) \
+               $(APPS_COMMON_SOURCES) $(APPS_PS3_SOURCES)
+LIB_SOURCES := $(WEBP_SOURCES) $(MINIZ_SOURCES)
+
+INCLUDES   := -I. -Isource -Ithird_party -Ithird_party/libwebp -Ithird_party/libwebp/src -Ithird_party/miniz \
+              $(LIBPSL1GHT_INC) -I$(PORTLIBS)/include
+WARN       := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers
+TOCFLAGS   := -mminimal-toc
+CXXFLAGS   := -std=gnu++17 -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) $(CXXFLAGS_INIT) -DLIB_PS3 \
+              -DLIB_VERSION=\"$(APP_VERSION)\" -DPS3_APPID=\"$(APPID)\" -DPKGM_UPDATE_REPO=\"$(UPDATE_REPO)\" -DPKGM_DEBUG_LOG_DEFAULT=$(DEBUG_LOG) -DPKGM_RSX_CHECK=$(RSX_CHECK) \
+              -include source/platform/ps3_std_thread.h $(WARN) $(INCLUDES)
+CFLAGS     := -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS_BIGENDIAN -w $(INCLUDES)
+LDFLAGS    := $(MACHDEP) -Wl,--gc-sections -Wl,--no-multi-toc -Wl,-Map,$(OUT)/PKGManager.map
+LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
+              -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz \
+              -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
+              -lpthread -lrt -llv2 -lm
+
+APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))
+
+SHADERS     ?= compile
+SHADER_SRC  := source/platform/shaders
+SHADER_COMPILED := $(SHADER_SRC)/compiled
+SHADER_OUT  := $(OBJ)/shaders
+SHADER_CHECKED := $(SHADER_OUT)/.sources-checked
+SHADER_BINS := $(patsubst $(SHADER_SRC)/%.vcg,$(SHADER_OUT)/%.vpo,$(PLATFORM_PS3_VERTEX_SHADERS)) \
+               $(patsubst $(SHADER_SRC)/%.fcg,$(SHADER_OUT)/%.fpo,$(PLATFORM_PS3_FRAGMENT_SHADERS))
+SHADER_OBJS := $(addsuffix .o,$(SHADER_BINS))
+.SECONDARY: $(SHADER_BINS)
+NTFS_OBJS  := $(patsubst %.c,$(OBJ)/%.o,$(NTFS_SOURCES))
+FATFS_OBJS := $(patsubst %.c,$(OBJ)/%.o,$(FATFS_SOURCES) $(PLATFORM_PS3_FATFS_SOURCES))
+LIB_OBJS   := $(patsubst %.c,$(OBJ)/%.o,$(LIB_SOURCES)) $(NTFS_OBJS) $(FATFS_OBJS)
+
+$(NTFS_OBJS): CFLAGS := -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DBIGENDIAN -fno-strict-aliasing -fgnu89-inline -DPS3_GEKKO -DHAVE_CONFIG_H -w \
+              -Ithird_party/libntfs_ext/include -Ithird_party/libntfs_ext/source $(LIBPSL1GHT_INC) -I$(PORTLIBS)/include
+$(FATFS_OBJS): CFLAGS += -Ithird_party/fatfs -Ithird_party/libntfs_ext/source
+$(OBJ)/source/platform/usb_ext_ps3.o: CXXFLAGS += -Ithird_party/fatfs -Ithird_party/libntfs_ext/include
+
+.PHONY: all eboot pkg clean update-shaders
+.DEFAULT_GOAL := all
+all: $(OUT)/PKGManager.self $(OUT)/EBOOT.BIN
+
+eboot: $(OUT)/EBOOT.BIN
+$(OUT)/EBOOT.BIN: $(OUT)/PKGManager.self
+	@echo NPDRM EBOOT.BIN ...
+	$(VERB) $(SELF_NPDRM) $(BUILDDIR)/PKGManager.elf $@ $(CONTENTID) >> /dev/null
+
+$(OBJ)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	@echo $<
+	$(VERB) $(CXX) -MMD -MP $(CXXFLAGS) -c $< -o $@
+
+$(OBJ)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(VERB) $(CC) -MMD -MP $(CFLAGS) -c $< -o $@
+
+$(SHADER_CHECKED): $(PLATFORM_PS3_VERTEX_SHADERS) $(PLATFORM_PS3_FRAGMENT_SHADERS) $(SHADER_COMPILED)/SOURCES.sha256
+	@mkdir -p $(dir $@)
+	$(VERB) python3 -I tools/ps3-shaders.py check $(SHADER_SRC)
+	@touch $@
+
+ifeq ($(SHADERS),compile)
+$(SHADER_OUT)/%.vpo: $(SHADER_SRC)/%.vcg $(SHADER_COMPILED)/%.vpo $(SHADER_CHECKED)
+	@echo $(notdir $<)
+	$(VERB) $(CGCOMP) -v $< $@.new
+	$(VERB) cmp -s $@.new $(SHADER_COMPILED)/$(notdir $@) || { rm -f $@.new; \
+	  echo "$(notdir $@) differs from $(SHADER_COMPILED)/$(notdir $@): PS3_BUILD=docker tools/build-ps3.sh update-shaders, and commit it" >&2; exit 1; }
+	@mv $@.new $@
+
+$(SHADER_OUT)/%.fpo: $(SHADER_SRC)/%.fcg $(SHADER_COMPILED)/%.fpo $(SHADER_CHECKED)
+	@echo $(notdir $<)
+	$(VERB) $(CGCOMP) -f $< $@.new
+	$(VERB) cmp -s $@.new $(SHADER_COMPILED)/$(notdir $@) || { rm -f $@.new; \
+	  echo "$(notdir $@) differs from $(SHADER_COMPILED)/$(notdir $@): PS3_BUILD=docker tools/build-ps3.sh update-shaders, and commit it" >&2; exit 1; }
+	@mv $@.new $@
+else ifeq ($(SHADERS),prebuilt)
+$(SHADER_OUT)/%.vpo: $(SHADER_COMPILED)/%.vpo $(SHADER_CHECKED)
+	@cp $< $@
+
+$(SHADER_OUT)/%.fpo: $(SHADER_COMPILED)/%.fpo $(SHADER_CHECKED)
+	@cp $< $@
+else
+$(error SHADERS must be compile or prebuilt, not "$(SHADERS)")
+endif
+
+update-shaders:
+	@for s in $(PLATFORM_PS3_VERTEX_SHADERS); do n=$$(basename $$s .vcg); echo $$n.vpo; \
+	  $(CGCOMP) -v $$s $(SHADER_COMPILED)/$$n.vpo >/dev/null || exit 1; done
+	@for s in $(PLATFORM_PS3_FRAGMENT_SHADERS); do n=$$(basename $$s .fcg); echo $$n.fpo; \
+	  $(CGCOMP) -f $$s $(SHADER_COMPILED)/$$n.fpo >/dev/null || exit 1; done
+	@python3 -I tools/ps3-shaders.py record $(SHADER_SRC)
+	@rm -f $(SHADER_CHECKED)
+	@echo "Shaders compiled into $(SHADER_COMPILED)/: commit them with the sources"
+
+%.vpo.o: %.vpo
+%.fpo.o: %.fpo
+
+$(SHADER_OUT)/%.vpo.o: $(SHADER_OUT)/%.vpo
+	$(VERB) bin2s -a 64 $< | $(AS) -o $@
+
+$(SHADER_OUT)/%.fpo.o: $(SHADER_OUT)/%.fpo
+	$(VERB) bin2s -a 64 $< | $(AS) -o $@
+
+$(APP_OBJS): version.json
+
+$(OUT)/PKGManager.elf: $(APP_OBJS) $(SHADER_OBJS) $(LIB_OBJS)
+	@mkdir -p $(OUT)
+	@echo linking PKGManager.elf
+	$(VERB) $(CXX) $^ $(LDFLAGS) $(LIBS) -o $@
+
+PS3_FONTS := NotoSans-Regular.ttf NotoSans-SemiBold.ttf NotoSans-Bold.ttf PressStart2P-Regular.ttf \
+             NotoSansJP-Subset.otf NotoSansKR-Subset.otf NotoSansSC-Subset.otf NotoSansTC-Subset.otf \
+             OFL.txt OFL-PressStart2P.txt
+pkg: $(OUT)/PKGManager.self
+	@rm -rf $(PKGFILES) $(BUILDDIR)/pkg
+	@rm -rf $(PKGFILES)
+	@mkdir -p $(PKGFILES)/USRDIR/assets/fonts $(PKGFILES)/USRDIR/assets/i18n $(PKGFILES)/USRDIR/assets/music \
+	  $(PKGFILES)/USRDIR/licenses
+	@cp assets/ratings.tsv assets/cacert.pem $(PKGFILES)/USRDIR/assets/
+	@cp assets/i18n/*.po $(PKGFILES)/USRDIR/assets/i18n/
+	@cp assets/music/mood.pkgm $(PKGFILES)/USRDIR/assets/music/
+	@python3 -I tools/changelog.py --app-log $(PKGFILES)/USRDIR/assets/changelog.txt app-log
+	@cp $(addprefix third_party/fonts/,$(PS3_FONTS)) $(PKGFILES)/USRDIR/assets/fonts/
+	@cp assets/ps3/PIC1.PNG $(PKGFILES)/PIC1.PNG
+	@cp assets/ps3/SND0.AT3 $(PKGFILES)/SND0.AT3
+	@cp LICENSE $(PKGFILES)/USRDIR/licenses/LICENSE.txt
+	@cp NOTICE $(PKGFILES)/USRDIR/licenses/NOTICE.txt
+	@for f in third_party/*/LICENSE* third_party/*/COPYING third_party/*/PATENTS third_party/fonts/OFL*.txt; do \
+	  [ -f "$$f" ] || continue; c="licenses/$$(basename $$(dirname $$f))-$$(basename $$f .txt).txt"; \
+	  cmp -s "$$f" "$$c" || { echo "error: $$c is missing or differs from $$f"; exit 1; }; done
+	@cp licenses/*.txt $(PKGFILES)/USRDIR/licenses/
+	@for f in third_party/libntfs_ext/AUTHORS_* third_party/libntfs_ext/CREDITS_*; do \
+	  cp "$$f" "$(PKGFILES)/USRDIR/licenses/libntfs_ext-$$(basename $$f).txt"; done
+	@mkdir -p $(dir $(SFOXML))
+	@python3 -c 'import re,sys; s=open("sfo.xml").read(); v=sys.argv[1]; \
+	  s=re.sub(r"(name=\"(?:APP_VER|VERSION)\" type=\"string\">\s*)[0-9.]+", lambda m: m.group(1)+v, s); \
+	  open(sys.argv[2],"w").write(s)' "$(SFO_VERSION)" "$(SFOXML)"
+	@$(MAKE) --no-print-directory -f Makefile.ps3 $(OUT)/PKGManager.pkg TITLE="$(TITLE)" APPID=$(APPID) \
+	  CONTENTID=$(CONTENTID) SFOXML=$(SFOXML) ICON0=$(ICON0) PKGFILES=$(PKGFILES) BUILDDIR=$(BUILDDIR)
+	@mkdir -p $(DIST)
+	@cp $(OUT)/PKGManager.pkg $(DIST)/$(CONTENTID).pkg
+	@echo "Package written to dist/ps3/$(CONTENTID).pkg"
+
+clean:
+	rm -rf build/ps3 dist/ps3
+
+-include $(APP_OBJS:.o=.d) $(LIB_OBJS:.o=.d)
