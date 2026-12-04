@@ -6,6 +6,10 @@
 #include <mbedtls/ecdsa.h>
 #include <mbedtls/hmac_drbg.h>
 
+#ifndef MBEDTLS_PRIVATE
+#define MBEDTLS_PRIVATE(member) member
+#endif
+
 namespace store::license {
 namespace {
 struct Signer {

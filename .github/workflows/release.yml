@@ -118,6 +118,7 @@ jobs:
 
   pages:
     needs: publish
+    if: ${{ !github.event.repository.private }}
     permissions:
       contents: read
       pages: write

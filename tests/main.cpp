@@ -42,6 +42,8 @@ bool keys_loaded() {
 }
 
 int main(int argc, char** argv) {
+    setenv("TZ", "EST5", 1);
+    tzset();
     const pal::Services services = platform::services();
     pal::install(services);
     content::install(content::platform_backend());
