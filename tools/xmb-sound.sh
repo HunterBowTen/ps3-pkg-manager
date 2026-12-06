@@ -12,7 +12,7 @@ start="${1:-0}"
 
 if [ -n "$track" ]; then
   clang++ -std=c++17 -O2 -Isource -Ithird_party tools/render-track.cpp source/core/audio.cpp \
-    source/core/audio_music.cpp source/core/audio_songs.cpp source/core/audio_mood.cpp -o "$tmp/render-track"
+    source/core/audio_music.cpp source/core/audio_songs.cpp -o "$tmp/render-track"
   "$tmp/render-track" "$track" "$(awk "BEGIN{print $start + 31}")" "$tmp/music.f32"
   input=(-f f32le -ar 48000 -ac 2 -i "$tmp/music.f32")
 else

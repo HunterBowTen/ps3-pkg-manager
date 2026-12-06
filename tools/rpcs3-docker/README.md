@@ -58,7 +58,7 @@ tools/rpcs3-docker.sh down [--volume]          # --volume also deletes the seede
   Flag files given with `--flag` are created in `USRDIR/data/`; flags set by an earlier `install`
   and not named again are removed, so each install states the whole flag set. `--fresh` copies
   the game folder from the native RPCS3 again (resets the app's data: config, caches, queue).
-  The EBOOT, the translations (`assets/i18n`) and the Mood piece (`assets/music`) are copied from the repo; other
+  The EBOOT and the translations (`assets/i18n`) are copied from the repo; other
   assets are not: the game folder keeps the assets of the package installed
   in the native RPCS3. Install a fresh `PKGManager.pkg` there and use `--fresh` when assets change.
 - `boot` always stops a running emulator first, archives the previous app log as

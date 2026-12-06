@@ -378,10 +378,6 @@ msgid "Off"
 msgstr "Mati"
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "Suasana"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "Fantasi"
 

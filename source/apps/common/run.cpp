@@ -59,7 +59,6 @@ void run(const pal::Services& services, content::Backend& backend, const Options
         LOG("video could not start");
         system.exit_app();
     }
-    lib::audio::load_mood(lib::join_path(lib::join_path(services.storage->assets_root(), "music"), "mood.mp3"));
     lib::audio::start(services.audio);
     lib::workers_start(12);
     store.open();

@@ -31,7 +31,7 @@ You add your own content lists (PKGi lists work as they are), and PKG Manager tu
 * **Background downloads** through the PS3's own Download Manager, so a download continues after you close the app.
 * **Any drive:** the internal hard disk or a USB drive formatted FAT32, exFAT or NTFS.
 * **[Licences](docs/DEVELOPMENT.md#licences):** a RAP from your list, or one you already have on the console, is turned into a licence (RIF) for your console's account, the same way PKGi does it. PKG Manager creates no keys.
-* **Music and sound effects:** 9 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
+* **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
 * **Themes:** 9 themes, from the dark default Obsidian to Retro arcade, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.

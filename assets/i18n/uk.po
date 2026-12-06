@@ -376,10 +376,6 @@ msgid "Off"
 msgstr "Вимк."
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "Настрій"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "Фентезі"
 

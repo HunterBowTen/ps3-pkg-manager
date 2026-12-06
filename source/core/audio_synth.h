@@ -30,10 +30,6 @@ void songs_init();
 bool song_reset(Track t);
 void song_render(float* out, int frames, float gain);
 
-bool mood_loaded();
-void mood_reset();
-void mood_render(float* out, int frames, float gain);
-
 }
 }
 }

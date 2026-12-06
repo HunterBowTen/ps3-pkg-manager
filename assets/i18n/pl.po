@@ -378,10 +378,6 @@ msgid "Off"
 msgstr "Wył."
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "Nastrój"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "Fantasy"
 

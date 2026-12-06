@@ -34,10 +34,10 @@ the package.
 Artwork and audio
 -----------------
 All artwork and audio (assets/), including assets/ps3/ICON0.PNG,
-assets/ps3/PIC1.PNG, assets/music/mood.mp3 and assets/ps3/SND0.AT3:
+assets/ps3/PIC1.PNG and assets/ps3/SND0.AT3:
 Copyright (C) 2026 AndriiKr, released under the project's licence
-(GPL-3.0-or-later). The other music and the sound effects are generated at run
-time by the app's own synthesiser. Fonts and certificates are listed below.
+(GPL-3.0-or-later). The music and the sound effects are generated at run time
+by the app's own synthesiser. Fonts and certificates are listed below.
 
 Third-party components in the package
 -------------------------------------
@@ -52,7 +52,6 @@ libwebp 1.4.0 (Google)                                    BSD-3-Clause and Googl
                                                           (licenses/libwebp-COPYING.txt, licenses/libwebp-PATENTS.txt)
 miniz 11.0.2 (Rich Geldreich, Tenacious Software; RAD Game Tools and Valve Software)
                                                           MIT (licenses/miniz-LICENSE.txt)
-minimp3 (lieff/minimp3, commit 48e3a08)                   CC0 1.0 (licenses/minimp3-LICENSE.txt)
 Noto Sans 2.015 (The Noto Project Authors; cut down: tools/latin-fonts.sh)
                                                           SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
 Noto Sans JP, KR, SC, TC 2.004 (Copyright 2014-2021 Adobe; notofonts/noto-cjk,

@@ -130,12 +130,7 @@ cmd_install() {
   for po in "$REPO"/assets/i18n/*.po; do
     tmo 60 docker cp "$po" "$C:$GAME/USRDIR/assets/i18n/$(basename "$po")" || die "copying $(basename "$po") failed"
   done
-  dx sh -c "mkdir -p '$GAME/USRDIR/assets/music' && rm -f '$GAME/USRDIR/assets/music/'*"
-  local song
-  for song in "$REPO"/assets/music/*; do
-    [ -f "$song" ] || continue
-    tmo 60 docker cp "$song" "$C:$GAME/USRDIR/assets/music/$(basename "$song")" || die "copying $(basename "$song") failed"
-  done
+  dx sh -c "rm -rf '$GAME/USRDIR/assets/music'"
   dx sh -c "cd '$DATA' 2>/dev/null || exit 0; [ -f .rpcs3-docker-flags ] && while read -r f; do [ -n \"\$f\" ] && rm -f \"./\$f\"; done < .rpcs3-docker-flags; : > .rpcs3-docker-flags"
   local f
   for f in "${flags[@]+"${flags[@]}"}"; do

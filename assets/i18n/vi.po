@@ -378,10 +378,6 @@ msgid "Off"
 msgstr "Tắt"
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "Tâm trạng"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "Huyền ảo"
 

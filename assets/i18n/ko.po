@@ -378,10 +378,6 @@ msgid "Off"
 msgstr "끔"
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "무드"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "판타지"
 

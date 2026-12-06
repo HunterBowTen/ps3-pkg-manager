@@ -378,10 +378,6 @@ msgid "Off"
 msgstr "关"
 
 #: source/core/audio.cpp
-msgid "Mood"
-msgstr "心境"
-
-#: source/core/audio.cpp
 msgid "Fantasy"
 msgstr "奇幻"
 

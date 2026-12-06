@@ -34,8 +34,6 @@ Level listen(float seconds) {
 }
 
 void reset() {
-    static bool mood = lib::audio::load_mood("assets/music/mood.mp3");
-    CHECK(mood);
     lib::audio::start(nullptr);
     lib::audio::set_effects(false);
     lib::audio::set_track(Track::Off);
@@ -91,20 +89,6 @@ TEST(audio_tracks_play_in_range) {
         CHECK(l.rms > 0.02);
         CHECK(l.peak < 1.0f);
     }
-}
-
-TEST(audio_mood_is_the_recording) {
-    CHECK(!lib::audio::load_mood("assets/music/missing.mp3"));
-    CHECK(!lib::audio::load_mood("assets/ratings.tsv"));
-    reset();
-    lib::audio::set_music_volume(100);
-    lib::audio::set_track(Track::Mood);
-    const Level start = listen(0.02f);
-    CHECK(start.peak < 0.3f);
-    const Level l = listen(80.f);
-    CHECK(l.finite);
-    CHECK(l.rms > 0.02);
-    CHECK(l.peak < 1.0f);
 }
 
 TEST(audio_music_fades_out_and_mutes) {

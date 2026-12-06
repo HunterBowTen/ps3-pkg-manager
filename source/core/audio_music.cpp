@@ -298,9 +298,7 @@ void init_decays() {
 }
 
 void music_reset(Track t) {
-    if (t == Track::Mood && !mood_loaded()) t = Track::Fantasy;
     g_track = t;
-    if (t == Track::Mood) mood_reset();
     if (t == Track::Ambient) ambient_reset();
     if (t == Track::Chiptune) chip_reset();
     song_reset(t);
@@ -310,7 +308,6 @@ void music_render(float* out, int frames, float gain) {
     switch (g_track) {
         case Track::Ambient: ambient_render(out, frames, gain); break;
         case Track::Chiptune: chip_render(out, frames, gain); break;
-        case Track::Mood: mood_render(out, frames, gain); break;
         default: song_render(out, frames, gain); break;
     }
 }

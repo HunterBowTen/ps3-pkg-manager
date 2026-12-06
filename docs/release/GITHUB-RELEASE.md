@@ -44,7 +44,7 @@ Items about licence features are left out on purpose; the developer guide's Lice
 ### Added
 - The interface in 19 languages, chosen in Settings > Language; the first start follows the console's language
 - Sort & filter > Installed only, and I'm feeling lucky (10 random titles)
-- Sounds and music: interface sound effects, download chimes, and background music (the Mood and eight built-in synthesised pieces), set in Settings > Sound
+- Sounds and music: interface sound effects, download chimes, and background music (eight built-in synthesised pieces), set in Settings > Sound
 - Settings split into sections (Downloads, Content, Appearance, Sound, Defaults, System)
 - A new XMB icon
 - Region labels on covers when more than one region is shown

@@ -19,12 +19,11 @@ namespace audio {
 using synth::g_note_hz;
 
 namespace {
-const char* const kTrackNames[(int)Track::Count] = {"off",        "mood",      "fantasy", "crystal", "musicbox",
-                                                    "lofi",       "nightdrive", "pixelquest", "ambient", "chiptune"};
-const char* const kTrackLabels[(int)Track::Count] = {N_("Off"),         N_("Mood"),  N_("Fantasy"),
-                                                     N_("Crystal"),     N_("Music box"),   N_("Lo-fi"),
-                                                     N_("Night drive"), N_("Pixel quest"), N_("Ambient"),
-                                                     N_("Chiptune")};
+const char* const kTrackNames[(int)Track::Count] = {"off",        "fantasy",    "crystal",    "musicbox", "lofi",
+                                                    "nightdrive", "pixelquest", "ambient",    "chiptune"};
+const char* const kTrackLabels[(int)Track::Count] = {N_("Off"),         N_("Fantasy"),     N_("Crystal"),
+                                                     N_("Music box"),   N_("Lo-fi"),       N_("Night drive"),
+                                                     N_("Pixel quest"), N_("Ambient"),     N_("Chiptune")};
 }
 
 Track track_from_name(const std::string& name) {

@@ -47,7 +47,7 @@ Features:
 - Send to XMB: finished packages go to Game > Package Manager
 - Optional keys file you supply for licences from your own RAPs and package previews; nothing works around it, and key values are never logged or shown
 - 19 interface languages, following the console's language on first start
-- Themes, sound effects and background music (a recorded piece and eight built-in synthesised ones)
+- Themes, sound effects and background music (eight built-in synthesised pieces)
 - Offline cache of covers and details; software updates from GitHub Releases inside the app
 
 Not affiliated with or endorsed by Sony Interactive Entertainment.
