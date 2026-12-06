@@ -16,7 +16,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 - **Background downloads:** hand a package to the PS3's own Download Manager, as PKGi's background mode does, so it downloads while PKG Manager is closed. See [Background downloads](#background-downloads).
 - **Send to XMB:** a downloaded PKG goes to the console's own installer, the way PKGi does it. It stays on the Downloads tab as **Waiting in XMB** until you install it.
 - **Licences (RAP/RIF):** a list's RAP is saved and turned into a signed RIF for the console's activated account. When a list has no RAP, PKG Manager looks for a licence you already have. See [Licences](#licences).
-- **Avatar and theme pictures:** they are no longer on any online store, so PKG Manager reads each one out of its package with range requests (about 100 KB for an avatar), using its own NPDRM (EDAT) decrypter. This needs the [keys file](../README.md#keys-file); without it the page says so and the game's cover is shown instead.
+- **Avatar and theme pictures:** they are no longer on any online store, so PKG Manager reads each one out of its package with range requests (about 100 KB for an avatar), using its own NPDRM (EDAT) decrypter. This needs the [keys file](#keys-file); without it the page says so and the game's cover is shown instead.
 - **Game details:** overview, publisher, release date, genre, players and age rating from the PlayStation Store, found by the list's content ID and cached for offline use. Only the details that are known are shown. Covers come from the list, else [GameTDB](https://www.gametdb.com) by title ID, else [libretro-thumbnails](https://github.com/libretro-thumbnails) box art by name (most PS1, PS2 and PSP titles), else the PlayStation Store's square cover.
 - **Cache images & info** (Settings): fetches the details, covers and screenshot thumbnails of every title, or of one tab, in the background, so pages open without waiting. It holds back while you use the controller. About 15 KB a title (roughly 250 MB and 4-5 hours for 17,500 titles); XMB-background thumbnails are optional. Already cached titles are skipped, so it can be stopped and started again. A bar under the header shows its progress from every tab.
 - **Pictures:** each game's page shows its own XMB background, read out of its package with range requests, and in-game screenshots from [libretro-thumbnails](https://github.com/libretro-thumbnails) where it has them (mostly disc releases, and PS1, PS2 and PSP titles). Browse them full screen with **Pictures**. The PlayStation Store has no screenshots for PS3 titles.
@@ -71,8 +71,39 @@ PSN content needs a licence: a RAP key, turned into a RIF for the account that p
 
   A licence found this way is used as if the list had supplied it, and recorded in `/dev_hdd0/exdata/PKG_Manager-recovery.json`. If none is found, the package still downloads and installs, with a warning that it may not run without its licence. The title's details show whether a licence is available.
 - PKG Manager creates no keys: every licence comes from a RAP your list or your own files supply. No key material is logged or exported.
-- Making the RIF needs the [keys file](../README.md#keys-file). Without it the RAP is still saved, and PKG Manager says that the RIF needs the keys file.
+- Making the RIF needs the [keys file](#keys-file). Without it the RAP is still saved, and PKG Manager says that the RIF needs the keys file.
 - Malformed RAPs or content IDs are reported as errors. An existing licence that differs is never overwritten, and no activation or account files are created or changed.
+
+## Keys file
+
+PKG Manager ships no keys: none are in its source or its package. Browsing, downloading, Send to XMB and background downloads work without any. A few features need the PS3's format keys, which you supply in an optional text file:
+
+- making a licence (RIF) from a RAP;
+- avatar and theme pictures, read out of their packages;
+- reading a finalized package's file list: game package icons and XMB backgrounds, and a downloaded package's PARAM.SFO. Debug-signed packages (most homebrew) need no keys.
+
+Put it next to `config.json`, as `/dev_hdd0/game/PKG228000/USRDIR/data/keys.txt`, and restart PKG Manager. One key per line as `name = hex`; `#` starts a comment:
+
+```
+# PKG Manager keys file
+pkg_key_ps3 = <32 hex digits>
+pkg_key_psp = <32 hex digits>
+rap_init_key = <32 hex digits>
+rap_pbox = <32 hex digits>
+rap_e1 = <32 hex digits>
+rap_e2 = <32 hex digits>
+npdrm_const = <32 hex digits>
+rif_key = <32 hex digits>
+rif_sign_private = <40 hex digits>
+edat_omac_title = <32 hex digits>
+edat_omac_header = <32 hex digits>
+edat_free_licence = <32 hex digits>
+edat_sdat_key = <32 hex digits>
+edat_data_key_0 = <32 hex digits>
+edat_data_key_1 = <32 hex digits>
+```
+
+PKG Manager knows only each key's SHA-256: a value that does not match is ignored and named in the log. Key values are never logged, shown or exported. **Settings > About PKG Manager** says whether the file was found and how many keys it gave. The desktop build reads the file named by `PKGM_KEYS_FILE` (else `keys.txt` in its data folder).
 
 ## Adding content
 
@@ -239,7 +270,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | Path | Contents |
 | --- | --- |
 | `config.json` | Settings, content-source URLs and [custom HTTP headers](#servers-that-need-a-cookie-or-token) |
-| `keys.txt` | The optional [keys file](../README.md#keys-file) you supply |
+| `keys.txt` | The optional [keys file](#keys-file) you supply |
 | `ContentJSONs/` | Local, imported and cached content lists |
 | `Covers/` | Cached cover art, avatar and theme pictures |
 | `metadata.json` | Your own title details (optional) |
@@ -340,7 +371,7 @@ The PS3's hard disk is far slower than a computer's: `PKGM_SLOW_FS=28` adds 28 m
 
 `make tests` builds and runs the unit tests in `tests/` (`make tests ONLY=json` runs the ones whose names contain "json").
 
-The repository has no keys. `PKGM_KEYS_FILE=<path>` points the desktop build and the tests at a [keys file](../README.md#keys-file) (for example `~/.config/pkg-manager/keys.txt`, outside the repository); the app otherwise reads `keys.txt` in its data folder. Without it, the tests that need keys (making a RIF) print `skip` and pass, and the app runs with those features off. `tools/homebrew-catalog.py` reads the two package keys from the same file (`PKGM_KEYS_FILE`, else `~/.config/pkg-manager/keys.txt`).
+The repository has no keys. `PKGM_KEYS_FILE=<path>` points the desktop build and the tests at a [keys file](#keys-file) (for example `~/.config/pkg-manager/keys.txt`, outside the repository); the app otherwise reads `keys.txt` in its data folder. Without it, the tests that need keys (making a RIF) print `skip` and pass, and the app runs with those features off. `tools/homebrew-catalog.py` reads the two package keys from the same file (`PKGM_KEYS_FILE`, else `~/.config/pkg-manager/keys.txt`).
 
 `tools/homebrew-sources.json` is the curated homebrew list that `tools/homebrew-catalog.py` builds into HOMEBREW.json. Each project links to its own GitHub release asset: `repo` (owner/name), `asset` (a regular expression, needed when a release has more than one .pkg) and `category` (Utilities, Media, Emulators, Games or Other); optional `name`, `description`, `developer`, `prerelease` (take the newest release even if it is a pre-release) and `version` (`"sfo"`: the package's own APP_VER instead of the release tag).
 
@@ -380,7 +411,7 @@ Not translated: game names, paths, sizes, the log, product names, and the XMB's 
 1. Add it to `kLanguages` in [source/core/i18n.cpp](../source/core/i18n.cpp) (its code and its name in itself), and its console setting to `system_language()` in [source/platform/platform_ps3.cpp](../source/platform/platform_ps3.cpp) if the PS3 has one.
 2. Copy the template to `assets/i18n/<code>.po` and fill its header: `Language: <code>` and the language's `Plural-Forms` (the [CLDR / gettext rules](https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html); a C expression of `n`).
 3. Add its expected plural forms to `i18n_plural_rules` in [tests/test_i18n.cpp](../tests/test_i18n.cpp).
-4. Its script must be in the fonts: Latin, Greek and Cyrillic are in Noto Sans, Japanese, Korean and Chinese in Noto Sans JP, KR, SC and TC, cut down by `tools/cjk-fonts.sh` to the characters their translation files use. Any other Japanese, Korean or Chinese character, as in game names, is drawn with the console's own fonts in `/dev_flash/data/font` (`SCE-PS3-NR-R-JPN.TTF`, `SCE-PS3-YG-R-KOR.TTF`, `SCE-PS3-DH-R-CGB.TTF`), loaded on first use; desktop builds show those characters as boxes. After a Japanese, Korean or Chinese file changes, run `tools/cjk-fonts.sh` (Docker) to cut them again; the unit test `i18n_every_glyph_draws` names any character a font lacks.
+4. Its script must be in the fonts: Latin (Vietnamese included), Greek and Cyrillic are in Noto Sans, cut down by `tools/latin-fonts.sh` to those scripts and common symbols, without hinting (the renderer does not use it); Japanese, Korean and Chinese in Noto Sans JP, KR, SC and TC, cut down by `tools/cjk-fonts.sh` to the characters their translation files use. Any other Japanese, Korean or Chinese character, as in game names, is drawn with the console's own fonts in `/dev_flash/data/font` (`SCE-PS3-NR-R-JPN.TTF`, `SCE-PS3-YG-R-KOR.TTF`, `SCE-PS3-DH-R-CGB.TTF`), loaded on first use; desktop builds show those characters as boxes. After a Japanese, Korean or Chinese file changes, run `tools/cjk-fonts.sh` (Docker) to cut them again; the unit test `i18n_every_glyph_draws` names any character a font lacks.
 5. Check every screen on the desktop build (`PKGM_LANG=<code> tools/mac-run.sh`) and in RPCS3: the texts must fit their buttons, tabs and rows.
 
 ### Contributing a translation

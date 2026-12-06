@@ -32,7 +32,7 @@ A store-style package manager for PS3: browse the lists you add, download PKG fi
 
 PKG Manager is a package manager for the PlayStation 3 that runs entirely on the console. You give it your own content lists (PKGi-PS3 database format, PKGi-style CSV/TSV title lists, or JSON); it shows them as a store with covers, details pages, search and filters, downloads the packages, and hands them to the console's own installer.
 
-**PKG Manager ships no content, no list addresses and no keys.** It is empty until you add your own lists and files, and you are responsible for having the right to download and install what they point to. Browsing, downloading and installing work without any keys. Writing a licence (RIF) from a RAP you supply, and previews read out of packages (avatar and theme pictures, game package icons and XMB backgrounds), need the PS3 format keys, which you provide yourself in an optional keys file (`keys.txt`, see the README).
+**PKG Manager ships no content, no list addresses and no keys.** It is empty until you add your own lists and files, and you are responsible for having the right to download and install what they point to. Browsing, downloading and installing work without any keys. Writing a licence (RIF) from a RAP you supply, and previews read out of packages (avatar and theme pictures, game package icons and XMB backgrounds), need the PS3 format keys, which you provide yourself in an optional keys file (`keys.txt`, see the developer guide).
 
 Features:
 

@@ -53,7 +53,8 @@ libwebp 1.4.0 (Google)                                    BSD-3-Clause and Googl
 miniz 11.0.2 (Rich Geldreich, Tenacious Software; RAD Game Tools and Valve Software)
                                                           MIT (licenses/miniz-LICENSE.txt)
 minimp3 (lieff/minimp3, commit 48e3a08)                   CC0 1.0 (licenses/minimp3-LICENSE.txt)
-Noto Sans 2.015 (The Noto Project Authors)                 SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
+Noto Sans 2.015 (The Noto Project Authors; cut down: tools/latin-fonts.sh)
+                                                          SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
 Noto Sans JP, KR, SC, TC 2.004 (Copyright 2014-2021 Adobe; notofonts/noto-cjk,
   cut down: tools/cjk-fonts.sh)                           SIL Open Font License 1.1 (licenses/fonts-OFL-NotoSansCJK.txt)
 Press Start 2P 3.000 (The Press Start 2P Project Authors)  SIL Open Font License 1.1 (licenses/fonts-OFL-PressStart2P.txt)

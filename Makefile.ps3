@@ -170,6 +170,7 @@ pkg: $(OUT)/PKGManager.self
 	@python3 -c 'import re,sys; s=open("sfo.xml").read(); v=sys.argv[1]; \
 	  s=re.sub(r"(name=\"(?:APP_VER|VERSION)\" type=\"string\">\s*)[0-9.]+", lambda m: m.group(1)+v, s); \
 	  open(sys.argv[2],"w").write(s)' "$(SFO_VERSION)" "$(SFOXML)"
+	@rm -f $(OUT)/PKGManager.pkg $(OUT)/PKGManager.gnpdrm.pkg
 	@$(MAKE) --no-print-directory -f Makefile.ps3 $(OUT)/PKGManager.pkg TITLE="$(TITLE)" APPID=$(APPID) \
 	  CONTENTID=$(CONTENTID) SFOXML=$(SFOXML) ICON0=$(ICON0) PKGFILES=$(PKGFILES) BUILDDIR=$(BUILDDIR)
 	@mkdir -p $(DIST)

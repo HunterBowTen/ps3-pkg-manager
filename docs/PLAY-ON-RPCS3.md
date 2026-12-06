@@ -81,5 +81,5 @@ them there (**Triangle > Delete**).
 - **The game stops right after it starts:** some packages hold only part of a game (for example a
   trial launcher whose data comes separately). Check RPCS3's log window (or its
   `RPCS3.log` file) for a missing file, and try another package.
-- **Paid content does not start:** it needs its licence. See [Licences](../README.md#licences).
+- **Paid content does not start:** it needs its licence. See [Licences](DEVELOPMENT.md#licences).
 - **The XMB ignores the keys:** click RPCS3's game window, then press the **PS button** once.

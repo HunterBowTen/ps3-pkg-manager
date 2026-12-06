@@ -33,12 +33,12 @@ Suggested first paragraph to add to the release by hand after it is published:
 > PKG Manager is a package manager for the PS3 (CFW or HEN). It ships no content, no list
 > addresses and no keys: it shows only the lists you add yourself. Licences from your own
 > RAPs and previews read out of packages need the PS3 format keys in an optional keys file
-> you supply (README, "Keys file"). Not affiliated with or
+> you supply (developer guide, "Keys file"). Not affiliated with or
 > endorsed by Sony Interactive Entertainment.
 
 ## Draft "What's new" written for v0.0.1
 
-Items about licence features are left out on purpose; the README's Licences and Keys file sections describe them.
+Items about licence features are left out on purpose; the developer guide's Licences and Keys file sections describe them.
 
 ### Added
 - The interface in 19 languages, chosen in Settings > Language; the first start follows the console's language
@@ -63,7 +63,7 @@ Items about licence features are left out on purpose; the README's Licences and 
 
 ## Checklist before merging the version bump
 
-- [ ] `tools/release-notes.sh <version>` reads well and describes licence features only as the README does (your own RAPs, your own keys file)
+- [ ] `tools/release-notes.sh <version>` reads well and describes licence features only as the developer guide does (your own RAPs, your own keys file)
 - [ ] NOTICE points at `licenses/` and names no list sites
 - [ ] `docs/release/LEGAL-CHECKLIST.md` gone through, every box ticked or accepted
 - [ ] `config_examples/` is still gitignored (`git check-ignore config_examples/`): it holds third-party list addresses
