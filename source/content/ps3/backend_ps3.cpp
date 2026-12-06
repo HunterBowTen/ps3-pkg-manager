@@ -14,7 +14,7 @@
 #define PS3_APPID "PKG228000"
 #endif
 #ifndef PKGM_UPDATE_REPO
-#define PKGM_UPDATE_REPO "AndriiKr/ps3-pkg-manager"
+#define PKGM_UPDATE_REPO " HunterBowTen/ps3-pkg-manager"
 #endif
 
 namespace content {

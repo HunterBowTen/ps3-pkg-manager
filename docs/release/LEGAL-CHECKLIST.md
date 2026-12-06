@@ -70,11 +70,11 @@ This is an engineering checklist, not legal advice.
 
 | Asset | Origin | Licence | In NOTICE |
 | --- | --- | --- | --- |
-| `assets/ps3/SND0.AT3` (30 s of Ambient) | AndriiKr, rendered from the built-in Ambient piece (`tools/xmb-sound.sh`) | GPL-3.0-or-later | yes |
+| `assets/ps3/SND0.AT3` (30 s of Ambient) |  HunterBowTen, rendered from the built-in Ambient piece (`tools/xmb-sound.sh`) | GPL-3.0-or-later | yes |
 | Built-in music and sound effects | generated at run time by the app's synthesiser | GPL (code) | yes |
-| `assets/ps3/ICON0.PNG` | AndriiKr | GPL-3.0-or-later | yes |
-| `assets/ps3/PIC1.PNG` | AndriiKr | GPL-3.0-or-later | yes |
-| `docs/screenshots/*.png` | AndriiKr; contain third-party game art | game art not ours to license | replace |
+| `assets/ps3/ICON0.PNG` |  HunterBowTen | GPL-3.0-or-later | yes |
+| `assets/ps3/PIC1.PNG` |  HunterBowTen | GPL-3.0-or-later | yes |
+| `docs/screenshots/*.png` |  HunterBowTen; contain third-party game art | game art not ours to license | replace |
 | `assets/i18n/*.po` | this project (translations) | GPL-3.0-or-later | n/a |
 | `assets/ratings.tsv` | Metacritic and PlayStation Store scores (see 6) | third-party data | accepted risk |
 

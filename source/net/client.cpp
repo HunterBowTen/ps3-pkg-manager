@@ -8,7 +8,7 @@ namespace {
 #define LIB_VERSION "dev"
 #endif
 
-const char* const kUserAgent = "PKGManager/" LIB_VERSION " (+https://github.com/AndriiKr/ps3-pkg-manager)";
+const char* const kUserAgent = "PKGManager/" LIB_VERSION " (+https://github.com/ HunterBowTen/ps3-pkg-manager)";
 
 constexpr uint64_t kMB = 1024 * 1024;
 

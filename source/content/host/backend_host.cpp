@@ -156,7 +156,7 @@ private:
         store::ps3::kXmbInstallPlace,
         "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete.",
     };
-    UpdateSource update_{"AndriiKr/ps3-pkg-manager", "", ""};
+    UpdateSource update_{" HunterBowTen/ps3-pkg-manager", "", ""};
     int32_t next_task_ = 1;
 };
 

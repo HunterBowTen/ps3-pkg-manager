@@ -4,7 +4,7 @@ endif
 
 TITLE      := PKG Manager
 APPID      := PKG228000
-UPDATE_REPO ?= AndriiKr/ps3-pkg-manager
+UPDATE_REPO ?=  HunterBowTen/ps3-pkg-manager
 DEBUG_LOG  ?= 1
 RSX_CHECK  ?= $(DEBUG_LOG)
 CONTENTID  := UP0001-$(APPID)_00-PKGMANAGERPS3001

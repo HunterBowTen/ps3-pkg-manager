@@ -1,7 +1,7 @@
 # Instructions for coding agents
 
 PKG Manager is a PS3-only homebrew app (C++17, PSL1GHT), written from scratch. The owner is
-AndriiKr. Read `docs/DEVELOPMENT.md` for the build, the layers and the tools.
+ HunterBowTen. Read `docs/DEVELOPMENT.md` for the build, the layers and the tools.
 
 ## Ground rules
 
@@ -72,7 +72,7 @@ New or changed interface text needs `python3 -I tools/i18n.py extract` and `upda
 
 ### Commits
 
-- Author: `AndriiKr <16805093+AndriiKr@users.noreply.github.com>`. Agents add their
+- Author: ` HunterBowTen <16805093+ HunterBowTen@users.noreply.github.com>`. Agents add their
   `Co-Authored-By` trailer.
 - The owner commits straight to `main`. Everyone else opens a pull request into `main`, which
   is squash-merged, so its title becomes the commit subject and follows the rules above.

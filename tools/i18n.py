@@ -515,7 +515,7 @@ TEMPLATE_HEADER = """\
 msgid ""
 msgstr ""
 "Project-Id-Version: PKG Manager\\n"
-"Report-Msgid-Bugs-To: https://github.com/AndriiKr/ps3-pkg-manager/issues\\n"
+"Report-Msgid-Bugs-To: https://github.com/ HunterBowTen/ps3-pkg-manager/issues\\n"
 "MIME-Version: 1.0\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
 "Content-Transfer-Encoding: 8bit\\n"
