@@ -20,7 +20,9 @@ else
 fi
 ffmpeg -v error -y -ss "$start" -t 30 "${input[@]}" \
   -af "loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=1.5,afade=t=out:st=28:d=2" \
-  -ar 44100 -ac 2 -c:a pcm_s16le "$tmp/snd0.wav"
-"$enc" -e atrac3 --container riff -i "$tmp/snd0.wav" -o assets/ps3/SND0.AT3 > /dev/null
+  -ar 48000 -ac 2 -c:a pcm_s16le "$tmp/snd0-48k.wav"
+python3 -I tools/xmb-at3.py relabel "$tmp/snd0-48k.wav" "$tmp/snd0.wav"
+"$enc" -e atrac3 --container oma -i "$tmp/snd0.wav" -o "$tmp/snd0.oma" > /dev/null
+python3 -I tools/xmb-at3.py wrap "$tmp/snd0.oma" "$tmp/snd0.wav" assets/ps3/SND0.AT3
 ffprobe -v error -show_entries stream=codec_name,sample_rate,channels,bit_rate -of csv=p=0 assets/ps3/SND0.AT3
 echo "assets/ps3/SND0.AT3: ${track:-$song}, $(wc -c < assets/ps3/SND0.AT3) bytes"
