@@ -54,6 +54,7 @@ public:
     virtual void install_crash_handler() = 0;
     virtual void shutdown() = 0;
     virtual std::string memory_report() = 0;
+    virtual bool emulated() { return false; }
 };
 
 class Storage {
@@ -61,6 +62,7 @@ public:
     virtual ~Storage() = default;
     virtual std::string data_root() = 0;
     virtual std::string assets_root() = 0;
+    virtual std::string system_fonts_root() { return ""; }
     virtual std::vector<std::string> removable_roots() = 0;
     virtual bool enable_removable() { return true; }
 };

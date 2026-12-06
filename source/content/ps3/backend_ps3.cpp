@@ -127,6 +127,9 @@ private:
         N_("Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes "
         "the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from "
         "PKG Manager would leave the XMB entry behind.)"),
+        N_("In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, "
+           "select \xE2\x98\x85 Install with this title and press X, then leave with Emulation > Stop."),
+        N_("Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > \xE2\x98\x85 Install"),
     };
     UpdateSource update_{PKGM_UPDATE_REPO, "/dev_hdd0/packages", "/dev_hdd0/packages/PKGManager-update.pkg"};
 };

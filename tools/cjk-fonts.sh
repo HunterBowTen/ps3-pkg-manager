@@ -16,29 +16,9 @@ work = sys.argv[1]
 def chars(path):
     with open(path, encoding="utf-8") as f:
         return {c for c in f.read() if ord(c) >= 0x2000}
-def legacy(codec, his, los):
-    out = set()
-    for hi in his:
-        for lo in los:
-            try:
-                out.add(bytes([hi, lo]).decode(codec))
-            except UnicodeDecodeError:
-                pass
-    return out
-kana = {chr(c) for c in range(0x3000, 0x3100)} | {chr(c) for c in range(0xFF00, 0xFFF0)}
-jis = legacy("euc_jp", range(0xA1, 0xFF), range(0xA1, 0xFF))
-gb = legacy("gb2312", range(0xB0, 0xF8), range(0xA1, 0xFF))
-big5 = legacy("big5", range(0xA4, 0xC7), list(range(0x40, 0x7F)) + list(range(0xA1, 0xFF)))
-hangul = set()
-for hi in range(0xB0, 0xC9):
-    for lo in range(0xA1, 0xFF):
-        try:
-            hangul.add(bytes([hi, lo]).decode("euc_kr"))
-        except UnicodeDecodeError:
-            pass
 sets = {
-    "JP": chars("assets/i18n/ja.po") | kana | jis | gb | big5 | set("日本語"),
-    "KR": chars("assets/i18n/ko.po") | hangul | set("한국어"),
+    "JP": chars("assets/i18n/ja.po") | set("日本語"),
+    "KR": chars("assets/i18n/ko.po") | set("한국어"),
     "SC": chars("assets/i18n/zh-Hans.po") | set("简体中文"),
     "TC": chars("assets/i18n/zh-Hant.po") | set("繁體中文"),
 }

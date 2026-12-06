@@ -73,6 +73,14 @@ msgstr "Cài đặt, danh sách nội dung và siêu dữ liệu của ứng d�
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
 msgstr "Hãy xóa từ XMB: trong cột Game, chọn {1}, nhấn nút Tam giác rồi chọn Delete. Thao tác này xóa trò chơi, các bản cập nhật, DLC và mục của nó trên XMB. (Nếu chỉ xóa tệp bằng PKG Manager thì mục trên XMB vẫn còn.)"
 
+#: source/content/ps3/backend_ps3.cpp
+msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
+msgstr "Trong RPCS3: thoát PKG Manager, chọn File > Boot VSH/XMB và nhấn nút PS một lần. Trong cột Game, chọn ★ Install có tên này và nhấn X, rồi thoát bằng Emulation > Stop."
+
+#: source/content/ps3/backend_ps3.cpp
+msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
+msgstr "Đang chờ trong XMB - trong RPCS3: File > Boot VSH/XMB, rồi Game > ★ Install"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -1925,13 +1933,18 @@ msgstr "Hãy cài xong ở đó trước khi dùng."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "How to install {1}"
-msgstr "Cách cài {1}"
+msgid "On a PS3, it is under {1}."
+msgstr "Trên PS3, nó nằm ở {1}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Trên XMB, vào {1}, chọn gói rồi nhấn X."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "Cách cài {1}"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format

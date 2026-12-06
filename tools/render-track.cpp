@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
         fprintf(stderr, "render-track: no piece called %s\n", argv[1]);
         return 2;
     }
-    if (track == lib::audio::Track::Mood) lib::audio::load_mood("assets/music/mood.pkgm");
+    if (track == lib::audio::Track::Mood) lib::audio::load_mood("assets/music/mood.mp3");
     lib::audio::start(nullptr);
     lib::audio::set_music_volume(100);
     lib::audio::set_track(track);

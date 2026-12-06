@@ -73,6 +73,14 @@ msgstr "Pengaturan, daftar konten, dan metadatanya disimpan di {1}."
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
 msgstr "Hapus dari XMB: di Game, pilih {1}, tekan Segitiga, lalu pilih Delete. Ini menghapus game, pembaruan dan add-on-nya, serta entrinya di XMB. (Jika hanya filenya yang dihapus dari PKG Manager, entrinya di XMB akan tertinggal.)"
 
+#: source/content/ps3/backend_ps3.cpp
+msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
+msgstr "Di RPCS3: tutup PKG Manager, pilih File > Boot VSH/XMB lalu tekan tombol PS sekali. Di kolom Game, pilih ★ Install dengan judul ini dan tekan X, lalu keluar dengan Emulation > Stop."
+
+#: source/content/ps3/backend_ps3.cpp
+msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
+msgstr "Menunggu di XMB - di RPCS3: File > Boot VSH/XMB, lalu Game > ★ Install"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -1925,13 +1933,18 @@ msgstr "Selesaikan instalasinya di sana sebelum memakainya."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "How to install {1}"
-msgstr "Cara menginstal {1}"
+msgid "On a PS3, it is under {1}."
+msgstr "Di PS3, letaknya di {1}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Di XMB, buka {1}, pilih paketnya, lalu tekan X."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "Cara menginstal {1}"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format

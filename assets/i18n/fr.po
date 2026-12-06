@@ -73,6 +73,14 @@ msgstr "Ses paramètres, listes de contenu et métadonnées se trouvent dans {1}
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
 msgstr "Supprimez-le depuis le XMB : dans Jeu, sélectionnez {1}, appuyez sur la touche Triangle et choisissez Supprimer. Le jeu, ses mises à jour, ses DLC et son entrée dans le XMB sont alors supprimés. (Supprimer seulement ses fichiers depuis PKG Manager laisserait l'entrée dans le XMB.)"
 
+#: source/content/ps3/backend_ps3.cpp
+msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
+msgstr "Dans RPCS3 : quittez PKG Manager, choisissez File > Boot VSH/XMB et appuyez une fois sur la touche PS. Dans la colonne Jeu, sélectionnez ★ Install avec ce titre et appuyez sur X, puis quittez avec Emulation > Stop."
+
+#: source/content/ps3/backend_ps3.cpp
+msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
+msgstr "En attente dans le XMB – dans RPCS3 : File > Boot VSH/XMB, puis Jeu > ★ Install"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -1928,13 +1936,18 @@ msgstr "Terminez son installation là-bas avant de l'utiliser."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "How to install {1}"
-msgstr "Comment installer {1}"
+msgid "On a PS3, it is under {1}."
+msgstr "Sur une PS3, c'est dans {1}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Dans le XMB, allez dans {1}, sélectionnez le paquet et appuyez sur la touche X."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "Comment installer {1}"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format

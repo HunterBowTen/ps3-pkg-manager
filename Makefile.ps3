@@ -153,7 +153,7 @@ pkg: $(OUT)/PKGManager.self
 	  $(PKGFILES)/USRDIR/licenses
 	@cp assets/ratings.tsv assets/cacert.pem $(PKGFILES)/USRDIR/assets/
 	@cp assets/i18n/*.po $(PKGFILES)/USRDIR/assets/i18n/
-	@cp assets/music/mood.pkgm $(PKGFILES)/USRDIR/assets/music/
+	@cp assets/music/mood.mp3 $(PKGFILES)/USRDIR/assets/music/
 	@python3 -I tools/changelog.py app-log --out $(PKGFILES)/USRDIR/assets/changelog.txt
 	@cp $(addprefix third_party/fonts/,$(PS3_FONTS)) $(PKGFILES)/USRDIR/assets/fonts/
 	@cp assets/ps3/PIC1.PNG $(PKGFILES)/PIC1.PNG

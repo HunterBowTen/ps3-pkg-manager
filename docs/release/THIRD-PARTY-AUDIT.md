@@ -51,7 +51,7 @@ Status after phase 2: every item below is fixed in NOTICE or the tree, except wh
    EBOOT.BIN. libstdc++/libgcc need no notice (Runtime Library Exception); newlib's BSD-style
    parts ask for their notices in binary distributions. Add one line naming them and the
    ps3dev toolchain, with a pointer to the toolchain's sources. Low risk.
-8. **Audio has no provenance line:** `assets/music/mood.pkgm` and `assets/ps3/SND0.AT3`
+8. **Audio has no provenance line:** `assets/music/mood.mp3` and `assets/ps3/SND0.AT3`
     (added by AndriiKr in 8167982 and bd6ad2d). Fixed: NOTICE, "Artwork and audio".
 9. **Images:** `assets/ps3/PIC1.PNG` and `ICON0.PNG` were made by AndriiKr. Fixed: NOTICE, "Artwork and audio".
 10. **A list site's link** in NOTICE.

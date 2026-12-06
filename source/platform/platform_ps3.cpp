@@ -55,6 +55,7 @@ void present();
 uint64_t now_ms();
 std::string data_root();
 std::string memory_report();
+bool emulated();
 
 
 namespace {
@@ -697,6 +698,25 @@ LV2_SYSCALL user_memory_size(Lv2MemoryInfo* info) {
 }
 }
 
+namespace {
+LV2_SYSCALL lv2_peek(u64 address) {
+    lv2syscall1(6, address);
+    return_to_user_prog(u64);
+}
+}
+
+bool emulated() {
+    static const bool answer = [] {
+        const u64 value = lv2_peek(0x8000000000000000ULL);
+        const bool no_such_call = (value & 0xFFFFFFFFULL) == 0x80010003ULL &&
+                                  ((value >> 32) == 0 || (value >> 32) == 0xFFFFFFFFULL);
+        LOG("system: memory read call answered 0x%016llx: %s", (unsigned long long)value,
+            no_such_call ? "running in RPCS3" : "a console");
+        return no_such_call;
+    }();
+    return answer;
+}
+
 uint64_t free_memory_bytes() {
     Lv2MemoryInfo info{0, 0};
     return user_memory_size(&info) == 0 ? info.available : UINT64_MAX;
@@ -797,12 +817,14 @@ public:
     void install_crash_handler() override { platform::install_crash_handler(); }
     void shutdown() override { platform::shutdown(); }
     std::string memory_report() override { return platform::memory_report(); }
+    bool emulated() override { return platform::emulated(); }
 };
 
 class Ps3Storage final : public pal::Storage {
 public:
     std::string data_root() override { return platform::data_root(); }
     std::string assets_root() override { return platform::assets_root(); }
+    std::string system_fonts_root() override { return "/dev_flash/data/font"; }
     std::vector<std::string> removable_roots() override { return platform::usb_mount_points(); }
     bool enable_removable() override { return platform::enable_usb_access(); }
 };

@@ -34,7 +34,7 @@ Level listen(float seconds) {
 }
 
 void reset() {
-    static bool mood = lib::audio::load_mood("assets/music/mood.pkgm");
+    static bool mood = lib::audio::load_mood("assets/music/mood.mp3");
     CHECK(mood);
     lib::audio::start(nullptr);
     lib::audio::set_effects(false);
@@ -94,7 +94,7 @@ TEST(audio_tracks_play_in_range) {
 }
 
 TEST(audio_mood_is_the_recording) {
-    CHECK(!lib::audio::load_mood("assets/music/missing.pkgm"));
+    CHECK(!lib::audio::load_mood("assets/music/missing.mp3"));
     CHECK(!lib::audio::load_mood("assets/ratings.tsv"));
     reset();
     lib::audio::set_music_volume(100);

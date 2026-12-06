@@ -47,7 +47,9 @@ void run(const pal::Services& services, content::Backend& backend, const Options
         "dev",
 #endif
         system.memory_report().c_str());
-    if (!gfx::fonts_init(lib::join_path(services.storage->assets_root(), "fonts"))) LOG("some fonts are missing");
+    system.emulated();
+    if (!gfx::fonts_init(lib::join_path(services.storage->assets_root(), "fonts"),
+                         services.storage->system_fonts_root())) LOG("some fonts are missing");
     lib::set_language_directory(lib::join_path(services.storage->assets_root(), "i18n"));
     if (!lib::http_init()) LOG("network init failed");
     services.storage->enable_removable();
@@ -57,7 +59,7 @@ void run(const pal::Services& services, content::Backend& backend, const Options
         LOG("video could not start");
         system.exit_app();
     }
-    lib::audio::load_mood(lib::join_path(lib::join_path(services.storage->assets_root(), "music"), "mood.pkgm"));
+    lib::audio::load_mood(lib::join_path(lib::join_path(services.storage->assets_root(), "music"), "mood.mp3"));
     lib::audio::start(services.audio);
     lib::workers_start(12);
     store.open();

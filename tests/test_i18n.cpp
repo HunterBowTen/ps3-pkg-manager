@@ -324,3 +324,16 @@ TEST(i18n_pixel_font_capitals) {
     CHECK(gfx::capitals("Завантаження ґїєі") == "ЗАВАНТАЖЕННЯ ҐЇЄІ");
     CHECK(gfx::capitals("PS3 · 42%") == "PS3 · 42%");
 }
+
+TEST(i18n_game_names_use_the_console_fonts) {
+    const char* system_fonts = getenv("PKGM_PS3_FONTS");
+    if (!system_fonts || !*system_fonts) {
+        printf("    PKGM_PS3_FONTS not set: skipped\n");
+        return;
+    }
+    CHECK(gfx::fonts_init("third_party/fonts", system_fonts));
+    InLanguage in("en");
+    for (uint32_t cp : code_points("龍が如く 鉄拳 魔界戦記ディスガイア 테일즈 오브 베스페리아 仙剑奇侠传 軒轅劍 섬의 궤적Ⅱ ①"))
+        if (cp != ' ') CHECK(gfx::has_glyph(cp));
+    CHECK(gfx::fonts_init("third_party/fonts"));
+}

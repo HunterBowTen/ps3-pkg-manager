@@ -191,7 +191,10 @@ public:
             Color state_color = t.muted;
             float progress = -1;
             if (r.waiting_xmb) {
-                state = T("Waiting in XMB - Package Manager > PlayStation Network Content");
+                const char* emulator_waiting = ctx.content.strings().emulator_waiting;
+                state = ctx.system().emulated() && emulator_waiting
+                            ? T(emulator_waiting)
+                            : T("Waiting in XMB - Package Manager > PlayStation Network Content");
                 state_color = t.warning;
             } else if (r.from_job) {
                 const auto& j = r.job;

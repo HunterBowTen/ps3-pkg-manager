@@ -8,7 +8,7 @@ it is uncommitted on `further-fixes`.
 | Area | Change | Where |
 |---|---|---|
 | Sound effects | Move, value change, select, back, tab, keyboard key; download added / finished / failed and install finished / failed chimes | `source/core/audio.cpp`, hooks in `source/ui/` (see `source/ui/sound.h`) |
-| Music | Ambient is the default. Mood: a recorded song, 77 s, decoded as it plays from `assets/music/mood.pkgm` (48 kHz stereo IMA ADPCM, 3.7 MB, made by `tools/encode-music.py`); without the file it plays Fantasy. Then 8 original pieces made live by a built-in synth: Fantasy, Crystal, Music box, Lo-fi, Night drive, Pixel quest, Ambient, Chiptune | `source/core/audio_mood.cpp`, `source/core/audio_songs.cpp`, `source/core/audio_music.cpp` |
+| Music | Ambient is the default. Mood: a recorded song, 77 s, decoded as it plays from `assets/music/mood.mp3` (22.05 kHz mono MP3 at 24 kbps, 216 KB, made by `tools/encode-music.py`, decoded by minimp3); without the file it plays Fantasy. Then 8 original pieces made live by a built-in synth: Fantasy, Crystal, Music box, Lo-fi, Night drive, Pixel quest, Ambient, Chiptune | `source/core/audio_mood.cpp`, `source/core/audio_songs.cpp`, `source/core/audio_music.cpp` |
 | PS3 output | One stereo port of the system audio server, 8 blocks of 256 frames, a thread one priority above the main thread; stopped before quitting or launching another program | `source/platform/audio_ps3.cpp`, `platform_ps3.cpp` (`shutdown`) |
 | Desktop output | SDL audio device, 48 kHz float; `PKGM_AUDIO=0` keeps it silent | `source/platform/sdl/audio_sdl.cpp` |
 | Settings | Two panes: sections (Downloads, Content, Appearance, Sound, Defaults, System) on the left, the section's rows on the right; new Sound section | `source/ui/screens/settings.cpp` |
@@ -139,7 +139,7 @@ Desktop: `make sdl && ./build/host/pkg-manager-sdl` (speakers on). Unit tests: `
   600 per 10 s. Overnight, 36 minutes in RPCS3 (Docker) with the music on held 206-300 flips per 10 s (avg 297
   at the 30 fps cap) and free memory steady at 53-57 MB; the host mixer ran 4 h per piece and a 4 h storm of
   random UI changes under TSan and ASan with no findings. Not yet heard on the console after the DC blocker.
-- **The Mood on the PS3**: `audio: no Mood piece at ...` in the log means `USRDIR/assets/music/mood.pkgm` is missing from the package (it then plays Fantasy). It holds 3.7 MB of memory for the whole run.
+- **The Mood on the PS3**: `audio: no Mood piece at ...` in the log means `USRDIR/assets/music/mood.mp3` is missing from the package (it then plays Fantasy). It holds the 216 KB file in memory and decodes it as it plays.
 - **CPU on the PPU** is estimated, not measured: a few percent of one thread for the busiest piece (Fantasy).
   If A2 or A3 shows fewer flips, try Chiptune (cheapest) to tell music cost from the effects.
 - Sound for a click on a footer hint or a pointer tap goes through the same path as the buttons; a mouse click on a

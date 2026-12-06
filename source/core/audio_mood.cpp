@@ -6,44 +6,102 @@
 #include "core/audio_synth.h"
 #include "core/log.h"
 
+#define MINIMP3_IMPLEMENTATION
+#define MINIMP3_NO_SIMD
+#include "minimp3/minimp3.h"
+
 namespace lib {
 namespace audio {
 
 namespace {
 
-const int16_t kSteps[89] = {
-    7,     8,     9,     10,    11,    12,    13,    14,    16,    17,    19,    21,    23,    25,    28,
-    31,    34,    37,    41,    45,    50,    55,    60,    66,    73,    80,    88,    97,    107,   118,
-    130,   143,   157,   173,   190,   209,   230,   253,   279,   307,   337,   371,   408,   449,   494,
-    544,   598,   658,   724,   796,   876,   963,   1060,  1166,  1282,  1411,  1552,  1707,  1878,  2066,
-    2272,  2499,  2749,  3024,  3327,  3660,  4026,  4428,  4871,  5358,  5894,  6484,  7132,  7845,  8630,
-    9493,  10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767};
-const int8_t kIndexMove[8] = {-1, -1, -1, -1, 2, 4, 6, 8};
 constexpr int kFade = kRate / 50;
 
-struct Channel {
-    int predictor = 0, index = 0;
-    float next(int code) {
-        const int step = kSteps[index];
-        int delta = step >> 3;
-        if (code & 4) delta += step;
-        if (code & 2) delta += step >> 1;
-        if (code & 1) delta += step >> 2;
-        predictor += code & 8 ? -delta : delta;
-        if (predictor > 32767) predictor = 32767;
-        if (predictor < -32768) predictor = -32768;
-        index += kIndexMove[code & 7];
-        if (index < 0) index = 0;
-        if (index > 88) index = 88;
-        return (float)predictor * (1.f / 32768.f);
+struct Stream {
+    std::vector<uint8_t> bytes;
+    mp3dec_t decoder{};
+    size_t offset = 0;
+    int rate = 0;
+    int length = 0;
+    int at = 0;
+    mp3d_sample_t pcm[MINIMP3_MAX_SAMPLES_PER_FRAME];
+    int pcm_count = 0;
+    int pcm_at = 0;
+    int channels = 1;
+    float previous = 0.f;
+    float current = 0.f;
+    double phase = 0.0;
+
+    void rewind() {
+        mp3dec_init(&decoder);
+        offset = 0;
+        at = 0;
+        pcm_count = 0;
+        pcm_at = 0;
+        previous = current = 0.f;
+        phase = 0.0;
+    }
+
+    bool refill() {
+        while (offset < bytes.size()) {
+            mp3dec_frame_info_t info{};
+            const int samples =
+                mp3dec_decode_frame(&decoder, bytes.data() + offset, (int)(bytes.size() - offset), pcm, &info);
+            if (info.frame_bytes == 0) break;
+            offset += (size_t)info.frame_bytes;
+            if (samples > 0) {
+                channels = info.channels > 0 ? info.channels : 1;
+                pcm_count = samples;
+                pcm_at = 0;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    float next_source_sample() {
+        if (pcm_at >= pcm_count && !refill()) return 0.f;
+        float sum = 0.f;
+        for (int c = 0; c < channels; ++c) sum += (float)pcm[pcm_at * channels + c];
+        ++pcm_at;
+        return sum / (32768.f * (float)channels);
+    }
+
+    float next() {
+        const double step = (double)rate / kRate;
+        phase += step;
+        while (phase >= 1.0) {
+            phase -= 1.0;
+            previous = current;
+            current = next_source_sample();
+        }
+        return previous + (current - previous) * (float)phase;
     }
 };
 
-std::vector<uint8_t> g_codes;
-Channel g_left, g_right;
-int g_at = 0;
+Stream g_mood;
 
-uint32_t be32(const uint8_t* p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
+bool scan(const std::vector<uint8_t>& bytes, int& rate, long long& samples) {
+    mp3dec_t decoder;
+    mp3dec_init(&decoder);
+    size_t offset = 0, framed = 0;
+    int frames = 0;
+    rate = 0;
+    samples = 0;
+    while (offset < bytes.size()) {
+        mp3dec_frame_info_t info{};
+        const int n = mp3dec_decode_frame(&decoder, bytes.data() + offset, (int)(bytes.size() - offset), nullptr, &info);
+        if (info.frame_bytes == 0) break;
+        offset += (size_t)info.frame_bytes;
+        if (n <= 0) continue;
+        if (rate == 0) rate = info.hz;
+        if (info.hz != rate) return false;
+        framed += (size_t)info.frame_bytes;
+        samples += n;
+        ++frames;
+    }
+    return frames >= 10 && rate >= 8000 && framed * 10 >= bytes.size() * 9;
+}
 
 }
 
@@ -53,50 +111,49 @@ bool load_mood(const std::string& path) {
         LOG("audio: no Mood piece at %s", path.c_str());
         return false;
     }
-    uint8_t header[16];
-    bool ok = fread(header, 1, sizeof header, f) == sizeof header && memcmp(header, "PKGMADP1", 8) == 0 &&
-              be32(header + 8) == (uint32_t)kRate;
-    const uint32_t frames = ok ? be32(header + 12) : 0;
-    std::vector<uint8_t> codes;
-    if (ok && frames > 2u * kFade && frames < 64u * 1024 * 1024) {
-        codes.resize(frames);
-        ok = fread(codes.data(), 1, frames, f) == frames;
-    } else {
-        ok = false;
-    }
+    std::vector<uint8_t> bytes;
+    uint8_t chunk[16384];
+    size_t n;
+    while ((n = fread(chunk, 1, sizeof chunk, f)) > 0 && bytes.size() < 16u * 1024 * 1024)
+        bytes.insert(bytes.end(), chunk, chunk + n);
     fclose(f);
-    if (!ok) {
+    int rate = 0;
+    long long samples = 0;
+    if (!scan(bytes, rate, samples)) {
         LOG("audio: %s is not a music file of ours", path.c_str());
         return false;
     }
-    g_codes.swap(codes);
-    LOG("audio: mood, %.1f s", (double)frames / kRate);
+    const long long length = samples * kRate / rate;
+    if (length <= 2 * kFade) return false;
+    g_mood.bytes.swap(bytes);
+    g_mood.rate = rate;
+    g_mood.length = (int)length;
+    g_mood.rewind();
+    LOG("audio: mood, %.1f s, %zu KB", (double)length / kRate, g_mood.bytes.size() / 1024);
     return true;
 }
 
 namespace synth {
 
-bool mood_loaded() { return !g_codes.empty(); }
+bool mood_loaded() { return g_mood.length > 0; }
 
 void mood_reset() {
-    g_left = Channel();
-    g_right = Channel();
-    g_at = 0;
+    if (g_mood.length > 0) g_mood.rewind();
 }
 
 void mood_render(float* out, int frames, float gain) {
-    const int length = (int)g_codes.size();
+    const int length = g_mood.length;
     if (length == 0) return;
-    const uint8_t* codes = g_codes.data();
     for (int i = 0; i < frames; ++i) {
-        if (g_at >= length) mood_reset();
-        const uint8_t byte = codes[g_at];
+        if (g_mood.at >= length) g_mood.rewind();
+        const int at = g_mood.at;
         float g = gain;
-        if (g_at < kFade) g *= (float)g_at / kFade;
-        else if (g_at >= length - kFade) g *= (float)(length - 1 - g_at) / kFade;
-        out[2 * i] += g * g_left.next(byte >> 4);
-        out[2 * i + 1] += g * g_right.next(byte & 15);
-        ++g_at;
+        if (at < kFade) g *= (float)at / kFade;
+        else if (at >= length - kFade) g *= (float)(length - 1 - at) / kFade;
+        const float sample = g * g_mood.next();
+        out[2 * i] += sample;
+        out[2 * i + 1] += sample;
+        ++g_mood.at;
     }
 }
 

@@ -73,6 +73,14 @@ msgstr "설정, 콘텐츠 목록, 메타데이터는 {1}에 있습니다."
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
 msgstr "XMB에서 삭제하십시오. 게임에서 {1}을(를) 선택하고 △ 버튼을 누른 다음 [삭제]를 선택합니다. 게임과 업데이트, 추가 콘텐츠, XMB 항목이 모두 삭제됩니다. (PKG Manager에서 파일만 삭제하면 XMB 항목이 남습니다.)"
 
+#: source/content/ps3/backend_ps3.cpp
+msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
+msgstr "RPCS3에서: PKG Manager를 종료하고 File > Boot VSH/XMB를 선택한 뒤 PS 버튼을 한 번 누르세요. 게임 열에서 이 타이틀의 ★ Install을 선택하고 X를 누른 다음 Emulation > Stop으로 나가세요."
+
+#: source/content/ps3/backend_ps3.cpp
+msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
+msgstr "XMB에서 대기 중 - RPCS3: File > Boot VSH/XMB, 그다음 게임 > ★ Install"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -1925,13 +1933,18 @@ msgstr "사용하기 전에 그곳에서 설치를 완료하십시오."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "How to install {1}"
-msgstr "{1} 설치 방법"
+msgid "On a PS3, it is under {1}."
+msgstr "PS3에서는 {1}에 있습니다."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "XMB의 {1}에서 패키지를 선택하고 × 버튼을 누르십시오."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "{1} 설치 방법"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format

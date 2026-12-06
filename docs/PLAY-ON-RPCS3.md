@@ -33,17 +33,19 @@ Keys reach the game only while RPCS3's game window is in front. Change them in *
 ## 2. Send it to the XMB
 
 1. On the **Downloads** tab, select the finished download and press **Cross** (**Send to XMB**).
-   PKG Manager shows **How to install "title"**; press **Cross** on **OK**. Nothing is installed
-   yet: the package now waits for the PS3's own installer. It moves to the end of the **Downloads**
-   list as **Waiting in XMB**, and the title's page says **Install from the XMB**.
+   PKG Manager shows **How to install "title"** with the steps for RPCS3 (it can tell it runs in
+   the emulator); press **Cross** on **OK**. Nothing is installed yet: the package now waits for the
+   PS3's own installer. It moves to the end of the **Downloads** list as **Waiting in XMB - in
+   RPCS3: File > Boot VSH/XMB, then Game > ★ Install**, and the title's page says **Install from
+   the XMB**.
 2. Quit PKG Manager: press **Circle** and confirm, or **PS button > Exit Game**.
 
 ## 3. Install it from the XMB
 
 RPCS3 does not install waiting packages by itself, and nothing in RPCS3 tells you one is waiting. You
-install it from the emulated XMB, as on a console. PKG Manager's own hint names the console's menu,
-**Game > Package Manager > PlayStation Network Content**; RPCS3's XMB lists the same entries directly
-in the **Game** column.
+install it from the emulated XMB, as on a console. On a console the entries are under **Game >
+Package Manager > PlayStation Network Content**; RPCS3's XMB lists them directly in the **Game**
+column.
 
 1. In RPCS3, choose **File > Boot VSH/XMB**.
    - The first time takes several minutes (RPCS3 prepares the system software once). The XMB then

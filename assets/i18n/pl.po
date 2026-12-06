@@ -73,6 +73,14 @@ msgstr "Jego ustawienia, listy zawartości i metadane znajdują się w {1}."
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
 msgstr "Usuń ją z XMB: w kolumnie Gra zaznacz {1}, naciśnij przycisk Trójkąt i wybierz Usuń. Spowoduje to usunięcie gry, jej aktualizacji i dodatków oraz jej pozycji w XMB. (Usunięcie samych plików w PKG Manager pozostawiłoby pozycję w XMB.)"
 
+#: source/content/ps3/backend_ps3.cpp
+msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
+msgstr "W RPCS3: zamknij PKG Manager, wybierz File > Boot VSH/XMB i raz naciśnij przycisk PS. W kolumnie Gra wybierz ★ Install z tym tytułem i naciśnij X, a potem wyjdź przez Emulation > Stop."
+
+#: source/content/ps3/backend_ps3.cpp
+msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
+msgstr "Czeka w XMB – w RPCS3: File > Boot VSH/XMB, potem Gra > ★ Install"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -1931,13 +1939,18 @@ msgstr "Dokończ tam instalację, zanim spróbujesz go użyć."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "How to install {1}"
-msgstr "Jak zainstalować {1}"
+msgid "On a PS3, it is under {1}."
+msgstr "Na PS3 jest w {1}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "W XMB przejdź do {1}, zaznacz pakiet i naciśnij X."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "How to install {1}"
+msgstr "Jak zainstalować {1}"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format

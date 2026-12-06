@@ -42,16 +42,31 @@ std::string g_font_dir;
 
 struct Fallback {
     const char* file;
+    bool system;
     FontFile font;
     bool tried = false;
 };
-enum { kJapanese, kKorean, kChineseSimplified, kChineseTraditional, kFallbacks };
-Fallback g_cjk[kFallbacks] = {{"NotoSansJP-Subset.otf", {}}, {"NotoSansKR-Subset.otf", {}},
-                              {"NotoSansSC-Subset.otf", {}}, {"NotoSansTC-Subset.otf", {}}};
+std::string g_system_font_dir;
+enum {
+    kJapanese,
+    kKorean,
+    kChineseSimplified,
+    kChineseTraditional,
+    kSystemJapanese,
+    kSystemKorean,
+    kSystemChinese,
+    kFallbacks
+};
+Fallback g_cjk[kFallbacks] = {{"NotoSansJP-Subset.otf", false, {}},  {"NotoSansKR-Subset.otf", false, {}},
+                              {"NotoSansSC-Subset.otf", false, {}},  {"NotoSansTC-Subset.otf", false, {}},
+                              {"SCE-PS3-NR-R-JPN.TTF", true, {}},    {"SCE-PS3-YG-R-KOR.TTF", true, {}},
+                              {"SCE-PS3-DH-R-CGB.TTF", true, {}}};
 
 void load_fallback(Fallback& f) {
     f.tried = true;
-    if (lib::read_file(lib::join_path(g_font_dir, f.file), f.font.data))
+    const std::string& dir = f.system ? g_system_font_dir : g_font_dir;
+    if (dir.empty()) return;
+    if (lib::read_file(lib::join_path(dir, f.file), f.font.data))
         f.font.ok = stbtt_InitFont(&f.font.info, (const unsigned char*)f.font.data.data(), 0) != 0;
     LOG("font: %s %s on first use (%zu KB)", f.file, f.font.ok ? "loaded" : "missing", f.font.data.size() / 1024);
 }
@@ -64,14 +79,31 @@ int preferred_fallback() {
     return kJapanese;
 }
 
+bool hangul(uint32_t cp) {
+    return (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x3130 && cp <= 0x318F) || (cp >= 0xA960 && cp <= 0xA97F) ||
+           (cp >= 0xAC00 && cp <= 0xD7FF);
+}
+
+const FontFile* try_fallback(int i, uint32_t cp, int& glyph_index) {
+    Fallback& f = g_cjk[i];
+    if (!f.tried) load_fallback(f);
+    if (f.font.ok && (glyph_index = stbtt_FindGlyphIndex(&f.font.info, (int)cp)) != 0) return &f.font;
+    return nullptr;
+}
+
 const FontFile* fallback_for(uint32_t cp, int preferred, int& glyph_index) {
-    for (int k = -1; k < kFallbacks; ++k) {
-        const int i = k < 0 ? preferred : k;
-        if (k == preferred) continue;
-        Fallback& f = g_cjk[i];
-        if (!f.tried) load_fallback(f);
-        if (f.font.ok && (glyph_index = stbtt_FindGlyphIndex(&f.font.info, (int)cp)) != 0) return &f.font;
-    }
+    if (const FontFile* f = try_fallback(preferred, cp, glyph_index)) return f;
+    for (int i = kJapanese; i <= kChineseTraditional; ++i)
+        if (i != preferred)
+            if (const FontFile* f = try_fallback(i, cp, glyph_index)) return f;
+    const int korean_first[] = {kSystemKorean, kSystemJapanese, kSystemChinese};
+    const int chinese_first[] = {kSystemChinese, kSystemJapanese, kSystemKorean};
+    const int japanese_first[] = {kSystemJapanese, kSystemChinese, kSystemKorean};
+    const int* order = hangul(cp) || preferred == kKorean                                      ? korean_first
+                       : preferred == kChineseSimplified || preferred == kChineseTraditional ? chinese_first
+                                                                                              : japanese_first;
+    for (int k = 0; k < 3; ++k)
+        if (const FontFile* f = try_fallback(order[k], cp, glyph_index)) return f;
     return nullptr;
 }
 pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -165,10 +197,19 @@ bool has_glyph(uint32_t cp) {
     return font && index != 0;
 }
 
-bool fonts_init(const std::string& directory) {
+bool fonts_init(const std::string& directory, const std::string& system_directory) {
     bool all = true;
     size_t bytes = 0;
     g_font_dir = directory;
+    g_system_font_dir = system_directory;
+    pthread_mutex_lock(&g_lock);
+    for (Fallback& f : g_cjk) {
+        f.font = FontFile{};
+        f.tried = false;
+    }
+    g_glyphs.clear();
+    g_kerning.clear();
+    pthread_mutex_unlock(&g_lock);
     for (int i = 0; i < (int)Face::Count; ++i) {
         FontFile& f = g_fonts[i];
         const std::string path = lib::join_path(directory, kFiles[i]);

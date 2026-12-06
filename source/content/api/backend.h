@@ -33,6 +33,8 @@ struct Strings {
     const char* update_installer = "";
     const char* pending_place = "";
     const char* delete_help = "";
+    const char* emulator_install_steps = nullptr;
+    const char* emulator_waiting = nullptr;
 };
 
 struct UpdateSource {
