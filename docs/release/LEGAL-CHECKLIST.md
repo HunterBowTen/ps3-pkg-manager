@@ -70,7 +70,7 @@ This is an engineering checklist, not legal advice.
 
 | Asset | Origin | Licence | In NOTICE |
 | --- | --- | --- | --- |
-| `assets/ps3/SND0.AT3` (30 s of the Mood) | AndriiKr, from the Mood (`tools/xmb-sound.sh`) | GPL-3.0-or-later | yes |
+| `assets/ps3/SND0.AT3` (30 s of Ambient) | AndriiKr, rendered from the built-in Ambient piece (`tools/xmb-sound.sh`) | GPL-3.0-or-later | yes |
 | Built-in music and sound effects | generated at run time by the app's synthesiser | GPL (code) | yes |
 | `assets/ps3/ICON0.PNG` | AndriiKr | GPL-3.0-or-later | yes |
 | `assets/ps3/PIC1.PNG` | AndriiKr | GPL-3.0-or-later | yes |

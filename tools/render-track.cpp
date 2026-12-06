@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "core/audio.h"
+#include "core/worker.h"
 
 namespace lib {
 void log_line(const char* fmt, ...) {
@@ -14,6 +15,7 @@ void log_line(const char* fmt, ...) {
     fputc('\n', stderr);
     va_end(a);
 }
+bool start_thread(std::function<void()>, pthread_t*) { return false; }
 }
 
 int main(int argc, char** argv) {
