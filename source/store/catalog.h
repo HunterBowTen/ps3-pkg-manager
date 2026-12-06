@@ -120,6 +120,7 @@ bool resolve_download_destination(Config& config, const std::vector<std::string>
 class Catalog {
 public:
     void load(bool refresh = false);
+    void read_settings() { load_config(); }
     bool loaded() const { return loaded_; }
     const std::vector<Item>& items(Category c) const { return items_[(int)c]; }
     size_t total() const;

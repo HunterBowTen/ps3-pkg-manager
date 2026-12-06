@@ -7,6 +7,7 @@
 
 namespace ui {
 
+void apply_saved_settings(const Context& ctx);
 void reload_catalog(const Context& ctx, bool refresh = false, bool quiet = false);
 
 std::unique_ptr<Screen> make_details_screen(const Context& ctx, const store::Item& item);

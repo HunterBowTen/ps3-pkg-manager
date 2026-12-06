@@ -120,6 +120,14 @@ void check_lists_in_background(const Context& ctx, const store::Config& cfg) {
 
 }
 
+void apply_saved_settings(const Context& ctx) {
+    auto saved = std::make_shared<store::Catalog>();
+    saved->read_settings();
+    ctx.store.set_catalog(saved);
+    apply_appearance(ctx, saved->config());
+    apply_sound(saved->config());
+}
+
 void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
     if (g_loading || g_refreshing) return;
     (refresh ? g_refreshing : g_loading) = true;

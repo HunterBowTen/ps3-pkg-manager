@@ -43,7 +43,7 @@ PKG Manager is a homebrew package manager that runs entirely on the PS3. Add you
 [IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/game-details.png[/IMG]
 [IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/sort-filter.png[/IMG]
 [IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/settings.png[/IMG]
-(Only after the screenshots are retaken with homebrew-only lists; see docs/release/BREWOLOGY.md.)
+All titles and covers in the screenshots are placeholders.
 
 [SIZE=5][B]Links[/B][/SIZE]
 [LIST]

@@ -64,6 +64,7 @@ void run(const pal::Services& services, content::Backend& backend, const Options
     lib::workers_start(12);
     store.open();
     ui::App app(services, backend, store);
+    ui::apply_saved_settings(app.context());
     ui::reload_catalog(app.context());
     if (options.check_for_update) store.updater().check(30000);
 

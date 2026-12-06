@@ -6,7 +6,7 @@ Fill in `<version>` and the date when you submit. Brewology's form fields are in
 
 **Version:** `<version>` (from `version.json`)
 
-**Author:** AndriiKr
+**Author:** HunterBowTen
 
 **Category:** PS3 > Homebrew > Applications (Utilities)
 
@@ -20,7 +20,7 @@ Fill in `<version>` and the date when you submit. Brewology's form fields are in
 
 **Source code:** https://github.com/HunterBowTen/ps3-pkg-manager
 
-**Download:** https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest (`PKGManager-<version>.pkg`, with a `.sha256` file)
+**Download:** https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest (`PKGManager-<version>.pkg` with a `.sha256` file, and the same package as `PKGManager.pkg`)
 
 **Icon:** `assets/ps3/ICON0.PNG` (320 x 176, the download arrow on a purple tile)
 
@@ -54,15 +54,12 @@ Not affiliated with or endorsed by Sony Interactive Entertainment.
 
 ## Screenshots
 
-The current `docs/screenshots/` files must **not** be used: they show
-an old app name and commercial game covers. Take new ones (960 x 540 or 1280 x 720)
-on the desktop build or RPCS3 with a list of free homebrew only, then save them under the same names:
+Use the files in `docs/screenshots/` (1280 x 720). Every title, cover and score in them is a placeholder, so they show no commercial game art:
 
-| File | What it should show |
+| File | What it shows |
 | --- | --- |
-| `docs/screenshots/store-grid.png` | A store tab with homebrew covers and the side panel |
-| `docs/screenshots/game-details.png` | A homebrew app's details page |
-| `docs/screenshots/downloads.png` | The Downloads tab with a homebrew package downloading and one ready to install |
-| `docs/screenshots/settings.png` | Settings with its sections (Downloads, Content, Appearance, Sound, Defaults, System) |
-
-Check each one before upload: no commercial titles or covers, no list addresses or IP addresses, no licence or key wording, no Sony logos.
+| `docs/screenshots/store-grid.png` | The PS3 tab with covers and scores |
+| `docs/screenshots/game-details.png` | A title's page |
+| `docs/screenshots/downloads.png` | The Downloads tab with one download running and four queued |
+| `docs/screenshots/sort-filter.png` | Sort & filter, with I'm feeling lucky |
+| `docs/screenshots/theme-arcade.png` | The Retro arcade theme |
