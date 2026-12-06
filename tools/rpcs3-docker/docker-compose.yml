@@ -22,7 +22,7 @@ services:
     memswap_limit: 4g
     restart: "no"
     healthcheck:
-      test: ["CMD-SHELL", "DISPLAY=:1 xdpyinfo >/dev/null 2>&1 && pgrep -x openbox >/dev/null"]
+      test: ["CMD-SHELL", "XAUTHORITY=/config/.XDG/Xauthority DISPLAY=:1 xdpyinfo >/dev/null 2>&1"]
       interval: 10s
       timeout: 5s
       retries: 3

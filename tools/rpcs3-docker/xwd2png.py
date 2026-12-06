@@ -1,7 +1,36 @@
 import struct
 import sys
+import zlib
 
-from PIL import Image
+
+def png_chunk(kind: bytes, body: bytes) -> bytes:
+    return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+
+
+def rgb_rows(pixels: bytes, width: int, height: int, bytes_per_line: int, bits_per_pixel: int, byte_order: int):
+    step = bits_per_pixel // 8
+    if bits_per_pixel == 32:
+        offsets = (2, 1, 0) if byte_order == 0 else (1, 2, 3)
+    else:
+        offsets = (2, 1, 0) if byte_order == 0 else (0, 1, 2)
+    r, g, b = offsets
+    for y in range(height):
+        line = pixels[y * bytes_per_line:y * bytes_per_line + width * step]
+        row = bytearray(width * 3)
+        row[0::3] = line[r::step]
+        row[1::3] = line[g::step]
+        row[2::3] = line[b::step]
+        yield bytes(row)
+
+
+def write_png(path: str, width: int, height: int, rows) -> None:
+    raw = b"".join(b"\x00" + row for row in rows)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    with open(path, "wb") as out:
+        out.write(b"\x89PNG\r\n\x1a\n")
+        out.write(png_chunk(b"IHDR", header))
+        out.write(png_chunk(b"IDAT", zlib.compress(raw, 6)))
+        out.write(png_chunk(b"IEND", b""))
 
 
 def main() -> int:
@@ -25,12 +54,7 @@ def main() -> int:
     if len(pixels) < bytes_per_line * height:
         print("xwd2png: dump is short", file=sys.stderr)
         return 1
-    if bits_per_pixel == 32:
-        raw = "BGRX" if byte_order == 0 else "XRGB"
-    else:
-        raw = "BGR" if byte_order == 0 else "RGB"
-    img = Image.frombuffer("RGB", (width, height), pixels, "raw", raw, bytes_per_line, 1)
-    img.save(sys.argv[1], "PNG")
+    write_png(sys.argv[1], width, height, rgb_rows(pixels, width, height, bytes_per_line, bits_per_pixel, byte_order))
     return 0
 
 

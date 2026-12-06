@@ -13,6 +13,7 @@ DATA="$GAME/USRDIR/data"
 APPLOG="$DATA/pkg-manager.log"
 RLOG=/config/.cache/rpcs3/RPCS3.log
 TTYLOG=/config/.cache/rpcs3/TTY.log
+XAUTH=/config/.XDG/Xauthority
 STDOUT=/config/rpcs3-stdout.log
 SETUP_VERSION=1
 
@@ -25,15 +26,15 @@ tmo() {
            $SIG{ALRM} = sub { kill "KILL", $pid; waitpid $pid, 0; exit 124 }; alarm $s;
            waitpid $pid, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$secs" "$@"
 }
-dx() { tmo "${DX_TIMEOUT:-60}" docker exec "$C" "$@"; }
-ux() { tmo "${DX_TIMEOUT:-60}" docker exec -u abc -e HOME=/config -e DISPLAY=:1 "$C" "$@"; }
+dx() { tmo "${DX_TIMEOUT:-60}" docker exec -e XAUTHORITY="$XAUTH" "$C" "$@"; }
+ux() { tmo "${DX_TIMEOUT:-60}" docker exec -u abc -e HOME=/config -e DISPLAY=:1 -e XAUTHORITY="$XAUTH" "$C" "$@"; }
 
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$C" 2>/dev/null)" = true ]; }
 need_up() { running || die "the container is not running (tools/rpcs3-docker.sh up)"; }
 emu_pid() { dx pgrep -x AppRun.wrapped 2>/dev/null | head -1; }
 oom_kills() { dx sh -c 'awk "/^oom_kill /{print \$2}" /sys/fs/cgroup/memory.events' 2>/dev/null || echo 0; }
 
-display_ready() { dx sh -c 'DISPLAY=:1 xdpyinfo >/dev/null 2>&1 && pgrep -x openbox >/dev/null' 2>/dev/null; }
+display_ready() { dx sh -c 'DISPLAY=:1 xdpyinfo >/dev/null 2>&1' 2>/dev/null; }
 
 cmd_up() {
   docker info >/dev/null 2>&1 || die "Docker is not running (or the sandbox blocks it)"
@@ -184,7 +185,7 @@ cmd_boot() {
   ooms="$(oom_kills)"
   BOOT_T0=$(date +%s)
   dx sh -c 'W=$(DISPLAY=:1 xdotool search --name "^Welcome to RPCS3" 2>/dev/null); for w in $W; do DISPLAY=:1 xdotool windowclose $w; done; true'
-  tmo 30 docker exec -d -u abc -e HOME=/config -e DISPLAY=:1 "$C" sh -c \
+  tmo 30 docker exec -d -u abc -e HOME=/config -e DISPLAY=:1 -e XAUTHORITY="$XAUTH" "$C" sh -c \
     "cd /config && exec /opt/rpcs3/AppRun --no-gui '$GAME/USRDIR/EBOOT.BIN' > '$STDOUT' 2>&1" ||
     die "could not start RPCS3"
   say "booting $TITLE (first boot of a new EBOOT compiles it: 1-3 min)"
@@ -379,7 +380,7 @@ cmd_run() {
     [ -n "$(emu_pid)" ] && say "the app left but RPCS3 still runs; stopping it"
   fi
   if [ -n "$(emu_pid)" ]; then
-    cmd_shot "$out/zz-last.png" >/dev/null 2>&1
+    ( cmd_shot "$out/zz-last.png" ) >/dev/null 2>&1
     cmd_stop >/dev/null
   fi
   [ "$(oom_kills)" != "$ooms" ] && { verdict=1; reason="RPCS3 was OOM-killed (4 GB cap)${reason:+; $reason}"; }

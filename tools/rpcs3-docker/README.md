@@ -16,7 +16,7 @@ Docker commands need the Claude Code sandbox off (`dangerouslyDisableSandbox: tr
 ```sh
 tools/rpcs3-docker.sh run                  # up, install build/ps3/out/EBOOT.BIN, boot, smoke.script,
                                            # quit, logs, verdict; exit code 0 = pass
-tools/rpcs3-docker.sh run --flag renderer_rsx --out /tmp/rsx-run
+tools/rpcs3-docker.sh run --flag renderer_cpu --out /tmp/cpu-run
 tools/rpcs3-docker.sh run --script my.script --eboot path/to/EBOOT.BIN
 tools/rpcs3-docker.sh run --res 1080       # the PS3 in 1080p (default 720p; RPCS3_RES for `up`)
 tools/rpcs3-docker.sh run --fps 60         # frame limit 60 (default 30; RPCS3_FPS for `up`)
@@ -43,7 +43,7 @@ timeout (the emulator was killed).
 
 ```sh
 tools/rpcs3-docker.sh up                       # start or check the container (idempotent)
-tools/rpcs3-docker.sh install [EBOOT] [--flag renderer_rsx] [--fresh]
+tools/rpcs3-docker.sh install [EBOOT] [--flag renderer_cpu] [--fresh]
 tools/rpcs3-docker.sh boot [--wait 300]        # returns once the app logs its first "display:" line
 tools/rpcs3-docker.sh keys down*5 right*2 cross
 tools/rpcs3-docker.sh shot /tmp/a.png
@@ -98,7 +98,7 @@ does: the game window takes the keys. Ports: `RPCS3_HTTP_PORT`, `RPCS3_HTTPS_POR
 | Choice | Why |
 | --- | --- |
 | Native arm64 image | linuxserver/rpcs3 publishes arm64; no Rosetta or qemu. Same RPCS3 as the Mac app (0.0.44). |
-| `PIXELFLUX_WAYLAND=false` | the image's X11 mode (Xvfb + openbox on `:1`) instead of labwc/Xwayland: xdotool's XTEST and `xwd` work as on any X server. |
+| `PIXELFLUX_WAYLAND=false` | the image's X11 mode (Xvfb on `:1`) instead of labwc/Xwayland: xdotool's XTEST and `xwd` work as on any X server. Since build ls16 (2026-12-05) there is no window manager and the display needs the cookie in `/config/.XDG/Xauthority`; the script passes `XAUTHORITY` to every X call, and `xwd2png.py` needs only Python's standard library. |
 | 1280x720 screen, fullscreen game | screenshots are the PS3 frame at 1:1. |
 | No GUI autostart | `setup` replaces the image's desktop autostart (which opens the RPCS3 game list); the script starts `--no-gui` itself. The welcome dialog is switched off (`infoBoxEnabledWelcome=false`) and closed if it shows anyway. |
 | Vulkan on llvmpipe (lavapipe) | no GPU in Docker on macOS; RPCS3 picks the software Vulkan device, which draws every frame on the CPU. |
@@ -123,9 +123,9 @@ only when missing, so it can be run any number of times.
 - RPCS3 runs the app with the network on (`Internet enabled: Connected`); it reaches the internet
   through Docker's NAT. Hosts on the Mac's LAN are reachable as well; the Mac itself is
   `host.docker.internal`.
-- `--flag renderer_rsx` works here: RPCS3 emulates the RSX commands and llvmpipe draws them (the
-  red quad and the textured icons over the UI), at 579 to 600 flips per 10 s (2026-12-01). It shows
-  whether the command stream is valid for RPCS3, not how the console's RSX treats it.
+- The RSX renderer is the default and works here: RPCS3 emulates the RSX commands and llvmpipe draws
+  them, at 579 to 600 flips per 10 s (2026-12-01). It shows whether the command stream is valid for
+  RPCS3, not how the console's RSX treats it. `--flag renderer_cpu` switches to the CPU renderer.
 - The app data seeded from the native RPCS3 (catalogue lists, covers, `config.json`, the download
   queue) is a copy made at the first `up` or `install --fresh`; later changes in the native app do
   not reach the container.
