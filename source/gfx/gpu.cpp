@@ -375,7 +375,6 @@ struct Hash {
     }
     void u32(uint32_t v) { bytes(&v, 4); }
     void f32(float v) { bytes(&v, 4); }
-    void ptr(const void* p) { bytes(&p, sizeof p); }
 };
 
 }
@@ -462,12 +461,10 @@ void GpuLink::emit_layer(size_t first, size_t end, const Rect& box) {
         case Op::ImageRounded:
             if (q.image && !q.image->px.empty()) {
                 const Image& img = *q.image;
-                h.ptr(img.px.data());
+                const uint64_t serial = image_serial(img);
+                h.bytes(&serial, sizeof serial);
                 h.u32((uint32_t)img.w);
                 h.u32((uint32_t)img.h);
-                h.u32(img.px.front());
-                h.u32(img.px[img.px.size() / 2]);
-                h.u32(img.px.back());
             }
             h.bytes(q.i, sizeof q.i);
             break;

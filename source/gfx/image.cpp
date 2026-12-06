@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <atomic>
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_NO_STDIO
@@ -22,6 +23,17 @@
 #include "webp/decode.h"
 
 namespace gfx {
+
+uint64_t image_serial(const Image& img) {
+    static std::atomic<uint64_t> next{0};
+    ImageSerial& s = img.serial;
+    if (!s.value || s.pixels != img.px.data() || s.count != img.px.size()) {
+        s.value = ++next;
+        s.pixels = img.px.data();
+        s.count = img.px.size();
+    }
+    return s.value;
+}
 
 namespace {
 

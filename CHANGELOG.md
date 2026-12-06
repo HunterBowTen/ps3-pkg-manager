@@ -8,6 +8,14 @@ Add what you change under `[Unreleased]`, as `* ` bullets under `### Added`, `##
 
 ---
 
+## [v0.0.2](https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.0.2) - 2026-12-06
+
+### Fixed
+
+* The Downloads tab no longer shows another title's icon on some rows after you switch tabs a few times
+
+---
+
 ## [v0.0.1](https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.0.1) - 2026-12-04
 
 The first release of PKG Manager, a catalogue and downloader for the PS3 that works with your own content lists. It comes with no games, no packages, no keys and no list addresses: add your own sources in Settings > Content. PKG Manager is not affiliated with or endorsed by Sony Interactive Entertainment.

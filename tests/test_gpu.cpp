@@ -411,6 +411,45 @@ TEST(gpu_layers_are_cached_by_content) {
     CHECK(recoloured.misses >= 1 && recoloured.misses <= 3 && recoloured.hits >= recoloured.layers - 3);
 }
 
+gfx::Image black_icon(int size, uint32_t centre) {
+    gfx::Image img = picture(size, size, 0xFF000000u);
+    for (int y = size / 4; y < size * 3 / 4; ++y)
+        for (int x = size / 4; x < size * 3 / 4; ++x) img.px[(size_t)y * size + x] = centre;
+    return img;
+}
+
+TEST(gpu_layers_never_reuse_another_image_at_the_same_address) {
+    const int pw = 320, ph = 200, size = 114;
+    FakeRsx rsx;
+    std::vector<uint32_t> out;
+    auto frame = [&](const gfx::Image& icon) {
+        {
+            gfx::Canvas c(rsx.link, pw, ph, pw, ph);
+            c.fill({0, 0, pw, ph}, gfx::rgb(0x202020));
+            c.draw_image_rounded(icon, 40, 40, 12);
+        }
+        rsx.link.publish();
+        rsx.draw(out, pw, ph);
+        return rsx.link.take_stats();
+    };
+    const uint32_t* buffer;
+    {
+        gfx::Image first = black_icon(size, 0xFF1ED760u);
+        buffer = first.px.data();
+        frame(first);
+        CHECK(out[(size_t)(40 + size / 2) * pw + 40 + size / 2] == 0xFF1ED760u);
+        gfx::Image second;
+        second.w = second.h = size;
+        second.px = std::move(first.px);
+        CHECK(second.px.data() == buffer);
+        for (int y = size / 4; y < size * 3 / 4; ++y)
+            for (int x = size / 4; x < size * 3 / 4; ++x) second.px[(size_t)y * size + x] = 0xFFE50914u;
+        const gfx::GpuLink::Stats s = frame(second);
+        CHECK(s.misses >= 1);
+        CHECK(out[(size_t)(40 + size / 2) * pw + 40 + size / 2] == 0xFFE50914u);
+    }
+}
+
 TEST(gpu_big_rings_are_corners_and_sides) {
     const int pw = 640, ph = 360;
     auto scene_ring = [](gfx::Canvas& c, int w, int h) {

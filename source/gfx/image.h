@@ -31,6 +31,18 @@ struct ImageTexture {
     void reset();
 };
 
+struct ImageSerial {
+    uint64_t value = 0;
+    const void* pixels = nullptr;
+    size_t count = 0;
+    ImageSerial() = default;
+    ImageSerial(const ImageSerial&) {}
+    ImageSerial& operator=(const ImageSerial&) {
+        value = 0;
+        return *this;
+    }
+};
+
 struct Image {
     int w = 0, h = 0;
     std::vector<uint32_t> px;
@@ -42,7 +54,10 @@ struct Image {
     bool empty() const { return px.empty(); }
     size_t bytes() const { return px.size() * 4; }
     mutable ImageTexture texture;
+    mutable ImageSerial serial;
 };
+
+uint64_t image_serial(const Image& img);
 
 bool decode_image(const std::string& data, Image& out, int max_w = 4096, int max_h = 4096);
 
