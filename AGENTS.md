@@ -7,8 +7,10 @@ AndriiKr. Read `docs/DEVELOPMENT.md` for the build, the layers and the tools.
 
 - PS3 only. Add nothing for other consoles (no PS4 or PS5 code, data, docs or plans).
 - No comments in code or scripts. Name things so they explain themselves.
-- No credits or references to older projects this app replaced. PKGi-PS3 appears only as a list
-  format. Third-party licences stay in `NOTICE` and `licenses/`.
+- Older projects are named only in the README: its intro says PKG Manager rewrites FPKGi+ (whose
+  interface layout it keeps) and was inspired by PKGi, and its Credits section lists both.
+  Nowhere else (code, data, other docs, in-app text). PKGi-PS3 also appears as a list format.
+  Third-party licences stay in `NOTICE` and `licenses/`.
 - The code must build with Mbed TLS 2.28 (Ubuntu, used by CI's desktop jobs) and 3.x (the Mac and
   the PS3 build), and tests must not depend on the machine's timezone, locale or file system case.
 

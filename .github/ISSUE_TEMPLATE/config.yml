@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://github.com/HunterBowTen/ps3-pkg-manager/discussions
+    about: Setting up lists, installing, using PKG Manager on RPCS3. Ask in Discussions.
+  - name: Security problem
+    url: https://github.com/HunterBowTen/ps3-pkg-manager/security/advisories/new
+    about: Report it privately, not in a public issue.

@@ -6,6 +6,7 @@ package with `DEBUG_LOG=0`, creates tag `v<version>`, and attaches:
 
 - `PKGManager-<version>.pkg`
 - `PKGManager-<version>.pkg.sha256` (`sha256sum -c PKGManager-<version>.pkg.sha256`)
+- `PKGManager.pkg`, the same package under a fixed name for `releases/latest/download/PKGManager.pkg`
 
 The notes are `tools/release-notes.sh <version>`: the subjects of the versioned commits
 (`<version>: <what changed>`) since the previous release, then how to install, then a "Source code" line linking the tag (the GPL
@@ -25,7 +26,7 @@ source offer). GitHub also attaches the tag's source archives itself.
 
 ### Source code
 
-The complete corresponding source for this package is the tag [v<version>](https://github.com/AndriiKr/ps3-pkg-manager/tree/v<version>) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).
+The complete corresponding source for this package is the tag [v<version>](https://github.com/HunterBowTen/ps3-pkg-manager/tree/v<version>) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).
 ```
 
 Suggested first paragraph to add to the release by hand after it is published:

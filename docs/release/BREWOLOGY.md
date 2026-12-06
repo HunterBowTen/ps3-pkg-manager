@@ -18,9 +18,9 @@ Fill in `<version>` and the date when you submit. Brewology's form fields are in
 
 **Licence:** GNU GPL v3 or later, with attribution terms (see NOTICE)
 
-**Source code:** https://github.com/AndriiKr/ps3-pkg-manager
+**Source code:** https://github.com/HunterBowTen/ps3-pkg-manager
 
-**Download:** https://github.com/AndriiKr/ps3-pkg-manager/releases/latest (`PKGManager-<version>.pkg`, with a `.sha256` file)
+**Download:** https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest (`PKGManager-<version>.pkg`, with a `.sha256` file)
 
 **Icon:** `assets/ps3/ICON0.PNG` (320 x 176, the download arrow on a purple tile)
 

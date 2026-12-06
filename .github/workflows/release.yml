@@ -112,6 +112,7 @@ jobs:
             exit 1
           fi
           cp "${pkgs[0]}" "release/PKGManager-$VERSION.pkg"
+          cp "${pkgs[0]}" "release/PKGManager.pkg"
           (cd release && shasum -a 256 -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
           tools/release-notes.sh "$VERSION" "PKGManager-$VERSION.pkg" > notes.md
           printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [v%s](%s/%s/tree/v%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
@@ -121,6 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
+            "release/PKGManager.pkg" \
             --target "$GITHUB_SHA" \
             --title "PKG Manager v$VERSION" \
             --notes-file notes.md \

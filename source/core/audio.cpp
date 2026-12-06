@@ -10,6 +10,7 @@
 #include "core/audio_synth.h"
 #include "core/i18n.h"
 #include "core/log.h"
+#include "core/worker.h"
 #include "pal/services.h"
 
 namespace lib {
@@ -168,7 +169,8 @@ constexpr float kMusicGain = 0.55f;
 constexpr float kFadeStep = 1.f / (0.6f * kRate);
 
 Buffer g_fx[(int)Sfx::Count];
-bool g_ready = false;
+std::atomic<bool> g_ready{false};
+std::atomic<bool> g_preparing{false};
 pal::AudioOut* g_out = nullptr;
 bool g_running = false;
 
@@ -211,13 +213,18 @@ void start_voice(Sfx s) {
     v->sfx = s;
 }
 
+void prepare() {
+    synth::init_tables();
+    make_effects(g_fx);
+    g_ready.store(true, std::memory_order_release);
+    LOG("audio: sounds ready");
+}
+
 }
 
 void start(pal::AudioOut* out) {
-    if (!g_ready) {
-        synth::init_tables();
-        make_effects(g_fx);
-        g_ready = true;
+    if (!g_preparing.exchange(true)) {
+        if (!out || !lib::start_thread(prepare)) prepare();
     }
     if (!out || g_running) return;
     g_out = out;
@@ -233,7 +240,7 @@ void stop() {
 }
 
 void play(Sfx s) {
-    if (!g_ready || !g_effects.load(std::memory_order_relaxed) || s >= Sfx::Count) return;
+    if (!g_ready.load(std::memory_order_acquire) || !g_effects.load(std::memory_order_relaxed) || s >= Sfx::Count) return;
     const uint32_t head = g_queue_head.load(std::memory_order_relaxed);
     if (head - g_queue_tail.load(std::memory_order_acquire) >= (uint32_t)kQueue) return;
     g_queue[head % kQueue] = (uint8_t)s;
@@ -247,7 +254,7 @@ void set_muted(bool muted) { g_muted.store(muted); }
 
 void render(float* out, int frames) {
     memset(out, 0, sizeof(float) * 2 * (size_t)frames);
-    if (!g_ready) return;
+    if (!g_ready.load(std::memory_order_acquire)) return;
     const uint32_t head = g_queue_head.load(std::memory_order_acquire);
     uint32_t tail = g_queue_tail.load(std::memory_order_relaxed);
     for (; tail != head; ++tail) start_voice((Sfx)g_queue[tail % kQueue]);

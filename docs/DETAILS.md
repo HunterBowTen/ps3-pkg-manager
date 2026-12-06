@@ -66,7 +66,7 @@ The PS3 build ships no homebrew list. The Homebrew tab appears once you add a ho
 
 ## App updates
 
-About 30 seconds after starting, PKG Manager asks GitHub for the latest release of `AndriiKr/ps3-pkg-manager` (https://github.com/AndriiKr/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. **Settings > Software update** shows the result, and selecting it checks again straight away. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
+About 30 seconds after starting, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. **Settings > Software update** shows the result, and selecting it checks again straight away. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
 
 PKG Manager never installs its own package. Every install path (Send to XMB, and installs from a link) refuses a package whose title ID, or whose header content ID, is this PKG Manager's own (`PKG228000`). Close the app and install the update from **Package Manager > Install Package Files**.
 

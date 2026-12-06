@@ -1,5 +1,5 @@
 {
-  "html_url": "https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.1.1",
+  "html_url": "https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/v0.1.1",
   "tag_name": "v0.1.1",
   "name": "PKG Manager v0.1.1",
   "prerelease": false,
@@ -11,7 +11,7 @@
       "content_type": "application/x-xar",
       "size": 10537904,
       "digest": "sha256:c916b53ec948e8f46a897ceb653020836a06bda3b7f8e1c77c513f13acda98ae",
-      "browser_download_url": "https://github.com/AndriiKr/ps3-pkg-manager/releases/download/v0.1.1/PKGManager-0.1.1.pkg"
+      "browser_download_url": "https://github.com/HunterBowTen/ps3-pkg-manager/releases/download/v0.1.1/PKGManager-0.1.1.pkg"
     }
   ]
 }

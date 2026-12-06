@@ -33,7 +33,7 @@
 
 ## Install
 
-1. Download the `.pkg` from [Releases](https://github.com/AndriiKr/ps3-pkg-manager/releases).
+1. Download the `.pkg` from [Releases](https://github.com/HunterBowTen/ps3-pkg-manager/releases).
 2. Copy it to a USB drive (or to `/dev_hdd0/packages/` over FTP) and install it from **Game > Package Manager**.
 3. Start **PKG Manager** from the XMB's **Network** column.
 

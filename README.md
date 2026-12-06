@@ -4,11 +4,16 @@
 
 **PKG Manager is a homebrew app that downloads and installs `.pkg` files directly on your PS3, with no PC in the middle.**
 
+I built PKG Manager for my own PS3. It turned out so good that I decided to share it with the community.
+
 It is a modern rewrite of FPKGi+: the interface layout carries over, but the app underneath is new. It was inspired by [PKGi](https://github.com/bucanero/pkgi-ps3) and is written from scratch in C++ with [PSL1GHT](https://github.com/ps3dev/PSL1GHT). The PS3's RSX graphics chip draws every frame, so browsing stays smooth even with tens of thousands of titles in your lists.
 
 You add your own content lists (PKGi lists work as they are), and PKG Manager turns them into a store you can browse: covers, game details, scores, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
 
 ![PKG Manager: the PS3 tab with covers and scores](docs/screenshots/store-grid.png)
+
+> [!NOTE]
+> **Public beta.** PKG Manager is ready to use, but it is new to the community. If something goes wrong, please [open an issue](https://github.com/HunterBowTen/ps3-pkg-manager/issues/new/choose) with your log file.
 
 > [!IMPORTANT]
 > **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
@@ -53,6 +58,12 @@ New to RPCS3? The guide [Download, install and play a game in RPCS3](docs/PLAY-O
 ## Download
 
 Get the [latest version here][app_latest].
+
+The newest package always has the same address, so you can open it in the PS3's web browser or fetch it from a computer:
+
+```
+curl -LO https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest/download/PKGManager.pkg
+```
 
 ### Changelog
 
@@ -144,11 +155,20 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| ![A title's page](docs/screenshots/game-details.png) | ![Sort & filter with I'm feeling lucky](docs/screenshots/sort-filter.png) |
-| ![The Retro arcade theme](docs/screenshots/theme-arcade.png) | ![The Tide theme](docs/screenshots/theme-tide.png) |
-| ![Appearance settings](docs/screenshots/settings.png) | ![Music and sound settings](docs/screenshots/sound.png) |
+<table>
+  <tr>
+    <td><img src="docs/screenshots/game-details.png" alt="A title's page"></td>
+    <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter with I'm feeling lucky"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-arcade.png" alt="The Retro arcade theme"></td>
+    <td><img src="docs/screenshots/theme-tide.png" alt="The Tide theme"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/downloads.png" alt="The Downloads tab with a download in progress"></td>
+    <td><img src="docs/screenshots/sound.png" alt="Music and sound settings"></td>
+  </tr>
+</table>
 
 All titles, covers and details in these screenshots are placeholders.
 

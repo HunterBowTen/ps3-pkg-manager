@@ -12,20 +12,19 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TEMPLATE_DIR = os.path.join(ROOT, "site")
 TESTDATA = os.path.join(ROOT, "tools", "testdata", "site")
-REPO = os.environ.get("GITHUB_REPOSITORY") or "AndriiKr/ps3-pkg-manager"
+REPO = os.environ.get("GITHUB_REPOSITORY") or "HunterBowTen/ps3-pkg-manager"
 
 TITLE = "PKG Manager for PS3"
 SECTIONS = ("Features", "Install", "Add your lists")
 SCREENSHOTS = (
     ("docs/screenshots/store-grid.png",
-     "A store tab: PS3 games with their covers, and the selected title's details beside them"),
+     "A store tab: PS3 games with their covers and scores"),
     ("docs/screenshots/game-details.png",
-     "A game's page: its overview, licence, size, release date, publisher and genre, "
-     "with Download, Download in background and Pictures"),
+     "A game's page: its overview, scores, size, release date, publisher and genre"),
     ("docs/screenshots/downloads.png",
-     "The Downloads tab: finished packages ready to install, where each is saved, and the console's free space"),
+     "The Downloads tab: a download in progress and the queue, with the destination and its free space"),
     ("docs/screenshots/settings.png",
-     "Settings: download destination, connections, content sources and theme"),
+     "Settings: theme, colours, grid size and cover caching"),
 )
 ICON = "assets/ps3/ICON0.PNG"
 COPIED = (ICON,) + tuple(path for path, _ in SCREENSHOTS)

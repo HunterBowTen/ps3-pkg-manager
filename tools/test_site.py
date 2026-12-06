@@ -14,7 +14,7 @@ site = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(site)
 
 DATA = os.path.join(HERE, "testdata", "site")
-REPO = "AndriiKr/ps3-pkg-manager"
+REPO = "HunterBowTen/ps3-pkg-manager"
 
 
 def data(name):
@@ -49,14 +49,14 @@ class Release(Build):
         self.assertLess(total, 1_000_000)
 
     def test_download_button(self):
-        self.assertIn('<a class="button" href="https://github.com/AndriiKr/ps3-pkg-manager/releases/download/'
+        self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/download/'
                       'v0.1.1/PKGManager-0.1.1.pkg">Download PKGManager-0.1.1.pkg</a>', self.page)
         self.assertIn("<dd>0.1.1</dd>", self.page)
         self.assertIn("<dd>3 December 2026</dd>", self.page)
         self.assertIn("<dd>10.5 MB</dd>", self.page)
         self.assertIn("c916b53ec948e8f46a897ceb653020836a06bda3b7f8e1c77c513f13acda98ae", self.page)
         self.assertIn("Needs a PS3 with HEN or CFW", self.page)
-        self.assertIn('href="https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/nightly"', self.page)
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/nightly"', self.page)
 
     def test_whats_new_without_install(self):
         news = self.page[self.page.index('id="whats-new"'):self.page.index('id="screenshots"')]
@@ -75,13 +75,13 @@ class Release(Build):
     def test_head(self):
         self.assertIn("<title>PKG Manager for PS3</title>", self.page)
         self.assertIn('<meta name="description" content="A package manager for the PlayStation 3:', self.page)
-        self.assertIn('<meta property="og:image" content="https://andriikr.github.io/ps3-pkg-manager/'
+        self.assertIn('<meta property="og:image" content="https://hunterbowten.github.io/ps3-pkg-manager/'
                       'img/store-grid.png">', self.page)
 
     def test_paths(self):
         self.assertNotIn('src="docs/', self.page)
         self.assertNotIn('src="assets/', self.page)
-        self.assertIn('href="https://github.com/AndriiKr/ps3-pkg-manager/blob/main/docs/DEVELOPMENT.md'
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/docs/DEVELOPMENT.md'
                       '#making-your-own-lists"', self.page)
         for url in re.findall(r'(?:href|src)="([^"]*)"', self.page):
             self.assertTrue(url.startswith(("#", "https://", "img/", "style.css")), url)
@@ -131,7 +131,7 @@ class NoRelease(Build):
     def test_page(self):
         page = self.build(None)
         self.assertIn("No release yet", page)
-        self.assertIn('href="https://github.com/AndriiKr/ps3-pkg-manager/releases"', page)
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/releases"', page)
         self.assertNotIn('id="whats-new"', page)
         self.assertNotIn('class="button" href', page)
         self.assertIn('id="features"', page)
@@ -154,7 +154,7 @@ class NoRelease(Build):
         release = json.loads(data("release.json"))
         release["assets"] = []
         page = self.build(release, data("notes.html"))
-        self.assertIn('<a class="button" href="https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.1.1">'
+        self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/v0.1.1">'
                       'Download v0.1.1</a>', page)
 
 
@@ -184,12 +184,12 @@ class Units(unittest.TestCase):
                 '<img src="docs/screenshots/downloads.png"> <img src="./assets/ps3/ICON0.PNG"> '
                 '<img src="docs/other.png"> <a href="https://example.com/a">e</a> <a href="/o/r/issues">r</a>')
         out = site.rewrite_paths(frag, REPO)
-        self.assertIn('href="https://github.com/AndriiKr/ps3-pkg-manager/blob/main/LICENSE"', out)
-        self.assertIn('href="https://github.com/AndriiKr/ps3-pkg-manager/blob/main/docs/DETAILS.md#x"', out)
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/LICENSE"', out)
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/docs/DETAILS.md#x"', out)
         self.assertIn('href="#install"', out)
         self.assertIn('src="img/downloads.png"', out)
         self.assertIn('src="img/ICON0.PNG"', out)
-        self.assertIn('src="https://github.com/AndriiKr/ps3-pkg-manager/raw/main/docs/other.png"', out)
+        self.assertIn('src="https://github.com/HunterBowTen/ps3-pkg-manager/raw/main/docs/other.png"', out)
         self.assertIn('href="https://example.com/a"', out)
         self.assertIn('href="https://github.com/o/r/issues"', out)
 

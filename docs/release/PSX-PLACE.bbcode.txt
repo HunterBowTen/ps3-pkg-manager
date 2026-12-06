@@ -1,4 +1,4 @@
-[CENTER][IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/assets/ps3/ICON0.PNG[/IMG]
+[CENTER][IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/assets/ps3/ICON0.PNG[/IMG]
 
 [SIZE=6][B]PKG Manager for PS3 v<version>[/B][/SIZE]
 A store-style package manager for your own content lists[/CENTER]
@@ -39,17 +39,17 @@ PKG Manager is a homebrew package manager that runs entirely on the PS3. Add you
 [/LIST]
 
 [SIZE=5][B]Screenshots[/B][/SIZE]
-[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/store-grid.png[/IMG]
-[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/game-details.png[/IMG]
-[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/downloads.png[/IMG]
-[IMG]https://raw.githubusercontent.com/AndriiKr/ps3-pkg-manager/main/docs/screenshots/settings.png[/IMG]
+[IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/store-grid.png[/IMG]
+[IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/game-details.png[/IMG]
+[IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/sort-filter.png[/IMG]
+[IMG]https://raw.githubusercontent.com/HunterBowTen/ps3-pkg-manager/main/docs/screenshots/settings.png[/IMG]
 (Only after the screenshots are retaken with homebrew-only lists; see docs/release/BREWOLOGY.md.)
 
 [SIZE=5][B]Links[/B][/SIZE]
 [LIST]
-[*]Download: [URL]https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v<version>[/URL]
-[*]Source code (GPL-3.0-or-later): [URL]https://github.com/AndriiKr/ps3-pkg-manager[/URL]
-[*]List formats and settings: [URL]https://github.com/AndriiKr/ps3-pkg-manager#add-your-lists[/URL]
+[*]Download: [URL]https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/v<version>[/URL]
+[*]Source code (GPL-3.0-or-later): [URL]https://github.com/HunterBowTen/ps3-pkg-manager[/URL]
+[*]List formats and settings: [URL]https://github.com/HunterBowTen/ps3-pkg-manager#add-your-lists[/URL]
 [/LIST]
 
 [SIZE=5][B]Credits[/B][/SIZE]
