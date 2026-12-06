@@ -8,6 +8,14 @@ Add what you change under `[Unreleased]`, as `* ` bullets under `### Added`, `##
 
 ---
 
+## [v0.0.3](https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.0.3) - 2026-12-06
+
+### Fixed
+
+* A list entry on a server that does not answer no longer holds up every other download and cover for about 10 seconds at a time
+
+---
+
 ## [v0.0.2](https://github.com/AndriiKr/ps3-pkg-manager/releases/tag/v0.0.2) - 2026-12-06
 
 ### Fixed

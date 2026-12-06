@@ -292,7 +292,7 @@ void http_transport_abort_all() {
 
 namespace {
 
-std::mutex g_connect_lock;
+std::mutex g_resolve_lock;
 
 void open_socket(int fd) {
     std::lock_guard<std::mutex> l(g_open_lock);
@@ -331,8 +331,11 @@ u32 resolve(const std::string& host) {
 }
 
 int connect_to(const Url& url, int timeout_seconds, std::string& error) {
-    std::lock_guard<std::mutex> l(g_connect_lock);
-    const u32 ip = resolve(url.host);
+    u32 ip;
+    {
+        std::lock_guard<std::mutex> l(g_resolve_lock);
+        ip = resolve(url.host);
+    }
     if (!ip) {
         error = "Could not find the server " + url.host + ".";
         return -1;
