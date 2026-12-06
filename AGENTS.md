@@ -74,17 +74,20 @@ New or changed interface text needs `python3 -I tools/i18n.py extract` and `upda
 
 - Author: `AndriiKr <16805093+AndriiKr@users.noreply.github.com>`. Agents add their
   `Co-Authored-By` trailer.
-- Commit straight to `main`; there are no feature branches while the owner works alone.
+- The owner commits straight to `main`. Everyone else opens a pull request into `main`, which
+  is squash-merged, so its title becomes the commit subject and follows the rules above.
 - Agents commit and push only when the owner asks. The owner's own agent settings take
   precedence over this file.
 
 ## CI
 
-- The PS3 jobs (`build` > `ps3`, `release` > `publish`) run natively on the owner's self-hosted
-  Mac runner while the repository variable `PS3_RUNNER` is `mac`, and on GitHub's Ubuntu runners
-  (Docker image with ccache) otherwise. Pull requests never run on the Mac.
-- The desktop and test jobs always run on GitHub's Ubuntu runners.
-- Pages is off while the repository is private.
+- Every job runs on GitHub's Ubuntu runners; the PS3 jobs use the Docker image with ccache.
+  The repository is public: never register a self-hosted runner for it, because a pull request
+  can change a workflow to run on one. The workflows still honour `PS3_RUNNER=mac`, but the
+  variable and the Mac runner were removed on 2026-12-06.
+- Workflow runs from anyone outside the repository wait for the owner's approval. Read a pull
+  request that touches `.github/workflows/` before approving its run.
+- Pages publishes the website from `main`.
 
 ## Testing
 
