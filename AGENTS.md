@@ -12,17 +12,18 @@ AndriiKr. Read `docs/DEVELOPMENT.md` for the build, the layers and the tools.
 - The code must build with Mbed TLS 2.28 (Ubuntu, used by CI's desktop jobs) and 3.x (the Mac and
   the PS3 build), and tests must not depend on the machine's timezone, locale or file system case.
 
-## Changes, versions and the changelog
+## Changes, versions and release notes
 
 Every change is one small commit with one purpose. A change that alters the package also gets
-its own version and changelog entry in that same commit.
+its own version in that same commit. There is no changelog file: the release notes and the
+app's update log are made from commit subjects.
 
 ### Does it need a version?
 
 - **Yes:** anything that changes what ships in the `.pkg`: `source/`, `assets/`, `third_party/`,
   `Makefile.ps3`, `mk/`, `sfo.xml`.
-- **No:** tests, tools, CI workflows and docs alone. Commit them without a version or changelog
-  entry.
+- **No:** tests, tools, CI workflows and docs alone. Commit them without a version, with a
+  plain subject (no version prefix).
 
 ### Which number
 
@@ -36,23 +37,21 @@ from 0 to 9, and `MAJOR` up to 99.
 | A new feature or a visible change in behaviour | `MINOR`, `PATCH` to 0 | 0.0.4 → 0.1.0 |
 | `MINOR` would pass 9, or a major change | ask the owner | |
 
-Never reuse, skip or lower a version, and never edit a section that was already released.
+Never reuse, skip or lower a version, and never reword a commit that was already released.
 
 ### Steps for a versioned change
 
 1. Make the change, with a test where practical.
-2. Add one bullet to `CHANGELOG.md` under `## [Unreleased]()`, in `### Added`, `### Fixed` or
-   `### Misc`. Write for players: what they see or can now do, in one or two sentences, with no
-   file, function or internal names.
-3. Run `python3 -I tools/changelog.py release <version>`. It moves the bullets under the new
-   version, sets `version.json` and rewrites `assets/changelog.txt`.
-4. Run the checks below.
-5. Commit the change together with `CHANGELOG.md`, `version.json` and `assets/changelog.txt`.
-   Subject: `<version>: <what changed>`, for example `0.0.2: Fix the Downloads tab after a USB
-   drive is unplugged`.
-6. Push that commit on its own and let the release workflow finish before pushing the next
-   version. Every push to `main` with a new version publishes `v<version>` with its package. A
-   push that carries several new versions releases only the last one, and the others are lost.
+2. Set the new version in `version.json`.
+3. Run the checks below.
+4. Commit the change together with `version.json`. Subject: `<version>: <what changed>`, for
+   example `0.0.2: Fix the Downloads tab after a USB drive is unplugged`. The subject is the
+   release note players read, in the release and in Settings > About: write what they see or
+   can now do, in one sentence, with no file, function or internal names.
+5. Push that commit on its own and let the release workflow finish before pushing the next
+   version. Every push to `main` with a new version publishes `v<version>` with its package and
+   the versioned subjects since the previous release as notes. A push that carries several new
+   versions publishes only the last one's package; the earlier versions' notes go into it.
 
 Do not tag, create, edit or delete releases by hand; the workflow does that.
 
@@ -62,7 +61,6 @@ Do not tag, create, edit or delete releases by hand; the workflow does that.
 tools/check-layers.sh --check
 make host tests && build/host/tests
 python3 -I tools/test_changelog.py && python3 -I tools/test_i18n.py && python3 -I tools/i18n.py check
-python3 -I tools/changelog.py app-log --check
 tools/build-ps3.sh pkg          # for versioned changes
 tools/smoke.sh --ps3            # when PS3 code, the toolchain or the package changed
 ```

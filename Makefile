@@ -60,6 +60,8 @@ build/host/pkg-manager-sdl: $(SDL_APP_OBJS) $(HOST_LIB_OBJS)
 	@ln -sfn "$(CURDIR)/third_party/fonts" build/host/assets/fonts
 
 sdl: build/host/pkg-manager-sdl
+	@rm -f build/host/assets/changelog.txt
+	@python3 -I tools/changelog.py app-log --out build/host/assets/changelog.txt || true
 
 tests: build/host/tests
 	./build/host/tests $(ONLY)

@@ -22,7 +22,7 @@ PKG Manager is a homebrew package manager that runs entirely on the PS3. Add you
 [/LIST]
 
 [SIZE=5][B]What's new in v<version>[/B][/SIZE]
-<paste the version's CHANGELOG.md section here, as a [LIST] of [*] lines>
+<paste the release's Changes here, as a [LIST] of [*] lines>
 
 [SIZE=5][B]Requirements[/B][/SIZE]
 [LIST]

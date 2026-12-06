@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 import argparse
-import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
-APP_LOG = os.path.join(ROOT, "assets", "changelog.txt")
 VERSION_JSON = os.path.join(ROOT, "version.json")
-REPO = os.environ.get("GITHUB_REPOSITORY") or "AndriiKr/ps3-pkg-manager"
+FIRST_RELEASE = os.path.join(ROOT, "tools", "changelog-0.0.1.txt")
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
-HEADING = re.compile(r"^##\s+\[([^\]]+)\]")
-RELEASE = re.compile(r"^##\s+\[v?(\d+\.\d+\.\d+)\](?:\([^)]*\))?(?:\s*-\s*(\S+))?")
+VERSIONED = re.compile(r"^(\d+\.\d+\.\d+):\s+(.+)$")
 
 INSTALL = """
 ### Install
@@ -35,96 +32,63 @@ def check_version(version):
     return int(m[1]), int(m[2]), int(m[3])
 
 
-def parse(text):
-    preamble, sections = [], []
-    for line in text.splitlines():
-        if HEADING.match(line):
-            sections.append((line, []))
-        elif sections:
-            sections[-1][1].append(line)
-        else:
-            preamble.append(line)
-    return preamble, sections
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
 
 
-def clean(body):
-    lines = [l.rstrip() for l in body if l.strip() != "---"]
-    while lines and not lines[0]:
-        lines.pop(0)
-    while lines and not lines[-1]:
-        lines.pop()
-    return lines
+def split_subject(subject):
+    m = VERSIONED.match(subject.strip())
+    return (m.group(1), m.group(2).strip()) if m else (None, subject.strip())
 
 
-def is_unreleased(heading):
-    return HEADING.match(heading).group(1).strip().lower() == "unreleased"
-
-
-def find(sections, version):
-    for heading, body in sections:
-        m = RELEASE.match(heading)
-        if m and m.group(1) == version:
-            return heading, clean(body)
-    return None
-
-
-def unreleased(sections):
-    for heading, body in sections:
-        if is_unreleased(heading):
-            return clean(body)
-    raise Error("CHANGELOG.md has no ## [Unreleased]() section")
-
-
-def render(preamble, sections):
-    out = list(preamble)
-    while out and not out[-1].strip():
-        out.pop()
-    for heading, body in sections:
-        out += ["", heading, ""]
-        lines = clean(body)
-        if lines:
-            out += lines + [""]
-        out.append("---")
-    return "\n".join(out) + "\n"
-
-
-def release(text, version, date):
-    check_version(version)
-    preamble, sections = parse(text)
-    if find(sections, version):
-        raise Error(f"CHANGELOG.md has a [v{version}] section already")
-    notes = unreleased(sections)
-    if not notes:
-        raise Error("[Unreleased] is empty: nothing to release")
-    out = []
-    for heading, body in sections:
-        if is_unreleased(heading):
-            out.append((heading, []))
-            out.append((f"## [v{version}](https://github.com/{REPO}/releases/tag/v{version}) - {date}", notes))
-        else:
-            out.append((heading, body))
-    return render(preamble, out)
-
-
-def app_log(text):
-    _, sections = parse(text)
-    out = []
-    for heading, body in sections:
-        m = RELEASE.match(heading)
-        if not m:
+def app_log(commits, current, first_release=""):
+    releases = {}
+    for date, subject in commits:
+        version, text = split_subject(subject)
+        if not version or version_key(version) > version_key(current):
             continue
-        out.append(f"# {m.group(1)}" + (f" · {m.group(2)}" if m.group(2) else ""))
-        for line in clean(body):
-            line = line.replace("`", "").replace("**", "").strip()
-            if not line:
-                continue
-            if line.startswith("### "):
-                out.append(line[4:].strip() + ":")
-            elif line[:2] in ("* ", "- "):
-                out.append("- " + line[2:].strip())
-            else:
-                out.append(line)
-    return "\n".join(out) + ("\n" if out else "")
+        entry = releases.setdefault(version, {"date": date, "lines": []})
+        entry["lines"].append(text.replace("`", "").replace("**", ""))
+    out = []
+    for version in sorted(releases, key=version_key, reverse=True):
+        entry = releases[version]
+        out.append(f"# {version} · {entry['date']}")
+        out += [f"- {line}" for line in entry["lines"]]
+    text = "\n".join(out) + ("\n" if out else "")
+    return text + first_release
+
+
+def release_notes(commits, pkg):
+    subjects = [subject for _, subject in commits]
+    lines = [text for version, text in map(split_subject, subjects) if version]
+    if not lines:
+        lines = [subject.strip() for subject in subjects if subject.strip()]
+    if not lines:
+        raise Error("no commits since the previous release")
+    return "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
+
+
+def git(*args):
+    try:
+        result = subprocess.run(["git", "-c", "safe.directory=*", "-C", ROOT, *args],
+                                capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise Error(f"git {' '.join(args)} failed: {getattr(e, 'stderr', '') or e}".strip())
+    return result.stdout
+
+
+def history(since=None):
+    if git("rev-parse", "--is-shallow-repository").strip() == "true":
+        raise Error("the clone is shallow: fetch the whole history (actions/checkout with fetch-depth: 0)")
+    out = git("log", "--no-merges", "--format=%cs%x09%s", *([f"{since}..HEAD"] if since else []))
+    return [tuple(line.split("\t", 1)) for line in out.splitlines() if "\t" in line]
+
+
+def previous_tag(version):
+    for tag in git("tag", "--list", "v[0-9]*", "--merged", "HEAD", "--sort=-v:refname").split():
+        if tag != f"v{version}":
+            return tag
+    return None
 
 
 def read(path):
@@ -137,61 +101,42 @@ def write(path, text):
         f.write(text)
 
 
-def set_version_json(path, version):
-    data = json.loads(read(path))
-    data["app_version"] = version
-    write(path, json.dumps(data, separators=(",", ":")) + "\n")
+def current_version(path):
+    return json.loads(read(path))["app_version"]
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Reads and changes CHANGELOG.md for releases.")
-    ap.add_argument("--changelog", default=CHANGELOG)
-    ap.add_argument("--app-log", default=APP_LOG)
+    ap = argparse.ArgumentParser(description="Release notes and the app's update log, from commit subjects.")
     ap.add_argument("--version-json", default=VERSION_JSON)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check-version").add_argument("version")
     sub.add_parser("unreleased")
-    p = sub.add_parser("release")
-    p.add_argument("version")
-    p.add_argument("--date", default=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"))
     p = sub.add_parser("notes")
     p.add_argument("version")
     p.add_argument("--pkg", default="PKGManager.pkg")
-    p.add_argument("--fallback", help="notes to use when there is no section for the version")
-    sub.add_parser("app-log").add_argument("--check", action="store_true")
+    sub.add_parser("app-log").add_argument("--out")
     a = ap.parse_args(argv)
 
     try:
         if a.cmd == "check-version":
             check_version(a.version)
         elif a.cmd == "unreleased":
-            notes = unreleased(parse(read(a.changelog))[1])
-            if not notes:
+            commits = history(previous_tag(None))
+            if not commits:
                 return 3
-            print("\n".join(notes))
-        elif a.cmd == "release":
-            text = release(read(a.changelog), a.version, a.date)
-            write(a.changelog, text)
-            write(a.app_log, app_log(text))
-            set_version_json(a.version_json, a.version)
+            print("\n".join(f"* {subject}" for _, subject in commits))
         elif a.cmd == "notes":
-            found = find(parse(read(a.changelog))[1], a.version)
-            fallback = read(a.fallback).strip() if a.fallback else ""
-            if found and found[1]:
-                body = "\n".join(found[1])
-            elif fallback:
-                body = "### Changes\n\n" + fallback
-            else:
-                raise Error(f"CHANGELOG.md has no [v{a.version}] section with notes, and no commits were given")
-            print(body + "\n" + INSTALL.format(pkg=a.pkg))
+            check_version(a.version)
+            print(release_notes(history(previous_tag(a.version)), a.pkg), end="")
         elif a.cmd == "app-log":
-            want = app_log(read(a.changelog))
-            have = read(a.app_log) if os.path.exists(a.app_log) else ""
-            if a.check:
-                if have != want:
-                    raise Error(f"{a.app_log} is out of date with CHANGELOG.md: run tools/changelog.py app-log")
+            version = current_version(a.version_json)
+            check_version(version)
+            first = read(FIRST_RELEASE) if os.path.exists(FIRST_RELEASE) else ""
+            text = app_log(history(), version, first)
+            if a.out:
+                write(a.out, text)
             else:
-                write(a.app_log, want)
+                print(text, end="")
     except Error as e:
         print(f"changelog: {e}", file=sys.stderr)
         return 1

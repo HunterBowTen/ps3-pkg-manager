@@ -7,14 +7,16 @@ package with `DEBUG_LOG=0`, creates tag `v<version>`, and attaches:
 - `PKGManager-<version>.pkg`
 - `PKGManager-<version>.pkg.sha256` (`sha256sum -c PKGManager-<version>.pkg.sha256`)
 
-The notes are `tools/release-notes.sh <version>`: the `## [v<version>]` section of
-CHANGELOG.md, then how to install, then a "Source code" line linking the tag (the GPL
+The notes are `tools/release-notes.sh <version>`: the subjects of the versioned commits
+(`<version>: <what changed>`) since the previous release, then how to install, then a "Source code" line linking the tag (the GPL
 source offer). GitHub also attaches the tag's source archives itself.
 
 ## Notes text (what the workflow produces, for review)
 
 ```markdown
-<CHANGELOG.md's ## [v<version>] section: ### Added / ### Fixed / ### Misc>
+### Changes
+
+* <each versioned commit subject since the previous release, without its version>
 
 ### Install
 
@@ -26,8 +28,7 @@ source offer). GitHub also attaches the tag's source archives itself.
 The complete corresponding source for this package is the tag [v<version>](https://github.com/AndriiKr/ps3-pkg-manager/tree/v<version>) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).
 ```
 
-Suggested first paragraph to add at the top of the version's CHANGELOG section, or to the
-release by hand after it is published:
+Suggested first paragraph to add to the release by hand after it is published:
 
 > PKG Manager is a package manager for the PS3 (CFW or HEN). It ships no content, no list
 > addresses and no keys: it shows only the lists you add yourself. Licences from your own
@@ -35,7 +36,7 @@ release by hand after it is published:
 > you supply (README, "Keys file"). Not affiliated with or
 > endorsed by Sony Interactive Entertainment.
 
-## Draft "What's new" for the next version (from `[Unreleased]`)
+## Draft "What's new" written for v0.0.1
 
 Items about licence features are left out on purpose; the README's Licences and Keys file sections describe them.
 
@@ -62,7 +63,7 @@ Items about licence features are left out on purpose; the README's Licences and 
 
 ## Checklist before merging the version bump
 
-- [ ] `tools/changelog.py release <version>` run; the section reads well and describes licence features only as the README does (your own RAPs, your own keys file)
+- [ ] `tools/release-notes.sh <version>` reads well and describes licence features only as the README does (your own RAPs, your own keys file)
 - [ ] NOTICE points at `licenses/` and names no list sites
 - [ ] `docs/release/LEGAL-CHECKLIST.md` gone through, every box ticked or accepted
 - [ ] `config_examples/` is still gitignored (`git check-ignore config_examples/`): it holds third-party list addresses

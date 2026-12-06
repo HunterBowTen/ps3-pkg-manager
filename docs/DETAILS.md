@@ -94,7 +94,7 @@ The details page shows only what is known. Up to six pictures appear under the f
 
 ## About and the update log
 
-**Settings > About PKG Manager** shows pages, flipped with Left/Right (or L1/R1) and scrolled with Up/Down: About, then one page per release from `assets/changelog.txt` (shipped in `USRDIR/assets`), newest first, then Credits. In that file, a line `# 1.0.0` (optionally with a date: `# 1.0.0 · 2026-11-29`) starts a release; the lines under it are its notes, and those starting `- ` are shown as bullets. The file is made from the released sections of `CHANGELOG.md` by `tools/changelog.py app-log` (the build does it): edit `CHANGELOG.md`, not this file.
+**Settings > About PKG Manager** shows pages, flipped with Left/Right (or L1/R1) and scrolled with Up/Down: About, then one page per release from `changelog.txt` (in `USRDIR/assets`), newest first, then Credits. In that file, a line `# 1.0.0` (optionally with a date: `# 1.0.0 · 2026-11-29`) starts a release; the lines under it are its notes, and those starting `- ` are shown as bullets. The build makes the file from the versioned commit subjects (`<version>: <what changed>`) with `tools/changelog.py app-log`.
 
 ## Long names
 

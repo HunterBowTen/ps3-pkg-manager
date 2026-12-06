@@ -22,7 +22,7 @@ jobs:
         run: make -j"$(nproc)" host
       - name: Unit tests
         run: make -j"$(nproc)" tests
-      - name: Script tests (changelog, landing page)
+      - name: Script tests (release notes, landing page)
         run: |
           python3 -I tools/test_changelog.py
           python3 -I tools/test_site.py
@@ -56,6 +56,8 @@ jobs:
       ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: docker/setup-buildx-action@v3
         if: env.ON_MAC != 'true'
       - if: env.ON_MAC != 'true'
@@ -112,6 +114,8 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: PKGManager-PS3
@@ -131,7 +135,7 @@ jobs:
             echo "Test build of [\`$short\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}) on main ($(date -u '+%Y-%m-%d %H:%M UTC')), after v$version. Built with the debug log on; replaced on every push to main. The in-app updater does not offer pre-releases: install this package by hand. To try it without reinstalling, copy \`EBOOT.BIN\` over FTP to \`/dev_hdd0/game/PKG228000/USRDIR/\`."
             echo
             if python3 -I tools/changelog.py unreleased > unreleased.md; then
-              echo "### Unreleased"
+              echo "### Changes since the last release"
               echo
               cat unreleased.md
             fi
