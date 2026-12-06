@@ -12,9 +12,6 @@ You add your own content lists (PKGi lists work as they are), and PKG Manager tu
 
 ![PKG Manager: the PS3 tab with covers and scores](docs/screenshots/store-grid.png)
 
-> [!NOTE]
-> **Public beta.** PKG Manager is ready to use, but it is new to the community. If something goes wrong, please [open an issue](https://github.com/HunterBowTen/ps3-pkg-manager/issues/new/choose) with your log file.
-
 > [!IMPORTANT]
 > **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
 
