@@ -183,26 +183,21 @@ using Scene = void (*)(Canvas&);
 struct Golden {
     const char* name;
     Scene scene;
-    bool arcade;
     int pw, ph;
     uint64_t hash;
 };
 
 Golden g_goldens[] = {
-    {"widgets", scene_widgets, false, 1280, 720, 0x712a6b1e27314822ull},
-    {"widgets", scene_widgets, false, 1920, 1080, 0x0ab5bb185f2baf3aull},
-    {"widgets-arcade", scene_widgets, true, 1280, 720, 0x4a3e185c31a021a0ull},
-    {"widgets-arcade", scene_widgets, true, 1920, 1080, 0x74e8fcd00e0fe3e5ull},
-    {"store", scene_store, false, 1280, 720, 0xaf867c6f50af3455ull},
-    {"store", scene_store, false, 1920, 1080, 0xc64ad27d6c0dad6dull},
+    {"widgets", scene_widgets, 1280, 720, 0x712a6b1e27314822ull},
+    {"widgets", scene_widgets, 1920, 1080, 0x0ab5bb185f2baf3aull},
+    {"store", scene_store, 1280, 720, 0xaf867c6f50af3455ull},
+    {"store", scene_store, 1920, 1080, 0xc64ad27d6c0dad6dull},
 };
 
 enum class Mode { Immediate, Deferred };
 
 std::vector<uint32_t> render(const Golden& g, Mode mode) {
     gfx::set_render_scale((float)g.ph / 1080);
-    gfx::set_square_corners(g.arcade);
-    gfx::set_pixel_text(g.arcade);
     std::vector<uint32_t> px((size_t)g.pw * g.ph, 0xFF000000u);
     if (mode == Mode::Immediate) {
         Canvas c(px.data(), g.pw, g.ph, 1920, 1080);
@@ -218,8 +213,6 @@ std::vector<uint32_t> render(const Golden& g, Mode mode) {
         }
         backend.set_target(nullptr, 0, 0);
     }
-    gfx::set_square_corners(false);
-    gfx::set_pixel_text(false);
     gfx::set_render_scale(1.f);
     return px;
 }

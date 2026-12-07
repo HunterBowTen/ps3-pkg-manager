@@ -55,5 +55,5 @@ export PKGM_DEBUG=1
 export PKGM_RESOLUTION="${PKGM_RESOLUTION:-720}"
 
 start=$(date +%s)
-./build/host/pkg-manager --script "$SCRIPT" --shots "$RUN_DIR/shots" > "$RUN_DIR/stdout.log" 2>&1 || true
+"./build/host/pkg-manager${APP:+-$APP}" --script "$SCRIPT" --shots "$RUN_DIR/shots" > "$RUN_DIR/stdout.log" 2>&1 || true
 echo "ran in $(( $(date +%s) - start )) s; shots in $RUN_DIR/shots, log in $RUN_DIR/data/pkg-manager.log"

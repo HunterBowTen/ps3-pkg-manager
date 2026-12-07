@@ -33,9 +33,6 @@ struct Metrics {
 
     int grid_y = 0;
     int list_y = 0;
-    int arcade_rows = 0;
-    int arcade_panel_x = 0;
-    int arcade_box_w = 0;
     int strip_top = 0;
 
     int details_top = 0;

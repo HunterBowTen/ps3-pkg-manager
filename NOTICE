@@ -56,7 +56,6 @@ Noto Sans 2.015 (The Noto Project Authors; cut down: tools/latin-fonts.sh)
                                                           SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
 Noto Sans JP, KR, SC, TC 2.004 (Copyright 2014-2021 Adobe; notofonts/noto-cjk,
   cut down: tools/cjk-fonts.sh)                           SIL Open Font License 1.1 (licenses/fonts-OFL-NotoSansCJK.txt)
-Press Start 2P 3.000 (The Press Start 2P Project Authors)  SIL Open Font License 1.1 (licenses/fonts-OFL-PressStart2P.txt)
 PSL1GHT and the ps3dev toolchain (the SDK it is built with) MIT
   The toolchain's C and C++ runtimes are linked statically: newlib (BSD-style
   licences, see its COPYING.NEWLIB) and libstdc++/libgcc (GPL-3.0 with the GCC

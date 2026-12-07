@@ -24,7 +24,6 @@ from its original.
 | stb_image / stb_image_write / stb_truetype | 2.30 / 1.16 / 1.26 | MIT or public domain (Unlicense) | `licenses/stb-LICENSE.txt` (new, extracted unchanged from the headers) | yes |
 | Noto Sans Regular/SemiBold/Bold | 2.015 | OFL-1.1 | `licenses/fonts-OFL.txt` | yes (and `assets/fonts/OFL.txt`) |
 | Noto Sans JP/KR/SC/TC subsets | 2.004, notofonts/noto-cjk @ f8d1575 | OFL-1.1, Copyright 2014-2021 Adobe | `licenses/fonts-OFL-NotoSansCJK.txt` (new: noto-cjk's `Sans/LICENSE` at that commit, unchanged) | yes |
-| Press Start 2P | 3.000 | OFL-1.1, RFN "Press Start 2P" | `licenses/fonts-OFL-PressStart2P.txt` | yes |
 | PSL1GHT and its PS3 libraries (libhttp, libssl, libnet, librsx, ...) | psl1ght f649a08, ps3libraries 93c0200 | MIT | none (not required in a file by NOTICE) | linked |
 | ps3dev GCC runtime: newlib, libstdc++, libgcc | toolchain nightly-2026-07-24 | newlib: BSD-style notices; libstdc++/libgcc: GPL-3.0 with GCC Runtime Library Exception | none | linked |
 

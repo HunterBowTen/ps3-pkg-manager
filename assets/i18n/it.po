@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "Marea"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Moderno"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Grigio retrò"
 
@@ -1118,10 +1114,6 @@ msgstr "Onda"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Portatile"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Arcade retrò"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "Laguna"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Muschio"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Blu navy"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Oceano"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Foresta"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "Vetro arancio"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Vetro verde"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Neon"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2726,16 +2702,6 @@ msgstr "anno di uscita"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Ordinati per {1} (inverso)"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Ultima versione {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Uscita: {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

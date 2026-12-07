@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "Thủy triều"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Hiện đại"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Xám cổ điển"
 
@@ -1118,10 +1114,6 @@ msgstr "Sóng"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Máy cầm tay"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Arcade cổ điển"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "Đầm phá"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Rêu"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Xanh navy"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Đại dương"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Rừng"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "Kính cam"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Kính lục"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Neon"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2717,16 +2693,6 @@ msgstr "năm phát hành"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Xếp theo {1}, đảo ngược"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Bản mới nhất {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Phát hành {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

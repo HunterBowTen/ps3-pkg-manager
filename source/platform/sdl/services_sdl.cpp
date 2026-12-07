@@ -211,7 +211,8 @@ std::string memory_report() {
 
 pal::Limits limits() {
     pal::Limits l;
-    l.image_budget_bytes = l.image_budget_hd_bytes = 160ull * 1024 * 1024;
+    const bool console = getenv("PKGM_CONSOLE_LIMITS") != nullptr;
+    l.image_budget_bytes = l.image_budget_hd_bytes = (console ? 64ull : 160ull) * 1024 * 1024;
     l.image_loads = 6;
     l.cover_decode_px = 800;
     l.cover_cached_px = 512;

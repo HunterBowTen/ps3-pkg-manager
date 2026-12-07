@@ -11,7 +11,6 @@ struct Image;
 class GpuLink;
 
 void set_render_scale(float scale);
-void set_square_corners(bool on);
 float render_scale();
 
 class Canvas {

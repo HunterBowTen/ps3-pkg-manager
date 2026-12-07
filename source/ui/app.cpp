@@ -278,7 +278,6 @@ void App::draw_frame(gfx::Canvas& c) {
     while (first > 0 && stack_[first]->overlay()) --first;
     Screen* base = stack_[first].get();
     if (!base->own_background()) draw_background(c);
-    set_fades_in_background(false);
     target_layer_ = (int)first;
     {
         gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecScreen);
@@ -290,18 +289,12 @@ void App::draw_frame(gfx::Canvas& c) {
         draw_header(c, ctx_, base->tab());
         if (first == stack_.size() - 1) draw_footer(c, m, base->hints(), this);
     }
-    set_fades_in_background(false);
     for (size_t i = first + 1; i < stack_.size(); ++i) {
         target_layer_ = (int)i;
         stack_[i]->draw(c);
     }
     target_layer_ = kHeaderLayer;
     if (stack_.size() - 1 > first) draw_footer(c, m, stack_.back()->hints(), this);
-
-    if (arcade() && !base->fullscreen()) {
-        const gfx::Color dark = gfx::with_alpha(gfx::rgb(0x000000), 105);
-        for (int y = 0; y < c.height(); y += 3) c.fill({0, y, c.width(), 1}, dark);
-    }
 
     if (!toast_.empty() && ctx_.clock().now_ms() < toast_until_) {
         const Theme& t = theme();
@@ -483,7 +476,7 @@ void App::run() {
     sync_profile();
     ctx_.store.cover_warmer().set_enabled(ctx_.store.catalog()->config().auto_cache_covers);
     open();
-    bool toast_visible = false, blink_was = false;
+    bool toast_visible = false;
     uint64_t last_progress = 0;
     uint64_t stats_since = ctx_.clock().now_ms(), draw_ms = 0, present_ms = 0, worst_ms = 0;
     int frames = 0;
@@ -558,9 +551,6 @@ void App::run() {
             last_update_state = update_state;
             progress = true;
         }
-        const bool blink_now = arcade() && blink_on(ctx_.clock().now_ms());
-        const bool blinked = arcade() && blink_now != blink_was;
-        blink_was = blink_now;
         const bool input = in.pressed || in.repeated || in.held || in.rx || in.ry || in.lx || in.ly;
         if (input || pointed) ctx_.store.prefetch().note_input();
         static size_t cache_seen = (size_t)-1;
@@ -568,14 +558,28 @@ void App::run() {
         const size_t cache_now = cache.running ? cache.done : (size_t)-2;
         const bool cache_moved = cache_now != cache_seen;
         cache_seen = cache_now;
-        bool dirty = input || lib::take_redraw() || worked || blinked || stack_.back()->animating() || tickers_animating() || cache_moved ||
+        bool dirty = input || lib::take_redraw() || worked || stack_.back()->animating() || tickers_animating() || cache_moved ||
                      toast_now != toast_visible || lib::jobs_in_flight() > 0 || progress;
         static uint64_t last_drawn = 0;
         const int spacing = ctx_.display().sink().animation_interval_ms();
-        const int interval = spacing > 0 && tickers_animating() ? std::min(spacing, 33) : spacing;
-        if (dirty && !input && interval > 0 && ctx_.clock().now_ms() - last_drawn < (uint64_t)interval) {
-            dirty = false;
-            lib::request_redraw();
+        const bool paced = ctx_.display().sink().gpu();
+        const bool moving = stack_.back()->moving() || tickers_animating() || motion_noted();
+        int early_ms = 0;
+        if (paced) {
+            pacer_.set_vblank_ms(spacing);
+            const int interval = (input || pointed) && !moving ? pacer_.input_interval_ms() : pacer_.interval_ms(moving);
+            const uint64_t since = ctx_.clock().now_ms() - last_drawn;
+            if (dirty && interval > 0 && since < (uint64_t)interval) {
+                dirty = false;
+                early_ms = interval - (int)since;
+                lib::request_redraw();
+            }
+        } else {
+            const int interval = spacing > 0 && tickers_animating() ? std::min(spacing, 33) : spacing;
+            if (dirty && !input && interval > 0 && ctx_.clock().now_ms() - last_drawn < (uint64_t)interval) {
+                dirty = false;
+                lib::request_redraw();
+            }
         }
         if (ctx_.system().overlay_shown()) dirty = false;
         if (dirty) toast_visible = toast_now;
@@ -591,7 +595,9 @@ void App::run() {
                         g_fill_traced = gfx::draw_stats::g_trace = true;
                         gfx::draw_stats::g_trace_min = min;
                     }
+            const uint64_t draw_start_us = ctx_.clock().now_us();
             draw();
+            const uint64_t draw_us = ctx_.clock().now_us() - draw_start_us;
             lap(kDraw);
             if (profiling) {
                 for (int k = 0; k < gfx::draw_stats::kKinds; ++k) {
@@ -614,6 +620,11 @@ void App::run() {
             const uint64_t t1 = ctx_.clock().now_ms();
             ctx_.display().sink().show();
             lap(kPresent);
+            if (paced) {
+                std::string change;
+                if (moving && pacer_.note_draw(draw_us, change)) LOG("video: %s", change.c_str());
+                pacer_.note_shown(ctx_.clock().now_us(), moving);
+            }
             ++prof.frames;
             if (profiling) {
                 const uint64_t shown = ctx_.clock().now_us();
@@ -639,8 +650,9 @@ void App::run() {
         } else {
             ctx_.display().sink().idle();
             ctx_.system().mark("sleep");
-            ctx_.clock().sleep_ms(8);
-            slept_ms += 8;
+            const int nap = early_ms > 0 ? std::min(early_ms, 8) : 8;
+            ctx_.clock().sleep_ms(nap);
+            slept_ms += nap;
         }
         const uint64_t frame_fs = lib::fs_calls_take();
         ++prof.loops;
@@ -648,6 +660,11 @@ void App::run() {
         if (const uint64_t frame_ms = ctx_.clock().now_ms() - frame_start; frame_ms >= 100)
             LOGD("slow frame: %d ms, %d file-system calls on the UI thread%s (%s)", (int)frame_ms, (int)frame_fs,
                  dirty ? "" : " (nothing drawn)", screen_name(*stack_.back()).c_str());
+        static uint64_t next_pacing_report = ctx_.clock().now_ms() + 10000;
+        if (paced && ctx_.clock().now_ms() >= next_pacing_report) {
+            next_pacing_report = ctx_.clock().now_ms() + 10000;
+            LOG("%s", pacer_.take_report().c_str());
+        }
         if (ctx_.clock().now_ms() - stats_since >= 20000) {
             if (frames > 0)
                 LOGD("frames: %d in 20 s, drawing %.1f ms each (worst %d ms), showing %.1f ms each", frames,

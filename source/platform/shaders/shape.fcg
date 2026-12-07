@@ -1,0 +1,9 @@
+void main(float4 color : COLOR0,
+          float2 local : TEXCOORD0,
+          float4 shape : TEXCOORD1,
+          out float4 oColor : COLOR)
+{
+    float2 q = abs(local) - shape.xy + shape.zz;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - shape.z;
+    oColor = color * (saturate(0.5 - d) - saturate(0.5 - d - shape.w));
+}

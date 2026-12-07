@@ -67,7 +67,7 @@ Every app case also fails if the app writes `crash.log` or does not reach `quit:
 
 ### On the console (manual)
 
-Only the PS3 can answer these. `tools/ps3-run.sh` helps over webMAN MOD's FTP and HTTP
+Only the PS3 can answer these. `debugToolChain/ps3-run.sh` helps over webMAN MOD's FTP and HTTP
 (`status`, `deploy`, `launch`, `watch`, `shot`, `press`); set `PS3_HOST`. Write down the firmware
 and CFW/HEN version.
 

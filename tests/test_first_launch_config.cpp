@@ -26,7 +26,7 @@ struct RestoreServices {
     ~RestoreServices() { pal::install(platform::services()); }
 };
 
-std::string settings_in(const std::string& data) {
+store::Config config_in(const std::string& data) {
     RestoreServices restore;
     pal::Services services = platform::services();
     DataIn storage(*services.storage, data);
@@ -34,7 +34,11 @@ std::string settings_in(const std::string& data) {
     pal::install(services);
     store::Catalog catalog;
     catalog.load();
-    const store::Config& c = catalog.config();
+    return catalog.config();
+}
+
+std::string settings_in(const std::string& data) {
+    const store::Config c = config_in(data);
     std::string regions;
     for (const auto& r : c.regions) regions += r + ",";
     return "sort=" + c.sort + " asc=" + std::to_string(c.ascending) + " regions=" + regions +
@@ -65,4 +69,26 @@ TEST(first_launch_matches_the_launches_after_it) {
     CHECK(first.find(" regions=USA,") != std::string::npos || first.find(" regions=Europe,") != std::string::npos ||
           first.find(" regions=Japan,") != std::string::npos || first.find(" regions=Asia,") != std::string::npos);
     CHECK(first.find(" music=ambient ") != std::string::npos);
+    CHECK(first.find(" theme=ps3 ") != std::string::npos);
+    CHECK(store::Config().theme == "ps3");
+}
+
+TEST(removed_themes_load_as_wave_blue) {
+    for (const char* old : {"modern", "arcade", "purple"}) {
+        const std::string data = lib::join_path(test::temp_dir(), std::string("removed-theme-") + old);
+        lib::make_dirs(data);
+        lib::write_file_atomic(lib::join_path(data, "config.json"),
+                               std::string("{\"PKGMANAGER\":{\"themeChosen\":true,\"theme\":\"") + old +
+                                   "\",\"palettes\":{\"ps3\":2,\"modern\":1,\"ember\":2}}}");
+        const store::Config c = config_in(data);
+        CHECK(c.theme == "ps3");
+        CHECK(c.palettes.count("ps3") == 0 && c.palettes.count("modern") == 0);
+        CHECK(c.palettes.count("ember") == 1);
+    }
+    const std::string kept = lib::join_path(test::temp_dir(), "kept-theme-ps3");
+    lib::make_dirs(kept);
+    lib::write_file_atomic(lib::join_path(kept, "config.json"),
+                           "{\"PKGMANAGER\":{\"themeChosen\":true,\"theme\":\"ps3\",\"palettes\":{\"ps3\":2}}}");
+    const store::Config c = config_in(kept);
+    CHECK(c.theme == "ps3" && c.palettes.count("ps3") == 1 && c.palettes.at("ps3") == 2);
 }

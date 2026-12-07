@@ -8,6 +8,7 @@ constexpr u32 kCommandBufferSize = 0x100000;
 constexpr u32 kHostSize = 32 * 1024 * 1024;
 
 extern u32 display_width, display_height;
+extern u32 vblank_ms;
 extern u32* color_buffer[2];
 extern u32 color_pitch;
 extern u32 current;

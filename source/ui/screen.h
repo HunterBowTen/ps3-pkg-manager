@@ -22,6 +22,7 @@ public:
     virtual void update(const Input& in) = 0;
     virtual void draw(gfx::Canvas& c) = 0;
     virtual bool animating() const { return false; }
+    virtual bool moving() const { return false; }
     virtual void resumed() {}
     virtual bool overlay() const { return false; }
     virtual bool own_background() const { return false; }

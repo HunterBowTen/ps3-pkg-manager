@@ -420,3 +420,71 @@ TEST(rsx_check_stream_state_carries_over) {
     CHECK(text.find("warning TEX-LIN-ALIGN") != std::string::npos);
     CHECK(text.find("warning TEX-LIN-PITCH") != std::string::npos);
 }
+
+TEST(rsx_check_draw_bounds) {
+    const uint64_t buffer = 3u * 1024 * 1024;
+    CHECK(check_draw_bounds(0, 4, 20, buffer).empty());
+    CHECK(check_draw_bounds(0, (uint32_t)(buffer / 20), 20, buffer).empty());
+    CHECK(has(check_draw_bounds(0, (uint32_t)(buffer / 20), 36, buffer), "VTX-BOUNDS"));
+    CHECK(check_draw_bounds(0, (uint32_t)(buffer / 36) & ~3u, 36, buffer).empty());
+    CHECK(has(check_draw_bounds((uint32_t)(buffer / 36) - 2, 4, 36, buffer), "VTX-BOUNDS"));
+    CHECK(has(check_draw_bounds(0, 4, 0, buffer), "VTX-BOUNDS"));
+    CHECK(check_draw_bounds(5, 0, 36, buffer).empty());
+    CHECK(rules_known(check_draw_bounds(0, 1u << 20, 36, buffer)));
+}
+
+TEST(rsx_check_program_link) {
+    const uint32_t ui = 0x4005, ui_shape = 0xC005;
+    CHECK(texcoord_output_bit(0) == 1u << 14 && texcoord_output_bit(1) == 1u << 15 && texcoord_output_bit(7) == 1u << 21);
+    CHECK(texcoord_output_bit(8) == 1u << 12 && texcoord_output_bit(9) == 1u << 13 && texcoord_output_bit(10) == 0);
+    CHECK(check_program_link(ui, 0).empty());
+    CHECK(check_program_link(ui, 1).empty());
+    CHECK(has(check_program_link(ui, 3), "VP-OUTPUT"));
+    CHECK(check_program_link(ui_shape, 3).empty());
+    CHECK(has(check_program_link(ui_shape, 1u << 8), "VP-OUTPUT"));
+    CHECK(errors(check_program_link(0, 0x3ff)) == 10);
+}
+
+namespace {
+
+Cmd linked_frame(uint32_t vp_inputs, uint32_t vp_outputs, std::initializer_list<uint32_t> arrays,
+                 std::initializer_list<uint32_t> texcoords) {
+    Cmd c;
+    c.surface(0x00100000, 1280 * 4, 1280, 720, 0x00900000, 1280 * 2);
+    c.method(0x08c0, {1280u << 16, 720u << 16});
+    c.method(0x1ff0, {vp_inputs, vp_outputs | 0x20});
+    for (uint32_t a : arrays) c.vertex_array(a, 0x00200000 + a * 4, 36, a == 3 ? 4 : 2, a == 3 ? kVertexU8 : kVertexF32,
+                                             kLocationMain);
+    c.method(0x08e4, {1 | 0x00A00040});
+    for (uint32_t t : texcoords) c.method(0x0b40 + t * 4, {1});
+    c.method(0x1d60, {(2u << 24) | (1u << 10)});
+    c.draw(8, 0, 4);
+    return c;
+}
+
+}
+
+TEST(rsx_check_stream_program_link) {
+    Violations v = check_commands(linked_frame(0x309, 0xC005, {0, 3, 8, 9}, {0, 1}).w.data(),
+                                  linked_frame(0x309, 0xC005, {0, 3, 8, 9}, {0, 1}).w.size());
+    CHECK(errors(v) == 0 && !has(v, "VTX-INPUT", Severity::Warning));
+    const Cmd plain = linked_frame(0x109, 0x4005, {0, 3, 8}, {0});
+    v = check_commands(plain.w.data(), plain.w.size());
+    CHECK(errors(v) == 0 && !has(v, "VTX-INPUT", Severity::Warning));
+    const Cmd unwritten = linked_frame(0x309, 0x4005, {0, 3, 8, 9}, {0, 1});
+    v = check_commands(unwritten.w.data(), unwritten.w.size());
+    CHECK(has(v, "VP-OUTPUT") && rules_known(v));
+    const Cmd no_array = linked_frame(0x309, 0xC005, {0, 3, 8}, {0, 1});
+    v = check_commands(no_array.w.data(), no_array.w.size());
+    CHECK(has(v, "VTX-INPUT") && !has(v, "VP-OUTPUT"));
+    const Cmd unread = linked_frame(0x109, 0x4005, {0, 3, 8, 9}, {0});
+    v = check_commands(unread.w.data(), unread.w.size());
+    CHECK(errors(v) == 0 && has(v, "VTX-INPUT", Severity::Warning));
+    Cmd reloaded = linked_frame(0x309, 0xC005, {0, 3, 8, 9}, {0, 1});
+    reloaded.method(0x1ff0, {0x109, 0x4005 | 0x20});
+    reloaded.method(0x08e4, {1 | 0x00A00080});
+    reloaded.method(0x0b40, {1});
+    reloaded.draw(8, 4, 4);
+    v = check_commands(reloaded.w.data(), reloaded.w.size());
+    CHECK(!has(v, "VP-OUTPUT") && has(v, "VTX-INPUT", Severity::Warning));
+}

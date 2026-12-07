@@ -234,7 +234,7 @@ public:
 
     void draw(Canvas& c) override {
         const Theme& t = theme();
-        const bool classic = style().classic || arcade();
+        const bool classic = style().classic;
         const Metrics& m = ctx.metrics;
         const int body = m.body_px;
         gfx::draw_text(c, Face::SansBold, classic ? 40 : 44, m.margin_x, m.content_top, T("Settings"), t.text);
@@ -415,15 +415,14 @@ private:
                                  },
                                  false});
         }
-        if (!arcade())
-            rows_.push_back({N_("Grid size"), Tf("{1} a row", {std::to_string(ctx.metrics.grid_columns(cfg.grid_columns))}), nullptr,
-                             [cat, &ctx = ctx](int step) {
-                                 auto& c = cat->config();
-                                 c.grid_columns = std::max(kMinColumns, std::min(kMaxColumns, c.grid_columns + step));
-                                 apply_appearance(ctx, c);
-                                 cat->save_config();
-                             },
-                             false});
+        rows_.push_back({N_("Grid size"), Tf("{1} a row", {std::to_string(ctx.metrics.grid_columns(cfg.grid_columns))}), nullptr,
+                         [cat, &ctx = ctx](int step) {
+                             auto& c = cat->config();
+                             c.grid_columns = std::max(kMinColumns, std::min(kMaxColumns, c.grid_columns + step));
+                             apply_appearance(ctx, c);
+                             cat->save_config();
+                         },
+                         false});
 
         rows_.push_back({N_("Cache covers automatically"), onoff(cfg.auto_cache_covers), nullptr,
                          [cat, &ctx = ctx](int) {

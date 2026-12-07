@@ -170,7 +170,7 @@ public:
             const bool on = i == nav_.index;
             const Rect row{m.margin_x, y, m.content_w - 30, row_h - 16};
             ctx.app.add_target(row, i);
-            const bool classic = style().classic || arcade();
+            const bool classic = style().classic;
             int bh = row.h - 20, bw = bh * 1000 / 1255;
             if (classic) {
                 c.fill_rounded(row, 16, on ? t.surface_hi : gfx::with_alpha(t.surface, 200));

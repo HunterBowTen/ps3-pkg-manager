@@ -17,8 +17,6 @@ void bind_widgets(pal::Clock& clock, pal::System& system, pal::Input& input);
 
 void draw_background(gfx::Canvas& c);
 gfx::Color background_at(int y, int height);
-void draw_chrome_fades(gfx::Canvas& c, const Metrics& m, gfx::Color bg);
-void set_fades_in_background(bool on);
 void draw_header(gfx::Canvas& c, const Context& ctx, int active);
 void draw_footer(gfx::Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app = nullptr);
 int draw_button_glyph(gfx::Canvas& c, uint32_t button, int x, int cy, int size);
@@ -34,6 +32,8 @@ int chip_width(const std::string& text, int px = 22);
 void draw_ticker(gfx::Canvas& c, gfx::Face face, int px, int x, int y, int max_w, const std::string& text,
                  gfx::Color color, bool active);
 bool tickers_animating();
+void note_motion();
+bool motion_noted();
 void tickers_new_frame();
 std::string clock_text();
 

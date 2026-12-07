@@ -4,7 +4,7 @@
 
 History:
 Status (2026-12-02): **first baseline taken in RPCS3 (Docker)**, see [02-baseline.md](02-baseline.md). The log now
-carries M9 and M10; `tools/run-metrics.py` reads M1-M11 from a run. Real-PS3 values and the F1-F6 walk-through
+carries M9 and M10; `debugToolChain/run-metrics.py` reads M1-M11 from a run. Real-PS3 values and the F1-F6 walk-through
 are still to do.
 
 The app runs on old hardware (PS3: 256 MB XDR + 256 MB GDDR3, Cell PPU, RSX), so resource use matters as much

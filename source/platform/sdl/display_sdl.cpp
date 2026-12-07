@@ -3,6 +3,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,6 +38,38 @@ int g_frame_w = pal::kWidth, g_frame_h = pal::kHeight;
 bool g_have_frame = false;
 std::string g_shot_path;
 bool g_shot_window = false;
+
+bool like_the_console() {
+    static const bool console = getenv("PKGM_CONSOLE_LIMITS") != nullptr;
+    return console;
+}
+
+int console_vblank_ms() {
+    static const int ms = [] {
+        const char* e = getenv("PKGM_VBLANK_MS");
+        const int v = e ? atoi(e) : 0;
+        return v > 0 && v <= 100 ? v : 16;
+    }();
+    return ms;
+}
+
+void wait_for_console_vblank() {
+    static const double period = console_vblank_ms() == 16 ? 1000.0 / 60 : console_vblank_ms();
+    static const Uint64 frequency = SDL_GetPerformanceFrequency();
+    static const Uint64 epoch = SDL_GetPerformanceCounter();
+    const double now_ms = (double)(SDL_GetPerformanceCounter() - epoch) * 1000.0 / (double)frequency;
+    const double next = (floor(now_ms / period) + 1) * period;
+    const Uint32 wait = (Uint32)(next - now_ms);
+    if (wait > 0) SDL_Delay(wait);
+}
+
+void pace_like_the_console() {
+    static uint64_t last = 0;
+    if (!like_the_console()) return;
+    const uint64_t since = SDL_GetTicks64() - last;
+    if (last && since < 33) SDL_Delay((Uint32)(33 - since));
+    last = SDL_GetTicks64();
+}
 
 bool save_png(const std::string& path, const uint32_t* px, int w, int h, int pitch_px) {
     std::vector<uint8_t> rgb((size_t)w * h * 3);
@@ -116,8 +149,11 @@ public:
             SDL_UpdateTexture(g_texture, nullptr, g_pixels.data(), g_frame_w * 4);
         }
         if (!g_shot_path.empty() && !g_shot_window) save_frame_shot();
+        if (!g_link) pace_like_the_console();
+        else if (like_the_console()) wait_for_console_vblank();
         present();
     }
+    int animation_interval_ms() const override { return g_link && like_the_console() ? console_vblank_ms() : 0; }
     void idle() override {
         if (g_link && g_have_frame && sdl::gpu::catch_up(g_texture)) present();
     }
@@ -227,6 +263,10 @@ public:
                 return false;
             }
             if (choose_gpu(g_renderer)) g_link = sdl::gpu::start(g_renderer);
+            if (g_link && lib::file_exists(lib::join_path(pal::storage().data_root(), "gpu_layers_only"))) {
+                g_link->set_layers_only(true);
+                LOG("video: text drawn into layers (data/gpu_layers_only)");
+            }
         }
         return configure(layout_for_window());
     }

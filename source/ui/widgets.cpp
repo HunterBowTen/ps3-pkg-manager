@@ -52,11 +52,6 @@ void draw_background(Canvas& c) {
         c.fill_vgradient({0, top, c.width(), h}, dark, lit);
         c.fill_vgradient({0, top + h, c.width(), h}, lit, dark);
     }
-    if (arcade()) {
-        const gfx::Color line = gfx::with_alpha(gfx::rgb(0x6A2CFF), 38);
-        for (int x = 0; x < c.width(); x += 64) c.fill({x, 0, 2, c.height()}, line);
-        for (int y = 0; y < c.height(); y += 64) c.fill({0, y, c.width(), 2}, line);
-    }
 }
 
 gfx::Color background_at(int y, int height) {
@@ -85,7 +80,7 @@ std::string clock_text() {
 
 static void draw_logo(Canvas& c, int x, int y, int size) {
     const Theme& t = theme();
-    const bool tile = style().classic || arcade();
+    const bool tile = style().classic;
     if (tile) c.fill_rounded({x, y, size, size}, size / 4, t.accent);
     const float cx = x + size / 2.f, th = tile ? size / 11.f : size / 9.f;
     const Color w = tile ? gfx::rgb(0xFFFFFF) : t.accent;
@@ -103,27 +98,14 @@ static void draw_download_icon(Canvas& c, int x, int cy, int size, Color col) {
     c.line(x + size * 0.12f, cy + size * 0.4f, x + size * 0.88f, cy + size * 0.4f, th, col);
 }
 
-namespace {
-bool g_fades_in_background = false;
-}
-
-void set_fades_in_background(bool on) { g_fades_in_background = on; }
-
-void draw_chrome_fades(Canvas& c, const Metrics& m, Color bg) {
-    c.fill_vgradient({0, 0, c.width(), m.header_h + 10}, gfx::with_alpha(bg, 235), gfx::with_alpha(bg, 0));
-    c.fill_vgradient({0, m.footer_top - 30, c.width(), c.height() - m.footer_top + 30}, gfx::with_alpha(bg, 0),
-                     gfx::with_alpha(bg, 235));
-}
-
 void draw_header(Canvas& c, const Context& ctx, int active) {
     const Theme& t = theme();
     const Metrics& m = ctx.metrics;
     const int cy = m.header_cy;
-    if (!g_fades_in_background)
-        c.fill_vgradient({0, 0, c.width(), m.header_h + 10}, gfx::with_alpha(t.bg, 235), gfx::with_alpha(t.bg, 0));
+    c.fill_vgradient({0, 0, c.width(), m.header_h + 10}, gfx::with_alpha(t.bg, 235), gfx::with_alpha(t.bg, 0));
     std::vector<std::string> tabs = tab_names(ctx);
     for (std::string& name : tabs) name = T(name);
-    const bool pills = style().classic || arcade();
+    const bool pills = style().classic;
     int px = pills ? 25 : 28, pad = pills ? 18 : 0;
     const int gap = pills ? 6 : 40;
     int word_gap = gap;
@@ -239,7 +221,7 @@ int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
     const Theme& t = theme();
     const int r = size / 2;
     const int cx = x + r;
-    const bool discs = style().classic || arcade();
+    const bool discs = style().classic;
     const Color ring = discs ? t.text : t.muted;
     auto disc = [&] {
         if (discs) c.fill_circle(cx, cy, r, gfx::rgb(0x2B3446));
@@ -309,9 +291,8 @@ static int glyph_width(uint32_t button, int size) {
 
 void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app) {
     const Theme& t = theme();
-    if (!g_fades_in_background)
-        c.fill_vgradient({0, m.footer_top - 30, c.width(), c.height() - m.footer_top + 30}, gfx::with_alpha(t.bg, 0),
-                         gfx::with_alpha(t.bg, 235));
+    c.fill_vgradient({0, m.footer_top - 30, c.width(), c.height() - m.footer_top + 30}, gfx::with_alpha(t.bg, 0),
+                     gfx::with_alpha(t.bg, 235));
     const int px = 25, size = 38, cy = m.footer_cy;
     constexpr int kMaxHints = 10;
     std::string labels[kMaxHints];
@@ -465,6 +446,13 @@ void draw_ticker(Canvas& c, Face face, int px, int x, int y, int max_w, const st
 
 bool tickers_animating() { return g_clock->now_ms() < g_ticker_until; }
 
+namespace {
+uint64_t g_motion_until = 0;
+}
+
+void note_motion() { g_motion_until = g_clock->now_ms() + 50; }
+bool motion_noted() { return g_clock->now_ms() < g_motion_until; }
+
 void tickers_new_frame() { ++g_ticker_frame; }
 
 int draw_chip(Canvas& c, int x, int y, const std::string& text, Color fg, Color bg, int px) {
@@ -529,7 +517,6 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
     const Rect insert{r.x + f, r.y + f, r.w - 2 * f, r.h - 2 * f};
     const Rect band_r{insert.x, insert.y, insert.w, band};
     c.fill_vgradient(band_r, look.band_top, look.band_bottom);
-    gfx::set_pixel_text(false);
     const int lpx = std::max(10, band * 64 / 100);
     const int ly = band_r.y + (band - gfx::font_metrics(Face::SansBold, lpx).line_height) / 2;
     std::string label = box_label(style);
@@ -573,7 +560,6 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
                               stub.text, 4);
     }
     if (img) gfx::preview_note(art, *img);
-    gfx::set_pixel_text(arcade());
     if (!img && c.gpu()) c.flush();
     c.fill({r.x + f / 2, r.y + radius, std::max(1, f / 2), r.h - 2 * radius}, gfx::with_alpha(gfx::rgb(0xFFFFFF), look.shine));
 }

@@ -4,6 +4,8 @@
 #include "ui/sound.h"
 #include "pal/services.h"
 
+#include <unordered_map>
+
 namespace ui {
 using namespace detail;
 
@@ -31,6 +33,7 @@ constexpr float kScrollMs = 70;
 constexpr uint64_t kGlideGapMs = 250;
 constexpr size_t kPreloadBytes = 12u * 1024 * 1024;
 constexpr int kAheadPerBehind = 3;
+constexpr size_t kCoverSourcesKept = 2048;
 
 struct CoversPassing {
     explicit CoversPassing(bool on) { set_covers_passing(on); }
@@ -46,6 +49,7 @@ public:
     int tab() const override { return tab_; }
     bool own_background() const override { return true; }
     bool animating() const override { return g_loading || moving_ || drew_passing_; }
+    bool moving() const override { return moving_ || drew_passing_; }
 
     std::vector<Hint> hints() const override {
         if (order_.empty() && !g_loading)
@@ -118,13 +122,6 @@ public:
         }
         if (order_.empty()) return;
         nav_.update(in, (int)order_.size(), cols(), rows());
-        if (arcade()) {
-            const int was = nav_.index;
-            if (in.repeat(kLeft)) nav_.index = std::max(0, nav_.index - rows());
-            if (in.repeat(kRight)) nav_.index = std::min((int)order_.size() - 1, nav_.index + rows());
-            nav_.clamp((int)order_.size(), cols(), rows());
-            if (nav_.index != was) sound(Sfx::Move);
-        }
         if (in.press(kCross)) ctx.app.push(make_details_screen(ctx, current()));
         else if (in.press(kStart)) {
             const Item& it = current();
@@ -146,6 +143,7 @@ public:
 
     void draw(Canvas& c) override {
         const Theme& t = theme();
+        forget_stale_covers();
         const uint64_t drawn_at = ctx.clock().now_ms();
         if (nav_.index != zoom_index_ && zoom_index_ >= 0 && drawn_at - last_move_ms_ < kZoomMs + 60)
             passing_until_ = drawn_at + kGlideGapMs;
@@ -153,16 +151,12 @@ public:
         drew_passing_ = passing;
         const CoversPassing covers_passing(passing);
         const auto cat = ctx.store.catalog();
-        const bool with_panel = cat->loaded() && cat->total() > 0 && !order_.empty() && arcade();
-        const BackdropPanel panel = panel_box();
         const Style& st = style();
         {
             gfx::draw_stats::SectionScope timed_backdrop(gfx::draw_stats::kSecBackdrop);
-            panel_baked_ = backdrop_.draw(ctx, c, order_.empty() ? "" : store::cover_source(current()),
-                                          with_panel ? &panel : nullptr,
-                                          st.classic ? 0 : st.grid_backdrop ? 1 : -1);
+            backdrop_.draw(ctx, c, order_.empty() ? "" : cover_of(current()), st.classic ? 0 : st.grid_backdrop ? 1 : -1);
         }
-        const bool hero = !arcade() && st.layout == StoreLayout::Hero;
+        const bool hero = st.layout == StoreLayout::Hero;
         const Metrics& m = ctx.metrics;
         const int grid_x = m.margin_x, grid_right = m.right;
         if (!cat->loaded()) {
@@ -190,11 +184,11 @@ public:
         x += gfx::text_width(Face::Sans, m.small_px, count) + 20;
         if (!g_search.empty()) {
             const std::string search = Tf("Search: {1}", {gfx::ellipsize(Face::SansSemiBold, 22, g_search, 300)});
-            if (st.classic || arcade()) draw_chip(c, x, y0 + 8, search, t.accent_text, t.accent);
+            if (st.classic) draw_chip(c, x, y0 + 8, search, t.accent_text, t.accent);
             else gfx::draw_text(c, Face::SansSemiBold, m.small_px, x, y0 + 14, search, t.text);
         }
         const std::string sort = sort_label();
-        gfx::draw_text(c, Face::Sans, m.small_px, (arcade() ? m.arcade_panel_x - 40 : grid_right) - gfx::text_width(Face::Sans, m.small_px, sort), y0 + 14, sort,
+        gfx::draw_text(c, Face::Sans, m.small_px, grid_right - gfx::text_width(Face::Sans, m.small_px, sort), y0 + 14, sort,
                        t.faint);
         }
 
@@ -215,11 +209,6 @@ public:
 
         const auto jobs = ctx.store.downloads().snapshot();
         const auto& items = cat->items(category_);
-        if (arcade()) {
-            draw_arcade_list(c, items, jobs);
-            draw_panel_for(c, current(), full_status(ctx, current(), jobs));
-            return;
-        }
         if (!order_shared_) order_shared_ = std::make_shared<const std::vector<int>>(order_);
         ctx.store.cover_warmer().set_view(category_, order_shared_, (size_t)nav_.index);
         const uint64_t now = ctx.clock().now_ms();
@@ -284,7 +273,7 @@ public:
             for (int k = (int)rows_wanted.size() - 1; k >= 0; --k) {
                 const int row = rows_wanted[k];
                 for (int i = row * n_cols; i < std::min((int)order_.size(), (row + 1) * n_cols); ++i) {
-                    const std::string art = store::cover_source(items[order_[i]]);
+                    const std::string& art = cover_of(items[order_[i]]);
                     if (!art.empty()) gfx::image_prefetch(art, cover_w, cover_h, fit, k + 1);
                 }
             }
@@ -328,7 +317,7 @@ public:
                            rows(), ((int)order_.size() + n_cols - 1) / n_cols);
         if (hero) draw_hero(c, current(), full_status(ctx, current(), jobs));
         else if (st.layout == StoreLayout::Dense) draw_strip(c, current(), full_status(ctx, current(), jobs));
-        if (!passing) gfx::image_urgent(store::cover_source(current()));
+        if (!passing) gfx::image_urgent(cover_of(current()));
         if (lib::log_debug()) note_covers_shown(items, first, last, now);
     }
 
@@ -547,10 +536,9 @@ private:
         return key;
     }
 
-    static constexpr int kListPitch = 58;
     bool boxed() const { return style().classic || style().cases; }
-    int cols() const { return arcade() ? 1 : grid().cols; }
-    int rows() const { return arcade() ? ctx.metrics.arcade_rows : grid().rows; }
+    int cols() const { return grid().cols; }
+    int rows() const { return grid().rows; }
 
     struct Grid { int cols, rows, box_w, box_h, col_pitch, row_pitch, x, right; };
     int grid_clip_bottom() const {
@@ -571,7 +559,7 @@ private:
         if (settling_) {
             int missing = 0;
             for (int i = first; i < last; ++i) {
-                const std::string art = store::cover_source(items[order_[i]]);
+                const std::string& art = cover_of(items[order_[i]]);
                 if (!art.empty() && gfx::image_state(art) == gfx::ImageState::Loading) ++missing;
             }
             settle_seen_missing_ = std::max(settle_seen_missing_, missing);
@@ -599,6 +587,19 @@ private:
             settle_moves_ = settle_lagged_ = settle_missing_sum_ = 0;
             settle_sum_ms_ = settle_max_ms_ = 0;
         }
+    }
+
+    const std::string& cover_of(const Item& it) {
+        auto found = covers_.find(&it);
+        if (found != covers_.end()) return found->second;
+        return covers_.emplace(&it, store::cover_source(it)).first->second;
+    }
+
+    void forget_stale_covers() {
+        auto cat = ctx.store.catalog();
+        if (cat == covers_catalog_ && covers_.size() <= kCoverSourcesKept) return;
+        covers_.clear();
+        covers_catalog_ = std::move(cat);
     }
 
     static int preload_covers(int w, int h) {
@@ -642,42 +643,6 @@ private:
         return g;
     }
 
-    void draw_arcade_list(Canvas& c, const std::vector<Item>& items, const std::vector<store::Job>& jobs) {
-        const Theme& t = theme();
-        const Metrics& m = ctx.metrics;
-        const int rows = m.arcade_rows;
-        const int x = m.margin_x, w = m.arcade_panel_x - 40 - m.margin_x, y0 = m.list_y - 12, h = rows * kListPitch + 28;
-        c.fill({x, y0, w, h}, gfx::rgb(0x000000));
-        c.stroke_rounded({x, y0, w, h}, 0, 4, t.divider);
-        c.stroke_rounded({x + 8, y0 + 8, w - 16, h - 16}, 0, 2, t.accent);
-        const int first = nav_.top_row, last = std::min((int)order_.size(), first + rows);
-        const int line = gfx::font_metrics(Face::Pixel, 24).line_height;
-        const int small = gfx::font_metrics(Face::Pixel, 16).line_height;
-        for (int i = first; i < last; ++i) {
-            const Item& it = items[order_[i]];
-            const bool on = i == nav_.index;
-            const Rect row{x + 14, y0 + 14 + (i - first) * kListPitch, w - 28, kListPitch - 4};
-            ctx.app.add_target(row, i);
-            if (on) c.fill(row, t.accent);
-            const int ty = row.y + (row.h - line) / 2;
-            if (on && blink_on(ctx.clock().now_ms())) gfx::draw_text(c, Face::Pixel, 24, row.x + 12, ty, ">", t.focus);
-            char number[16];
-            snprintf(number, sizeof number, "%03d", i + 1);
-            gfx::draw_text(c, Face::Pixel, 24, row.x + 48, ty, number, on ? t.focus : t.faint);
-            const StatusInfo s = full_status(ctx, it, jobs);
-            std::string right = size_text(it.size);
-            if (s.status == Status::Downloading) right = std::to_string((int)lround(s.progress * 100)) + "%";
-            else if (s.status != Status::None) right = status_label(s.status);
-            right = gfx::capitals(right);
-            const int rw = gfx::text_width(Face::Pixel, 16, right);
-            gfx::draw_text(c, Face::Pixel, 16, row.right() - 16 - rw, row.y + (row.h - small) / 2, right,
-                           on ? t.accent_text : s.status != Status::None ? status_color(s.status) : t.muted);
-            const std::string name = gfx::capitals(it.name);
-            draw_ticker(c, Face::Pixel, 24, row.x + 144, ty, row.w - 144 - rw - 64, name, on ? t.accent_text : t.text, on);
-        }
-        draw_scrollbar(c, {m.arcade_panel_x - 22, y0, 6, h}, nav_.top_row, rows, (int)order_.size());
-    }
-
     void draw_score_chip(Canvas& c, const Rect& r, const Item& it, int top) {
         const auto& cfg = ctx.store.catalog()->config();
         if (!cfg.score_chips || !has_scores(it.category)) return;
@@ -715,7 +680,7 @@ private:
             c.stroke_rounded({r.x - 7, r.y - 7, r.w + 14, r.h + 14}, 12, 4, t.focus);
         }
         if (c.gpu()) c.flush();
-        draw_game_box(c, r, store::cover_source(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
+        draw_game_box(c, r, cover_of(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
         draw_badge(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status);
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
@@ -739,7 +704,7 @@ private:
         const bool on_art = focused && st.title_on_art;
         if (c.gpu()) c.flush();
         const BoxStyle platform = box_style(ctx, it);
-        draw_cover(c, r, store::cover_source(it), it.name, art_w, on_art ? 220 : 0, false, &platform);
+        draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform);
         if (c.gpu()) c.flush();
         if (focused) {
             const int out = st.ring + st.ring_gap;
@@ -823,76 +788,6 @@ private:
                         {s.status != Status::None ? status_label(s.status) : "", status_color(s.status)}});
     }
 
-    BackdropPanel panel_box() const {
-        const Metrics& m = ctx.metrics;
-        return {{m.arcade_panel_x, m.list_y - 40, m.right - m.arcade_panel_x, m.footer_top - 24 - (m.list_y - 40)}, 22,
-                gfx::with_alpha(theme().surface, 205)};
-    }
-
-    void draw_panel_for(Canvas& c, const Item& it, const StatusInfo& s) {
-        const Theme& t = theme();
-        const BackdropPanel box_of_panel = panel_box();
-        const Rect panel = box_of_panel.r;
-        if (!panel_baked_) c.fill_rounded(panel, box_of_panel.radius, box_of_panel.color);
-        const Metrics& m = ctx.metrics;
-        const int bw = m.arcade_box_w, bh = box_height(bw);
-        const Rect box{panel.x + (panel.w - bw) / 2, panel.y + 34, bw, bh};
-        const std::string cover = store::cover_source(it);
-        draw_game_box(c, box, cover, it.name, box_style(ctx, it), true, box_tag(it));
-        gfx::image_urgent(cover);
-        draw_badge(c, box.right() - 18, box.y + 18 + bw * 135 / 1000, 18, s.status);
-        int y = box.bottom() + 26;
-        const int tx = panel.x + 34, tw = panel.w - 68;
-        const int ay = panel.bottom() - 62;
-        const auto fits = [&y, ay](int h) { return y + h <= ay - 4; };
-        y += gfx::draw_wrapped(c, Face::SansBold, 32, tx, y, tw, it.name, t.text, 2) + 12;
-        if (fits(40)) {
-            int cx = tx;
-            const Color chip_bg = gfx::with_alpha(t.text, 30);
-            cx += draw_chip(c, cx, y, it.region, t.text, chip_bg) + 10;
-            const std::string v = version_text(it);
-            if (!v.empty()) cx += draw_chip(c, cx, y, v, t.text, chip_bg) + 10;
-            cx += draw_chip(c, cx, y, size_text(it.size), t.text, chip_bg) + 10;
-            y += 50;
-        }
-        std::string line = it.title_id;
-        if (!it.min_fw.empty() && it.min_fw != "?.??") line += "  \xC2\xB7  FW " + it.min_fw + "+";
-        if (fits(30)) {
-            gfx::draw_text(c, Face::Sans, m.small_px, tx, y, line, t.muted);
-            y += 36;
-        }
-        std::string date = it.category == Category::Homebrew ? it.details().latest_release_date : it.details().release_date;
-        if (date.empty() && it.category != Category::Homebrew) {
-            lib::Json info;
-            if (store::peek_game_metadata(it, info)) date = store::game_date(info["release_date"].str());
-        }
-        if (!date.empty() && fits(30)) {
-            gfx::draw_text(c, Face::Sans, m.small_px, tx, y,
-                Tf(it.category == Category::Homebrew ? N_("Latest release {1}") : N_("Released {1}"), {date}), t.faint);
-            y += 36;
-        }
-        y += 8;
-        if (s.status != Status::None && fits(30)) {
-            std::string label = status_label(s.status);
-            if (s.status == Status::Downloading) label += " " + std::to_string((int)lround(s.progress * 100)) + "%";
-            c.fill_circle(tx + 8, y + 15, 7, status_color(s.status));
-            gfx::draw_text(c, Face::SansSemiBold, m.small_px, tx + 26, y, label, status_color(s.status));
-            y += 40;
-        }
-        if (it.category == Category::Homebrew) {
-            const int lines = std::min(4, std::max(0, (panel.bottom() - 110 - y) / 30));
-            if (lines > 0 && !it.details().description.empty())
-                y += gfx::draw_wrapped(c, Face::Sans, 24, tx, y, tw, it.details().description, t.muted, lines) + 12;
-            if (!it.details().developer.empty() && y + 30 < panel.bottom() - 70)
-                gfx::draw_text(c, Face::Sans, 22, tx, y,
-                    gfx::ellipsize(Face::Sans, 22, it.details().developer, tw), t.faint);
-        }
-        const std::string action = action_text(ctx, it, s);
-        const int gw = draw_button_glyph(c, kCross, tx, ay + 18, 34);
-        gfx::draw_text(c, Face::Sans, m.small_px, tx + gw + 14, ay + 18 - gfx::font_metrics(Face::Sans, m.small_px).line_height / 2,
-                       gfx::ellipsize(Face::Sans, m.small_px, action, tw - gw - 14), t.muted);
-    }
-
     int tab_;
     Category category_;
     std::vector<int> order_;
@@ -913,8 +808,9 @@ private:
     uint64_t passing_until_ = 0;
     bool drew_passing_ = false;
     bool moving_ = false;
+    std::unordered_map<const Item*, std::string> covers_;
+    std::shared_ptr<store::Catalog> covers_catalog_;
     Backdrop backdrop_;
-    bool panel_baked_ = false;
     uint64_t built_at_ = 0;
     std::string built_key_;
     std::string built_score_key_;

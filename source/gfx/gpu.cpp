@@ -1,6 +1,7 @@
 #include "gfx/gpu.h"
 #include "gfx/draw_stats.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -79,7 +80,7 @@ const TexturePool::Slot* TexturePool::find(TextureId id) const {
     return const_cast<TexturePool*>(this)->find(id);
 }
 
-TextureId TexturePool::add(uint32_t w, uint32_t h, uint32_t pitch, uint32_t staging_offset) {
+TextureId TexturePool::add(uint32_t w, uint32_t h, uint32_t pitch, uint32_t staging_offset, bool first) {
     std::lock_guard<std::mutex> l(lock_);
     uint32_t index;
     if (!free_slots_.empty()) {
@@ -101,7 +102,8 @@ TextureId TexturePool::add(uint32_t w, uint32_t h, uint32_t pitch, uint32_t stag
     s.staging = staging_offset;
     s.staging_held = true;
     const TextureId id = index | ((generation & 0xFFF) << kIndexBits);
-    pending_.push_back(id);
+    if (first) pending_.push_front(id);
+    else pending_.push_back(id);
     ++stats_.pending;
     return id;
 }
@@ -236,6 +238,48 @@ void TexturePool::uploads(uint32_t frame, uint32_t done, uint64_t byte_budget, s
     if (evicted && on_evict_) on_evict_();
 }
 
+uint64_t TexturePool::update(TextureId id, const Rect& r, uint32_t staging_offset, uint32_t staging_pitch) {
+    std::lock_guard<std::mutex> l(lock_);
+    const Slot* s = find(id);
+    if (!s || (s->state != State::Pending && s->state != State::Resident) || r.empty() || r.x < 0 || r.y < 0 ||
+        (uint32_t)r.right() > s->w || (uint32_t)r.bottom() > s->h)
+        return 0;
+    patches_.push_back({id, r, staging_offset, staging_pitch, ++queued_serial_});
+    return queued_serial_;
+}
+
+void TexturePool::updates(uint32_t frame, std::vector<Patch>& out) {
+    std::lock_guard<std::mutex> l(lock_);
+    while (!patches_.empty()) {
+        const Queued& q = patches_.front();
+        Slot* s = find(q.id);
+        if (s && s->state == State::Pending) break;
+        if (!s || !s->memory || s->state != State::Resident) {
+            if (staging_) staging_->free(q.staging);
+        } else {
+            out.push_back({q.id, (uint32_t)q.r.x, (uint32_t)q.r.y, (uint32_t)q.r.w, (uint32_t)q.r.h,
+                           s->offset + (uint32_t)q.r.y * s->pitch + (uint32_t)q.r.x * 4, s->pitch, q.staging,
+                           q.staging_pitch, q.serial});
+            s->last_use = std::max(s->last_use, frame);
+            staging_after_.push_back({frame, q.staging});
+            ++stats_.patches;
+            stats_.patch_bytes += (uint64_t)q.staging_pitch * q.r.h;
+        }
+        applied_serial_ = q.serial;
+        patches_.pop_front();
+    }
+}
+
+uint64_t TexturePool::queued_serial() const {
+    std::lock_guard<std::mutex> l(lock_);
+    return queued_serial_;
+}
+
+uint64_t TexturePool::applied_serial() const {
+    std::lock_guard<std::mutex> l(lock_);
+    return applied_serial_;
+}
+
 const TexturePool::Texture* TexturePool::use(TextureId id, uint32_t frame) {
     std::lock_guard<std::mutex> l(lock_);
     Slot* s = find(id);
@@ -290,7 +334,7 @@ void ListExchange::publish(DrawList* list) {
     if (index < 0 || index >= 3) return;
     published_ = index;
     building_ = -1;
-    ++published_count_;
+    serials_[index] = ++published_count_;
 }
 
 bool ListExchange::pending() const {
@@ -310,6 +354,7 @@ DrawList* ListExchange::take(int* index, bool* fresh) {
         current_ = published_;
         published_ = -1;
         *fresh = true;
+        taken_serial_ = serials_[current_];
     }
     *index = current_;
     return current_ >= 0 ? &lists_[current_] : nullptr;
@@ -345,8 +390,16 @@ DrawList& GpuLink::begin_frame(int pw, int ph, int lw, int lh) {
             }
         }
     }
+    release_retired();
+    atlas_reset_ = false;
+    atlas_used_.clear();
+    if (atlas_id_ && !pool_->usable(atlas_id_)) {
+        atlas_id_ = kNoTexture;
+        ++stats_.atlas_resets;
+    }
     list_ = exchange_->acquire();
     list_->reset(pw, ph, lw, lh);
+    list_->set_reorder(shape_program_ && !layers_only_);
     scratch_.reset(pw, ph, lw, lh);
     return scratch_;
 }
@@ -387,16 +440,36 @@ void GpuLink::layers(size_t first, size_t end) {
     const Rect frame{0, 0, scratch_.pixel_width(), scratch_.pixel_height()};
     size_t start = first;
     Rect box;
+    auto close_group = [&](size_t n) {
+        if (n > start) emit_layer(start, n, box);
+        start = n + 1;
+        box = Rect{};
+    };
     for (size_t n = first; n < end; ++n) {
         const Quad& q = quads[n];
-        const Rect b = quad_bounds(q).intersect(q.clip < clips.size() ? clips[q.clip] : frame).intersect(frame);
+        const Rect clip = q.clip < clips.size() ? clips[q.clip] : Rect{};
+        const Rect b = quad_bounds(q).intersect(q.op == Op::Clear ? frame : clip).intersect(frame);
+        if (!layers_only_ && q.op != Op::Clear) {
+            if (b.empty() && q.op != Op::Line && q.op != Op::Image && q.op != Op::ImageRounded) continue;
+            if (shape_program_ && q.op == Op::ImageRounded && q.image) {
+                close_group(n);
+                rounded_picture(q, clip);
+                continue;
+            }
+            pieces_.clear();
+            if (atlas_pieces(q, n, pieces_)) {
+                close_group(n);
+                if (q.op == Op::Fill || q.op == Op::Gradient) ++stats_.solids;
+                add_direct(pieces_, clip);
+                continue;
+            }
+            if (q.op == Op::Glyph && q.i[3] && q.mask) ++stats_.atlas_fallbacks;
+        }
         if (((q.op == Op::Fill || q.op == Op::Clear) && (int64_t)b.w * b.h > kMaxGroupPixels) ||
             q.op == Op::Gradient || (q.op == Op::Fill && q.i[4] == kSolidFill)) {
-            if (n > start) emit_layer(start, n, box);
-            start = n + 1;
-            box = Rect{};
+            close_group(n);
             ++stats_.solids;
-            list_->push_clip(q.op == Op::Clear ? frame : (q.clip < clips.size() ? clips[q.clip] : Rect{}));
+            list_->push_clip(q.op == Op::Clear ? frame : clip);
             list_->add(q, q.r);
             list_->pop_clip();
             continue;
@@ -416,6 +489,414 @@ void GpuLink::layers(size_t first, size_t end) {
         box = b;
     }
     if (end > start) emit_layer(start, end, box);
+}
+
+namespace {
+bool contains(const Rect& outer, const Rect& inner) {
+    return inner.x >= outer.x && inner.y >= outer.y && inner.right() <= outer.right() && inner.bottom() <= outer.bottom();
+}
+
+void crop_span(uint16_t& a, uint16_t& b, int head, int tail) {
+    if (a == b) return;
+    if (a < b) {
+        a = (uint16_t)(a + head);
+        b = (uint16_t)(b - tail);
+    } else {
+        a = (uint16_t)(a - head);
+        b = (uint16_t)(b + tail);
+    }
+}
+
+bool cropped(Quad& o, const Rect& clip) {
+    const Rect r = o.r.intersect(clip);
+    if (r.empty()) return false;
+    crop_span(o.u0, o.u1, r.x - o.r.x, o.r.right() - r.right());
+    crop_span(o.v0, o.v1, r.y - o.r.y, o.r.bottom() - r.bottom());
+    o.r = r;
+    return true;
+}
+}
+
+void GpuLink::add_direct(const std::vector<Quad>& pieces, const Rect& clip) {
+    const Rect frame{0, 0, list_->pixel_width(), list_->pixel_height()};
+    for (Quad o : pieces) {
+        if (o.op != Op::Gradient && !contains(clip, o.r) && !cropped(o, clip)) continue;
+        Rect use = clip;
+        if (contains(clip, o.r)) {
+            const auto& batches = list_->batches();
+            use = !batches.empty() && contains(batches.back().clip, o.r) ? batches.back().clip : frame;
+        }
+        list_->push_clip(use);
+        if (list_->add(o, o.r)) {
+            list_->count_direct();
+            ++stats_.direct;
+        }
+        list_->pop_clip();
+    }
+}
+
+namespace {
+
+enum ShapeKind : uint64_t { kCornerSprite = 1, kRingCornerSprite = 2, kDiscSprite = 3, kRingSprite = 4 };
+
+uint64_t shape_key(ShapeKind kind, int radius, int thickness) {
+    return (1ull << 63) | ((uint64_t)kind << 56) | ((uint64_t)(uint16_t)radius << 16) | (uint16_t)thickness;
+}
+
+Quad atlas_piece(Op op, const Rect& r, Color c, TextureId atlas) {
+    Quad o;
+    o.op = op;
+    o.r = r;
+    o.color = c;
+    o.tex = atlas;
+    o.u0 = o.v0 = o.u1 = o.v1 = UiAtlas::kWhite / 2;
+    return o;
+}
+
+void push_white(std::vector<Quad>& out, const Rect& r, Color c, TextureId atlas) {
+    if (!r.empty()) out.push_back(atlas_piece(Op::Fill, r, c, atlas));
+}
+
+void push_corners(std::vector<Quad>& out, Op op, const Rect& r, int radius, const UiAtlas::Sprite& s, Color c,
+                  TextureId atlas) {
+    for (int k = 0; k < 4; ++k) {
+        const bool right = k & 1, lower = k & 2;
+        Quad o = atlas_piece(op, {right ? r.right() - radius : r.x, lower ? r.bottom() - radius : r.y, radius, radius}, c,
+                             atlas);
+        const uint16_t u0 = s.x, u1 = (uint16_t)(s.x + radius), v0 = s.y, v1 = (uint16_t)(s.y + radius);
+        o.u0 = right ? u1 : u0;
+        o.u1 = right ? u0 : u1;
+        o.v0 = lower ? v1 : v0;
+        o.v1 = lower ? v0 : v1;
+        out.push_back(o);
+    }
+}
+
+bool row_centred(Color top, Color bottom, int h, Color* first, Color* last) {
+    uint32_t a = 0, b = 0;
+    for (int sh = 0; sh < 32; sh += 8) {
+        const int t = (int)((top >> sh) & 255), u = (int)((bottom >> sh) & 255);
+        const float step = (u - t) * 0.5f / (h - 1);
+        const int x = (int)lroundf(t - step), y = (int)lroundf(u + step);
+        if (x < -2 || x > 257 || y < -2 || y > 257) return false;
+        a |= (uint32_t)std::min(255, std::max(0, x)) << sh;
+        b |= (uint32_t)std::min(255, std::max(0, y)) << sh;
+    }
+    *first = a;
+    *last = b;
+    return true;
+}
+
+void push_gradient(std::vector<Quad>& out, const Quad& q, TextureId atlas) {
+    const Rect& r = q.r;
+    if (r.h <= 1 || q.color == q.color2) {
+        out.push_back(atlas_piece(Op::Fill, r, q.color, atlas));
+        return;
+    }
+    Color first = 0, last = 0;
+    const bool straight_ramp = (q.color >> 24) == (q.color2 >> 24) || (q.color & 0xFFFFFF) == (q.color2 & 0xFFFFFF);
+    if (straight_ramp && row_centred(q.color, q.color2, r.h, &first, &last)) {
+        Quad o = atlas_piece(Op::Gradient, r, first, atlas);
+        o.color2 = last;
+        out.push_back(o);
+        return;
+    }
+    for (int i = 0; i < r.h; ++i)
+        out.push_back(atlas_piece(Op::Fill, {r.x, r.y + i, r.w, 1}, mix(q.color, q.color2, i * 255 / (r.h - 1)), atlas));
+}
+
+}
+
+const UiAtlas::Sprite* GpuLink::atlas_shape(Op op, int radius, int thickness) {
+    const bool round = op == Op::Circle || op == Op::Ring;
+    ShapeKind kind = kCornerSprite;
+    if (op == Op::RoundedStroke && thickness < radius) kind = kRingCornerSprite;
+    else if (op == Op::Circle) kind = kDiscSprite;
+    else if (op == Op::Ring) kind = kRingSprite;
+    if (kind == kCornerSprite || kind == kDiscSprite) thickness = 0;
+    if (kind == kRingSprite) thickness = std::min(thickness, radius + 1);
+    const int size = round ? 2 * radius + 1 : radius;
+    if (radius <= 0 || size + 2 > UiAtlas::kSize) return nullptr;
+    if (!atlas_id_ && !make_atlas_texture()) return nullptr;
+    const uint64_t key = shape_key(kind, radius, thickness);
+    if (const UiAtlas::Sprite* found = atlas_.find(key)) return found;
+    Quad shape;
+    shape.op = kind == kCornerSprite ? Op::RoundedFill : kind == kRingCornerSprite ? Op::RoundedStroke : op;
+    shape.color = 0xFFFFFFFFu;
+    if (round) {
+        shape.r = {0, 0, size, size};
+        shape.i[0] = radius;
+        shape.i[1] = radius;
+        shape.i[2] = radius;
+        shape.i[3] = thickness;
+    } else {
+        shape.r = {0, 0, 2 * radius, 2 * radius};
+        shape.i[0] = radius;
+        shape.i[1] = thickness;
+    }
+    shape_list_.reset(shape.r.w, shape.r.h, shape.r.w, shape.r.h);
+    shape_list_.add(shape, shape.r);
+    const size_t n = (size_t)size * size;
+    const Rect region{0, 0, size, size};
+    black_.assign(n, 0xFF000000u);
+    white_.assign(n, 0xFFFFFFFFu);
+    SoftwareBackend backend;
+    backend.set_target(nullptr, shape.r.w, shape.r.h);
+    backend.render_region(shape_list_, 0, 1, region, black_.data());
+    backend.render_region(shape_list_, 0, 1, region, white_.data());
+    shape_mask_.resize(n);
+    for (size_t i = 0; i < n; ++i) {
+        int show = 0;
+        for (int sh = 0; sh < 24; sh += 8)
+            show = std::max(show, (int)((white_[i] >> sh) & 255) - (int)((black_[i] >> sh) & 255));
+        shape_mask_[i] = (uint8_t)(255 - std::min(255, std::max(0, show)));
+    }
+    const UiAtlas::Sprite* s = atlas_.add_mask(key, shape_mask_.data(), size, size, size);
+    if (!s && reset_atlas()) s = atlas_.add_mask(key, shape_mask_.data(), size, size, size);
+    if (s) ++stats_.shape_sprites;
+    return s;
+}
+
+bool GpuLink::shape_piece(const Quad& q, std::vector<Quad>& out) {
+    Quad o;
+    o.op = q.op;
+    o.color = q.color;
+    switch (q.op) {
+    case Op::RoundedFill:
+    case Op::RoundedStroke: {
+        const Rect& r = q.r;
+        const int radius = std::min(q.i[0], std::min(r.w, r.h) / 2), t = q.op == Op::RoundedStroke ? q.i[1] : 0;
+        if (radius <= 0 || (q.op == Op::RoundedStroke && (t <= 0 || t >= radius))) return false;
+        const bool interior = q.op == Op::RoundedFill && (int64_t)r.w * r.h > kShapeInteriorPixels;
+        if (interior && !atlas_id_ && !make_atlas_texture()) return false;
+        o.shape_box = r;
+        o.shape[0] = r.w * 0.5f;
+        o.shape[1] = r.h * 0.5f;
+        o.shape[2] = (float)radius;
+        o.shape[3] = q.op == Op::RoundedStroke ? (float)t : kShapeSolid;
+        if (interior) {
+            push_white(out, {r.x + radius, r.y, r.w - 2 * radius, radius}, q.color, atlas_id_);
+            push_white(out, {r.x, r.y + radius, r.w, r.h - 2 * radius}, q.color, atlas_id_);
+            push_white(out, {r.x + radius, r.bottom() - radius, r.w - 2 * radius, radius}, q.color, atlas_id_);
+        }
+        const size_t first = out.size();
+        Rect parts[8];
+        int n = 0;
+        if (q.op == Op::RoundedStroke) {
+            parts[n++] = {r.x + radius, r.y, r.w - 2 * radius, t};
+            parts[n++] = {r.x + radius, r.bottom() - t, r.w - 2 * radius, t};
+            parts[n++] = {r.x, r.y + radius, t, r.h - 2 * radius};
+            parts[n++] = {r.right() - t, r.y + radius, t, r.h - 2 * radius};
+        }
+        if (q.op == Op::RoundedStroke || interior)
+            for (int k = 0; k < 4; ++k)
+                parts[n++] = {k & 1 ? r.right() - radius : r.x, k & 2 ? r.bottom() - radius : r.y, radius, radius};
+        else
+            parts[n++] = r;
+        for (int k = 0; k < n; ++k) {
+            if (parts[k].empty()) continue;
+            o.r = parts[k];
+            out.push_back(o);
+        }
+        ++stats_.shapes;
+        stats_.shape_quads += out.size() - first;
+        return true;
+    }
+    case Op::Circle:
+    case Op::Ring: {
+        const int radius = q.i[2], t = q.op == Op::Ring ? q.i[3] : 0;
+        if (radius > 0 && (q.op == Op::Circle || t > 0)) {
+            const float edge = radius - 0.5f;
+            o.r = o.shape_box = {q.i[0] - radius, q.i[1] - radius, 2 * radius + 1, 2 * radius + 1};
+            o.shape[0] = o.shape[1] = o.shape[2] = edge;
+            o.shape[3] = q.op == Op::Ring ? (float)t : kShapeSolid;
+            out.push_back(o);
+            ++stats_.shape_quads;
+        }
+        ++stats_.shapes;
+        return true;
+    }
+    default: return false;
+    }
+}
+
+void GpuLink::rounded_picture(const Quad& q, const Rect& clip) {
+    draw_stats::SectionScope timed(draw_stats::kSecPictures);
+    const TextureId id = texture_for(*q.image);
+    if (!id) return;
+    ++stats_.pictures;
+    ++stats_.rounded_pictures;
+    Quad o = q;
+    o.tex = id;
+    o.image = nullptr;
+    o.shape[0] = q.r.w * 0.5f;
+    o.shape[1] = q.r.h * 0.5f;
+    o.shape[2] = (float)std::max(0, q.i[0]);
+    o.shape[3] = 0;
+    list_->push_clip(clip);
+    list_->add(o, o.r);
+    list_->pop_clip();
+}
+
+bool GpuLink::atlas_pieces(const Quad& q, size_t index, std::vector<Quad>& out) {
+    if (shape_program_ && shape_piece(q, out)) return true;
+    switch (q.op) {
+    case Op::Fill:
+    case Op::Gradient: {
+        const TextureId tex = atlas_id_ || make_atlas_texture() ? atlas_id_ : kNoTexture;
+        if (q.op == Op::Gradient) push_gradient(out, q, tex);
+        else out.push_back(atlas_piece(Op::Fill, q.r, q.color, tex));
+        return true;
+    }
+    case Op::Glyph: {
+        if (!q.i[3] || !q.mask) return false;
+        const UiAtlas::Sprite* s = atlas_glyph(q, index);
+        if (!s) return false;
+        Quad o = atlas_piece(Op::Glyph, q.r, q.color, atlas_id_);
+        o.u0 = s->x;
+        o.v0 = s->y;
+        o.u1 = (uint16_t)(s->x + s->w);
+        o.v1 = (uint16_t)(s->y + s->h);
+        out.push_back(o);
+        return true;
+    }
+    case Op::RoundedFill: {
+        const Rect& r = q.r;
+        const int radius = std::min(q.i[0], std::min(r.w, r.h) / 2);
+        if (radius > kMaxCornerRadius) return false;
+        const UiAtlas::Sprite* s = radius > 0 ? atlas_shape(Op::RoundedFill, radius, 0) : nullptr;
+        if (radius > 0 && !s) return false;
+        if (!atlas_id_ && !make_atlas_texture()) return false;
+        if (s) push_corners(out, Op::RoundedFill, r, radius, *s, q.color, atlas_id_);
+        push_white(out, {r.x + radius, r.y, r.w - 2 * radius, radius}, q.color, atlas_id_);
+        push_white(out, {r.x, r.y + radius, r.w, r.h - 2 * radius}, q.color, atlas_id_);
+        push_white(out, {r.x + radius, r.bottom() - radius, r.w - 2 * radius, radius}, q.color, atlas_id_);
+        ++stats_.shapes;
+        return true;
+    }
+    case Op::RoundedStroke: {
+        const Rect& r = q.r;
+        const int radius = std::min(q.i[0], std::min(r.w, r.h) / 2), t = q.i[1];
+        if (radius > kMaxCornerRadius) return false;
+        const UiAtlas::Sprite* s = radius > 0 ? atlas_shape(Op::RoundedStroke, radius, t) : nullptr;
+        if (radius > 0 && !s) return false;
+        if (!atlas_id_ && !make_atlas_texture()) return false;
+        push_white(out, {r.x + radius, r.y, r.w - 2 * radius, t}, q.color, atlas_id_);
+        push_white(out, {r.x + radius, r.bottom() - t, r.w - 2 * radius, t}, q.color, atlas_id_);
+        push_white(out, {r.x, r.y + radius, t, r.h - 2 * radius}, q.color, atlas_id_);
+        push_white(out, {r.right() - t, r.y + radius, t, r.h - 2 * radius}, q.color, atlas_id_);
+        if (s) push_corners(out, Op::RoundedStroke, r, radius, *s, q.color, atlas_id_);
+        ++stats_.shapes;
+        return true;
+    }
+    case Op::Circle:
+    case Op::Ring: {
+        const int radius = q.i[2];
+        if (radius > kMaxDiscRadius) return false;
+        ++stats_.shapes;
+        if (radius <= 0) return true;
+        const UiAtlas::Sprite* s = atlas_shape(q.op, radius, q.i[3]);
+        if (!s) {
+            --stats_.shapes;
+            return false;
+        }
+        Quad o = atlas_piece(q.op, {q.i[0] - radius, q.i[1] - radius, 2 * radius + 1, 2 * radius + 1}, q.color, atlas_id_);
+        o.u0 = s->x;
+        o.v0 = s->y;
+        o.u1 = (uint16_t)(s->x + s->w);
+        o.v1 = (uint16_t)(s->y + s->h);
+        out.push_back(o);
+        return true;
+    }
+    default: return false;
+    }
+}
+
+namespace {
+uint64_t glyph_key(const Quad& q) { return (uint64_t)(uint32_t)q.i[1] | ((uint64_t)(uint32_t)q.i[2] << 32); }
+}
+
+bool GpuLink::make_atlas_texture() {
+    if (atlas_id_) return true;
+    const uint32_t bytes = UiAtlas::kPitch * UiAtlas::kSize;
+    uint32_t offset = 0;
+    if (!staging_->alloc(bytes, &offset)) {
+        owed_ = true;
+        return false;
+    }
+    memcpy(staging_->at(offset), atlas_.pixels(), bytes);
+    const TextureId id = pool_->add(UiAtlas::kSize, UiAtlas::kSize, UiAtlas::kPitch, offset, true);
+    if (!id) {
+        staging_->free(offset);
+        owed_ = true;
+        return false;
+    }
+    atlas_.take_dirty();
+    atlas_id_ = id;
+    return true;
+}
+
+bool GpuLink::reset_atlas() {
+    if (atlas_reset_) return false;
+    atlas_reset_ = true;
+    flush_atlas();
+    if (atlas_id_) retired_.push_back({atlas_id_, exchange_->published() + 1});
+    atlas_id_ = kNoTexture;
+    atlas_.reset();
+    ++stats_.atlas_resets;
+    const auto& quads = scratch_.quads();
+    for (uint32_t i : atlas_used_) {
+        const Quad& u = quads[i];
+        if (!atlas_.add_mask(glyph_key(u), u.mask, u.r.w, u.r.h, u.i[0])) break;
+    }
+    return make_atlas_texture();
+}
+
+const UiAtlas::Sprite* GpuLink::atlas_glyph(const Quad& q, size_t index) {
+    if (q.r.w <= 0 || q.r.h <= 0 || q.r.w + 2 > UiAtlas::kSize || q.r.h + 2 > UiAtlas::kSize) return nullptr;
+    if (!atlas_id_ && !make_atlas_texture()) return nullptr;
+    const uint64_t key = glyph_key(q);
+    const UiAtlas::Sprite* s = atlas_.add_mask(key, q.mask, q.r.w, q.r.h, q.i[0]);
+    if (!s && reset_atlas()) s = atlas_.add_mask(key, q.mask, q.r.w, q.r.h, q.i[0]);
+    if (s) atlas_used_.push_back((uint32_t)index);
+    return s;
+}
+
+void GpuLink::flush_atlas() {
+    if (!atlas_id_ || !atlas_.dirty()) return;
+    std::vector<Rect> kept;
+    for (const Rect& r : atlas_.take_dirty()) {
+        const uint32_t pitch = (uint32_t)r.w * 4, bytes = pitch * (uint32_t)r.h;
+        uint32_t offset = 0;
+        if (!staging_->alloc(bytes, &offset)) {
+            kept.push_back(r);
+            owed_ = true;
+            continue;
+        }
+        uint8_t* dst = staging_->at(offset);
+        for (int y = 0; y < r.h; ++y)
+            memcpy(dst + (size_t)y * pitch, atlas_.pixels() + (size_t)(r.y + y) * UiAtlas::kSize + r.x, pitch);
+        if (!pool_->update(atlas_id_, r, offset, pitch)) {
+            staging_->free(offset);
+            continue;
+        }
+        ++stats_.atlas_uploads;
+        stats_.atlas_bytes += bytes;
+    }
+    atlas_.keep_dirty(kept);
+}
+
+void GpuLink::release_retired() {
+    const uint64_t taken = exchange_->taken();
+    for (size_t i = 0; i < retired_.size();) {
+        if (taken > retired_[i].serial) {
+            pool_->release(retired_[i].id);
+            retired_[i] = retired_.back();
+            retired_.pop_back();
+        } else {
+            ++i;
+        }
+    }
 }
 
 void GpuLink::emit_layer(size_t first, size_t end, const Rect& box) {
@@ -650,6 +1131,9 @@ TextureId GpuLink::texture_for(const Image& img, bool premultiplied) {
 
 void GpuLink::publish() {
     if (!list_) return;
+    flush_atlas();
+    stats_.reordered += list_->reordered();
+    list_->set_atlas_serial(pool_->queued_serial());
     exchange_->publish(list_);
     list_ = nullptr;
 }

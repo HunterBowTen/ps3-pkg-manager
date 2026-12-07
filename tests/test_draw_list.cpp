@@ -135,23 +135,6 @@ TEST(draw_list_clip_edge_cases) {
     CHECK(q[3].op == Op::RoundedStroke);
 }
 
-TEST(draw_list_square_corners) {
-    DrawList list;
-    Canvas c(list, nullptr, 1920, 1080, 1920, 1080);
-    c.fill_rounded({0, 0, 100, 40}, 50, gfx::rgb(1));
-    gfx::set_square_corners(true);
-    c.fill_rounded({0, 0, 100, 40}, 10, gfx::rgb(1));
-    const gfx::Image img = picture(8, 8);
-    c.draw_image_rounded(img, 0, 0, 3);
-    gfx::set_square_corners(false);
-    const auto& q = list.quads();
-    CHECK(q.size() == 3);
-    if (q.size() != 3) return;
-    CHECK(q[0].op == Op::RoundedFill && q[0].i[0] == 20);
-    CHECK(q[1].op == Op::Fill);
-    CHECK(q[2].op == Op::Image && q[2].i[0] == 255);
-}
-
 TEST(draw_list_pixels_flushes_in_order) {
     std::vector<uint32_t> px(16 * 16, 0xFF000000u);
     DrawList list;
@@ -225,4 +208,46 @@ TEST(draw_list_quad_vertices) {
     q.color2 = gfx::rgb(0x0000FF);
     gfx::quad_vertices(q, v);
     CHECK(v[1].rgba[0] == 255 && v[1].rgba[2] == 0 && v[2].rgba[0] == 0 && v[2].rgba[2] == 255);
+}
+
+TEST(draw_list_reorder_merges_only_quads_that_overlap_nothing_between) {
+    auto quad = [](gfx::Op op, gfx::Rect r, gfx::TextureId tex) {
+        gfx::Quad q;
+        q.op = op;
+        q.r = r;
+        q.tex = tex;
+        q.color = 0xFFFFFFFFu;
+        return q;
+    };
+    for (bool reorder : {false, true}) {
+        gfx::DrawList list;
+        list.reset(400, 200, 400, 200);
+        list.set_reorder(reorder);
+        for (int k = 0; k < 4; ++k) {
+            list.add(quad(gfx::Op::Glyph, {k * 100, 0, 40, 20}, 5), {k * 100, 0, 40, 20});
+            list.add(quad(gfx::Op::RoundedFill, {k * 100, 30, 40, 40}, 0), {k * 100, 30, 40, 40});
+        }
+        CHECK(list.batches().size() == (reorder ? 2u : 8u));
+        CHECK(list.reordered() == (reorder ? 3u : 0u));
+        if (reorder) {
+            CHECK(list.batches()[0].program == gfx::Program::Textured && list.batches()[0].count == 4);
+            CHECK(list.batches()[1].program == gfx::Program::Shape && list.batches()[1].first == 4);
+            for (uint32_t i = 0; i < 4; ++i) CHECK(list.quads()[i].op == gfx::Op::Glyph && list.quads()[i].r.x == (int)i * 100);
+        }
+    }
+    gfx::DrawList list;
+    list.reset(400, 200, 400, 200);
+    list.set_reorder(true);
+    list.add(quad(gfx::Op::Glyph, {0, 0, 40, 20}, 5), {0, 0, 40, 20});
+    list.add(quad(gfx::Op::RoundedFill, {0, 10, 40, 40}, 0), {0, 10, 40, 40});
+    list.add(quad(gfx::Op::Glyph, {10, 30, 40, 20}, 5), {10, 30, 40, 20});
+    list.add(quad(gfx::Op::RoundedFill, {20, 35, 40, 40}, 0), {20, 35, 40, 40});
+    CHECK(list.batches().size() == 4 && list.reordered() == 0);
+    list.push_clip({0, 0, 100, 100});
+    list.add(quad(gfx::Op::Glyph, {60, 60, 10, 10}, 5), {60, 60, 10, 10});
+    list.pop_clip();
+    CHECK(list.batches().size() == 5 && list.reordered() == 0);
+    list.add(quad(gfx::Op::RoundedFill, {300, 0, 40, 40}, 0), {300, 0, 40, 40});
+    CHECK(list.batches().size() == 5 && list.reordered() == 1);
+    CHECK(list.quads().back().op == gfx::Op::Glyph && list.quads()[list.quads().size() - 2].r.x == 300);
 }

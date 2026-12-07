@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "潮"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "モダン"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "レトログレー"
 
@@ -1118,10 +1114,6 @@ msgstr "波"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "携帯機"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "レトロアーケード"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "ラグーン"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "苔"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "紺色"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "海"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "森"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "橙ガラス"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "緑ガラス"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "ネオン"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2717,16 +2693,6 @@ msgstr "発売年"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "{1}の逆順"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "最新リリース {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "{1}発売"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

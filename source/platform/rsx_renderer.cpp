@@ -29,19 +29,22 @@
 
 extern "C" {
 extern const u8 ui_vpo[];
+extern const u8 ui_shape_vpo[];
 extern const u8 solid_fpo[];
 extern const u8 textured_fpo[];
+extern const u8 shape_fpo[];
+extern const u8 textured_rounded_fpo[];
 }
 
 namespace rsx_renderer {
 
 namespace {
 
+using gfx::ShapeVertex;
 using gfx::Vertex;
 
 constexpr u32 kLists = 3;
 constexpr u32 kVertexBufferSize = 3 * 1024 * 1024;
-constexpr u32 kMaxQuads = kVertexBufferSize / (4 * sizeof(Vertex));
 constexpr u64 kTextureBudget = 96ull * 1024 * 1024;
 constexpr u64 kUploadBudget = 4ull * 1024 * 1024;
 constexpr u32 kTransferMax = 1024;
@@ -60,9 +63,12 @@ bool g_ready = false;
 rsxVertexProgram* g_vp = nullptr;
 void* g_vp_ucode = nullptr;
 rsxProgramConst* g_transform = nullptr;
-Fragment g_solid, g_textured;
+Fragment g_solid, g_textured, g_shape, g_textured_rounded;
+bool g_shape_program = false;
+u32 g_stride = sizeof(Vertex);
+u32 g_max_quads = kVertexBufferSize / (4 * sizeof(Vertex));
 
-Vertex* g_vb[kLists] = {};
+u8* g_vb[kLists] = {};
 u32 g_vb_offset[kLists] = {};
 u32 g_vb_last_use[kLists] = {};
 u32 g_vb_quads[kLists] = {};
@@ -106,8 +112,9 @@ u64 g_latency_sum_us = 0, g_latency_max_us = 0;
 u32 g_latency_count = 0, g_seconds = 0;
 u32 g_skipped = 0, g_frames = 0, g_lists = 0, g_truncated = 0;
 u64 g_draw_sum_us = 0, g_draw_max_us = 0, g_expand_sum_us = 0;
-u32 g_batches = 0, g_quads = 0, g_batches_skipped = 0;
-u64 g_uploads = 0, g_upload_bytes = 0;
+u32 g_batches = 0, g_quads = 0, g_direct = 0, g_batches_skipped = 0;
+u64 g_uploads = 0, g_upload_bytes = 0, g_patches = 0, g_patch_bytes = 0;
+u32 g_atlas_late = 0;
 
 struct Mark {
     const char* what;
@@ -215,14 +222,15 @@ bool bind_texture(gcmContextData* ctx, u32 unit, u32 offset, u32 w, u32 h, u32 p
 }
 
 void bind_array(gcmContextData* ctx, u8 attr, u32 offset, u8 elems, u8 dtype) {
-    RSX_CHECK("vertex array", check_vertex_array(attr, offset, GCM_LOCATION_CELL, sizeof(Vertex), elems, dtype));
-    rsxBindVertexArrayAttrib(ctx, attr, 0, offset, sizeof(Vertex), elems, dtype, GCM_LOCATION_CELL);
+    RSX_CHECK("vertex array", check_vertex_array(attr, offset, GCM_LOCATION_CELL, g_stride, elems, dtype));
+    rsxBindVertexArrayAttrib(ctx, attr, 0, offset, (u8)g_stride, elems, dtype, GCM_LOCATION_CELL);
 }
 
 void bind_vertices(gcmContextData* ctx, u32 base) {
     bind_array(ctx, GCM_VERTEX_ATTRIB_POS, base + 0, 2, GCM_VERTEX_DATA_TYPE_F32);
     bind_array(ctx, GCM_VERTEX_ATTRIB_TEX0, base + 8, 2, GCM_VERTEX_DATA_TYPE_F32);
     bind_array(ctx, GCM_VERTEX_ATTRIB_COLOR0, base + 16, 4, GCM_VERTEX_DATA_TYPE_U8);
+    if (g_shape_program) bind_array(ctx, GCM_VERTEX_ATTRIB_TEX1, base + 20, 4, GCM_VERTEX_DATA_TYPE_F32);
 }
 
 void transfer(gcmContextData* ctx, u32 dst, u32 dst_pitch, u32 src, u32 src_pitch, u32 w, u32 h) {
@@ -282,6 +290,7 @@ void set_scissor(gcmContextData* ctx, const gfx::Rect& clip) {
 
 void draw_quads(gcmContextData* ctx, u32 first_quad, u32 quads) {
     RSX_CHECK("draw", check_draw(GCM_TYPE_QUADS, first_quad * 4, quads * 4));
+    RSX_CHECK("draw", check_draw_bounds(first_quad * 4, quads * 4, g_stride, kVertexBufferSize));
     rsxDrawVertexArray(ctx, GCM_TYPE_QUADS, first_quad * 4, quads * 4);
 }
 
@@ -289,23 +298,64 @@ void expand(const gfx::DrawList& list, int index) {
     const u64 t0 = micros();
     const auto& quads = list.quads();
     u32 n = (u32)quads.size();
-    if (n > kMaxQuads) {
+    if (n > g_max_quads) {
         if (g_truncated++ % 60 == 0)
-            LOG("rsx: a list of %u quads; only %u fit the vertex buffer", (unsigned)n, (unsigned)kMaxQuads);
-        n = kMaxQuads;
+            LOG("rsx: a list of %u quads; only %u fit the vertex buffer", (unsigned)n, (unsigned)g_max_quads);
+        n = g_max_quads;
     }
-    Vertex* v = g_vb[index];
-    for (u32 i = 0; i < n; ++i) gfx::quad_vertices(quads[i], v + 4 * i);
+    if (g_shape_program) {
+        ShapeVertex* v = (ShapeVertex*)g_vb[index];
+        for (u32 i = 0; i < n; ++i) gfx::quad_shape_vertices(quads[i], v + 4 * i);
+    } else {
+        Vertex* v = (Vertex*)g_vb[index];
+        for (u32 i = 0; i < n; ++i) gfx::quad_vertices(quads[i], v + 4 * i);
+    }
     g_vb_quads[index] = n;
     __sync_synchronize();
     g_expand_sum_us += micros() - t0;
 }
 
-const Fragment& fragment_for(const gfx::Batch& b) { return b.tex ? g_textured : g_solid; }
+const Fragment* fragment_for(const gfx::Batch& b) {
+    if (g_shape_program && b.program == gfx::Program::Shape) return b.tex ? nullptr : &g_shape;
+    if (g_shape_program && b.program == gfx::Program::TexturedRounded) return b.tex ? &g_textured_rounded : nullptr;
+    if (b.tex) return &g_textured;
+    return b.program == gfx::Program::Solid ? &g_solid : nullptr;
+}
+
+u32 vertex_outputs(const rsxVertexProgram* vp) { return vp->output_mask; }
+
+u32 fragment_texcoords(const Fragment& f) { return f.program ? f.program->texcoords : 0; }
+
+bool load_vertex_program(const u8* blob, const char* name) {
+    g_vp = (rsxVertexProgram*)blob;
+    u32 vp_size = 0;
+    rsxVertexProgramGetUCode(g_vp, &g_vp_ucode, &vp_size);
+    g_transform = rsxVertexProgramGetConst(g_vp, "transform");
+    auto attrib = [](const char* attr) {
+        rsxProgramAttrib* a = rsxVertexProgramGetAttrib(g_vp, attr);
+        return a ? (int)a->index : -1;
+    };
+    LOG("rsx: vertex program %s, %u bytes; attributes position %d, color %d, uv %d, shape %d; inputs 0x%04x, outputs "
+        "0x%08x; transform const %s",
+        name, (unsigned)vp_size, attrib("position"), attrib("color"), attrib("uv"), attrib("shape"),
+        (unsigned)g_vp->input_mask, (unsigned)g_vp->output_mask, g_transform ? "found" : "MISSING");
+    return g_transform != nullptr;
+}
+
+bool load_shape_programs() {
+    if (!load_vertex_program(ui_shape_vpo, "ui_shape")) return false;
+    if (!load_fragment(shape_fpo, g_shape, "shape", nullptr) ||
+        !load_fragment(textured_rounded_fpo, g_textured_rounded, "textured_rounded", "image"))
+        return false;
+    bool linked = true;
+    for (const Fragment* f : {&g_solid, &g_textured, &g_shape, &g_textured_rounded})
+        linked = RSX_CHECK(f->name, check_program_link(vertex_outputs(g_vp), fragment_texcoords(*f))) && linked;
+    return linked;
+}
 
 }
 
-bool init(void* host_region, u32 region_size) {
+bool init(void* host_region, u32 region_size, bool shape_program) {
     const u32 buffers = kLists * kVertexBufferSize;
     if (region_size < buffers + 8 * 1024 * 1024) {
         LOG("rsx: host region too small (%u bytes)", (unsigned)region_size);
@@ -313,7 +363,7 @@ bool init(void* host_region, u32 region_size) {
     }
     u8* base = (u8*)host_region;
     for (u32 i = 0; i < kLists; ++i) {
-        g_vb[i] = (Vertex*)(base + i * kVertexBufferSize);
+        g_vb[i] = base + i * kVertexBufferSize;
         if (rsxAddressToOffset(g_vb[i], &g_vb_offset[i]) != 0) {
             LOG("rsx: the vertex buffers are not in RSX-mapped memory");
             return false;
@@ -323,25 +373,29 @@ bool init(void* host_region, u32 region_size) {
     if (rsxAddressToOffset(staging, &g_staging_io) != 0) return false;
     g_staging.init(staging, region_size - buffers);
 
-    g_vp = (rsxVertexProgram*)ui_vpo;
-    u32 vp_size = 0;
-    rsxVertexProgramGetUCode(g_vp, &g_vp_ucode, &vp_size);
-    g_transform = rsxVertexProgramGetConst(g_vp, "transform");
-    auto attrib = [](const char* name) {
-        rsxProgramAttrib* a = rsxVertexProgramGetAttrib(g_vp, name);
-        return a ? (int)a->index : -1;
-    };
-    LOG("rsx: vertex program ui, %u bytes; attributes position %d, color %d, uv %d; transform const %s",
-        (unsigned)vp_size, attrib("position"), attrib("color"), attrib("uv"), g_transform ? "found" : "MISSING");
-    if (!g_transform) return false;
+    if (!load_vertex_program(ui_vpo, "ui")) return false;
     if (!load_fragment(solid_fpo, g_solid, "solid", nullptr) ||
         !load_fragment(textured_fpo, g_textured, "textured", "image"))
         return false;
+    if (shape_program) {
+        if (load_shape_programs()) {
+            g_shape_program = true;
+            g_stride = sizeof(ShapeVertex);
+            g_max_quads = kVertexBufferSize / (4 * g_stride);
+            LOG("rsx: shape program on (data/gpu_shape_program): rounded shapes and covers by signed distance, "
+                "vertices %u bytes, %u quads a list",
+                (unsigned)g_stride, (unsigned)g_max_quads);
+        } else {
+            LOG("rsx: shape program NOT started (data/gpu_shape_program); drawing as without it");
+            if (!load_vertex_program(ui_vpo, "ui")) return false;
+        }
+    }
 
     g_pool = new gfx::TexturePool(&g_memory, &g_staging, kTextureBudget);
     g_pool->set_on_evict([] { lib::request_redraw(); });
     gfx::set_texture_pool(g_pool);
     g_link = new gfx::GpuLink(&g_staging, g_pool, &g_exchange);
+    g_link->set_shape_program(g_shape_program);
     gfx::platform_clock_us = [] { return pal::clock().now_us(); };
 
     *(volatile u32*)gcmGetLabelAddress(kFrameLabel) = 0;
@@ -354,7 +408,7 @@ bool init(void* host_region, u32 region_size) {
     LOG("rsx: renderer ready: %ux%u, vertex buffers 3 x %u KB (%u quads each), staging %u MB, texture budget %u MB; "
         "command buffer at RSX offset 0x%08x",
         (unsigned)ps3video::display_width, (unsigned)ps3video::display_height, (unsigned)(kVertexBufferSize / 1024),
-        (unsigned)kMaxQuads, (unsigned)(g_staging.size() >> 20), (unsigned)(kTextureBudget >> 20), (unsigned)g_cmd_io);
+        (unsigned)g_max_quads, (unsigned)(g_staging.size() >> 20), (unsigned)(kTextureBudget >> 20), (unsigned)g_cmd_io);
     g_ready = true;
     return true;
 }
@@ -406,6 +460,16 @@ void draw() {
         g_upload_bytes += (u64)u.pitch * u.h;
         uploaded = true;
     }
+    mark(ctx, "atlas patches");
+    std::vector<gfx::TexturePool::Patch> patches;
+    g_pool->updates(frame, patches);
+    for (const auto& p : patches) {
+        transfer(ctx, p.offset, p.pitch, g_staging_io + p.staging, p.staging_pitch, p.w, p.h);
+        ++g_patches;
+        g_patch_bytes += (u64)p.staging_pitch * p.h;
+        uploaded = true;
+    }
+    if (g_list && g_pool->applied_serial() < g_list->atlas_serial()) ++g_atlas_late;
     if (uploaded) rsxInvalidateTextureCache(ctx, GCM_INVALIDATE_TEXTURE);
 
     mark(ctx, "state");
@@ -426,15 +490,17 @@ void draw() {
         mark(ctx, "batches");
         const u32 quads = g_vb_quads[g_list_index];
         const Fragment* program = nullptr;
-        u32 bound_tex = ~0u;
+        u32 bound_tex = ~0u, bound_unit = ~0u;
         gfx::Rect scissor{-1, -1, -1, -1};
         u32 drawn = 0;
         for (const gfx::Batch& b : g_list->batches()) {
             if (b.first >= quads) break;
             const u32 count = b.first + b.count > quads ? quads - b.first : b.count;
-            const Fragment& f = fragment_for(b);
+            const Fragment* fp = fragment_for(b);
+            if (!fp) continue;
+            const Fragment& f = *fp;
             if (b.tex) {
-                if (bound_tex != b.tex) {
+                if (bound_tex != b.tex || bound_unit != f.unit) {
                     const gfx::TexturePool::Texture* t = g_pool->use(b.tex, frame);
                     if (!t) {
                         ++g_batches_skipped;
@@ -443,11 +509,10 @@ void draw() {
                     if (!bind_texture(ctx, f.unit, t->offset, t->w, t->h, t->pitch))
                         continue;
                     bound_tex = b.tex;
+                    bound_unit = f.unit;
                 } else {
                     g_pool->use(b.tex, frame);
                 }
-            } else if (b.program != gfx::Program::Solid) {
-                continue;
             }
             if (&f != program) {
                 rsxLoadFragmentProgramLocation(ctx, f.program, f.offset, GCM_LOCATION_RSX);
@@ -463,6 +528,7 @@ void draw() {
         g_vb_last_use[g_list_index] = frame;
         g_batches = drawn;
         g_quads = quads;
+        g_direct = g_list->direct_quads();
     }
     mark(ctx, "end + frame label");
     set_scissor(ctx, {0, 0, (int)pw, (int)ph});
@@ -554,17 +620,19 @@ void tick_second(u32 flips) {
     }
     if (++g_seconds % 10 == 0) {
         const gfx::TexturePool::Stats s = g_pool->stats();
-        LOG("rsx: %u frames, %u new lists; last list %u quads in %u draws; PPU per frame avg %.2f ms, max %.2f ms "
+        LOG("rsx: %u frames, %u new lists; last list %u quads (%u direct) in %u draws; PPU per frame avg %.2f ms, max %.2f ms "
             "(making vertices %.2f ms a list); queued -> frame label avg %.2f ms, max %.2f ms (%u seen); "
             "textures %u (%u MB), %u waiting, %llu uploads (%llu KB) in 10 s, %llu evicted in all; "
+            "atlas patches %llu (%llu KB), %u frames before their atlas; "
             "staging %u KB used; %u draws left out (textures not ready), %u frames skipped (RSX behind)",
-            (unsigned)g_frames, (unsigned)g_lists, (unsigned)g_quads, (unsigned)g_batches,
+            (unsigned)g_frames, (unsigned)g_lists, (unsigned)g_quads, (unsigned)g_direct, (unsigned)g_batches,
             g_frames ? g_draw_sum_us / 1000.0 / g_frames : 0.0, g_draw_max_us / 1000.0,
             g_lists ? g_expand_sum_us / 1000.0 / g_lists : 0.0,
             g_latency_count ? g_latency_sum_us / 1000.0 / g_latency_count : 0.0, g_latency_max_us / 1000.0,
             (unsigned)g_latency_count, (unsigned)s.resident, (unsigned)(s.bytes >> 20), (unsigned)s.pending,
             (unsigned long long)g_uploads, (unsigned long long)(g_upload_bytes >> 10),
-            (unsigned long long)s.evictions, (unsigned)(g_staging.used() >> 10), (unsigned)g_batches_skipped,
+            (unsigned long long)s.evictions, (unsigned long long)g_patches, (unsigned long long)(g_patch_bytes >> 10),
+            (unsigned)g_atlas_late, (unsigned)(g_staging.used() >> 10), (unsigned)g_batches_skipped,
             (unsigned)g_skipped);
         if (PKGM_RSX_CHECK && g_seconds % 60 == 0)
             LOG("rsx check: %u errors, %u warnings, %u frames refused so far", (unsigned)g_check_errors,
@@ -572,7 +640,8 @@ void tick_second(u32 flips) {
         g_latency_sum_us = g_latency_max_us = 0;
         g_latency_count = g_frames = g_lists = g_batches_skipped = 0;
         g_draw_sum_us = g_draw_max_us = g_expand_sum_us = 0;
-        g_uploads = g_upload_bytes = 0;
+        g_uploads = g_upload_bytes = g_patches = g_patch_bytes = 0;
+        g_atlas_late = 0;
     }
     if (flips == 0) lib::log_flush();
 }
@@ -586,8 +655,10 @@ void shutdown() {
     LOG("rsx: shutdown: last frame %u (texture unit and vertex arrays off, frame label)", (unsigned)frame);
     lib::log_flush();
     rsxTextureControl(ctx, (u8)g_textured.unit, GCM_FALSE, 0, 0, GCM_TEXTURE_MAX_ANISO_1);
-    const u8 attrs[] = {GCM_VERTEX_ATTRIB_POS, GCM_VERTEX_ATTRIB_TEX0, GCM_VERTEX_ATTRIB_COLOR0};
-    for (u8 a : attrs) rsxBindVertexArrayAttrib(ctx, a, 0, 0, 0, 0, GCM_VERTEX_DATA_TYPE_F32, GCM_LOCATION_RSX);
+    if (g_shape_program && g_textured_rounded.unit != g_textured.unit)
+        rsxTextureControl(ctx, (u8)g_textured_rounded.unit, GCM_FALSE, 0, 0, GCM_TEXTURE_MAX_ANISO_1);
+    const u8 attrs[] = {GCM_VERTEX_ATTRIB_POS, GCM_VERTEX_ATTRIB_TEX0, GCM_VERTEX_ATTRIB_COLOR0, GCM_VERTEX_ATTRIB_TEX1};
+    for (u8 a : attrs) if (a != GCM_VERTEX_ATTRIB_TEX1 || g_shape_program) rsxBindVertexArrayAttrib(ctx, a, 0, 0, 0, 0, GCM_VERTEX_DATA_TYPE_F32, GCM_LOCATION_RSX);
     rsxSetBlendEnable(ctx, GCM_FALSE);
     rsxSetWriteBackendLabel(ctx, kFrameLabel, frame);
     rsxFlushBuffer(ctx);

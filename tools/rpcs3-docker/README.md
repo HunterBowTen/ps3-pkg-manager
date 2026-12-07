@@ -119,7 +119,7 @@ only when missing, so it can be run any number of times.
   too), then 13 to 14 s per boot while the EBOOT is unchanged. The compile cache lives in the
   volume (`/config/.cache/rpcs3`); `down --volume` throws it away.
 - Software rendering: fine for PKG Manager (2D, 60 fps), not a measure of real RSX speed. Flips here are
-  RPCS3's, not the console's; use `tools/ps3-run.sh` on the real PS3 for timing.
+  RPCS3's, not the console's; use `debugToolChain/ps3-run.sh` on the real PS3 for timing.
 - RPCS3 runs the app with the network on (`Internet enabled: Connected`); it reaches the internet
   through Docker's NAT. Hosts on the Mac's LAN are reachable as well; the Mac itself is
   `host.docker.internal`.

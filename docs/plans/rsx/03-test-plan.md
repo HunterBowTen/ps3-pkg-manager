@@ -27,11 +27,11 @@ Design: [01-technical-design.md](01-technical-design.md). Phases: [02-developmen
 
 ### Console
 
-- Address: `192.168.8.152` (it moves; `tools/ps3-run.sh find` scans the /24 for FTP with `/dev_hdd0/game/PKG228000`). Set `PS3_HOST`.
+- Address: `192.168.8.152` (it moves; `debugToolChain/ps3-run.sh find` scans the /24 for FTP with `/dev_hdd0/game/PKG228000`). Set `PS3_HOST`.
 - App folder: `/dev_hdd0/game/PKG228000/USRDIR/`. Data: `.../USRDIR/data/`.
 - Debug log on. Screenshots: write `name` or `name count interval_ms` to `data/shot_req.txt`; the result appears in `data/shots/` (debug log only).
 
-#### The console loop: `tools/ps3-run.sh`
+#### The console loop: `debugToolChain/ps3-run.sh`
 
 Runs the app on the console with nobody there, over webMAN MOD's FTP and HTTP (the sandbox must be off). Usage is at the top of the script.
 

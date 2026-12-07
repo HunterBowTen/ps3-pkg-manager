@@ -3,9 +3,40 @@
 namespace ui {
 namespace detail {
 
+namespace backdrop {
+
 namespace {
 
-namespace backdrop {
+constexpr int kSmallW = 32, kSmallH = 18;
+
+int channel(gfx::Color c, int shift) { return (int)((c >> shift) & 255); }
+
+int ramp(int y, int h) { return h > 1 ? y * 255 / (h - 1) : 0; }
+
+int darkness(int t) { return 120 + (225 - 120) * t / 255; }
+
+int art_weight(int dark) { return 80 * (255 - dark) / 255; }
+
+float art_weight_at(float y, int h) {
+    const float t = h > 1 ? std::max(0.f, std::min(255.f, y * 255.f / (h - 1))) : 0.f;
+    const float dark = 120.f + (225 - 120) * t / 255.f;
+    return 80.f * (255.f - dark) / 255.f;
+}
+
+}
+
+gfx::Color base_row(gfx::Color top, gfx::Color bottom, int y, int h) {
+    const int t = ramp(y, h);
+    const int dark = darkness(t);
+    gfx::Color out = 0xFF000000u;
+    for (int k = 0; k < 3; ++k) {
+        const int shift = 16 - 8 * k;
+        const int g = (channel(top, shift) * (255 - t) + channel(bottom, shift) * t) / 255;
+        const int v = (g * (255 - 80) / 255 * (255 - dark) + channel(bottom, shift) * dark * 255 / 255) / 255;
+        out |= (gfx::Color)std::min(255, std::max(0, v)) << shift;
+    }
+    return out;
+}
 
 gfx::Image compose(const gfx::Image& small, gfx::Color top, gfx::Color bottom, int w, int h) {
     gfx::Image out;
@@ -22,17 +53,9 @@ gfx::Image compose(const gfx::Image& small, gfx::Color top, gfx::Color bottom, i
         x1[x] = std::min(x0[x] + 1, sw - 1);
         wx[x] = (int)((sx - x0[x]) * 256);
     }
-    auto ch = [](gfx::Color c, int shift) { return (int)((c >> shift) & 255); };
     for (int y = 0; y < h; ++y) {
-        const int t = h > 1 ? y * 255 / (h - 1) : 0;
-        const int dark = 120 + (225 - 120) * t / 255;
-        const int cover = 80 * (255 - dark) / 255;
-        int base[3];
-        for (int k = 0; k < 3; ++k) {
-            const int shift = 16 - 8 * k;
-            const int g = (ch(top, shift) * (255 - t) + ch(bottom, shift) * t) / 255;
-            base[k] = (g * (255 - 80) / 255 * (255 - dark) + ch(bottom, shift) * dark * 255 / 255) / 255;
-        }
+        const int cover = art_weight(darkness(ramp(y, h)));
+        const gfx::Color base = base_row(top, bottom, y, h);
         const float sy = std::max(0.f, (y + 0.5f) * sh / h - 0.5f);
         const int y0 = std::min((int)sy, sh - 1), y1 = std::min(y0 + 1, sh - 1);
         const int wy = (int)((sy - y0) * 256);
@@ -44,10 +67,10 @@ gfx::Image compose(const gfx::Image& small, gfx::Color top, gfx::Color bottom, i
             uint32_t v = 0xFF000000u;
             for (int k = 0; k < 3; ++k) {
                 const int shift = 16 - 8 * k;
-                const int top_row = ch(a, shift) * (256 - wx[x]) + ch(b, shift) * wx[x];
-                const int bottom_row = ch(c, shift) * (256 - wx[x]) + ch(d, shift) * wx[x];
+                const int top_row = channel(a, shift) * (256 - wx[x]) + channel(b, shift) * wx[x];
+                const int bottom_row = channel(c, shift) * (256 - wx[x]) + channel(d, shift) * wx[x];
                 const int sample = (top_row * (256 - wy) + bottom_row * wy) >> 16;
-                v |= (uint32_t)std::min(255, base[k] + sample * cover / 255) << shift;
+                v |= (uint32_t)std::min(255, channel(base, shift) + sample * cover / 255) << shift;
             }
             dst[x] = v;
         }
@@ -55,8 +78,43 @@ gfx::Image compose(const gfx::Image& small, gfx::Color top, gfx::Color bottom, i
     return out;
 }
 
-gfx::Image full_size(const gfx::Image& half, int w, int h, float density, const gfx::Rect* panel, int radius,
-                     gfx::Color color) {
+gfx::Image tint(const gfx::Image& small, gfx::Color top, gfx::Color bottom, int h) {
+    gfx::Image out;
+    if (small.px.empty() || small.w <= 0 || small.h <= 0 || h <= 0) return out;
+    out.w = small.w;
+    out.h = small.h;
+    out.opaque = true;
+    out.px.resize(small.px.size());
+    for (int j = 0; j < small.h; ++j) {
+        const float y = std::max(0.f, std::min((float)h - 1, (j + 0.5f) * h / small.h - 0.5f));
+        const float weight = art_weight_at(y, h);
+        const int row = (int)y;
+        const gfx::Color upper = base_row(top, bottom, row, h), lower = base_row(top, bottom, std::min(h - 1, row + 1), h);
+        const float between = y - row;
+        const uint32_t* src = small.px.data() + (size_t)j * small.w;
+        uint32_t* dst = out.px.data() + (size_t)j * small.w;
+        for (int x = 0; x < small.w; ++x) {
+            uint32_t v = 0xFF000000u;
+            for (int k = 0; k < 3; ++k) {
+                const int shift = 16 - 8 * k;
+                const float base = channel(upper, shift) * (1 - between) + channel(lower, shift) * between;
+                v |= (uint32_t)std::min(255, (int)lroundf(base + channel(src[x], shift) * weight / 255.f)) << shift;
+            }
+            dst[x] = v;
+        }
+    }
+    return out;
+}
+
+void draw_art(Canvas& c, const gfx::Image& tinted, int opacity) {
+    c.draw_image_in(tinted, {0, 0, c.width(), c.height()}, opacity);
+}
+
+}
+
+namespace {
+
+gfx::Image full_size(const gfx::Image& half, int w, int h, float density) {
     gfx::Image out;
     out.opaque = true;
     out.density = density;
@@ -74,114 +132,135 @@ gfx::Image full_size(const gfx::Image& half, int w, int h, float density, const 
         const uint32_t* src = half.px.data() + (size_t)std::min(y >> 1, last_y) * half.w;
         for (int x = 0; x < w; ++x) dst[x] = src[std::min(x >> 1, last_x)];
     }
-    if (panel && !panel->empty()) {
-        Canvas on(out.px.data(), w, h, w, h);
-        on.fill_rounded(*panel, radius, color);
-    }
     return out;
 }
 
-gfx::Image finished(gfx::Image&& half, bool gpu, int w, int h, float density, const gfx::Rect* panel, int radius,
-                    gfx::Color color) {
-    if (!gpu) return full_size(half, w, h, density, panel, radius, color);
-    half.opaque = true;
-    half.density = density / 2;
-    return std::move(half);
+const gfx::Image* small_cover(const std::string& art) {
+    const gfx::Image* img = cover_image(art, backdrop::kSmallW, backdrop::kSmallH, gfx::Fit::Cover);
+    const float density = gfx::render_scale();
+    const int w = std::max(1, (int)lroundf(backdrop::kSmallW * density));
+    const int h = std::max(1, (int)lroundf(backdrop::kSmallH * density));
+    return img && img->w == w && img->h == h ? img : nullptr;
+}
+
+void count_made(uint64_t& n, uint64_t& us, uint64_t& max, uint64_t took, const char* where, const gfx::Image& made) {
+    if (!lib::log_debug()) return;
+    n++;
+    us += took;
+    max = std::max(max, took);
+    if (n < 10) return;
+    LOGD("backdrop: 10 made on %s, avg/max %.2f/%.2f ms, %dx%d (%d KB each)", where, us / 1000.0 / 10, max / 1000.0,
+         made.w, made.h, made.w * made.h * 4 / 1024);
+    n = us = max = 0;
 }
 
 }
 
+void Backdrop::draw_on_gpu(const Context& ctx, Canvas& c, const std::string& art, bool plain) {
+    Shared& s = *shared_;
+    const Theme& t = theme();
+    const uint64_t now = ctx.clock().now_ms();
+    if (plain) {
+        s.picture = gfx::Image();
+        s.previous = gfx::Image();
+        s.source.clear();
+        s.fading = false;
+        s.shown = Shown::Plain;
+        draw_background(c);
+        return;
+    }
+    const int ph = c.pixel_height();
+    const bool restyled = s.tint_h != ph || s.tint_top != t.bg_top || s.tint_bottom != t.bg;
+    if (restyled) s.source.clear();
+    if (art != s.source) {
+        if (const gfx::Image* small = small_cover(art)) {
+            const uint64_t started = ctx.clock().now_us();
+            gfx::Image made = backdrop::tint(*small, t.bg_top, t.bg, ph);
+            count_made(s.made_n, s.made_us, s.made_max, ctx.clock().now_us() - started, "the UI thread", made);
+            s.fading = !restyled && s.shown != Shown::Nothing;
+            s.from_plain = s.shown == Shown::Plain || s.picture.empty();
+            s.previous = s.fading && !s.from_plain ? std::move(s.picture) : gfx::Image();
+            s.picture = std::move(made);
+            s.swapped_ms = now;
+            s.source = art;
+            s.tint_h = ph;
+            s.tint_top = t.bg_top;
+            s.tint_bottom = t.bg;
+        }
+    }
+    if (s.picture.empty()) {
+        s.shown = Shown::Plain;
+        draw_background(c);
+        return;
+    }
+    const uint64_t since = now - s.swapped_ms;
+    if (s.fading && since >= kFadeMs) {
+        s.fading = false;
+        s.previous = gfx::Image();
+    }
+    const int part = s.fading ? (int)(since * 255 / kFadeMs) : 255;
+    if (s.fading && s.from_plain) draw_background(c);
+    else if (s.fading) backdrop::draw_art(c, s.previous, 255);
+    backdrop::draw_art(c, s.picture, part);
+    s.shown = Shown::Art;
+    if (s.fading) {
+        note_motion();
+        lib::request_redraw();
+    }
 }
 
-bool Backdrop::draw(const Context& ctx, Canvas& c, const std::string& art, const BackdropPanel* panel, int blur) {
+void Backdrop::draw(const Context& ctx, Canvas& c, const std::string& art, int blur) {
     const std::string& mode = ctx.store.catalog()->config().background;
-    const bool plain = (blur == 0 ? mode == "plain" : blur < 0) || arcade() || art.empty();
+    const bool plain = (blur == 0 ? mode == "plain" : blur < 0) || art.empty();
+    if (c.gpu()) {
+        draw_on_gpu(ctx, c, art, plain);
+        return;
+    }
     const int pw = c.pixel_width(), ph = c.pixel_height();
     const float density = c.scale();
-    const bool gpu = c.gpu() != nullptr;
-    gfx::Rect at;
-    int radius = 0;
-    std::string panel_key;
-    if (panel && !gpu) {
-        at = c.px(panel->r).intersect({0, 0, pw, ph});
-        radius = c.px(panel->radius);
-        char key[96];
-        snprintf(key, sizeof key, "|%d,%d,%d,%d,%d,%08x", at.x, at.y, at.w, at.h, radius, (unsigned)panel->color);
-        panel_key = key;
-    }
-    const gfx::Color panel_color = panel ? panel->color : 0;
-    const bool with_panel = panel && !gpu && !at.empty();
-    const std::string want = (plain ? std::string(arcade() ? "arcade" : "plain") : art) + panel_key;
+    const std::string want = plain ? std::string("plain") : art;
     const int hw = (pw + 1) / 2, hh = (ph + 1) / 2;
     Shared& s = *shared_;
-    const bool sized = gpu ? s.picture.w == hw && s.picture.h == hh && s.picture.density == density / 2
-                           : s.picture.w == pw && s.picture.h == ph && s.picture.density == density;
+    const bool sized = s.picture.w == pw && s.picture.h == ph && s.picture.density == density;
     if (!sized) s.source.clear();
     if (want != s.source) {
-        if (plain || !sized || s.panel_key != panel_key) {
+        if (plain || !sized) {
             gfx::draw_stats::Scope timed(gfx::draw_stats::kBackdrop);
-            gfx::Image half;
-            half.w = hw;
-            half.h = hh;
-            half.px.assign((size_t)hw * hh, 0xFF000000u);
-            Canvas on(half.px.data(), hw, hh, c.width(), c.height());
-            draw_background(on);
-            if (panel) draw_chrome_fades(on, ctx.metrics, theme().bg);
-            s.picture = backdrop::finished(std::move(half), gpu, pw, ph, density, with_panel ? &at : nullptr,
-                                           radius, panel_color);
-            s.with_panel = with_panel;
-            s.panel_key = panel_key;
-            s.source = plain ? want : std::string("plain") + panel_key;
+            gfx::Image full;
+            full.w = pw;
+            full.h = ph;
+            full.opaque = true;
+            full.density = density;
+            full.px.assign((size_t)pw * ph, 0xFF000000u);
+            {
+                Canvas on(full.px.data(), pw, ph, c.width(), c.height());
+                draw_background(on);
+            }
+            s.picture = std::move(full);
+            s.source = "plain";
             ++s.generation;
         }
         if (!plain && !s.building) {
-            const gfx::Image* small = cover_image(art, 32, 18, gfx::Fit::Cover);
+            const gfx::Image* small = small_cover(art);
             if (small) {
                 s.building = true;
                 const Theme& t = theme();
                 const gfx::Image copy = *small;
                 const gfx::Color top = t.bg_top, bottom = t.bg;
                 const uint64_t generation = ++s.generation;
-                const bool fades = panel != nullptr;
-                const int logical_w = c.width(), logical_h = c.height();
-                const Metrics metrics = ctx.metrics;
                 std::shared_ptr<Shared> shared = shared_;
                 lib::run_async(
-                    [shared, copy, top, bottom, pw, ph, hw, hh, density, generation, want, fades, with_panel,
-                     at, radius, panel_color, panel_key, logical_w, logical_h, metrics, gpu, &ctx = ctx]() {
+                    [shared, copy, top, bottom, pw, ph, hw, hh, density, generation, want, &ctx = ctx]() {
                         const uint64_t started = ctx.clock().now_us();
-                        auto made = std::make_shared<gfx::Image>();
-                        {
-                            gfx::Image half = backdrop::compose(copy, top, bottom, hw, hh);
-                            if (fades) {
-                                Canvas on(half.px.data(), hw, hh, logical_w, logical_h);
-                                draw_chrome_fades(on, metrics, bottom);
-                            }
-                            *made = backdrop::finished(std::move(half), gpu, pw, ph, density,
-                                                       with_panel ? &at : nullptr, radius, panel_color);
-                        }
+                        auto made = std::make_shared<gfx::Image>(
+                            full_size(backdrop::compose(copy, top, bottom, hw, hh), pw, ph, density));
                         const uint64_t took = ctx.clock().now_us() - started;
-                        lib::post([shared, made, generation, want, took, with_panel, panel_key, gpu, &ctx = ctx]() {
+                        lib::post([shared, made, generation, want, took]() {
                             shared->building = false;
-                            if (lib::log_debug()) {
-                                shared->made_n++;
-                                shared->made_us += took;
-                                shared->made_max = std::max(shared->made_max, took);
-                                if (shared->made_n == 20) {
-                                    LOGD("backdrop: 20 made on a worker, avg/max %.0f/%.0f ms",
-                                         shared->made_us / 1000.0 / 20, shared->made_max / 1000.0);
-                                    shared->made_n = shared->made_us = shared->made_max = 0;
-                                }
-                            }
+                            count_made(shared->made_n, shared->made_us, shared->made_max, took, "a worker", *made);
                             if (generation == shared->generation && made->w == shared->picture.w &&
-                                made->h == shared->picture.h && made->density == shared->picture.density &&
-                                panel_key == shared->panel_key) {
-                                if (gpu) {
-                                    shared->previous = std::move(shared->picture);
-                                    shared->swapped_ms = ctx.clock().now_ms();
-                                }
+                                made->h == shared->picture.h && made->density == shared->picture.density) {
                                 shared->picture = std::move(*made);
-                                shared->with_panel = with_panel;
                                 shared->source = want;
                             }
                             lib::request_redraw();
@@ -191,19 +270,7 @@ bool Backdrop::draw(const Context& ctx, Canvas& c, const std::string& art, const
             }
         }
     }
-    const uint64_t since = ctx.clock().now_ms() - s.swapped_ms;
-    if (c.gpu() && !s.previous.empty() && since < kFadeMs && s.previous.w == s.picture.w &&
-        s.previous.h == s.picture.h) {
-        c.draw_image(s.previous, 0, 0);
-        c.draw_image(s.picture, 0, 0, (int)(since * 255 / kFadeMs));
-        lib::request_redraw();
-    } else {
-        if (!s.previous.empty()) s.previous = gfx::Image();
-        c.draw_image(s.picture, 0, 0);
-    }
-    const bool baked = with_panel && s.with_panel && s.panel_key == panel_key;
-    if (baked) set_fades_in_background(true);
-    return baked;
+    c.draw_image(s.picture, 0, 0);
 }
 
 }

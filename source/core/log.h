@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 
 #include <string>
@@ -20,6 +21,9 @@ void log_crash(const char* crash_path, int signal, const char* name, uintptr_t f
                uintptr_t main_at);
 void log_flush();
 bool log_previous_crash(const std::string& crash_path);
+
+using LogSink = void (*)(const char* line, size_t length);
+void log_set_sink(LogSink sink);
 
 void log_set_debug(bool on);
 bool log_debug();

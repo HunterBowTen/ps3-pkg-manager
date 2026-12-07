@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "Arus"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Modern"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Abu Retro"
 
@@ -1118,10 +1114,6 @@ msgstr "Ombak"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Genggam"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Arkade retro"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "Laguna"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Lumut"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Navy"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Samudra"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Hutan"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "Kaca oranye"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Kaca hijau"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Neon"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2717,16 +2693,6 @@ msgstr "tahun rilis"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Urutan: {1}, terbalik"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Rilis terbaru {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Rilis {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

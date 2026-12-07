@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "밀물"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "모던"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "레트로 회색"
 
@@ -1118,10 +1114,6 @@ msgstr "물결"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "휴대용"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "레트로 오락실"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "석호"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "이끼"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "남색"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "바다"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "숲"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "유리 주황"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "유리 초록"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "네온"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2717,16 +2693,6 @@ msgstr "발매 연도"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "{1}순 역정렬"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "최신 릴리스 {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "발매 {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

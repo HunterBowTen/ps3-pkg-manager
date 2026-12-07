@@ -12,12 +12,8 @@ enum class Face {
     Sans,
     SansSemiBold,
     SansBold,
-    Pixel,
     Count
 };
-
-void set_pixel_text(bool on);
-std::string capitals(std::string_view text);
 
 struct FontMetrics {
     int ascent = 0;
