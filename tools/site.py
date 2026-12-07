@@ -18,9 +18,9 @@ TITLE = "PKG Manager for PS3"
 SECTIONS = ("Features", "Install", "Add your lists")
 SCREENSHOTS = (
     ("docs/screenshots/store-grid.png",
-     "A store tab: PS3 games with their covers and scores"),
+     "A store tab: PS3 games with their covers"),
     ("docs/screenshots/game-details.png",
-     "A game's page: its overview, scores, size, release date, publisher and genre"),
+     "A game's page: its overview, size, release date, publisher and genre"),
     ("docs/screenshots/downloads.png",
      "The Downloads tab: a download in progress and the queue, with the destination and its free space"),
     ("docs/screenshots/settings.png",

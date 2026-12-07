@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "无法在 {1} 中准备下载任务（可用空间是否有 {2}？）。"
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "密钥文件：未找到。PKG Manager 不附带任何密钥。没有它也能下载和安装；但创建许可证（RIF）、头像和主题图片，以及软件包图标和背景将关闭。请参阅 README 的“密钥文件”。"
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "密钥文件：未找到。PKG Manager 不附带任何密钥。没有它也能下载和安装；但创建许可证、头像和主题图片，以及软件包图标和背景将关闭。请参阅 README 的“密钥文件”。"
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "部分密钥缺失或有误，需要这些密钥的功能已关闭；日志中列出了名称。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "找到了匹配的许可证，但其密钥未通过已安装内容的完整性检查。"
+msgid "The licence found does not match this content."
+msgstr "找到的许可证与此内容不匹配。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "恢复许可证需要有效且匹配的内容 ID。"
+msgid "A licence needs a valid content ID."
+msgstr "许可证需要有效的内容 ID。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "主机或 USB 上已有的 RAP"
+msgid "Console or USB drive"
+msgstr "主机或 USB 设备"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "匹配的 rap.bin 记录"
+msgid "Backup file"
+msgstr "备份文件"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "用户档案中已有的 RAP"
+msgid "User profile"
+msgstr "用户配置文件"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "列表提供的独立 RAP 下载"
+msgid "List link"
+msgstr "列表链接"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "列表的独立 RAP 下载未提供可用的匹配密钥。"
+msgid "The list's licence link could not be used."
+msgstr "无法使用列表中的许可证链接。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "许可证内容 ID 无效。"
+msgid "Invalid content ID."
+msgstr "内容 ID 无效。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "act.dat 无效或不完整；已保留 RAP。"
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "无法读取主机的账户；许可证未完成。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "无法读取主机 ID；已保留 RAP。"
+msgid "The console could not be identified; the licence was not finished."
+msgstr "无法读取主机信息；许可证未完成。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "RAP 已保存。创建 RIF 需要密钥文件；请参阅 README。"
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "许可证需要密钥文件；请参阅开发者文档。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "无法签名并验证 RIF；已保留 RAP。"
+msgid "The licence could not be finished."
+msgstr "无法完成许可证。"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "PKG Manager 已从 {1} 恢复 RAP。"
+msgid "Licence found: {1}."
+msgstr "已找到许可证：{1}。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "无法保存恢复标签。"
+msgid "The licence note could not be saved."
+msgstr "无法保存许可证信息。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "未能从本地文件、存档、用户档案或列表的 RAP 链接中恢复匹配的许可证。PKG 可以保留，但没有许可证可能无法使用。"
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "未找到许可证。软件包已保留，但没有许可证可能无法启动。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "列表的 RAP 必须恰好包含 32 位十六进制数字。"
+msgid "The list's licence is not valid."
+msgstr "列表中的许可证无效。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "列表中没有与其 RAP 匹配的有效内容 ID。"
+msgid "The list's licence does not match a content ID."
+msgstr "列表中的许可证与任何内容 ID 都不匹配。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "无法创建 RAP 文件夹。"
+msgid "Could not create the licence folder."
+msgstr "无法创建许可证文件夹。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "RAP 已保存。未找到已激活的账户（act.dat）；已跳过 RIF。"
+msgid "No activated account on the console; the licence was not finished."
+msgstr "主机上没有已激活的账户；许可证未完成。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "RAP 和 RIF 已保存"
+msgid "Licence saved"
+msgstr "许可证已保存"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "RAP 已保存；保留现有 RIF"
+msgid "Existing licence kept"
+msgstr "已保留现有许可证"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "列表未提供"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "由列表提供 RAP"
+msgid "Supplied by list"
+msgstr "由列表提供"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "列表中的 RAP 无效"
+msgid "Invalid in list"
+msgstr "列表中无效"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."

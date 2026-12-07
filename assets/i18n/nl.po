@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Kan de downloadtaak in {1} niet voorbereiden (is er {2} vrij?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Sleutelbestand: niet gevonden. PKG Manager bevat geen sleutels. Downloaden en installeren werken zonder; licenties (RIF) maken, afbeeldingen van avatars en thema's, en pakketpictogrammen en -achtergronden staan uit. Zie de README, Sleutelbestand."
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Sleutelbestand: niet gevonden. PKG Manager bevat geen sleutels. Downloaden en installeren werken zonder; licenties maken, afbeeldingen van avatars en thema's, en pakketpictogrammen en -achtergronden staan uit. Zie de README, Sleutelbestand."
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "Sommige sleutels ontbreken of kloppen niet, dus de functies die ze nodig hebben staan uit; het logboek noemt ze."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "Er is een passende licentie gevonden, maar de sleutel doorstond de integriteitscontrole van de geïnstalleerde inhoud niet."
+msgid "The licence found does not match this content."
+msgstr "De gevonden licentie past niet bij deze inhoud."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "Voor licentieherstel is een geldige, passende content-ID nodig."
+msgid "A licence needs a valid content ID."
+msgstr "Een licentie heeft een geldige content-ID nodig."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "Bestaande RAP op console of USB"
+msgid "Console or USB drive"
+msgstr "Console of USB-station"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "Passend rap.bin-record"
+msgid "Backup file"
+msgstr "Back-upbestand"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "Bestaande RAP in gebruikersprofiel"
+msgid "User profile"
+msgstr "Gebruikersprofiel"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "Aparte RAP-download uit de lijst"
+msgid "List link"
+msgstr "Link van de lijst"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "De aparte RAP-download uit de lijst leverde geen bruikbare passende sleutel."
+msgid "The list's licence link could not be used."
+msgstr "De licentielink van de lijst kon niet worden gebruikt."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "Ongeldige content-ID van licentie."
+msgid "Invalid content ID."
+msgstr "Ongeldige content-ID."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "Ongeldige of onvolledige act.dat; RAP is behouden."
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "Het account van de console kon niet worden gelezen; de licentie is niet voltooid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "Kan de console-ID niet lezen; RAP is behouden."
+msgid "The console could not be identified; the licence was not finished."
+msgstr "De console kon niet worden herkend; de licentie is niet voltooid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "RAP opgeslagen. Voor een RIF is het sleutelbestand nodig; zie de README."
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "De licentie heeft het sleutelbestand nodig; zie de ontwikkelaarsgids."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "Kan de RIF niet ondertekenen en verifiëren; RAP is behouden."
+msgid "The licence could not be finished."
+msgstr "De licentie kon niet worden voltooid."
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "PKG Manager heeft een RAP hersteld uit {1}."
+msgid "Licence found: {1}."
+msgstr "Licentie gevonden: {1}."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "Het herstellabel kon niet worden opgeslagen."
+msgid "The licence note could not be saved."
+msgstr "De licentienotitie kon niet worden opgeslagen."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "Er is geen passende licentie hersteld uit lokale bestanden, archieven, profielen of de RAP-link van de lijst. De PKG kan worden bewaard, maar is zonder licentie mogelijk niet bruikbaar."
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "Geen licentie gevonden. Het pakket blijft bewaard, maar start zonder licentie mogelijk niet."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "De RAP in de lijst moet precies 32 hexadecimale cijfers bevatten."
+msgid "The list's licence is not valid."
+msgstr "De licentie in de lijst is ongeldig."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "De lijst heeft geen geldige passende content-ID voor de RAP."
+msgid "The list's licence does not match a content ID."
+msgstr "De licentie in de lijst past bij geen content-ID."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "Kan de RAP-map niet aanmaken."
+msgid "Could not create the licence folder."
+msgstr "De licentiemap kon niet worden gemaakt."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "RAP opgeslagen. Geen geactiveerd account (act.dat) gevonden; RIF overgeslagen."
+msgid "No activated account on the console; the licence was not finished."
+msgstr "Geen geactiveerd account op de console; de licentie is niet voltooid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "RAP en RIF opgeslagen"
+msgid "Licence saved"
+msgstr "Licentie opgeslagen"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "RAP opgeslagen; bestaande RIF behouden"
+msgid "Existing licence kept"
+msgstr "Bestaande licentie behouden"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "Niet in de lijst"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "RAP uit de lijst"
+msgid "Supplied by list"
+msgstr "Geleverd door lijst"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "Ongeldige RAP in lijst"
+msgid "Invalid in list"
+msgstr "Ongeldig in lijst"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."

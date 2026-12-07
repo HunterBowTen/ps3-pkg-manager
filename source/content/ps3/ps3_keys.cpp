@@ -152,7 +152,7 @@ const Status& status() { return g_status; }
 std::string about_text() {
     if (!g_status.found)
         return lib::T("Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; "
-                      "making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. "
+                      "licences, avatar and theme pictures, and package icons and backgrounds are off. "
                       "See the README, Keys file.");
     std::string text = lib::Tf("Keys file: found, {1} of {2} keys loaded.",
                                {std::to_string(g_status.loaded), std::to_string((int)Id::Count)});

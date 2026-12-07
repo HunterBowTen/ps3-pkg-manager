@@ -176,7 +176,7 @@ bool check_payload(const Item& item, const Key& rap, bool& checked) {
 bool accept(Recovery& result,const Item& item,const Key& rap,const char* source) {
     bool checked = false;
     if (!check_payload(item,rap,checked)) {
-        result.problem = N_("A matching licence was found, but its key did not pass the installed content's integrity check.");
+        result.problem = N_("The licence found does not match this content.");
         return false;
     }
     result.found = true;
@@ -210,7 +210,7 @@ bool record_recovery(const std::string& folder,const Item& item,const Recovery& 
 Recovery recover_at(const Item& item,const std::vector<std::string>& rap_folders,const std::string& home) {
     Recovery result;
     if (!valid_content_id(item.content_id) || item.content_id.substr(7,9)!=item.title_id) {
-        result.problem = N_("Licence recovery needs a valid matching content ID.");
+        result.problem = N_("A licence needs a valid content ID.");
         return result;
     }
     for (const auto& folder : rap_folders) {
@@ -219,7 +219,7 @@ Recovery recover_at(const Item& item,const std::vector<std::string>& rap_folders
             if (!lib::read_file(lib::join_path(folder,item.content_id+extension),bytes,16) || bytes.size()!=16) continue;
             Key rap{};
             memcpy(rap.data(),bytes.data(),16);
-            if (accept(result,item,rap,N_("Existing RAP on console or USB"))) return result;
+            if (accept(result,item,rap,N_("Console or USB drive"))) return result;
         }
         FILE* archive = lib::open_file(lib::join_path(folder,"rap.bin"));
         if (!archive) continue;
@@ -228,7 +228,7 @@ Recovery recover_at(const Item& item,const std::vector<std::string>& rap_folders
             if (get32(record)!=0xFAF0FAF0 || memcmp(record+16,item.content_id.data(),36)!=0) continue;
             Key rap{};
             memcpy(rap.data(),record+64,16);
-            if (accept(result,item,rap,N_("Matching rap.bin record"))) {
+            if (accept(result,item,rap,N_("Backup file"))) {
                 fclose(archive);
                 return result;
             }
@@ -246,7 +246,7 @@ Recovery recover_at(const Item& item,const std::vector<std::string>& rap_folders
             if (!lib::read_file(folder+"/"+item.content_id+extension,bytes,16) || bytes.size()!=16) continue;
             Key rap{};
             memcpy(rap.data(),bytes.data(),16);
-            if (accept(result,item,rap,N_("Existing RAP in a user profile"))) return result;
+            if (accept(result,item,rap,N_("User profile"))) return result;
         }
     }
     const std::string& rap_url = item.details().rap_url;
@@ -262,9 +262,9 @@ Recovery recover_at(const Item& item,const std::vector<std::string>& rap_folders
                 memcpy(rap.data(),response.body.data(),16);
                 parsed = true;
             }
-            if (parsed && accept(result,item,rap,N_("Separate RAP download supplied by list"))) return result;
+            if (parsed && accept(result,item,rap,N_("List link"))) return result;
         }
-        result.problem = N_("The list's separate RAP download did not provide a usable matching key.");
+        result.problem = N_("The list's licence link could not be used.");
     }
     return result;
 }
@@ -272,17 +272,17 @@ bool make_rif(const Key& rap, const std::string& content_id, const std::string& 
               const Key& idps, std::string& rif, std::string& problem) {
     rif.clear();
     problem.clear();
-    if (!valid_content_id(content_id)) { problem=N_("Invalid licence content ID."); return false; }
+    if (!valid_content_id(content_id)) { problem=N_("Invalid content ID."); return false; }
     if (act.size()!=0x1038 || std::all_of(act.begin()+8, act.begin()+16, [](char c){return c==0;})) {
-        problem=N_("Invalid or incomplete act.dat; RAP was kept.");
+        problem=N_("The console's account could not be read; the licence was not finished.");
         return false;
     }
     if (std::all_of(idps.begin(), idps.end(), [](uint8_t b){return b==0;})) {
-        problem=N_("Could not read the console ID; RAP was kept.");
+        problem=N_("The console could not be identified; the licence was not finished.");
         return false;
     }
     if (!ps3keys::licences()) {
-        problem=N_("RAP saved. Making a RIF needs the keys file; see the README.");
+        problem=N_("The licence needs the keys file; see the developer guide.");
         return false;
     }
     uint8_t bytes[0x98]={}, idps_const[16], act_key[16], digest[20];
@@ -298,7 +298,7 @@ bool make_rif(const Key& rap, const std::string& content_id, const std::string& 
     put32(bytes+0x60,0x0000012F); put32(bytes+0x64,0x415C0000);
     ps3pkg::sha1(bytes,0x70,digest);
     if (!sign_rif_digest(digest, bytes+0x70)) {
-        problem=N_("Could not sign and verify the RIF; RAP was kept.");
+        problem=N_("The licence could not be finished.");
         return false;
     }
     rif.assign((const char*)bytes,sizeof bytes);
@@ -318,28 +318,27 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
             found.rap = rap_text(recovered.rap);
             Result prepared = prepare_at(found,rap_folder,home,read_idps);
             if (prepared.ok) {
-                prepared.message = lib::Tf("PKG Manager recovered a RAP from {1}.", {lib::T(recovered.source)}) + " " +
+                prepared.message = lib::Tf("Licence found: {1}.", {lib::T(recovered.source)}) + " " +
                                    lib::T(prepared.message);
                 if (!record_recovery(rap_folder,item,recovered))
-                    prepared.message += std::string(" ") + lib::T("The recovery label could not be saved.");
+                    prepared.message += std::string(" ") + lib::T("The licence note could not be saved.");
             }
             return prepared;
         }
         if (rap_missing(item.rap))
-            return {true, lib::T("No matching licence was recovered from local files, archives, profiles or the list's RAP link. "
-                                "The PKG can be preserved, but it may not be usable without its licence.") +
+            return {true, lib::T("No licence was found. The package is kept, but it may not start without one.") +
                           (recovered.problem.empty() ? "" : " " + lib::T(recovered.problem))};
     }
     if (rap_absent(item.rap)) return result;
     Key rap{};
-    if (!decode_rap(item.rap,rap)) return {false,N_("The list's RAP must contain exactly 32 hexadecimal digits.")};
+    if (!decode_rap(item.rap,rap)) return {false,N_("The list's licence is not valid.")};
     if (!valid_content_id(item.content_id) || item.content_id.substr(7,9)!=item.title_id)
-        return {false,N_("The list has no valid matching content ID for its RAP.")};
+        return {false,N_("The list's licence does not match a content ID.")};
     std::string problem;
     if (!lib::make_dirs(rap_folder) ||
         !save(lib::join_path(rap_folder,item.content_id+".rap"),
               std::string((const char*)rap.data(),rap.size()),problem))
-        return {false,problem.empty() ? N_("Could not create the RAP folder.") : problem};
+        return {false,problem.empty() ? N_("Could not create the licence folder.") : problem};
     std::vector<lib::DirEntry> users;
     lib::list_dir(home,users,false);
     std::sort(users.begin(),users.end(),[](const auto& a,const auto& b){return a.name<b.name;});
@@ -350,10 +349,10 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
         const std::string at=lib::join_path(lib::join_path(home,user.name),"exdata");
         if (lib::file_exists(lib::join_path(at,"act.dat"))) folders.push_back(at);
     }
-    if (folders.empty()) return {true,N_("RAP saved. No activated account (act.dat) was found; RIF skipped.")};
-    if (!ps3keys::licences()) return {true,N_("RAP saved. Making a RIF needs the keys file; see the README.")};
+    if (folders.empty()) return {true,N_("No activated account on the console; the licence was not finished.")};
+    if (!ps3keys::licences()) return {true,N_("The licence needs the keys file; see the developer guide.")};
     Key idps{};
-    if (!read_idps(idps)) return {false,N_("Could not read the console ID; RAP was kept.")};
+    if (!read_idps(idps)) return {false,N_("The console could not be identified; the licence was not finished.")};
     int saved = 0, kept = 0;
     std::string failure;
     for (const auto& folder : folders) {
@@ -368,7 +367,7 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
         ++saved;
     }
     if (saved+kept==0) return {false,failure};
-    std::string message = lib::T(saved ? N_("RAP and RIF saved") : N_("RAP saved; existing RIF kept"));
+    std::string message = lib::T(saved ? N_("Licence saved") : N_("Existing licence kept"));
     if (folders.size()>1)
         message += " (" + lib::Tf("{1} of {2} accounts", {std::to_string(saved+kept), std::to_string(folders.size())}) + ")";
     message += ".";

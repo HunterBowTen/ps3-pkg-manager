@@ -6,11 +6,11 @@
 
 I built PKG Manager for my own PS3. It turned out so good that I decided to share it with the community.
 
-It is a modern rewrite of FPKGi+: the interface layout carries over, but the app underneath is new. It was inspired by [PKGi](https://github.com/bucanero/pkgi-ps3) and is written from scratch in C++ with [PSL1GHT](https://github.com/ps3dev/PSL1GHT). The PS3's RSX graphics chip draws every frame, so browsing stays smooth even with tens of thousands of titles in your lists.
+It is written from scratch in C++ with [PSL1GHT](https://github.com/ps3dev/PSL1GHT). The PS3's RSX graphics chip draws every frame, so browsing stays smooth even with large lists.
 
-You add your own content lists (PKGi lists work as they are), and PKG Manager turns them into a store you can browse: covers, game details, scores, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
+You add your own content lists, for example homebrew apps, your own package backups, themes or demos, and PKG Manager turns them into a store you can browse: covers, details, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
 
-![PKG Manager: the PS3 tab with covers and scores](docs/screenshots/store-grid.png)
+![PKG Manager: the PS3 tab with covers](docs/screenshots/store-grid.png)
 
 > [!IMPORTANT]
 > **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
@@ -21,16 +21,14 @@ You add your own content lists (PKGi lists work as they are), and PKG Manager tu
 
 * **A smooth, modern interface:** a store-style grid with covers, a details page for every title and smooth animations, drawn by the RSX at 720p or 1080p.
 * **Easy to use:** browse, press <kbd>START</kbd> to queue a title, and the PS3 installs it from the XMB when it is done.
-* **Every package type the PS3 installs:** PS3, PS2 Classics, PS1 Classics, PSP and minis, DLC, demos, themes and avatars, each on its own tab.
-* **Sorting and filtering:** sort by popularity, name, size, release year or score; show one region or several; set a minimum critic or user score; show only installed titles.
+* **A tab for each package type:** apps and games, themes, avatars, demos and more.
+* **Sorting and filtering:** sort by popularity, name, size or release year; show one region or several; show only installed titles.
 * **Search** by name with the on-screen keyboard.
-* **I'm feeling lucky:** don't know what to play? Get 10 random titles from the tab you are on.
-* **Scores:** Metacritic critic scores and user scores, on the details page and, if you like, on the covers.
+* **I'm feeling lucky:** 10 random titles from the tab you are on.
 * **Game details:** overview, publisher, release date, genre, players and age rating, screenshots and the game's own XMB background, cached for offline use.
 * **Fast, resumable downloads:** up to 8 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
 * **Background downloads** through the PS3's own Download Manager, so a download continues after you close the app.
 * **Any drive:** the internal hard disk or a USB drive formatted FAT32, exFAT or NTFS.
-* **[Licences](docs/DEVELOPMENT.md#licences):** a RAP from your list, or one you already have on the console, is turned into a licence (RIF) for your console's account, the same way PKGi does it. PKG Manager creates no keys.
 * **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
@@ -39,9 +37,8 @@ You add your own content lists (PKGi lists work as they are), and PKG Manager tu
 
 ### Notes:
 
-* **PKGi users have nothing to set up:** on first launch, PKG Manager imports PKGi's lists and list addresses. PKGi itself is not changed.
 * **Long names** scroll sideways on the selected title instead of being cut off.
-* **Cache images & info** in Settings can fetch the covers and details of every title in the background, so pages open without waiting.
+* **Cache images & info** in Settings can fetch covers and details in the background, so pages open without waiting.
 
 ## Runs everywhere: PS3 and RPCS3
 
@@ -50,7 +47,7 @@ PKG Manager fully supports both the real console and [RPCS3](https://rpcs3.net),
 * **PS3:** any console running HEN or CFW (Evilnat, Cobra or similar) with a network connection.
 * **RPCS3:** install the `.pkg` with **File > Install Packages/Raps/Edats** and start it from the game list. Browsing, downloads and installs all work. PKG Manager knows when it runs in the emulator and shows RPCS3's own install steps.
 
-New to RPCS3? The guide [Download, install and play a game in RPCS3](docs/PLAY-ON-RPCS3.md) walks through it step by step.
+New to RPCS3? The guide [Install a package in RPCS3](docs/PLAY-ON-RPCS3.md) walks through it step by step.
 
 ## Download
 
@@ -74,19 +71,17 @@ Each version's notes are on the [releases][app_downloads] page, and in the app u
 
 ## Add your lists
 
-PKG Manager is empty until you give it lists. Each tab (PS3, DLC, Themes and so on) has its own list, and a tab appears once its list has entries.
+PKG Manager is empty until you give it lists. Each tab (PS3, Themes and so on) has its own list, and a tab appears once its list has entries.
 
 ### Ways to add your lists
 
-* **Already use PKGi?** Nothing to do: your PKGi lists and addresses are imported on first launch.
 * **On the console:** **Settings > Content sources**, pick a tab and type its list's web address. Lists with an address are downloaded again each time the app starts, and the last copy is used offline.
 * **From a USB drive:** save a small `pkg-manager-sources.json` file with your list addresses on a USB drive, then choose **Settings > Content sources > Import from USB**.
 * **Local files:** copy list files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`, then choose **Settings > Reload content lists**.
 
 ### Optional extras
 
-* **Servers that need a cookie or a token:** add your own HTTP headers, for every server or for one server, in `config.json`.
-* **[Keys file](docs/DEVELOPMENT.md#keys-file):** PKG Manager ships no keys. A few extras need the PS3's format keys in a text file you supply (`keys.txt`): turning a RAP into a licence, avatar and theme pictures, and the icons and backgrounds read from game packages. Browsing, downloading, installing and background downloads work without it.
+* **[Keys file](docs/DEVELOPMENT.md#keys-file):** PKG Manager ships no keys. A few extras need the PS3's format keys in a text file you supply (`keys.txt`): avatar and theme pictures, and the icons and backgrounds read from game packages. Browsing, downloading, installing and background downloads work without it.
 * **Your own details:** `metadata.json` adds or corrects a title's details without editing its list.
 
 File names, exact formats and examples for all of these are in the [developer guide](docs/DEVELOPMENT.md#adding-content).
@@ -95,14 +90,14 @@ File names, exact formats and examples for all of these are in the [developer gu
 
 PKG Manager works out each list's format from its contents, not from its name. It reads three formats:
 
-* **PKGi title lists** (TSV or CSV), with or without a header row:
+* **Title lists** (TSV or CSV), with or without a header row:
 
   ```
   Title ID,Region,Name,PKG direct link,Content ID,File Size
   ABCD00000,US,Package name,https://example.com/package.pkg,UP0000-ABCD00000_00-0000000000000000,12345678
   ```
 
-* **PKGi-PS3 databases** (`pkgi.txt` style), separated by semicolons or commas:
+* **Package databases**, one package per line, separated by semicolons or commas:
 
   ```
   UP0000-ABCD00000_00-0000000000000000;0;Package name;Description;;https://example.com/package.pkg;12345678;;2026-01-01;US
@@ -173,7 +168,7 @@ All titles, covers and details in these screenshots are placeholders.
 
 1. **Where do I get content lists?**
 
-   PKG Manager comes with none. Use the lists you already have for PKGi, or make your own in one of the [formats above](#list-formats).
+   PKG Manager comes with none. Make your own in one of the [formats above](#list-formats), for example for your homebrew apps or your own package backups.
 
 2. **A download says "Not enough free space". What now?**
 

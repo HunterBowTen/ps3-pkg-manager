@@ -7,9 +7,10 @@ PKG Manager is a PS3-only homebrew app (C++17, PSL1GHT), written from scratch. T
 
 - PS3 only. Add nothing for other consoles (no PS4 or PS5 code, data, docs or plans).
 - No comments in code or scripts. Name things so they explain themselves.
-- Older projects are named only in the README: its intro says PKG Manager rewrites FPKGi+ (whose
-  interface layout it keeps) and was inspired by PKGi, and its Credits section lists both.
-  Nowhere else (code, data, other docs, in-app text). PKGi-PS3 also appears as a list format.
+- Older projects are named only in the README's Credits section: FPKGi+ (whose interface layout
+  PKG Manager keeps) and PKGi (which inspired it). Nowhere else (code, data, other docs, in-app
+  text). PKGi-PS3 also appears as a list format and as the app whose lists are copied on first
+  launch.
   Third-party licences stay in `NOTICE` and `licenses/`.
 - The code must build with Mbed TLS 2.28 (Ubuntu, used by CI's desktop jobs) and 3.x (the Mac and
   the PS3 build), and tests must not depend on the machine's timezone, locale or file system case.

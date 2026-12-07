@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Úlohu stahování v {1} nelze připravit (je volných alespoň {2}?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Soubor s klíči: nenalezen. PKG Manager neobsahuje žádné klíče. Stahování a instalace fungují i bez něj; vytváření licencí (RIF), obrázky avatarů a motivů a ikony a pozadí balíčků jsou vypnuté. Viz README, Soubor s klíči."
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Soubor s klíči: nenalezen. PKG Manager neobsahuje žádné klíče. Stahování a instalace fungují i bez něj; vytváření licencí, obrázky avatarů a motivů a ikony a pozadí balíčků jsou vypnuté. Viz README, Soubor s klíči."
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "Některé klíče chybí nebo jsou chybné, takže funkce, které je potřebují, jsou vypnuté; jejich názvy jsou v protokolu."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "Byla nalezena odpovídající licence, ale její klíč neprošel kontrolou integrity nainstalovaného obsahu."
+msgid "The licence found does not match this content."
+msgstr "Nalezená licence neodpovídá tomuto obsahu."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "Obnova licence vyžaduje platné odpovídající ID obsahu."
+msgid "A licence needs a valid content ID."
+msgstr "Licence vyžaduje platné ID obsahu."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "Stávající RAP v konzoli nebo na USB"
+msgid "Console or USB drive"
+msgstr "Konzole nebo USB disk"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "Odpovídající záznam rap.bin"
+msgid "Backup file"
+msgstr "Záložní soubor"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "Stávající RAP v profilu uživatele"
+msgid "User profile"
+msgstr "Uživatelský profil"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "Samostatný RAP ke stažení ze seznamu"
+msgid "List link"
+msgstr "Odkaz ze seznamu"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "Samostatný RAP ze seznamu neobsahoval použitelný odpovídající klíč."
+msgid "The list's licence link could not be used."
+msgstr "Odkaz na licenci ze seznamu nelze použít."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "Neplatné ID obsahu licence."
+msgid "Invalid content ID."
+msgstr "Neplatné ID obsahu."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "Neplatný nebo neúplný act.dat; RAP byl ponechán."
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "Účet konzole nelze přečíst; licence nebyla dokončena."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "ID konzole nelze přečíst; RAP byl ponechán."
+msgid "The console could not be identified; the licence was not finished."
+msgstr "Konzoli nelze rozpoznat; licence nebyla dokončena."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "RAP uložen. K vytvoření RIF je potřeba soubor s klíči; viz README."
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "Licence potřebuje soubor s klíči; viz příručku pro vývojáře."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "RIF nelze podepsat a ověřit; RAP byl ponechán."
+msgid "The licence could not be finished."
+msgstr "Licenci nelze dokončit."
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "Aplikace PKG Manager obnovila RAP z {1}."
+msgid "Licence found: {1}."
+msgstr "Licence nalezena: {1}."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "Označení obnovy nelze uložit."
+msgid "The licence note could not be saved."
+msgstr "Poznámku k licenci nelze uložit."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "Z místních souborů, archivů, profilů ani z odkazu na RAP v seznamu se nepodařilo obnovit odpovídající licenci. PKG lze ponechat, ale bez licence nemusí být použitelný."
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "Žádná licence nebyla nalezena. Balíček zůstane, ale bez licence se nemusí spustit."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "RAP v seznamu musí obsahovat přesně 32 šestnáctkových číslic."
+msgid "The list's licence is not valid."
+msgstr "Licence v seznamu je neplatná."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "Seznam nemá pro svůj RAP platné odpovídající ID obsahu."
+msgid "The list's licence does not match a content ID."
+msgstr "Licence v seznamu neodpovídá žádnému ID obsahu."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "Složku RAP nelze vytvořit."
+msgid "Could not create the licence folder."
+msgstr "Složku licencí nelze vytvořit."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "RAP uložen. Aktivovaný účet (act.dat) nebyl nalezen; RIF přeskočen."
+msgid "No activated account on the console; the licence was not finished."
+msgstr "V konzoli není aktivovaný účet; licence nebyla dokončena."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "RAP a RIF uloženy"
+msgid "Licence saved"
+msgstr "Licence uložena"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "RAP uložen; RIF ponechán"
+msgid "Existing licence kept"
+msgstr "Stávající licence ponechána"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "Seznam neuvádí"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "RAP ze seznamu"
+msgid "Supplied by list"
+msgstr "Ze seznamu"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "Neplatný RAP v seznamu"
+msgid "Invalid in list"
+msgstr "Neplatná v seznamu"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."

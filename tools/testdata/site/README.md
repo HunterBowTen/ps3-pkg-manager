@@ -7,7 +7,7 @@
 
   <p>
     <img alt="Platform" src="https://img.shields.io/badge/PS3-HEN%20%2F%20CFW-003791">
-    <img alt="Lists" src="https://img.shields.io/badge/lists-PKGi%20%7C%20JSON-6a4bd8">
+    <img alt="Lists" src="https://img.shields.io/badge/lists-CSV%20%7C%20JSON-6a4bd8">
     <img alt="Status" src="https://img.shields.io/badge/status-early%20release-c77d00">
     <a href="LICENSE"><img alt="Licence" src="https://img.shields.io/badge/licence-GPLv3-blue"></a>
   </p>
@@ -19,14 +19,13 @@
 ## Features
 
 - **Standalone:** no PC needed; everything runs on the PS3.
-- **CSV, TSV and JSON lists:** PKGi-style title lists and PKGi-PS3 databases with tabs, commas or semicolons, and JSON lists, from a web address, a USB drive or files on the console. Existing PKGi lists are imported on first launch.
+- **CSV, TSV and JSON lists:** title lists and package databases with tabs, commas or semicolons, and JSON lists, from a web address, a USB drive or files on the console.
 - **Every package type the PS3 installs:** PS3, PS2 Classics, PS1 Classics, PSP and minis, add-ons, themes and avatars, each on its own tab.
 - **Store-style browsing:** covers, details pages, search, and **Sort & filter** by name, size, region, release year, popularity or score, with one-region view by default.
-- **Scores:** critic and user scores (Metacritic and PlayStation Store data, shipped with the app), shown on the details page and, if you want, on the covers.
 - **Fast, resumable downloads:** up to 8 connections per file, a queue you can reorder, kept across restarts, with a free-space check before each download.
 - **Any drive:** the console's hard disk or a USB drive in FAT32, exFAT or NTFS.
 - **Background downloads** through the PS3's own Download Manager, so they continue with the app closed.
-- **Install through the XMB:** a finished package goes to the console's Package Manager, the same way PKGi does it.
+- **Install through the XMB:** a finished package goes to the console's Package Manager.
 - **Offline cache** of covers and details, nine themes, English and Ukrainian.
 
 <p align="center"><img src="docs/screenshots/settings.png" alt="PKG Manager Settings: download destination, connections, content sources and theme" width="640"></p>
@@ -72,7 +71,7 @@ PS2, PS1 and PSP titles found in the `games` list go to their own tabs by themse
    A whole `config.json` (`PREFERENCES.CONTENT_URLS`) or a bare `CONTENT_URLS` object is accepted too.
 3. **Local files:** copy the files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/` under the names above (any of the formats below fits any name), then **Settings > Reload content lists**. If a tab has both, the `.json` file wins.
 
-Lists with an address are downloaded again each time PKG Manager starts; the last copy is used offline. If PKGi is installed, its lists and addresses are copied once on first launch.
+Lists with an address are downloaded again each time PKG Manager starts; the last copy is used offline.
 
 ### List formats
 
@@ -97,7 +96,7 @@ ABCD00000,US,Package name,https://example.com/package.pkg,UP0000-ABCD00000_00-00
 
 Without a header row the order is: Title ID, Region, Name, URL, licence, Content ID, date, licence URL, size.
 
-**2. PKGi-PS3 database, no header**, semicolon- or comma-separated (PKGi-PS3's `pkgi.txt` layout; such files are often named `.csv`). Lines starting with `#` are comments.
+**2. Package database, no header**, semicolon- or comma-separated, one package per line (such files are often named `.csv`). Lines starting with `#` are comments.
 
 ```
 UP0000-ABCD00000_00-0000000000000000;0;Package name;Description;;https://example.com/package.pkg;12345678;;2026-01-01;US

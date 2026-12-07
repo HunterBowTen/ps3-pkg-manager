@@ -14,8 +14,6 @@
      "description": "Save game manager: download, export and import saves, apply cheat patches, and resign saves for your account."},
     {"repo": "bucanero/ArtemisPS3", "name": "ArtemisPS3", "category": "Utilities",
      "description": "Real-time cheat engine for PS3 games, with codes downloaded and applied from the XMB."},
-    {"repo": "bucanero/pkgi-ps3", "name": "PKGi PS3", "category": "Utilities",
-     "description": "Package downloader and installer that reads content lists and installs PKGs straight from the web."},
     {"repo": "cy33hc/ps3-ezremote-client", "name": "ezRemote Client", "category": "Utilities",
      "description": "File manager for remote servers: FTP, SFTP, SMB, NFS, WebDAV and HTTP, with transfers to and from the console."},
     {"repo": "lucasdaddiego/ps3-health", "name": "PS3 Health", "category": "Utilities",

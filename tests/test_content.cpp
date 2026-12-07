@@ -106,8 +106,8 @@ TEST(content_ps3_games_list_is_split_into_tabs) {
     CHECK(content::ps3::box(titled("Journey", "NPUA80069")) == content::Box::PS3);
     CHECK(std::string(content::ps3::license_label("")) == "Not supplied by list");
     CHECK(std::string(content::ps3::license_label("NOT REQUIRED")) == "Not required by list");
-    CHECK(std::string(content::ps3::license_label("0123456789abcdef0123456789abcdef")) == "RAP supplied by list");
-    CHECK(std::string(content::ps3::license_label("xyz")) == "Invalid RAP in list");
+    CHECK(std::string(content::ps3::license_label("0123456789abcdef0123456789abcdef")) == "Supplied by list");
+    CHECK(std::string(content::ps3::license_label("xyz")) == "Invalid in list");
 }
 
 TEST(content_host_backend_installs_lists_and_deletes) {

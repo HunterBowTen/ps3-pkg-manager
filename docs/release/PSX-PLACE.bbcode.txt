@@ -5,15 +5,14 @@ A store-style package manager for your own content lists[/CENTER]
 
 PKG Manager is a homebrew package manager that runs entirely on the PS3. Add your own lists, browse them like a store, download the packages fast to the console or a USB drive, and install them through the XMB.
 
-[B]PKG Manager ships no content, no list addresses and no keys.[/B] It is empty until you add your own lists and files, and you are responsible for having the right to download and install what they point to. Browsing, downloading and installing need no keys. Licences from a RAP you supply, and previews read out of packages (avatar and theme pictures, package icons, XMB backgrounds), need the PS3 format keys in an optional keys.txt that you provide yourself (see the developer guide's "Keys file").
+[B]PKG Manager ships no content, no list addresses and no keys.[/B] It is empty until you add your own lists and files, and you are responsible for having the right to download and install what they point to. Browsing, downloading and installing need no keys. Previews read out of packages (avatar and theme pictures, package icons, XMB backgrounds) need the PS3 format keys in an optional keys.txt that you provide yourself (see the developer guide's "Keys file").
 
 [SIZE=5][B]Features[/B][/SIZE]
 [LIST]
 [*]Standalone: no PC needed
-[*]Lists in the PKGi-PS3 database format, PKGi-style CSV/TSV, or JSON, from a web address, a USB drive or files on the console; existing PKGi lists are imported on first start
-[*]A tab per package type: PS3, PS2 Classics, PS1 Classics, PSP and minis, add-ons, themes, avatars and demos
-[*]Covers, details pages, search, and Sort & filter by name, size, region, year, popularity or score, plus "Installed only" and "I'm feeling lucky"
-[*]Scores: critic and user scores (Metacritic and PlayStation Store data, shipped with the app)
+[*]Lists as CSV/TSV, package databases or JSON, from a web address, a USB drive or files on the console
+[*]A tab for each package type: apps and games, themes, avatars, demos and more
+[*]Covers, details pages, search, and Sort & filter by name, size, region, year or popularity, plus "Installed only" and "I'm feeling lucky"
 [*]Fast, resumable downloads (up to 8 connections), a reorderable queue, automatic retries after network failures
 [*]Internal disk or USB (FAT32, exFAT, NTFS), or background downloads through the PS3's Download Manager
 [*]Send to XMB: finished packages go to Game > Package Manager

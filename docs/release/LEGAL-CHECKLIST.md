@@ -30,8 +30,8 @@ This is an engineering checklist, not legal advice.
       platform (nominative use).
 - [ ] Controller button glyphs (cross, circle, square, triangle) are drawn by the app as
       plain shapes; check that no glyph images were copied from Sony firmware or SDK files.
-- [ ] Screenshots: the current `docs/screenshots/` show commercial game box art and must be
-      replaced before any post (see BREWOLOGY.md).
+- [x] Screenshots: `docs/screenshots/` show made-up titles with generated covers and no
+      scores (retaken 2026-12-07); no commercial box art.
 
 ## 3. No content, no keys, no list addresses
 
@@ -74,7 +74,7 @@ This is an engineering checklist, not legal advice.
 | Built-in music and sound effects | generated at run time by the app's synthesiser | GPL (code) | yes |
 | `assets/ps3/ICON0.PNG` |  HunterBowTen | GPL-3.0-or-later | yes |
 | `assets/ps3/PIC1.PNG` |  HunterBowTen | GPL-3.0-or-later | yes |
-| `docs/screenshots/*.png` |  HunterBowTen; contain third-party game art | game art not ours to license | replace |
+| `docs/screenshots/*.png` |  HunterBowTen; placeholder titles and generated covers | GPL-3.0-or-later | n/a |
 | `assets/i18n/*.po` | this project (translations) | GPL-3.0-or-later | n/a |
 | `assets/ratings.tsv` | Metacritic and PlayStation Store scores (see 6) | third-party data | accepted risk |
 
@@ -92,9 +92,10 @@ This is an engineering checklist, not legal advice.
 **Open**
 
 1. **Keys in old copies:** the deleted old repository had keys in its history; copies may survive in caches or clones outside this repo's control. Low.
-2. **Screenshots with commercial box art** (`docs/screenshots/`, also used by README and the
-   landing page): make reviewers read the project as a piracy tool. Medium; retake before
-   posting.
+2. **Wording that reads as a piracy tool:** resolved for the README on 2026-12-07. It no longer
+   names PKGi outside Credits, advertises the PKGi import, licences or scores, or lists paid
+   package types, and the RPCS3 guide uses a homebrew package. The `pkgi` repository topic was
+   removed. The v0.0.1 release notes still mention PKGi-PS3 lists and RAP licences. Low.
 3. **Licence (RAP to RIF) feature**: even limited to RAPs the user supplies and keys the user
    supplies, writing licences is the most sensitive feature for a reviewer. Medium.
 4. **Run-time use of third-party services**: game details from the PlayStation Store's public

@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "{1}にダウンロードタスクを準備できませんでした（{2}の空きはありますか？）。"
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "キーファイル：見つかりません。PKG Managerにはキーは含まれていません。ダウンロードとインストールはなくても動作しますが、ライセンス（RIF）の作成、アバターとテーマの画像、パッケージのアイコンと背景はオフになります。READMEの「キーファイル」を参照してください。"
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "キーファイル：見つかりません。PKG Managerにはキーは含まれていません。ダウンロードとインストールはなくても動作しますが、ライセンスの作成、アバターとテーマの画像、パッケージのアイコンと背景はオフになります。READMEの「キーファイル」を参照してください。"
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "一部のキーがないか正しくないため、それを必要とする機能はオフです。名前はログに記録されています。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "一致するライセンスが見つかりましたが、そのキーはインストール済みコンテンツの整合性チェックに合格しませんでした。"
+msgid "The licence found does not match this content."
+msgstr "見つかったライセンスはこのコンテンツと一致しません。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "ライセンスの復元には、一致する有効なコンテンツIDが必要です。"
+msgid "A licence needs a valid content ID."
+msgstr "ライセンスには有効なコンテンツIDが必要です。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "本体またはUSB上の既存RAP"
+msgid "Console or USB drive"
+msgstr "本体またはUSBドライブ"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "一致するrap.binレコード"
+msgid "Backup file"
+msgstr "バックアップファイル"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "ユーザープロファイル内の既存RAP"
+msgid "User profile"
+msgstr "ユーザープロフィール"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "リスト提供の個別RAPダウンロード"
+msgid "List link"
+msgstr "リストのリンク"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "リストの個別RAPダウンロードから、使用できる一致キーが得られませんでした。"
+msgid "The list's licence link could not be used."
+msgstr "リストのライセンスリンクを使用できませんでした。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "ライセンスのコンテンツIDが無効です。"
+msgid "Invalid content ID."
+msgstr "コンテンツIDが無効です。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "act.datが無効または不完全です。RAPは保持されました。"
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "本体のアカウントを読み取れませんでした。ライセンスは完了していません。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "本体IDを読み取れませんでした。RAPは保持されました。"
+msgid "The console could not be identified; the licence was not finished."
+msgstr "本体の情報を読み取れませんでした。ライセンスは完了していません。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "RAPを保存しました。RIFの作成にはキーファイルが必要です。READMEを参照してください。"
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "ライセンスにはキーファイルが必要です。開発者ガイドを参照してください。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "RIFの署名と検証ができませんでした。RAPは保持されました。"
+msgid "The licence could not be finished."
+msgstr "ライセンスを完了できませんでした。"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "PKG Managerが{1}からRAPを復元しました。"
+msgid "Licence found: {1}."
+msgstr "ライセンスが見つかりました: {1}。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "復元ラベルを保存できませんでした。"
+msgid "The licence note could not be saved."
+msgstr "ライセンスのメモを保存できませんでした。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "ローカルファイル、アーカイブ、プロファイル、リストのRAPリンクのいずれからも、一致するライセンスを復元できませんでした。PKGは保持できますが、ライセンスがないと使用できない場合があります。"
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "ライセンスが見つかりません。パッケージは保持されますが、ライセンスがないと起動しない場合があります。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "リストのRAPは、ちょうど32桁の16進数である必要があります。"
+msgid "The list's licence is not valid."
+msgstr "リストのライセンスが無効です。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "リストに、RAPと一致する有効なコンテンツIDがありません。"
+msgid "The list's licence does not match a content ID."
+msgstr "リストのライセンスがどのコンテンツIDとも一致しません。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "RAPフォルダーを作成できませんでした。"
+msgid "Could not create the licence folder."
+msgstr "ライセンスフォルダーを作成できませんでした。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "RAPを保存しました。アクティベート済みのアカウント（act.dat）が見つからないため、RIFはスキップしました。"
+msgid "No activated account on the console; the licence was not finished."
+msgstr "本体に有効化されたアカウントがありません。ライセンスは完了していません。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "RAP・RIFを保存"
+msgid "Licence saved"
+msgstr "ライセンスを保存しました"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "RAPを保存、既存RIFは保持"
+msgid "Existing licence kept"
+msgstr "既存のライセンスを保持しました"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "リストで未提供"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "リスト提供のRAP"
+msgid "Supplied by list"
+msgstr "リストから提供"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "リストのRAPが無効"
+msgid "Invalid in list"
+msgstr "リスト内で無効"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."

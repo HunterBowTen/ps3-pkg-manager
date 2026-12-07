@@ -86,7 +86,7 @@ const char* license_label(const std::string& value) {
     return store::license::rap_missing(value) ? N_("Missing from list - package only") :
            lib::iequals(value, "NOT REQUIRED") ? N_("Not required by list") :
            value.empty() ? N_("Not supplied by list") :
-           store::license::decode_rap(value, key) ? N_("RAP supplied by list") : N_("Invalid RAP in list");
+           store::license::decode_rap(value, key) ? N_("Supplied by list") : N_("Invalid in list");
 }
 
 Installed scan_installed(const std::string& system_root) {

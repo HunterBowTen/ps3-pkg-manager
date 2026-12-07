@@ -62,7 +62,7 @@ Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTe
 PSN content needs a licence: a RAP key, turned into a RIF for the account that plays it.
 
 - A list's 32-digit hexadecimal RAP is saved as `/dev_hdd0/exdata/<content-id>.rap`, and a signed RIF is made in the first activated user's `/dev_hdd0/home/<user>/exdata/`, using that user's existing `act.dat` and the console's ID. This happens for ordinary and background downloads and when sending to the XMB.
-- If no account on the console is activated, the RAP is kept and PKG Manager says that the RIF was skipped.
+- If no account on the console is activated, the RAP is kept and PKG Manager says that the licence was not finished.
 - `NOT REQUIRED` in a list means the content needs no licence.
 - **When the RAP is `MISSING` or empty**, PKG Manager looks for a RAP you already have, matching the exact content ID:
   - `.rap` files in `/dev_hdd0/exdata`, in the users' `exdata` folders, in `exdata` on USB drives and in `/dev_hdd0/game/PS3XPLOIT/USRDIR`;
@@ -71,7 +71,7 @@ PSN content needs a licence: a RAP key, turned into a RIF for the account that p
 
   A licence found this way is used as if the list had supplied it, and recorded in `/dev_hdd0/exdata/PKG_Manager-recovery.json`. If none is found, the package still downloads and installs, with a warning that it may not run without its licence. The title's details show whether a licence is available.
 - PKG Manager creates no keys: every licence comes from a RAP your list or your own files supply. No key material is logged or exported.
-- Making the RIF needs the [keys file](#keys-file). Without it the RAP is still saved, and PKG Manager says that the RIF needs the keys file.
+- Making the RIF needs the [keys file](#keys-file). Without it the RAP is still saved, and PKG Manager says that the licence needs the keys file.
 - Malformed RAPs or content IDs are reported as errors. An existing licence that differs is never overwritten, and no activation or account files are created or changed.
 
 ## Keys file

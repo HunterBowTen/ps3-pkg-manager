@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Gagal menyiapkan tugas unduhan di {1} (apakah ada ruang kosong {2}?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Berkas kunci: tidak ditemukan. PKG Manager tidak menyertakan kunci apa pun. Mengunduh dan memasang tetap berfungsi tanpanya; pembuatan lisensi (RIF), gambar avatar dan tema, serta ikon dan latar paket dinonaktifkan. Lihat README, Berkas kunci."
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Berkas kunci: tidak ditemukan. PKG Manager tidak menyertakan kunci apa pun. Mengunduh dan memasang tetap berfungsi tanpanya; pembuatan lisensi, gambar avatar dan tema, serta ikon dan latar paket dinonaktifkan. Lihat README, Berkas kunci."
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "Beberapa kunci hilang atau salah, jadi fitur yang memerlukannya dinonaktifkan; log mencantumkan namanya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "Lisensi yang cocok ditemukan, tetapi kuncinya tidak lolos pemeriksaan integritas konten yang terinstal."
+msgid "The licence found does not match this content."
+msgstr "Lisensi yang ditemukan tidak cocok dengan konten ini."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "Pemulihan lisensi memerlukan ID konten yang valid dan cocok."
+msgid "A licence needs a valid content ID."
+msgstr "Lisensi memerlukan ID konten yang valid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "RAP yang ada di konsol/USB"
+msgid "Console or USB drive"
+msgstr "Konsol atau drive USB"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "Entri rap.bin yang cocok"
+msgid "Backup file"
+msgstr "Berkas cadangan"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "RAP yang ada di profil pengguna"
+msgid "User profile"
+msgstr "Profil pengguna"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "Unduhan RAP terpisah dari daftar"
+msgid "List link"
+msgstr "Tautan daftar"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "Unduhan RAP terpisah dari daftar tidak menyediakan kunci cocok yang dapat dipakai."
+msgid "The list's licence link could not be used."
+msgstr "Tautan lisensi dari daftar tidak dapat digunakan."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "ID konten lisensi tidak valid."
+msgid "Invalid content ID."
+msgstr "ID konten tidak valid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "act.dat tidak valid atau tidak lengkap; RAP tetap disimpan."
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "Akun konsol tidak dapat dibaca; lisensi belum selesai."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "Gagal membaca ID konsol; RAP tetap disimpan."
+msgid "The console could not be identified; the licence was not finished."
+msgstr "Konsol tidak dapat dikenali; lisensi belum selesai."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "RAP disimpan. Membuat RIF memerlukan berkas kunci; lihat README."
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "Lisensi memerlukan berkas kunci; lihat panduan pengembang."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "Gagal menandatangani dan memverifikasi RIF; RAP tetap disimpan."
+msgid "The licence could not be finished."
+msgstr "Lisensi tidak dapat diselesaikan."
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "PKG Manager memulihkan RAP dari {1}."
+msgid "Licence found: {1}."
+msgstr "Lisensi ditemukan: {1}."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "Label pemulihan tidak dapat disimpan."
+msgid "The licence note could not be saved."
+msgstr "Catatan lisensi tidak dapat disimpan."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "Tidak ada lisensi cocok yang dapat dipulihkan dari file lokal, arsip, profil, atau tautan RAP di daftar. PKG tetap dapat disimpan, tetapi mungkin tidak bisa dipakai tanpa lisensinya."
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "Tidak ada lisensi yang ditemukan. Paket tetap disimpan, tetapi mungkin tidak dapat berjalan tanpa lisensi."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "RAP di daftar harus berisi tepat 32 digit heksadesimal."
+msgid "The list's licence is not valid."
+msgstr "Lisensi dalam daftar tidak valid."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "Daftar tidak memiliki ID konten valid yang cocok untuk RAP-nya."
+msgid "The list's licence does not match a content ID."
+msgstr "Lisensi dalam daftar tidak cocok dengan ID konten mana pun."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "Gagal membuat folder RAP."
+msgid "Could not create the licence folder."
+msgstr "Folder lisensi tidak dapat dibuat."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "RAP disimpan. Akun teraktivasi (act.dat) tidak ditemukan; RIF dilewati."
+msgid "No activated account on the console; the licence was not finished."
+msgstr "Tidak ada akun aktif di konsol; lisensi belum selesai."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "RAP dan RIF disimpan"
+msgid "Licence saved"
+msgstr "Lisensi disimpan"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "RAP disimpan; RIF lama dipertahankan"
+msgid "Existing licence kept"
+msgstr "Lisensi yang ada dipertahankan"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "Tak disediakan daftar"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "RAP dari daftar"
+msgid "Supplied by list"
+msgstr "Dari daftar"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "RAP di daftar tidak valid"
+msgid "Invalid in list"
+msgstr "Tidak valid di daftar"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."

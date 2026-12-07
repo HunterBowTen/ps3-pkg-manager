@@ -235,8 +235,8 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Hindi maihanda ang download task sa {1} (may {2} bang libre?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; making licences (RIF), avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Keys file: hindi nakita. Walang kasamang key ang PKG Manager. Gumagana ang pag-download at pag-install kahit wala ito; naka-off ang paggawa ng lisensya (RIF), ang mga larawan ng avatar at tema, at ang mga icon at background ng package. Tingnan ang README, Keys file."
+msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr "Keys file: hindi nakita. Walang kasamang key ang PKG Manager. Gumagana ang pag-download at pag-install kahit wala ito; naka-off ang paggawa ng lisensya, ang mga larawan ng avatar at tema, at ang mga icon at background ng package. Tingnan ang README, Keys file."
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -248,89 +248,89 @@ msgid "Some keys are missing or wrong, so the features that need them are off; t
 msgstr "May mga key na kulang o mali, kaya naka-off ang mga feature na nangangailangan nito; nakasulat sa log ang mga pangalan nila."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "A matching licence was found, but its key did not pass the installed content's integrity check."
-msgstr "May nakitang tugmang lisensya, pero hindi pumasa ang key nito sa integrity check ng naka-install na content."
+msgid "The licence found does not match this content."
+msgstr "Hindi tugma ang nahanap na lisensya sa content na ito."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Licence recovery needs a valid matching content ID."
-msgstr "Kailangan ng valid at tugmang content ID para ma-recover ang lisensya."
+msgid "A licence needs a valid content ID."
+msgstr "Kailangan ng lisensya ang valid na content ID."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP on console or USB"
-msgstr "Dating RAP sa console o USB"
+msgid "Console or USB drive"
+msgstr "Console o USB drive"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Matching rap.bin record"
-msgstr "Tugmang record sa rap.bin"
+msgid "Backup file"
+msgstr "Backup file"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Existing RAP in a user profile"
-msgstr "Dating RAP sa user profile"
+msgid "User profile"
+msgstr "User profile"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Separate RAP download supplied by list"
-msgstr "Hiwalay na RAP download mula sa list"
+msgid "List link"
+msgstr "Link ng listahan"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's separate RAP download did not provide a usable matching key."
-msgstr "Walang magagamit na tugmang key mula sa hiwalay na RAP download ng list."
+msgid "The list's licence link could not be used."
+msgstr "Hindi magamit ang link ng lisensya mula sa listahan."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid licence content ID."
-msgstr "Invalid ang content ID ng lisensya."
+msgid "Invalid content ID."
+msgstr "Hindi valid ang content ID."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Invalid or incomplete act.dat; RAP was kept."
-msgstr "Invalid o kulang ang act.dat; itinabi ang RAP."
+msgid "The console's account could not be read; the licence was not finished."
+msgstr "Hindi mabasa ang account ng console; hindi natapos ang lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not read the console ID; RAP was kept."
-msgstr "Hindi mabasa ang console ID; itinabi ang RAP."
+msgid "The console could not be identified; the licence was not finished."
+msgstr "Hindi makilala ang console; hindi natapos ang lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. Making a RIF needs the keys file; see the README."
-msgstr "Na-save ang RAP. Kailangan ang keys file para gumawa ng RIF; tingnan ang README."
+msgid "The licence needs the keys file; see the developer guide."
+msgstr "Kailangan ng lisensya ang keys file; tingnan ang developer guide."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not sign and verify the RIF; RAP was kept."
-msgstr "Hindi ma-sign at ma-verify ang RIF; itinabi ang RAP."
+msgid "The licence could not be finished."
+msgstr "Hindi matapos ang lisensya."
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
-msgid "PKG Manager recovered a RAP from {1}."
-msgstr "Nag-recover ang PKG Manager ng RAP mula sa {1}."
+msgid "Licence found: {1}."
+msgstr "Nahanap ang lisensya: {1}."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The recovery label could not be saved."
-msgstr "Hindi ma-save ang recovery label."
+msgid "The licence note could not be saved."
+msgstr "Hindi ma-save ang tala ng lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "No matching licence was recovered from local files, archives, profiles or the list's RAP link. The PKG can be preserved, but it may not be usable without its licence."
-msgstr "Walang na-recover na tugmang lisensya mula sa mga lokal na file, archive, profile o sa RAP link ng list. Puwedeng itabi ang PKG, pero baka hindi ito magamit nang walang lisensya."
+msgid "No licence was found. The package is kept, but it may not start without one."
+msgstr "Walang nahanap na lisensya. Itatabi ang package, pero baka hindi ito magsimula nang walang lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's RAP must contain exactly 32 hexadecimal digits."
-msgstr "Dapat eksaktong 32 hexadecimal digit ang RAP ng list."
+msgid "The list's licence is not valid."
+msgstr "Hindi valid ang lisensya sa listahan."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list has no valid matching content ID for its RAP."
-msgstr "Walang valid at tugmang content ID ang list para sa RAP nito."
+msgid "The list's licence does not match a content ID."
+msgstr "Hindi tugma ang lisensya sa listahan sa anumang content ID."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "Could not create the RAP folder."
-msgstr "Hindi magawa ang RAP folder."
+msgid "Could not create the licence folder."
+msgstr "Hindi magawa ang folder ng lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved. No activated account (act.dat) was found; RIF skipped."
-msgstr "Na-save ang RAP. Walang nakitang activated account (act.dat); nilaktawan ang RIF."
+msgid "No activated account on the console; the licence was not finished."
+msgstr "Walang activated na account sa console; hindi natapos ang lisensya."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP and RIF saved"
-msgstr "Na-save ang RAP at RIF"
+msgid "Licence saved"
+msgstr "Na-save ang lisensya"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "RAP saved; existing RIF kept"
-msgstr "Na-save ang RAP; itinabi ang dating RIF"
+msgid "Existing licence kept"
+msgstr "Itinabi ang dating lisensya"
 
 #: source/content/ps3/ps3_license.cpp
 #, c-format
@@ -354,12 +354,12 @@ msgid "Not supplied by list"
 msgstr "Hindi ibinigay ng list"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "RAP supplied by list"
-msgstr "RAP mula sa list"
+msgid "Supplied by list"
+msgstr "Mula sa listahan"
 
 #: source/content/ps3/rules_ps3.cpp
-msgid "Invalid RAP in list"
-msgstr "Invalid na RAP sa list"
+msgid "Invalid in list"
+msgstr "Hindi valid sa listahan"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
