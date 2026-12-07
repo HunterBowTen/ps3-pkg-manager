@@ -152,9 +152,9 @@ public:
     void draw(Canvas& c) override {
         const Theme& t = theme();
         const Style& st = style();
-        const bool classic = st.classic || arcade();
+        const bool classic = st.classic;
         const std::string art = store::cover_source(item_);
-        backdrop_.draw(ctx, c, art, nullptr, classic ? 0 : 1);
+        backdrop_.draw(ctx, c, art, classic ? 0 : 1);
         const auto jobs = ctx.store.downloads().snapshot();
         const StatusInfo s = full_status(ctx, item_, jobs);
 

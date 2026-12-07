@@ -7,7 +7,7 @@ class GpuLink;
 
 namespace rsx_renderer {
 
-bool init(void* host_region, u32 region_size);
+bool init(void* host_region, u32 region_size, bool shape_program);
 
 gfx::GpuLink* link();
 

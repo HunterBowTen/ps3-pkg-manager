@@ -226,19 +226,16 @@ void Catalog::load_config() {
     {
         config_.theme_chosen = plus["themeChosen"].boolean(false);
         const std::string theme = config_.theme_chosen ? plus["theme"].str() : std::string();
-        config_.theme = theme.empty() ? "obsidian"
-                      : theme == "arcade" || theme == "obsidian" || theme == "ember" || theme == "tide" ||
-                                theme == "ps1" || theme == "ps2" || theme == "ps3" || theme == "psp"
-                          ? theme
-                          : "modern";
-    }
-    {
+        const bool known = theme == "obsidian" || theme == "ember" || theme == "tide" || theme == "ps1" ||
+                           theme == "ps2" || theme == "ps3" || theme == "psp";
+        config_.theme = known ? theme : "ps3";
         const lib::Json& pal = plus["palettes"];
         config_.palettes.clear();
-        for (const char* name : {"obsidian", "ember", "tide", "modern", "ps1", "ps2", "ps3", "psp", "arcade"}) {
+        for (const char* name : {"obsidian", "ember", "tide", "ps1", "ps2", "ps3", "psp"}) {
             const int64_t i = pal[name].integer(0);
             if (i > 0 && i < 16) config_.palettes[name] = (int)i;
         }
+        if (config_.theme_chosen && !known) config_.palettes.erase("ps3");
         config_.grid_columns = (int)std::max<int64_t>(4, std::min<int64_t>(7, plus["gridColumns"].integer(5)));
         config_.start_tab = plus["startTab"].str();
         const std::string lang = lib::supported_language(plus["language"].str());

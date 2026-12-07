@@ -22,7 +22,7 @@ struct Rect {
 
 struct Image;
 
-enum class Program : uint8_t { Solid, Textured, Text, Shape };
+enum class Program : uint8_t { Solid, Textured, Text, Shape, TexturedRounded };
 
 enum class Op : uint8_t {
     Clear,
@@ -42,6 +42,7 @@ Program program_of(Op op);
 
 constexpr int32_t kSolidFill = 0x534F4C44;
 constexpr int64_t kSplitRingPixels = 128 * 128;
+constexpr int kAtlasSize = 1024;
 
 struct Quad {
     Rect r;
@@ -58,6 +59,9 @@ struct Quad {
     };
     TextureId tex = kNoTexture;
     uint32_t clip = 0;
+    uint16_t u0 = 0, v0 = 0, u1 = 0, v1 = 0;
+    float shape[4] = {};
+    Rect shape_box;
     Op op = Op::Fill;
     Program program = Program::Solid;
 
@@ -80,6 +84,12 @@ struct Vertex {
 };
 static_assert(sizeof(Vertex) == 20, "Vertex layout");
 
+struct ShapeVertex {
+    Vertex base;
+    float shape[4];
+};
+static_assert(sizeof(ShapeVertex) == 36, "Shape vertex layout");
+
 class DrawList {
 public:
     void reset(int pw, int ph, int lw, int lh);
@@ -99,17 +109,29 @@ public:
     int height() const { return lh_; }
 
     void drop_quads();
+    void count_direct(uint32_t n = 1) { direct_ += n; }
+    uint32_t direct_quads() const { return direct_; }
+    void set_atlas_serial(uint64_t serial) { atlas_serial_ = serial; }
+    void set_reorder(bool on) { reorder_ = on; }
+    uint32_t reordered() const { return reordered_; }
+    uint64_t atlas_serial() const { return atlas_serial_; }
 
 private:
     std::vector<Quad> quads_;
     std::vector<Batch> batches_;
     std::vector<Rect> clips_{Rect{}};
     std::vector<uint32_t> clip_stack_;
-    uint32_t clip_ = 0;
+    bool merge_back(const Quad& q, const Image* image, TextureId tex);
+
+    uint32_t clip_ = 0, direct_ = 0, reordered_ = 0;
+    bool reorder_ = false;
+    uint64_t atlas_serial_ = 0;
     int pw_ = 0, ph_ = 0, lw_ = 0, lh_ = 0;
 };
 
 void quad_vertices(const Quad& q, Vertex out[4]);
+void quad_shape_vertices(const Quad& q, ShapeVertex out[4]);
+bool shape_program(Program p);
 
 struct Backend {
     virtual ~Backend() = default;

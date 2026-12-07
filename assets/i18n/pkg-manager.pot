@@ -1102,10 +1102,6 @@ msgid "Tide"
 msgstr ""
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr ""
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr ""
 
@@ -1119,10 +1115,6 @@ msgstr ""
 
 #: source/ui/theme.cpp
 msgid "Handheld"
-msgstr ""
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
 msgstr ""
 
 #: source/ui/theme.cpp
@@ -1159,18 +1151,6 @@ msgstr ""
 
 #: source/ui/theme.cpp
 msgid "Moss"
-msgstr ""
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr ""
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr ""
-
-#: source/ui/theme.cpp
-msgid "Forest"
 msgstr ""
 
 #: source/ui/theme.cpp
@@ -1223,10 +1203,6 @@ msgstr ""
 
 #: source/ui/theme.cpp
 msgid "Glass green"
-msgstr ""
-
-#: source/ui/theme.cpp
-msgid "Neon"
 msgstr ""
 
 #: source/ui/screens/about.cpp
@@ -2727,16 +2703,6 @@ msgstr ""
 #: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Sorted by {1}, reversed"
-msgstr ""
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr ""
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
 msgstr ""
 
 #: source/ui/screens/tabs.cpp

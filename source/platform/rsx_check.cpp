@@ -49,6 +49,12 @@ const std::vector<Rule> kRules = {
      "commands_impl.h rsxBindVertexArrayAttrib (location << 31 | offset); nv40.h VTXBUF_ADDRESS_OFFSET_MASK"},
     {"VTX-ALIGN", "Vertex array offset and stride are multiples of 4, and the stride covers the attribute's bytes.",
      "nouveau nv30_vbo.c pads vertex elements to 4 bytes"},
+    {"VTX-BOUNDS", "Every vertex a draw reads, at the array's stride, lies inside the vertex buffer the arrays point into.",
+     "design §8 #26; GCM_TYPE_QUADS reads 4 vertices a quad from the bound arrays (rsxDrawVertexArray); a 36-byte vertex fits fewer quads than a 20-byte one"},
+    {"VTX-INPUT", "Every attribute the vertex program reads (VP_ATTRIB_EN) has an enabled array; an enabled array the program does not read is still fetched.",
+     "PSL1GHT commands_impl.h rsxLoadVertexProgramBlock (NV40TCL_VP_ATTRIB_EN = program->input_mask); nv40.h VTXFMT size 0 disables an array"},
+    {"VP-OUTPUT", "Every texture coordinate the fragment program reads (its TEX_COORD_CONTROL writes) is written by the vertex program (VP_RESULT_EN bit 14 + n, TEX8/9 at bits 12/13).",
+     "PSL1GHT commands_impl.h rsxLoadFragmentProgramLocation (one TEX_COORD_CONTROL per program->texcoords bit) and rsxLoadVertexProgramBlock (VP_RESULT_EN = output_mask); gcm_sys.h GCM_ATTRIB_OUTPUT_MASK_TEX*"},
     {"DRAW-TYPE", "Primitive type 1..10 (GCM_TYPE_POINTS..POLYGON).", "gcm_sys.h GCM_TYPE_*"},
     {"DRAW-RANGE", "A draw has at least one vertex and its last vertex index fits 24 bits (DRAW_ARRAYS start field).",
      "nv40.h NV40TCL_VB_VERTEX_BATCH_START_MASK 0x00ffffff"},
@@ -183,7 +189,8 @@ constexpr uint32_t kClipHorizontal = 0x0200, kClipVertical = 0x0204;
 constexpr uint32_t kSurfaceFormat = 0x0208, kPitchA = 0x020c, kOffsetA = 0x0210, kOffsetZeta = 0x0214;
 constexpr uint32_t kColorTarget = 0x0220, kPitchZeta = 0x022c;
 constexpr uint32_t kScissorHorizontal = 0x08c0, kScissorVertical = 0x08c4;
-constexpr uint32_t kShaderProgram = 0x08e4;
+constexpr uint32_t kShaderProgram = 0x08e4, kTexCoordControl = 0x0b40;
+constexpr uint32_t kVertexAttribInputMask = 0x1ff0, kVertexAttribOutputMask = 0x1ff4;
 constexpr uint32_t kVertexArrayOffset = 0x1680, kInvalidateVertexFile = 0x1714, kVertexArrayFormat = 0x1740;
 constexpr uint32_t kGetReport = 0x1800, kBeginEnd = 0x1808, kDrawArrays = 0x1814;
 constexpr uint32_t kTextureControl3 = 0x1840;
@@ -422,6 +429,34 @@ Violations check_vertex_array(uint32_t attr, uint32_t offset, uint32_t location,
     return out;
 }
 
+Violations check_draw_bounds(uint32_t first, uint32_t count, uint32_t stride, uint64_t buffer_bytes) {
+    Violations out;
+    if (count == 0) return out;
+    const uint64_t end = ((uint64_t)first + count) * stride;
+    if (!stride || end > buffer_bytes)
+        add(out, "VTX-BOUNDS", E, 0, "vertices %u..%u at stride %u end at byte %llu of a %llu-byte buffer", first,
+            first + count - 1, stride, (unsigned long long)end, (unsigned long long)buffer_bytes);
+    return out;
+}
+
+uint32_t texcoord_output_bit(uint32_t texcoord) {
+    if (texcoord < 8) return 1u << (14 + texcoord);
+    if (texcoord < 10) return 1u << (12 + texcoord - 8);
+    return 0;
+}
+
+Violations check_program_link(uint32_t vertex_outputs, uint32_t fragment_texcoords) {
+    Violations out;
+    for (uint32_t t = 0; t < 32; ++t) {
+        if (!(fragment_texcoords & (1u << t))) continue;
+        const uint32_t bit = texcoord_output_bit(t);
+        if (!bit || !(vertex_outputs & bit))
+            add(out, "VP-OUTPUT", E, 0, "the fragment program reads TEXCOORD%u, the vertex program writes 0x%08x", t,
+                vertex_outputs);
+    }
+    return out;
+}
+
 Violations check_draw(uint32_t type, uint32_t first, uint32_t count) {
     Violations out;
     if (type < 1 || type > 10) add(out, "DRAW-TYPE", E, 0, "primitive type %u (1..10)", type);
@@ -504,6 +539,8 @@ void CommandChecker::reset() {
     written_.assign(0x10000 / 4, 0);
     in_begin_ = false;
     begin_type_ = 0;
+    fragment_seen_ = false;
+    fragment_texcoords_ = 0;
 }
 
 bool CommandChecker::known(uint32_t method) const { return method < 0x10000 && written_[method / 4]; }
@@ -575,6 +612,12 @@ void CommandChecker::write(uint32_t m, uint32_t v, uint32_t at, Violations& out)
 
     regs_[m / 4] = v;
     written_[m / 4] = 1;
+    if (m == kShaderProgram) {
+        fragment_seen_ = true;
+        fragment_texcoords_ = 0;
+    } else if (m >= kTexCoordControl && m < kTexCoordControl + 10 * 4) {
+        fragment_texcoords_ |= 1u << ((m - kTexCoordControl) / 4);
+    }
 
     switch (m) {
     case kBeginEnd:
@@ -717,6 +760,19 @@ void CommandChecker::check_draw_state(uint32_t at, Violations& out) {
         append_at(out, check_vertex_array(a, o & 0x7fffffffu, o >> 31, (f >> 8) & 0xff, elems, f & 0xf), at);
     }
     if (!known(kShaderProgram)) add(out, "FP-LOC", E, at, "draw with no fragment program bound");
+    if (known(kVertexAttribInputMask)) {
+        const uint32_t inputs = reg(kVertexAttribInputMask);
+        for (uint32_t a = 0; a < 16; ++a) {
+            const uint32_t fm = kVertexArrayFormat + a * 4;
+            const bool enabled = known(fm) && ((reg(fm) >> 4) & 0xf) != 0;
+            if ((inputs & (1u << a)) && !enabled)
+                add(out, "VTX-INPUT", E, at, "the vertex program reads attribute %u, which has no array", a);
+            else if (!(inputs & (1u << a)) && enabled)
+                add(out, "VTX-INPUT", W, at, "attribute %u has an array the vertex program does not read", a);
+        }
+    }
+    if (fragment_seen_ && known(kVertexAttribOutputMask))
+        append_at(out, check_program_link(reg(kVertexAttribOutputMask), fragment_texcoords_), at);
 }
 
 void CommandChecker::check_blit(uint32_t at, Violations& out) {

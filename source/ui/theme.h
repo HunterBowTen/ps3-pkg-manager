@@ -11,11 +11,9 @@ struct Theme {
         warning;
 };
 
-enum class ThemeId { Modern, Arcade, Obsidian, Ember, Tide, Ps1, Ps2, Ps3, Psp };
+enum class ThemeId { Obsidian, Ember, Tide, Ps1, Ps2, Ps3, Psp };
 void set_theme(ThemeId id);
 ThemeId theme_id();
-inline bool arcade() { return theme_id() == ThemeId::Arcade; }
-bool blink_on(uint64_t now_ms);
 
 ThemeId theme_from_name(const std::string& name);
 const char* theme_name(ThemeId id);

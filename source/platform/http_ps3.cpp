@@ -26,6 +26,7 @@
 #include "core/log.h"
 #include "net/http_plain.h"
 #include "platform/curl_transfer.h"
+#include "platform/live_log.h"
 #include "core/text.h"
 #include "net/client.h"
 #include "net/http.h"
@@ -213,6 +214,7 @@ bool http_init() {
         union net_ctl_info info;
         if (netCtlGetInfo(NET_CTL_INFO_IP_ADDRESS, &info) == 0) LOG("network: console IP %s", info.ip_address);
     }
+    platform::start_live_log(pal::storage().data_root());
     {
         const CURLcode rc_curl = curl_global_init(CURL_GLOBAL_ALL);
         g_curl_ready = rc_curl == CURLE_OK;

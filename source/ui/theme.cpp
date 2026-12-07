@@ -3,14 +3,13 @@
 #include <algorithm>
 
 #include "core/i18n.h"
-#include "gfx/font.h"
 
 namespace ui {
 
 using gfx::rgb;
 
 namespace {
-ThemeId g_theme = ThemeId::Modern;
+ThemeId g_theme = ThemeId::Ps3;
 int g_palette = 0;
 int g_columns = kDefaultColumns;
 
@@ -19,12 +18,10 @@ const Named kThemes[] = {
     {ThemeId::Obsidian, "obsidian", N_("Obsidian")},
     {ThemeId::Ember, "ember", N_("Ember")},
     {ThemeId::Tide, "tide", N_("Tide")},
-    {ThemeId::Modern, "modern", N_("Modern")},
     {ThemeId::Ps1, "ps1", N_("Retro Grey")},
     {ThemeId::Ps2, "ps2", N_("Black Tower")},
     {ThemeId::Ps3, "ps3", N_("Wave")},
     {ThemeId::Psp, "psp", N_("Handheld")},
-    {ThemeId::Arcade, "arcade", N_("Retro arcade")},
 };
 constexpr int kThemeCount = sizeof kThemes / sizeof kThemes[0];
 int theme_index(ThemeId id) {
@@ -66,14 +63,6 @@ const Palette kTide[] = {
     {N_("Moss"), T14(0C110B, 0E160D, 172215, 22301F, ECF2E8, A0AE98, 66745E, A3D65E, 142006, 22301F, A3D65E, FF6B6B, A3D65E, F2C14E),
      C(A3D65E), C(142006)},
 };
-const Palette kModern[] = {
-    {N_("Navy"), T14(0A0F1C, 121A2E, 18223A, 24314F, E9EEF7, 9AA6BD, 5B6680, 2F7BFF, FFFFFF, 26314A, 6FA8FF, FF6B6B, 46C98B, F2C14E),
-     C(2F7BFF), C(FFFFFF)},
-    {N_("Ocean"), T14(06141C, 0B2230, 10293A, 183A50, E6F2F8, 94AEBD, 557080, 1FA3D9, FFFFFF, 1A3546, 6FD0FF, FF6B6B, 46C98B, F2C14E),
-     C(1FA3D9), C(FFFFFF)},
-    {N_("Forest"), T14(08130E, 0E2018, 132A1F, 1C3A2B, E8F3EC, 9DB5A6, 5C7366, 2FBF71, FFFFFF, 1C3326, 7FE0A8, FF6B6B, 46C98B, F2C14E),
-     C(2FBF71), C(FFFFFF)},
-};
 const Palette kPs1[] = {
     {N_("Console grey"), T14(121214, 1E1E22, 2A2A2F, 3A3A40, EDEDED, ACACB2, 727278, C9C9CF, 121214, 34343A, D8D8DE, FF5C5C, 46C98B, F2C14E),
      C(E4312B), C(FFFFFF)},
@@ -110,10 +99,6 @@ const Palette kPsp[] = {
     {N_("Glass green"), T14(0A1410, 347C5A, 163E2C, 225A40, F0FFF6, A8D8BE, 6EA488, FFFFFF, 0A1410, 2A624A, BFFFE0, FF6B6B, 46C98B, F2C14E),
      C(6EFFB0), C(0A1410)},
 };
-const Palette kArcade[] = {
-    {N_("Neon"), T14(000000, 0A0420, 0B0624, 24105C, FFFFFF, 00E5FF, 8A7BD0, FF2D95, FFFFFF, 00E5FF, FFE600, FF4040, 39FF14, FF9A00),
-     C(FF2D95), C(FFFFFF)},
-};
 #undef T14
 #undef C
 
@@ -127,10 +112,8 @@ Palettes palettes_of(ThemeId id) {
     case ThemeId::Tide: return all(kTide);
     case ThemeId::Ps1: return all(kPs1);
     case ThemeId::Ps2: return all(kPs2);
-    case ThemeId::Ps3: return all(kPs3);
     case ThemeId::Psp: return all(kPsp);
-    case ThemeId::Arcade: return all(kArcade);
-    default: return all(kModern);
+    default: return all(kPs3);
     }
 }
 const Palette& current_palette() {
@@ -158,18 +141,13 @@ GridFit fit_grid(int width, int cols) {
     return f;
 }
 
-void set_theme(ThemeId id) {
-    g_theme = id;
-    gfx::set_pixel_text(id == ThemeId::Arcade);
-    gfx::set_square_corners(id == ThemeId::Arcade);
-}
-bool blink_on(uint64_t now_ms) { return (now_ms / 350) % 2 == 0; }
+void set_theme(ThemeId id) { g_theme = id; }
 ThemeId theme_id() { return g_theme; }
 
 ThemeId theme_from_name(const std::string& name) {
     for (const Named& t : kThemes)
         if (name == t.name) return t.id;
-    return ThemeId::Modern;
+    return ThemeId::Ps3;
 }
 const char* theme_name(ThemeId id) { return kThemes[theme_index(id)].name; }
 const char* theme_label(ThemeId id) { return kThemes[theme_index(id)].label; }
@@ -192,8 +170,6 @@ int grid_columns() { return g_columns; }
 const Theme& theme() { return current_palette().t; }
 
 const Style& style() {
-    static const Style modern{false, StoreLayout::Grid, 5, 2, 304, 356, 396, 0.12f, 16, 4, 6,
-                              true, true, true, 0, 0};
     static const Style obsidian{false, StoreLayout::Grid, 5, 2, 304, 356, 396, 0.12f, 16, 4, 6,
                                 true, true, false, 0, 0};
     static const Style ember{false, StoreLayout::Grid, 5, 2, 304, 356, 396, 0.12f, 16, 4, 6,
@@ -208,18 +184,14 @@ const Style& style() {
                            true, true, false, 0, 0};
     static const Style psp{false, StoreLayout::Grid, 5, 2, 304, 356, 396, 0.12f, 24, 3, 7,
                            true, true, false, 0, 0};
-    static const Style arcade_style{false, StoreLayout::Grid, 5, 2, 304, 356, 396, 0.12f, 0, 4, 6,
-                                    true, false, false, 0, 0};
-    const Style* base = &modern;
+    const Style* base = &ps3;
     switch (g_theme) {
     case ThemeId::Obsidian: base = &obsidian; break;
     case ThemeId::Ember: base = &ember; break;
     case ThemeId::Tide: base = &tide; break;
     case ThemeId::Ps1: base = &ps1; break;
     case ThemeId::Ps2: base = &ps2; break;
-    case ThemeId::Ps3: base = &ps3; break;
     case ThemeId::Psp: base = &psp; break;
-    case ThemeId::Arcade: base = &arcade_style; break;
     default: break;
     }
     static Style current;

@@ -11,6 +11,7 @@
 namespace ps3video {
 
 u32 display_width = 0, display_height = 0;
+u32 vblank_ms = 16;
 u32* color_buffer[2] = {nullptr, nullptr};
 u32 color_pitch = 0;
 u32 current = 0;
@@ -118,6 +119,11 @@ bool init(void* host_memory, u32 size, u32 max_frame_height, bool with_frame_buf
 
     display_width = mode.width;
     display_height = mode.height;
+    const u16 rates = state.displayMode.refreshRates;
+    vblank_ms = (rates & (VIDEO_REFRESH_60HZ | VIDEO_REFRESH_59_94HZ)) ? 16
+                : (rates & VIDEO_REFRESH_50HZ)                           ? 20
+                : (rates & VIDEO_REFRESH_30HZ)                           ? 33
+                                                                         : 16;
     color_pitch = display_width * 4;
     for (u32 i = 0; i < 2; ++i) {
         color_buffer[i] = (u32*)rsxMemalign(64, color_pitch * display_height);
@@ -142,8 +148,8 @@ bool init(void* host_memory, u32 size, u32 max_frame_height, bool with_frame_buf
     current = 0;
     set_render_target(current);
     gcmResetFlipStatus();
-    LOG("video: %ux%u (resolution id %u), drawn at %ux%u%s", display_width, display_height,
-        (unsigned)state.displayMode.resolution, frame_width, frame_height,
+    LOG("video: %ux%u (resolution id %u, refresh 0x%02x: a vblank is %u ms), drawn at %ux%u%s", display_width, display_height,
+        (unsigned)state.displayMode.resolution, (unsigned)rates, (unsigned)vblank_ms, frame_width, frame_height,
         frame_height != display_height ? " and scaled up by the RSX" : "");
     return true;
 }

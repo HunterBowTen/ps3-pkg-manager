@@ -22,7 +22,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 - **Pictures:** each game's page shows its own XMB background, read out of its package with range requests, and in-game screenshots from [libretro-thumbnails](https://github.com/libretro-thumbnails) where it has them (mostly disc releases, and PS1, PS2 and PSP titles). Browse them full screen with **Pictures**. The PlayStation Store has no screenshots for PS3 titles.
 - **Long names** scroll sideways on the selected item and on the details page instead of being cut off.
 - **About pages:** Settings > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
-- **Nine themes:** Obsidian (the default), Ember, Tide, Modern, Retro Grey, Black Tower, Wave, Handheld and Retro arcade, most with extra colour sets in **Settings > Colours**.
+- **Seven themes:** Wave (the default, in its Blue colours), Obsidian, Ember, Tide, Retro Grey, Black Tower and Handheld, most with extra colour sets in **Settings > Colours**. A saved theme that is no longer offered opens as Wave in Blue.
 
 ## Requirements
 
@@ -247,7 +247,7 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | Populate via web | Use the web URLs instead of local files. |
 | Reload content lists | Reloads all lists. |
 | Cache images & info | Downloads the details, covers and thumbnails of every tab or one tab in the background, with progress bars; select it again to stop. |
-| Theme | Obsidian (default), Ember, Tide, Modern, Retro Grey, Black Tower, Wave, Handheld or Retro arcade. |
+| Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
 | Debug logging | Writes more detail to the log file (always on in pre-release builds). |
 | Software update | Checks for a newer PKG Manager and downloads it. See [Updating PKG Manager](#updating-pkg-manager). |
@@ -329,6 +329,8 @@ The shaders in `source/platform/shaders/` are Cg, and compiling them needs NVIDI
 PS3_BUILD=docker tools/build-ps3.sh update-shaders   # then commit source/platform/shaders/compiled/
 ```
 
+`cgcomp` compiles with `-fastprecision`, which lets Cg put arithmetic into half-precision (fp16) registers. That is fine for `ui`, `solid` and `textured`, but not for distances in pixels: at fp16 a length near 150 is only accurate to 0.125 px. The shaders listed in `SHADER_FULL_PRECISION` in `Makefile.ps3` (`shape`, `textured_rounded`) are compiled with `-Wcg,-nofastprecision` (all fp32); check a new shader's registers with `cgcomp -f -d` in the image (`R` registers are fp32, `H` are fp16). `shape`, `textured_rounded` and the vertex program `ui_shape` are used only when the data flag file `gpu_shape_program` exists (step 4 of [the RSX drawing plan](plans/rsx/04-gpu-drawing-plan.md), off by default until a console run).
+
 Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to use an image of your own. The version is set in `version.json` only, as SemVer (`MAJOR.MINOR.PATCH`); tag releases `v` plus that version (`v1.2.3`). PARAM.SFO takes only `NN.NN`, so the package gets `MAJOR` as two digits and `MINOR` and `PATCH` as one each (`1.2.3` becomes `01.23`), which keeps the console's order the same as SemVer's: `MAJOR` goes up to 99, `MINOR` and `PATCH` to 9, and the build stops on any other version. Test builds keep a detailed log from the first line (it can be turned off in Settings, and that is kept); build a public release with `DEBUG_LOG=0` (`tools/build-ps3.sh clean`, then `DEBUG_LOG=0 tools/build-ps3.sh pkg`).
 
 ### Checking before a push
@@ -351,6 +353,8 @@ The app's updater (Settings > System > Software update) takes the first `.pkg` o
 
 The scores in `assets/ratings.tsv` are refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) on the 1st of each month (and by hand), as a pull request: see [docs/plans/ratings/01-technical-design.md](plans/ratings/01-technical-design.md) §4. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
 
+The console and RSX debugging tools (`ps3-run.sh`, `rsx-scenario.sh`, `rsx-numbers.py`, `rsx-scenario-covers.py`, `run-metrics.py`) are not in this repository: they live in a `debugToolChain` folder next to the checkout (`../debugToolChain`), with its own README. They find the checkout as `../pkg-manager-ps3` from their own folder, or through `PKGM_REPO`. The smoke test, `tools/mac-run.sh`, the RPCS3 Docker set-up and the build tools stay here.
+
 To try a change on the console without reinstalling the package, copy `build/ps3/out/EBOOT.BIN` over FTP (webMAN MOD's FTP server) to `/dev_hdd0/game/PKG228000/USRDIR/EBOOT.BIN`, start PKG Manager again, and read its log back from `/dev_hdd0/game/PKG228000/USRDIR/data/pkg-manager.log`. Copy `EBOOT.BIN`, not `PKGManager.self`: only the first is signed as the package signs it (NPDRM), and the console refuses to start the other there with error 80029530 (RPCS3 runs either).
 
 ### The desktop build (macOS and Linux)
@@ -368,6 +372,12 @@ tools/mac-run.sh "down down x idle shot:details quit"   # your own script
 ```
 
 The PS3's hard disk is far slower than a computer's: `PKGM_SLOW_FS=28` adds 28 ms to every file-system call (about what one costs on the console), and the log then reports each frame of 100 ms or more with the number of file-system calls the UI thread made in it (`slow frame: ... file-system calls on the UI thread`). `PKGM_FS_TRACE=1` prints each call's path, `TASKS=<n>` sets how many XMB task folders the data folder has (default 6), and `PKGM_CONSOLE_LIMITS=1` uses the console's image-cache budget.
+
+`APP=sdl tools/mac-run.sh` runs the windowed SDL build (`make sdl`) with the same script instead; with `PKGM_RENDERER=gpu` it draws through the GPU path (`gpu_sdl.cpp`), and `PKGM_CONSOLE_LIMITS=1` there also paces frames like the console: one 60 Hz vblank (a fixed 16.7 ms grid, whatever the Mac's display runs at) while something moves, 33 ms otherwise (`PKGM_VBLANK_MS=33` emulates a 30 Hz vblank instead). Without `PKGM_RENDERER=gpu` it keeps a fixed 33 ms. `debugToolChain/rsx-scenario.sh desktop` (or `rpcs3`, in RPCS3 in Docker) runs the RSX drawing scenario of [docs/plans/rsx/04-gpu-drawing-plan.md](plans/rsx/04-gpu-drawing-plan.md) §3: about 40 presses on the store grid, a download from a throttled local server, the Downloads tab, the details screen, back; `debugToolChain/rsx-numbers.py <log>` prints the numbers its §9 records (UI draw stage, layers rasterised, batches per list, flips, direct quads and atlas uploads, frames a second while moving and the 99th percentile frame interval, the backdrop's bakes and drawing time). `debugToolChain/rsx-scenario.sh rpcs3 --fps 60` lifts the emulator's frame limit for frame timings; `--covers` gives every synthetic title a cover from the local server (so the details screen and Downloads rows draw rounded covers) and `--flag NAME` installs with a data flag file such as `gpu_shape_program` or `renderer_cpu`; `--blur` picks the Ember theme, whose store grid shows the focused title's blurred cover behind it (with `--covers` every move makes a new backdrop; the numbers then include `backdrop_bake`); `SCENARIO_RENDERER=cpu` runs the desktop scenario on the CPU path; `SCENARIO_THEME=tide` (or any theme id) picks the theme; `debugToolChain/rsx-scenario.sh speed` (also with `--covers --blur`) compares a fast download's speed on the desktop while the store grid moves at 60 and at 30 fps.
+
+On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. A guard keeps it honest: when drawing a frame takes over 8 ms in 3 of the last 60 frames, moving screens drop to 30 fps until 60 frames in a row draw in under 8 ms; both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
+
+On the GPU paths (RSX and `gpu_sdl.cpp`) text and shapes are drawn from a UI atlas (`source/gfx/ui_atlas.cpp`): each glyph is rasterised once into a 1024 × 1024 texture and drawn as a textured quad; fills and gradients are quads on the atlas's white texel; rounded rectangles, rounded strokes, circles and rings are quarter-corner or disc sprites (made once by the rasteriser, mirrored by their texture coordinates) plus white quads. All of them use one program and texture, so a screen is a few batches, and new or moving text and shapes rasterise no layer. Lines, rounded images and shapes past the size caps (corner radius 128, disc radius 64) stay layers. An empty file `gpu_layers_only` in the data folder (PS3 and desktop) turns this off and draws text and shapes into layers as before, for comparing pictures and numbers during the RSX drawing experiment.
 
 `make tests` builds and runs the unit tests in `tests/` (`make tests ONLY=json` runs the ones whose names contain "json").
 

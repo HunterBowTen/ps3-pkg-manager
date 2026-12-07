@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "Alon"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Moderno"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Retro Grey"
 
@@ -1118,10 +1114,6 @@ msgstr "Wave"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Handheld"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Retro arcade"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "Lagoon"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Lumot"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Navy"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Dagat"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Gubat"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "Orange na salamin"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Berdeng salamin"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Neon"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2726,16 +2702,6 @@ msgstr "taon ng release"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Ayon sa {1}, baligtad"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Pinakabagong release {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Na-release {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

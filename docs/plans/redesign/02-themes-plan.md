@@ -4,6 +4,7 @@ Decision (user, 2026-12-02): Settings → Theme switches between five themes:
 **Modern** (today's, unchanged), **Retro arcade** (unchanged), and the three new ones from
 [01-design-proposal.md](01-design-proposal.md): **Obsidian**, **Ember**, **Tide**.
 **Status: done (2026-12-04).**
+**Since 2026-12-06:** the Modern and Retro arcade themes are removed; Wave in its Blue colours is the default, and a saved theme that is no longer offered opens as Wave in Blue.
 
 History:
 Status (2026-12-02): built, steps 1 and 2 both. `make tests` passes (71 tests, `tests/test_themes.cpp` new);

@@ -319,12 +319,6 @@ TEST(i18n_every_glyph_draws) {
     }
 }
 
-TEST(i18n_pixel_font_capitals) {
-    CHECK(gfx::capitals("abc xyz") == "ABC XYZ");
-    CHECK(gfx::capitals("Завантаження ґїєі") == "ЗАВАНТАЖЕННЯ ҐЇЄІ");
-    CHECK(gfx::capitals("PS3 · 42%") == "PS3 · 42%");
-}
-
 TEST(i18n_game_names_use_the_console_fonts) {
     const char* system_fonts = getenv("PKGM_PS3_FONTS");
     if (!system_fonts || !*system_fonts) {

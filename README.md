@@ -32,7 +32,7 @@ You add your own content lists (PKGi lists work as they are), and PKG Manager tu
 * **Any drive:** the internal hard disk or a USB drive formatted FAT32, exFAT or NTFS.
 * **[Licences](docs/DEVELOPMENT.md#licences):** a RAP from your list, or one you already have on the console, is turned into a licence (RIF) for your console's account, the same way PKGi does it. PKG Manager creates no keys.
 * **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
-* **Themes:** 9 themes, from the dark default Obsidian to Retro arcade, most with extra colour sets.
+* **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.
 * **Self-updating:** **Settings > Software update** checks for a new version and downloads it for you.
@@ -158,12 +158,12 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
     <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter with I'm feeling lucky"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/theme-arcade.png" alt="The Retro arcade theme"></td>
     <td><img src="docs/screenshots/theme-tide.png" alt="The Tide theme"></td>
+    <td><img src="docs/screenshots/downloads.png" alt="The Downloads tab with a download in progress"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/downloads.png" alt="The Downloads tab with a download in progress"></td>
     <td><img src="docs/screenshots/sound.png" alt="Music and sound settings"></td>
+    <td><img src="docs/screenshots/settings.png" alt="Settings"></td>
   </tr>
 </table>
 

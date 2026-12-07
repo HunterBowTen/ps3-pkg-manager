@@ -12,7 +12,6 @@ namespace gfx {
 
 namespace {
 float g_scale = 1.f;
-bool g_square = false;
 
 Rect join(const Rect& a, const Rect& b) {
     if (a.empty()) return b;
@@ -23,8 +22,6 @@ Rect join(const Rect& a, const Rect& b) {
 
 bool invisible(Color c) { return (c >> 24) == 0; }
 }
-
-void set_square_corners(bool on) { g_square = on; }
 
 void set_render_scale(float scale) { g_scale = scale > 0.1f ? scale : 1.f; }
 float render_scale() { return g_scale; }
@@ -114,7 +111,7 @@ void Canvas::fill_rounded(const Rect& logical, int radius, Color c) {
     Quad q;
     q.r = px(logical);
     q.color = c;
-    radius = g_square ? 0 : std::min(px(radius), std::min(q.r.w, q.r.h) / 2);
+    radius = std::min(px(radius), std::min(q.r.w, q.r.h) / 2);
     q.op = radius > 0 ? Op::RoundedFill : Op::Fill;
     q.i[0] = radius;
     add(q, q.r);
@@ -145,10 +142,10 @@ void Canvas::stroke_rounded(const Rect& logical, int radius, int t, Color c) {
     const Rect r = q.r = px(logical);
     q.color = c;
     t = std::max(1, px(t));
-    radius = g_square ? 0 : std::min(px(radius), std::min(r.w, r.h) / 2);
+    radius = std::min(px(radius), std::min(r.w, r.h) / 2);
     q.i[0] = radius;
     q.i[1] = t;
-    if (gpu_ && radius > 0 && t < radius && (int64_t)r.w * r.h > kSplitRingPixels && r.w > 2 * radius + 2 &&
+    if (gpu_ && gpu_->layers_only() && radius > 0 && t < radius && (int64_t)r.w * r.h > kSplitRingPixels && r.w > 2 * radius + 2 &&
         r.h > 2 * radius + 2) {
         flush();
         const int side = 2 * radius + 2;
@@ -284,7 +281,7 @@ void Canvas::draw_image_rounded(const Image& img, int x, int y, int radius) {
     const float k = s_ / img.density;
     if (fabsf(k - 1.f) < 0.01f) q.r = {px(x), px(y), img.w, img.h};
     else q.r = {px(x), px(y), std::max(1, (int)lroundf(img.w * k)), std::max(1, (int)lroundf(img.h * k))};
-    radius = g_square ? 0 : std::min(px(radius), std::min(q.r.w, q.r.h) / 2);
+    radius = std::min(px(radius), std::min(q.r.w, q.r.h) / 2);
     q.op = radius > 0 ? Op::ImageRounded : Op::Image;
     q.i[0] = radius > 0 ? radius : 255;
     add(q, q.r);

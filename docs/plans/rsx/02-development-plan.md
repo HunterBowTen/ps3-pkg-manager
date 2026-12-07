@@ -102,7 +102,7 @@ Design: [01-technical-design.md](01-technical-design.md). Tests: [03-test-plan.m
   - the PS button menu over the RSX path;
   - a run with the flag off after this fix (the coordinator's earlier flag-off run, without the fix, was clean for 200 s).
 
-#### Console results (2026-12-01, PS3 at 1080p, `renderer_rsx`, runs via `tools/ps3-run.sh`)
+#### Console results (2026-12-01, PS3 at 1080p, `renderer_rsx`, runs via `debugToolChain/ps3-run.sh`)
 
 **Diagnostic run 1:** stages 0–8 all ran at about 60 flips/s, including the pitch-1200 probe and the probe at offset 64 mod 128. Stage 9 (`GET_REPORT` timestamps) raised RSX graphics exception 0x106, and the RSX stopped for good. The first phase 0 build had stalled at its first frame for the same reason: it timed the texture upload with timestamps.
 

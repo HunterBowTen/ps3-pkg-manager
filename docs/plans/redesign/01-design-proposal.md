@@ -2,6 +2,8 @@
 
 **Status: done (2026-12-04).** Built as direction A · Obsidian, with B's full-bleed backdrop on the details page. Scope: the **Modern** theme only; the Retro arcade theme stays as it is.
 
+**Since 2026-12-06:** the Modern and Retro arcade themes are removed; Wave in its Blue colours is the default, and a saved theme that is no longer offered opens as Wave in Blue.
+
 Mockups (1920x1080, real covers, all three directions, store grid, details page and Settings):
 <https://claude.ai/artifact/AWyGmTxMpeJ37rgvVEXbss> (private artifact; the same page is in this folder as `mockups.html`).
 

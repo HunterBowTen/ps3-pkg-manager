@@ -58,6 +58,9 @@ SHADER_SRC  := source/platform/shaders
 SHADER_COMPILED := $(SHADER_SRC)/compiled
 SHADER_OUT  := $(OBJ)/shaders
 SHADER_CHECKED := $(SHADER_OUT)/.sources-checked
+SHADER_FULL_PRECISION := shape textured_rounded
+comma := ,
+shader_flags = $(if $(filter $(1),$(SHADER_FULL_PRECISION)),-Wcg$(comma)-nofastprecision)
 SHADER_BINS := $(patsubst $(SHADER_SRC)/%.vcg,$(SHADER_OUT)/%.vpo,$(PLATFORM_PS3_VERTEX_SHADERS)) \
                $(patsubst $(SHADER_SRC)/%.fcg,$(SHADER_OUT)/%.fpo,$(PLATFORM_PS3_FRAGMENT_SHADERS))
 SHADER_OBJS := $(addsuffix .o,$(SHADER_BINS))
@@ -104,7 +107,7 @@ $(SHADER_OUT)/%.vpo: $(SHADER_SRC)/%.vcg $(SHADER_COMPILED)/%.vpo $(SHADER_CHECK
 
 $(SHADER_OUT)/%.fpo: $(SHADER_SRC)/%.fcg $(SHADER_COMPILED)/%.fpo $(SHADER_CHECKED)
 	@echo $(notdir $<)
-	$(VERB) $(CGCOMP) -f $< $@.new
+	$(VERB) $(CGCOMP) -f $(call shader_flags,$*) $< $@.new
 	$(VERB) cmp -s $@.new $(SHADER_COMPILED)/$(notdir $@) || { rm -f $@.new; \
 	  echo "$(notdir $@) differs from $(SHADER_COMPILED)/$(notdir $@): PS3_BUILD=docker tools/build-ps3.sh update-shaders, and commit it" >&2; exit 1; }
 	@mv $@.new $@
@@ -121,8 +124,8 @@ endif
 update-shaders:
 	@for s in $(PLATFORM_PS3_VERTEX_SHADERS); do n=$$(basename $$s .vcg); echo $$n.vpo; \
 	  $(CGCOMP) -v $$s $(SHADER_COMPILED)/$$n.vpo >/dev/null || exit 1; done
-	@for s in $(PLATFORM_PS3_FRAGMENT_SHADERS); do n=$$(basename $$s .fcg); echo $$n.fpo; \
-	  $(CGCOMP) -f $$s $(SHADER_COMPILED)/$$n.fpo >/dev/null || exit 1; done
+	@$(foreach s,$(PLATFORM_PS3_FRAGMENT_SHADERS),echo $(basename $(notdir $(s))).fpo && \
+	  $(CGCOMP) -f $(call shader_flags,$(basename $(notdir $(s)))) $(s) $(SHADER_COMPILED)/$(basename $(notdir $(s))).fpo >/dev/null &&) true
 	@python3 -I tools/ps3-shaders.py record $(SHADER_SRC)
 	@rm -f $(SHADER_CHECKED)
 	@echo "Shaders compiled into $(SHADER_COMPILED)/: commit them with the sources"
@@ -143,9 +146,9 @@ $(OUT)/PKGManager.elf: $(APP_OBJS) $(SHADER_OBJS) $(LIB_OBJS)
 	@echo linking PKGManager.elf
 	$(VERB) $(CXX) $^ $(LDFLAGS) $(LIBS) -o $@
 
-PS3_FONTS := NotoSans-Regular.ttf NotoSans-SemiBold.ttf NotoSans-Bold.ttf PressStart2P-Regular.ttf \
+PS3_FONTS := NotoSans-Regular.ttf NotoSans-SemiBold.ttf NotoSans-Bold.ttf \
              NotoSansJP-Subset.otf NotoSansKR-Subset.otf NotoSansSC-Subset.otf NotoSansTC-Subset.otf \
-             OFL.txt OFL-PressStart2P.txt
+             OFL.txt
 pkg: $(OUT)/PKGManager.self
 	@rm -rf $(PKGFILES) $(BUILDDIR)/pkg
 	@rm -rf $(PKGFILES)

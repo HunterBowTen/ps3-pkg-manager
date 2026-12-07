@@ -8,7 +8,7 @@ How to repeat:
 
 ```bash
 SCRIPT=metrics.script session.sh metrics-base 1080 queue      # the scratch runner around tools/rpcs3-docker.sh run
-tools/run-metrics.py ~/.playwright-mcp/output/rsx-phases-2026-12-01/metrics-base
+debugToolChain/run-metrics.py ~/.playwright-mcp/output/rsx-phases-2026-12-01/metrics-base
 ```
 
 [`metrics.script`](metrics.script): turns on all four regions (3,105 PS3 titles, the biggest tab), holds Down

@@ -62,4 +62,3 @@ Use the files in `docs/screenshots/` (1280 x 720). Every title, cover and score 
 | `docs/screenshots/game-details.png` | A title's page |
 | `docs/screenshots/downloads.png` | The Downloads tab with one download running and four queued |
 | `docs/screenshots/sort-filter.png` | Sort & filter, with I'm feeling lucky |
-| `docs/screenshots/theme-arcade.png` | The Retro arcade theme |

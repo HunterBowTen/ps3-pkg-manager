@@ -81,6 +81,7 @@ void log_open(const std::string& path) {
 
 namespace {
 std::atomic<bool> g_debug{false};
+std::atomic<LogSink> g_sink{nullptr};
 }
 
 void log_set_debug(bool on) { g_debug = on || g_policy.force_debug; }
@@ -141,6 +142,30 @@ void log_line(const char* format, ...) {
     g_recent_next = (g_recent_next + 1) % kRecentLines;
     if (g_policy.echo_stderr) fprintf(stderr, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);
     pthread_mutex_unlock(&g_log_lock);
+    if (const LogSink sink = g_sink.load()) {
+        char line[1100];
+        const int length = snprintf(line, sizeof line, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);
+        if (length > 0) sink(line, (size_t)length < sizeof line ? (size_t)length : sizeof line - 1);
+    }
+}
+
+void log_set_sink(LogSink sink) {
+    if (sink) {
+        char recent[kRecentLines][kRecentWidth];
+        int next = 0;
+        pthread_mutex_lock(&g_log_lock);
+        memcpy(recent, g_recent, sizeof recent);
+        next = g_recent_next;
+        pthread_mutex_unlock(&g_log_lock);
+        for (int i = 0; i < kRecentLines; ++i) {
+            const char* line = recent[(next + i) % kRecentLines];
+            if (!line[0]) continue;
+            char with_end[kRecentWidth + 2];
+            const int length = snprintf(with_end, sizeof with_end, "%s\n", line);
+            if (length > 0) sink(with_end, (size_t)length);
+        }
+    }
+    g_sink = sink;
 }
 
 namespace {

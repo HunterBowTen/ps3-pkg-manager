@@ -1100,10 +1100,6 @@ msgid "Tide"
 msgstr "Příliv"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Moderní"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Retro šedá"
 
@@ -1118,10 +1114,6 @@ msgstr "Vlna"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Kapesní"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Retro arkáda"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1158,18 +1150,6 @@ msgstr "Laguna"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Mech"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Námořní modř"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Oceán"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Les"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1222,10 +1202,6 @@ msgstr "Oranžové sklo"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Zelené sklo"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Neon"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2735,16 +2711,6 @@ msgstr "rok vydání"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Řazeno podle: {1}, obráceně"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Poslední vydání {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Vydáno {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

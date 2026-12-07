@@ -217,7 +217,7 @@ TEST(layout_profiles_keep_text_safe_and_rows_apart) {
     {
         ui::App app(services, backend, store);
         const pal::Layout layouts[] = {pal::Layout::Tv, pal::Layout::Compact};
-        const ui::ThemeId themes[] = {ui::ThemeId::Obsidian, ui::ThemeId::Arcade};
+        const ui::ThemeId themes[] = {ui::ThemeId::Obsidian, ui::ThemeId::Ps3};
         for (pal::Layout layout : layouts) {
             pal::ScreenKind screen;
             screen.layout = layout;
@@ -240,7 +240,7 @@ TEST(layout_metrics_tv_and_compact) {
     CHECK(tv.w == 1920 && tv.h == 1080);
     CHECK(tv.margin_x == 96 && tv.right == 1824 && tv.content_w == 1728);
     CHECK(tv.header_h == 132 && tv.content_top == 150 && tv.footer_top == 996 && tv.grid_y == 214);
-    CHECK(tv.download_rows == 5 && tv.arcade_rows == 12 && tv.arcade_panel_x == 1280);
+    CHECK(tv.download_rows == 5);
     CHECK(tv.kb(1240) == 1240 && tv.grid_columns(5) == 5);
     const ui::GridFit fit = ui::fit_grid(tv.content_w, 5);
     CHECK(fit.box_w == 304 && fit.col_pitch == 356 && fit.row_pitch == 396);
@@ -250,6 +250,6 @@ TEST(layout_metrics_tv_and_compact) {
     const ui::Metrics compact = ui::make_metrics(ui::profile_for(compact_screen));
     CHECK(compact.w == 1280 && compact.h == 720);
     CHECK(compact.grid_columns(5) == 4 && compact.grid_columns(4) == 3 && compact.grid_columns(7) == 6);
-    CHECK(compact.download_rows >= 3 && compact.arcade_rows >= 5);
+    CHECK(compact.download_rows >= 3);
     CHECK(compact.footer_cy + 20 < compact.safe.bottom());
 }

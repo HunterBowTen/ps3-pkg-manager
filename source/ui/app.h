@@ -5,6 +5,7 @@
 
 #include "gfx/canvas.h"
 #include "ui/context.h"
+#include "ui/frame_pacer.h"
 #include "ui/metrics.h"
 #include "ui/screen.h"
 
@@ -72,6 +73,7 @@ private:
     Metrics metrics_;
     Context ctx_;
     std::vector<std::unique_ptr<Screen>> stack_;
+    FramePacer pacer_;
     std::vector<std::unique_ptr<Screen>> pending_push_;
     int pending_pops_ = 0;
     std::unique_ptr<Screen> pending_root_;

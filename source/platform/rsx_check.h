@@ -84,6 +84,11 @@ Violations check_vertex_array(uint32_t attr, uint32_t offset, uint32_t location,
 
 Violations check_draw(uint32_t type, uint32_t first, uint32_t count);
 
+Violations check_draw_bounds(uint32_t first, uint32_t count, uint32_t stride, uint64_t buffer_bytes);
+
+uint32_t texcoord_output_bit(uint32_t texcoord);
+Violations check_program_link(uint32_t vertex_outputs, uint32_t fragment_texcoords);
+
 Violations check_fragment_program(uint32_t offset, uint32_t location, uint32_t size, uint32_t allocated = 0);
 
 Violations check_transfer(uint32_t mode, uint32_t dst_offset, uint32_t dst_pitch, uint32_t dst_x, uint32_t dst_y,
@@ -116,6 +121,8 @@ private:
     std::vector<uint8_t> written_;
     bool in_begin_ = false;
     uint32_t begin_type_ = 0;
+    bool fragment_seen_ = false;
+    uint32_t fragment_texcoords_ = 0;
 };
 
 Violations check_commands(const uint32_t* words, size_t count, uint32_t base = 0);

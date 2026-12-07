@@ -39,10 +39,6 @@ Metrics make_metrics(const Profile& p) {
 
     m.grid_y = m.content_top + 64;
     m.list_y = m.content_top + 60;
-    constexpr int kArcadePitch = 58;
-    m.arcade_rows = std::max(3, (m.footer_top - 74 - m.list_y) / kArcadePitch);
-    m.arcade_panel_x = m.right - (compact ? 420 : 544);
-    m.arcade_box_w = compact ? 150 : 230;
     m.strip_top = m.footer_top - 90;
 
     m.details_top = m.content_top + 40;

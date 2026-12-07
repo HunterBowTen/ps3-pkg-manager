@@ -65,6 +65,8 @@ std::vector<uint32_t> g_canvas;
 void* g_host_memory = nullptr;
 bool g_video = false;
 constexpr const char* kRendererCpuFile = "renderer_cpu";
+constexpr const char* kGpuLayersOnlyFile = "gpu_layers_only";
+constexpr const char* kGpuShapeProgramFile = "gpu_shape_program";
 bool g_rsx_renderer = false;
 bool g_circle_enter = false;
 Pad g_last_pad;
@@ -259,7 +261,7 @@ void quit_deadline(int ms) {
 
 bool exit_requested() { return g_exit; }
 bool system_overlay() { return g_overlay_menu || g_overlay_draw; }
-int animation_interval_ms() { return g_rsx_renderer ? 16 : 250; }
+int animation_interval_ms() { return g_rsx_renderer ? (int)ps3video::vblank_ms : 250; }
 
 namespace {
 
@@ -463,7 +465,12 @@ bool video_start(int preferred) {
         g_video = true;
         if (want_rsx) {
             constexpr u32 kStart = 2 * 1024 * 1024;
-            g_rsx_renderer = rsx_renderer::init((char*)g_host_memory + kStart, ps3video::kHostSize - kStart);
+            const bool shape_program = lib::file_exists(lib::join_path(data_root(), kGpuShapeProgramFile));
+            g_rsx_renderer = rsx_renderer::init((char*)g_host_memory + kStart, ps3video::kHostSize - kStart, shape_program);
+            if (g_rsx_renderer && lib::file_exists(lib::join_path(data_root(), kGpuLayersOnlyFile))) {
+                rsx_renderer::link()->set_layers_only(true);
+                LOG("video: text drawn into layers (data/gpu_layers_only)");
+            }
             if (!g_rsx_renderer && !ps3video::make_frame_buffer(720)) return false;
         }
         LOG("video: %s renderer%s", g_rsx_renderer ? "RSX" : "CPU",
@@ -492,20 +499,29 @@ void submit() {
             const gfx::GpuLink::Stats st = link->take_stats();
             LOG("rsx ui: %llu frames recorded in 10 s; layers %llu (%llu from the cache, %llu rasterised: %llu K "
                 "pixels, %.1f ms), %llu plain fills, %llu pictures; %llu KB copied to staging; %llu left out (staging or budget); "
-                "cache %llu layers, %llu MB",
+                "cache %llu layers, %llu MB; %llu direct quads (%.1f a list); atlas %llu uploads (%llu KB), %llu resets, %llu glyphs in layers; %llu shapes from %llu new sprites",
                 (unsigned long long)st.frames, (unsigned long long)st.layers, (unsigned long long)st.hits,
                 (unsigned long long)st.misses, (unsigned long long)(st.raster_px / 1000), st.raster_us / 1000.0,
                 (unsigned long long)st.solids, (unsigned long long)st.pictures, (unsigned long long)(st.copied_bytes >> 10),
                 (unsigned long long)st.owed, (unsigned long long)st.cached,
-                (unsigned long long)(st.cached_bytes >> 20));
+                (unsigned long long)(st.cached_bytes >> 20), (unsigned long long)st.direct,
+                st.frames ? (double)st.direct / st.frames : 0.0, (unsigned long long)st.atlas_uploads,
+                (unsigned long long)(st.atlas_bytes >> 10), (unsigned long long)st.atlas_resets,
+                (unsigned long long)st.atlas_fallbacks, (unsigned long long)st.shapes,
+                (unsigned long long)st.shape_sprites);
+            if (link->shape_program())
+                LOG("rsx ui: shape program (data/gpu_shape_program): %llu shape quads, %llu rounded pictures in 10 s; "
+                    "%llu quads moved into an earlier batch",
+                    (unsigned long long)st.shape_quads, (unsigned long long)st.rounded_pictures,
+                    (unsigned long long)st.reordered);
             if (st.misses) LOG("rsx ui: costliest layers made: %s", link->take_miss_report().c_str());
         }
         next_report = now_ms() + 10000;
     }
     if (link->redraw_owed()) lib::request_redraw();
     mark("submit:pace");
-    const uint64_t start = now_ms();
-    while (link->exchange().pending() && now_ms() - start < 20) usleep(1000);
+    const uint64_t start = now_ms(), longest = 2 * ps3video::vblank_ms + 2;
+    while (link->exchange().pending() && now_ms() - start < longest) usleep(1000);
     mark("submit:done");
 }
 

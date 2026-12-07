@@ -63,7 +63,7 @@ This is an engineering checklist, not legal advice.
       fails if a copy drifts from `third_party/`.
 - [x] Certificates: only the Mozilla bundle (MPL-2.0), unmodified.
 - [x] Fonts are OFL-1.1; the Noto CJK fonts (Copyright Adobe) are subsets under names that
-      use no Reserved Font Name; Press Start 2P is unmodified.
+      use no Reserved Font Name.
 - [x] The toolchain's runtime (newlib, libstdc++, libgcc) is named in NOTICE.
 
 ## 5. Asset provenance

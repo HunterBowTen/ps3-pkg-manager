@@ -34,7 +34,7 @@ struct Glyph {
 };
 
 const char* kFiles[(int)Face::Count] = {
-    "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Bold.ttf", "PressStart2P-Regular.ttf",
+    "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Bold.ttf",
 };
 
 FontFile g_fonts[(int)Face::Count];
@@ -251,50 +251,10 @@ int to_logical(int v) {
     return s == 1.f ? v : (int)lroundf(v / s);
 }
 
-bool g_pixel_text = false;
-
-bool pixel_swap(Face& face, int& px) {
-    if (!g_pixel_text || face == Face::Pixel || !g_fonts[(int)Face::Pixel].ok) return false;
-    face = Face::Pixel;
-    px = px >= 48 ? 32 : px >= 36 ? 24 : 16;
-    return true;
 }
-
-}
-
-std::string capitals(std::string_view text) {
-    std::string out;
-    out.reserve(text.size());
-    for (size_t i = 0; i < text.size();) {
-        uint32_t cp = lib::utf8_next(text, i);
-        if (cp >= 'a' && cp <= 'z') cp -= 32;
-        else if (cp >= 0x430 && cp <= 0x44F) cp -= 0x20;
-        else if (cp >= 0x450 && cp <= 0x45F) cp -= 0x50;
-        else if (cp == 0x491) cp = 0x490;
-        lib::utf8_append(out, cp);
-    }
-    return out;
-}
-
-namespace {
-
-FontMetrics metrics_for(Face face, int px, bool swapped) {
-    FontMetrics m = real_metrics(face, px);
-    if (swapped) {
-        const int line = px * 13 / 8;
-        m.ascent += (line - m.line_height) / 2;
-        m.line_height = line;
-    }
-    return m;
-}
-
-}
-
-void set_pixel_text(bool on) { g_pixel_text = on; }
 
 FontMetrics font_metrics(Face face, int px) {
-    const bool swapped = pixel_swap(face, px);
-    FontMetrics m = metrics_for(face, real_px(px), swapped);
+    FontMetrics m = real_metrics(face, real_px(px));
     if (render_scale() == 1.f) return m;
     m.ascent = to_logical(m.ascent);
     m.descent = to_logical(m.descent);
@@ -312,8 +272,7 @@ constexpr size_t kTextCacheMax = 4096;
 
 std::string text_key(Face face, int px, int extra, std::string_view text) {
     char head[48];
-    snprintf(head, sizeof head, "%d|%d|%d|%d|%d|", (int)face, px, extra, g_pixel_text ? 1 : 0,
-             (int)lroundf(render_scale() * 1000));
+    snprintf(head, sizeof head, "%d|%d|%d|%d|", (int)face, px, extra, (int)lroundf(render_scale() * 1000));
     std::string key(head);
     key.append(text.data(), text.size());
     return key;
@@ -340,7 +299,6 @@ int text_width(Face face, int lpx, std::string_view text) {
 
 namespace {
 int measure(Face face, int lpx, std::string_view text) {
-    pixel_swap(face, lpx);
     const int px = real_px(lpx);
     int width = 0;
     uint32_t previous = 0;
@@ -386,17 +344,13 @@ int draw_real(Canvas& canvas, Face face, int px, int x, int baseline, std::strin
 
 int draw_text_baseline(Canvas& canvas, Face face, int px, int x, int baseline, std::string_view text, Color color) {
     draw_stats::Scope timed(draw_stats::kText);
-    if (pixel_swap(face, px))
-        return to_logical(draw_real(canvas, face, real_px(px), canvas.px(x), canvas.px(baseline), capitals(text), color));
     return to_logical(draw_real(canvas, face, real_px(px), canvas.px(x), canvas.px(baseline), text, color));
 }
 
 int draw_text(Canvas& canvas, Face face, int px, int x, int y, std::string_view text, Color color) {
     draw_stats::Scope timed(draw_stats::kText);
-    const bool swapped = pixel_swap(face, px);
     const int rp = real_px(px);
-    const int baseline = canvas.px(y) + metrics_for(face, rp, swapped).ascent;
-    if (swapped) return to_logical(draw_real(canvas, face, rp, canvas.px(x), baseline, capitals(text), color));
+    const int baseline = canvas.px(y) + real_metrics(face, rp).ascent;
     return to_logical(draw_real(canvas, face, rp, canvas.px(x), baseline, text, color));
 }
 

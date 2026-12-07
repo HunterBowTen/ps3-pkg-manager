@@ -83,7 +83,7 @@ struct Config {
     int64_t lists_checked_at = 0;
     bool debug_log = false;
     int connections = 4;
-    std::string theme = "obsidian";
+    std::string theme = "ps3";
     bool theme_chosen = false;
     std::map<std::string, int> palettes;
     int grid_columns = 5;

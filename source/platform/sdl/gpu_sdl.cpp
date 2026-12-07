@@ -88,8 +88,10 @@ std::vector<SDL_Vertex> g_vertices;
 std::vector<int> g_indices;
 
 uint64_t g_report_at = 0;
-uint32_t g_frames = 0, g_lists = 0, g_quads = 0, g_batches = 0, g_skipped = 0, g_failed = 0;
+uint32_t g_frames = 0, g_lists = 0, g_quads = 0, g_direct = 0, g_batches = 0, g_skipped = 0, g_failed = 0;
 uint64_t g_draw_sum_us = 0, g_draw_max_us = 0, g_uploads = 0, g_upload_bytes = 0, g_upload_us = 0;
+uint64_t g_patches = 0, g_patch_bytes = 0;
+uint32_t g_atlas_late = 0;
 
 SDL_Vertex sdl_vertex(const gfx::Quad& q, const gfx::Vertex& v, int k) {
     SDL_Vertex o;
@@ -173,8 +175,32 @@ size_t upload(uint32_t frame) {
         ++g_uploads;
         g_upload_bytes += (uint64_t)u.pitch * u.h;
     }
+    std::vector<gfx::TexturePool::Patch> patches;
+    g_pool->updates(frame, patches);
+    for (const auto& p : patches) {
+        const gfx::TexturePool::Texture* tex = g_pool->use(p.id, frame);
+        auto it = tex ? g_textures.entries.find(tex->offset) : g_textures.entries.end();
+        if (it == g_textures.entries.end() || !it->second.texture) continue;
+        const void* pixels = g_staging.at(p.staging);
+        int pitch = (int)p.staging_pitch;
+        if (g_straight) {
+            g_unpremultiplied.resize((size_t)p.w * p.h);
+            for (uint32_t y = 0; y < p.h; ++y) {
+                const uint32_t* row = (const uint32_t*)(g_staging.at(p.staging) + (size_t)y * p.staging_pitch);
+                for (uint32_t x = 0; x < p.w; ++x) g_unpremultiplied[(size_t)y * p.w + x] = straight(row[x]);
+            }
+            pixels = g_unpremultiplied.data();
+            pitch = (int)p.w * 4;
+        }
+        const SDL_Rect r{(int)p.x, (int)p.y, (int)p.w, (int)p.h};
+        if (SDL_UpdateTexture(it->second.texture, &r, pixels, pitch) != 0 && g_failed++ % 60 == 0)
+            LOG("sdl gpu: an atlas update failed: %s", SDL_GetError());
+        ++g_patches;
+        g_patch_bytes += (uint64_t)p.staging_pitch * p.h;
+    }
+    if (g_list && g_pool->applied_serial() < g_list->atlas_serial()) ++g_atlas_late;
     if (t0) g_upload_us += now_us() - t0;
-    return ups.size();
+    return ups.size() + patches.size();
 }
 
 void draw(SDL_Texture* target, uint32_t frame) {
@@ -234,6 +260,7 @@ void draw(SDL_Texture* target, uint32_t frame) {
         }
         g_batches = drawn;
         g_quads = (uint32_t)quads.size();
+        g_direct = g_list->direct_quads();
     }
     SDL_RenderSetClipRect(g_renderer, nullptr);
     SDL_SetRenderTarget(g_renderer, nullptr);
@@ -250,25 +277,33 @@ void report() {
     if (now < g_report_at) return;
     g_report_at = now + 10000000;
     const gfx::TexturePool::Stats s = g_pool->stats();
-    LOG("sdl gpu: %u frames, %u new lists; last list %u quads in %u draws; drawing %.2f ms avg, %.2f ms max; "
+    LOG("sdl gpu: %u frames, %u new lists; last list %u quads (%u direct) in %u draws; drawing %.2f ms avg, %.2f ms max; "
         "uploads %llu (%llu KB, %.1f ms); textures %u (%llu MB), %u waiting, %llu evicted in all, %llu refused; "
+        "atlas patches %llu (%llu KB), %u frames before their atlas; "
         "staging %u KB used; %u draws left out (not uploaded yet)",
-        (unsigned)g_frames, (unsigned)g_lists, (unsigned)g_quads, (unsigned)g_batches,
+        (unsigned)g_frames, (unsigned)g_lists, (unsigned)g_quads, (unsigned)g_direct, (unsigned)g_batches,
         g_frames ? g_draw_sum_us / 1000.0 / g_frames : 0.0, g_draw_max_us / 1000.0, (unsigned long long)g_uploads,
         (unsigned long long)(g_upload_bytes >> 10), g_upload_us / 1000.0, (unsigned)s.resident,
         (unsigned long long)(s.bytes >> 20), (unsigned)s.pending, (unsigned long long)s.evictions,
-        (unsigned long long)s.refused, (unsigned)(g_staging.used() >> 10), (unsigned)g_skipped);
+        (unsigned long long)s.refused, (unsigned long long)g_patches, (unsigned long long)(g_patch_bytes >> 10),
+        (unsigned)g_atlas_late, (unsigned)(g_staging.used() >> 10), (unsigned)g_skipped);
     const gfx::GpuLink::Stats st = g_link->take_stats();
     LOG("sdl gpu ui: %llu frames recorded; layers %llu (%llu from the cache, %llu rasterised: %llu K pixels, "
         "%.1f ms), %llu plain fills, %llu pictures; %llu KB copied to staging; %llu left out; cache %llu layers, "
-        "%llu MB",
+        "%llu MB; %llu direct quads (%.1f a list); atlas %llu uploads (%llu KB), %llu resets, %llu glyphs in layers; %llu shapes from %llu new sprites",
         (unsigned long long)st.frames, (unsigned long long)st.layers, (unsigned long long)st.hits,
         (unsigned long long)st.misses, (unsigned long long)(st.raster_px / 1000), st.raster_us / 1000.0,
         (unsigned long long)st.solids, (unsigned long long)st.pictures, (unsigned long long)(st.copied_bytes >> 10),
-        (unsigned long long)st.owed, (unsigned long long)st.cached, (unsigned long long)(st.cached_bytes >> 20));
+        (unsigned long long)st.owed, (unsigned long long)st.cached, (unsigned long long)(st.cached_bytes >> 20),
+        (unsigned long long)st.direct, st.frames ? (double)st.direct / st.frames : 0.0,
+        (unsigned long long)st.atlas_uploads, (unsigned long long)(st.atlas_bytes >> 10),
+        (unsigned long long)st.atlas_resets, (unsigned long long)st.atlas_fallbacks, (unsigned long long)st.shapes,
+                (unsigned long long)st.shape_sprites);
     if (st.misses) LOG("sdl gpu ui: costliest layers made: %s", g_link->take_miss_report().c_str());
     g_frames = g_lists = g_skipped = 0;
     g_draw_sum_us = g_draw_max_us = g_uploads = g_upload_bytes = g_upload_us = 0;
+    g_patches = g_patch_bytes = 0;
+    g_atlas_late = 0;
 }
 
 bool probe(SDL_Renderer* renderer, SDL_BlendMode blend, bool premultiplied_colours, std::string& why) {

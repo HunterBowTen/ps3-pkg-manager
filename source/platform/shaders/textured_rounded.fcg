@@ -1,0 +1,11 @@
+void main(float4 color : COLOR0,
+          float2 uv : TEXCOORD0,
+          float4 shape : TEXCOORD1,
+          uniform sampler2D image : TEXUNIT0,
+          out float4 oColor : COLOR)
+{
+    float2 local = (uv * 2.0 - 1.0) * shape.xy;
+    float2 q = abs(local) - shape.xy + shape.zz;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - shape.z;
+    oColor = tex2D(image, uv) * color * saturate(0.5 - d);
+}

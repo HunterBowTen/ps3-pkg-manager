@@ -1098,10 +1098,6 @@ msgid "Tide"
 msgstr "Приплив"
 
 #: source/ui/theme.cpp
-msgid "Modern"
-msgstr "Сучасна"
-
-#: source/ui/theme.cpp
 msgid "Retro Grey"
 msgstr "Ретро-сіра"
 
@@ -1116,10 +1112,6 @@ msgstr "Хвиля"
 #: source/ui/theme.cpp
 msgid "Handheld"
 msgstr "Портативна"
-
-#: source/ui/theme.cpp
-msgid "Retro arcade"
-msgstr "Ретро-аркада"
 
 #: source/ui/theme.cpp
 msgid "Graphite"
@@ -1156,18 +1148,6 @@ msgstr "Лагуна"
 #: source/ui/theme.cpp
 msgid "Moss"
 msgstr "Мох"
-
-#: source/ui/theme.cpp
-msgid "Navy"
-msgstr "Темно-синя"
-
-#: source/ui/theme.cpp
-msgid "Ocean"
-msgstr "Океан"
-
-#: source/ui/theme.cpp
-msgid "Forest"
-msgstr "Ліс"
 
 #: source/ui/theme.cpp
 msgid "Console grey"
@@ -1220,10 +1200,6 @@ msgstr "Помаранчеве скло"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Зелене скло"
-
-#: source/ui/theme.cpp
-msgid "Neon"
-msgstr "Неон"
 
 #: source/ui/screens/about.cpp
 #, c-format
@@ -2733,16 +2709,6 @@ msgstr "рік випуску"
 #, c-format
 msgid "Sorted by {1}, reversed"
 msgstr "Сортування: {1}, у зворотному порядку"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Latest release {1}"
-msgstr "Останній випуск {1}"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Released {1}"
-msgstr "Вийшла {1}"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"
