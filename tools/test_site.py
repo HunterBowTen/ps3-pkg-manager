@@ -42,7 +42,7 @@ class Release(Build):
         self.page = self.build(self.release, data("notes.html"))
 
     def test_files(self):
-        for name in ("index.html", "style.css", ".nojekyll", "img/ICON0.PNG", "img/store-grid.png",
+        for name in ("index.html", "sitemap.xml", "style.css", ".nojekyll", "img/ICON0.PNG", "img/store-grid.png",
                      "img/game-details.png", "img/downloads.png", "img/settings.png"):
             self.assertTrue(os.path.isfile(os.path.join(self.out, name)), name)
         total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(self.out) for f in fs)
@@ -73,7 +73,8 @@ class Release(Build):
         self.assertEqual(positions, sorted(positions))
 
     def test_head(self):
-        self.assertIn("<title>PKG Manager for PS3</title>", self.page)
+        self.assertIn("<title>PKG Manager for PS3: homebrew package manager and PKG installer</title>", self.page)
+        self.assertIn("<h1>PKG Manager for PS3</h1>", self.page)
         self.assertIn('<meta name="description" content="A package manager for the PlayStation 3:', self.page)
         self.assertIn('<meta property="og:image" content="https://hunterbowten.github.io/ps3-pkg-manager/'
                       'img/store-grid.png">', self.page)
@@ -229,7 +230,16 @@ class Units(unittest.TestCase):
         self.assertEqual(site.readme_description(data("README.md")),
                          "A package manager for the PlayStation 3: browse the content lists you add, "
                          "download PKG files and install them through the XMB.")
+        self.assertEqual(site.readme_description("# Title\n\n**It installs `.pkg` files.**\n\nSecond line.\n"),
+                         "It installs .pkg files.")
+        self.assertEqual(site.readme_description("* **Bold:** a list item\n\nPlain line.\n"), "Plain line.")
         self.assertEqual(site.slug("What's <code>new</code> here?"), "whats-new-here")
+
+    def test_sitemap(self):
+        url = "https://hunterbowten.github.io/ps3-pkg-manager/"
+        self.assertIn(f"<url><loc>{url}</loc><lastmod>2026-12-03</lastmod></url>",
+                      site.sitemap(url, {"published_at": "2026-12-03T05:55:29Z"}))
+        self.assertIn(f"<url><loc>{url}</loc></url>", site.sitemap(url, None))
 
     def test_sizes(self):
         self.assertEqual(site.human_size(512), "512 bytes")

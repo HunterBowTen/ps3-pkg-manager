@@ -15,6 +15,7 @@ TESTDATA = os.path.join(ROOT, "tools", "testdata", "site")
 REPO = os.environ.get("GITHUB_REPOSITORY") or "HunterBowTen/ps3-pkg-manager"
 
 TITLE = "PKG Manager for PS3"
+PAGE_TITLE = "PKG Manager for PS3: homebrew package manager and PKG installer"
 SECTIONS = ("Features", "Install", "Add your lists")
 SCREENSHOTS = (
     ("docs/screenshots/store-grid.png",
@@ -96,9 +97,20 @@ def release_info(release):
 def readme_description(markdown):
     for line in markdown.splitlines():
         s = line.strip()
+        if len(s) > 4 and s.startswith("**") and s.endswith("**"):
+            s = s[2:-2].strip()
         if s and not s.startswith(("<", ">", "#", "!", "[", "|", "-", "*", "`")):
-            return s
+            return s.replace("`", "")
     return ""
+
+
+def sitemap(url, release):
+    day = str((release or {}).get("published_at") or "")[:10]
+    lastmod = f"<lastmod>{esc(day)}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else ""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"<url><loc>{esc(url)}</loc>{lastmod}</url>\n"
+            "</urlset>\n")
 
 
 def readme_alts(markdown):
@@ -286,6 +298,7 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
         template = string.Template(f.read())
     page = template.substitute(
         title=esc(TITLE),
+        page_title=esc(PAGE_TITLE),
         description=esc(description),
         site_url=esc(url),
         og_image=esc(url + "img/store-grid.png"),
@@ -310,6 +323,8 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
     shutil.copyfile(os.path.join(TEMPLATE_DIR, "style.css"), os.path.join(out_dir, "style.css"))
     with open(os.path.join(out_dir, ".nojekyll"), "w", encoding="utf-8"):
         pass
+    with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap(url, release))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     return page
