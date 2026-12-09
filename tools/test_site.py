@@ -75,6 +75,7 @@ class Release(Build):
     def test_head(self):
         self.assertIn("<title>PKG Manager for PS3: homebrew package manager and PKG installer</title>", self.page)
         self.assertIn("<h1>PKG Manager for PS3</h1>", self.page)
+        self.assertIn('<meta name="google-site-verification" content="', self.page)
         self.assertIn('<meta name="description" content="A package manager for the PlayStation 3:', self.page)
         self.assertIn('<meta property="og:image" content="https://hunterbowten.github.io/ps3-pkg-manager/'
                       'img/store-grid.png">', self.page)
