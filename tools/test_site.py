@@ -55,7 +55,7 @@ class Release(Build):
         self.assertIn("<dd>3 December 2026</dd>", self.page)
         self.assertIn("<dd>10.5 MB</dd>", self.page)
         self.assertIn("c916b53ec948e8f46a897ceb653020836a06bda3b7f8e1c77c513f13acda98ae", self.page)
-        self.assertIn("Needs a PS3 with HEN or CFW", self.page)
+        self.assertIn("Runs on a PS3 with HEN or CFW, and in the RPCS3 emulator.", self.page)
         self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/nightly"', self.page)
 
     def test_whats_new_without_install(self):
@@ -68,7 +68,7 @@ class Release(Build):
 
     def test_order(self):
         marks = ['class="hero"', 'id="download"', 'id="whats-new"', 'id="screenshots"',
-                 'id="features"', 'id="install"', 'id="add-your-lists"', "<footer>"]
+                 'id="features"', 'id="runs-everywhere-ps3-and-rpcs3"', 'id="install"', 'id="add-your-lists"', "<footer>"]
         positions = [self.page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
 

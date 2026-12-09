@@ -16,7 +16,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or "HunterBowTen/ps3-pkg-manager"
 
 TITLE = "PKG Manager for PS3"
 PAGE_TITLE = "PKG Manager for PS3: homebrew package manager and PKG installer"
-SECTIONS = ("Features", "Install", "Add your lists")
+SECTIONS = ("Features", "Runs everywhere: PS3 and RPCS3", "Install", "Add your lists")
 SCREENSHOTS = (
     ("docs/screenshots/store-grid.png",
      "A store tab: PS3 games with their covers"),
@@ -238,7 +238,7 @@ def download_block(info, repo):
     releases = f"{repo_url(repo)}/releases"
     links = (f'<p class="links"><a href="{esc(releases)}">All releases</a>'
              f' · <a href="{esc(releases)}/tag/nightly">Test builds (nightly)</a></p>')
-    needs = '<p class="needs">Needs a PS3 with HEN or CFW.</p>'
+    needs = '<p class="needs">Runs on a PS3 with HEN or CFW, and in the RPCS3 emulator.</p>'
     if info is None:
         return ('<div class="download none">\n'
                 '  <p class="button disabled">No release yet</p>\n'

@@ -47,6 +47,8 @@ PKG Manager fully supports both the real console and [RPCS3](https://rpcs3.net),
 * **PS3:** any console running HEN or CFW (Evilnat, Cobra or similar) with a network connection.
 * **RPCS3:** install the `.pkg` with **File > Install Packages/Raps/Edats** and start it from the game list. Browsing, downloads and installs all work. PKG Manager knows when it runs in the emulator and shows RPCS3's own install steps.
 
+Every release is tested on a real PS3 and in RPCS3.
+
 New to RPCS3? The guide [Install a package in RPCS3](docs/PLAY-ON-RPCS3.md) walks through it step by step.
 
 ## Download
@@ -185,7 +187,7 @@ All titles, covers and details in these screenshots are placeholders.
 ## Credits
 
 * [PKGi PS3](https://github.com/bucanero/pkgi-ps3): the inspiration for PKG Manager, and the list format it reads.
-* FPKGi+: the interface layout PKG Manager carries over.
+* [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3) by [jw-notes](https://github.com/jw-notes): the interface layout PKG Manager carries over.
 * [PSL1GHT](https://github.com/ps3dev/PSL1GHT) and the [ps3toolchain](https://github.com/ps3dev/ps3toolchain): the open-source PS3 SDK.
 * Cover art from [GameTDB](https://www.gametdb.com), game details from the PlayStation Store, screenshots and box art from [libretro-thumbnails](https://github.com/libretro-thumbnails).
 * The libraries PKG Manager uses and their licences are listed in [NOTICE](NOTICE).

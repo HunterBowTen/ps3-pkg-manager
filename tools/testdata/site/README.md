@@ -30,6 +30,14 @@
 
 <p align="center"><img src="docs/screenshots/settings.png" alt="PKG Manager Settings: download destination, connections, content sources and theme" width="640"></p>
 
+## Runs everywhere: PS3 and RPCS3
+
+PKG Manager fully supports both the real console and [RPCS3](https://rpcs3.net), the PS3 emulator, from the same `.pkg` file.
+
+Every release is tested on a real PS3 and in RPCS3.
+
+New to RPCS3? The guide [Install a package in RPCS3](docs/PLAY-ON-RPCS3.md) walks through it step by step.
+
 ## Install
 
 1. Download the `.pkg` from [Releases](https://github.com/HunterBowTen/ps3-pkg-manager/releases).
