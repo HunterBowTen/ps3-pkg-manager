@@ -27,6 +27,8 @@ SCREENSHOTS = (
     ("docs/screenshots/settings.png",
      "Settings: theme, colours, grid size and cover caching"),
 )
+VIDEO_URL = "https://youtu.be/UHViSKpCRJs"
+VIDEO_LABEL = "Watch PKG Manager in one minute on YouTube"
 ICON = "assets/ps3/ICON0.PNG"
 COPIED = (ICON,) + tuple(path for path, _ in SCREENSHOTS)
 
@@ -273,6 +275,15 @@ def whats_new_block(info, notes_html, repo, copies=None):
             f'<div class="markdown-body">\n{body}\n</div>\n{more}\n</section>')
 
 
+def video_block():
+    poster = os.path.basename(SCREENSHOTS[0][0])
+    return ('<section id="video">\n<h2>Video</h2>\n'
+            f'<a class="video" href="{esc(VIDEO_URL)}">'
+            f'<img src="img/{esc(poster)}" alt="{esc(VIDEO_LABEL)}" width="960" height="540">'
+            '<span class="play" aria-hidden="true"></span></a>\n'
+            f'<p class="more"><a href="{esc(VIDEO_URL)}">{esc(VIDEO_LABEL)}</a></p>\n</section>')
+
+
 def screenshots_block(alts):
     items = []
     for path, caption in SCREENSHOTS:
@@ -305,6 +316,7 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
         repo_url=esc(repo_url(repo)),
         license_url=esc(f"{repo_url(repo)}/blob/main/LICENSE"),
         download=download_block(info, repo),
+        video=video_block(),
         whats_new=whats_new_block(info, notes_html, repo, copies),
         screenshots=screenshots_block(readme_alts(readme_md)),
         readme=body,

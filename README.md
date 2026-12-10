@@ -12,6 +12,8 @@ You add your own content lists, for example homebrew apps, your own package back
 
 ![PKG Manager: the PS3 tab with covers](docs/screenshots/store-grid.png)
 
+**[Watch PKG Manager in one minute on YouTube](https://youtu.be/UHViSKpCRJs)**
+
 > [!IMPORTANT]
 > **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
 

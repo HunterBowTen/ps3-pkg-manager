@@ -67,10 +67,16 @@ class Release(Build):
         self.assertNotIn("RPCS3", news)
 
     def test_order(self):
-        marks = ['class="hero"', 'id="download"', 'id="whats-new"', 'id="screenshots"',
+        marks = ['class="hero"', 'id="download"', 'id="video"', 'id="whats-new"', 'id="screenshots"',
                  'id="features"', 'id="runs-everywhere-ps3-and-rpcs3"', 'id="install"', 'id="add-your-lists"', "<footer>"]
         positions = [self.page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
+
+    def test_video_links_out_without_embedding(self):
+        video = self.page[self.page.index('id="video"'):self.page.index('id="whats-new"')]
+        self.assertEqual(video.count('href="https://youtu.be/UHViSKpCRJs"'), 2)
+        self.assertIn('src="img/store-grid.png"', video)
+        self.assertNotIn("<iframe", self.page)
 
     def test_head(self):
         self.assertIn("<title>PKG Manager for PS3: homebrew package manager and PKG installer</title>", self.page)

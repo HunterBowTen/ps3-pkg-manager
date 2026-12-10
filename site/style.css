@@ -87,6 +87,37 @@ h3 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
 .links { margin: 0; color: var(--muted); }
 .more { margin: 12px 0 0; }
 
+.video {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.video img { display: block; width: 100%; height: auto; }
+.video .play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: rgba(6, 16, 31, .82);
+  border: 2px solid rgba(255, 255, 255, .85);
+}
+.video .play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 18px 0 18px 30px;
+  border-color: transparent transparent transparent #fff;
+}
+.video:hover .play, .video:focus-visible .play { background: rgba(27, 84, 160, .92); }
+
 .shots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
