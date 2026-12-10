@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -116,6 +117,9 @@ void Catalog::load_category(Category c) {
     std::string text, problem;
     const std::string& url = config_.content_urls[(int)c];
     bool from_web = false;
+    bool have_fetched = false;
+    std::vector<Item> fetched;
+    std::string fetched_problem;
     const std::string url_file = web_copy.substr(0, web_copy.size() - 5) + ".url";
     std::string saved, saved_url;
     const bool have_copy = lib::read_file(web_copy, saved) && lib::read_file(url_file, saved_url) &&
@@ -129,15 +133,24 @@ void Catalog::load_category(Category c) {
         const ListVersion version = have_copy ? read_list_version(web_copy) : ListVersion{};
         if (!version.etag.empty()) request.headers.emplace_back("If-None-Match", version.etag);
         if (!version.last_modified.empty()) request.headers.emplace_back("If-Modified-Since", version.last_modified);
-        const lib::HttpResponse response = lib::http_request(request);
+        lib::HttpResponse response = lib::http_request(request);
         const std::string list = lib::Tf("{1} list", {lib::T(category_name(c))});
         if (response.status == 304 && have_copy) {
             text = std::move(saved);
             from_web = true;
             refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
+        } else if (response.ok() && !parse_content(response.body, c, fetched, fetched_problem)) {
+            problems_.push_back(url + ": " + fetched_problem);
+            if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::T(fetched_problem)}));
+            fetched.clear();
+            if (have_copy) {
+                text = std::move(saved);
+                from_web = true;
+            }
         } else if (response.ok()) {
-            text = response.body;
+            text = std::move(response.body);
             from_web = true;
+            have_fetched = true;
             auto digest = [](const std::string& body) {
                 lib::Sha256 h;
                 h.update(body.data(), body.size());
@@ -148,11 +161,10 @@ void Catalog::load_category(Category c) {
                 write_list_version(web_copy, response);
             } else {
                 if (have_copy) {
-                    std::vector<Item> before, after;
+                    std::vector<Item> before;
                     std::string ignored;
                     parse_content(saved, c, before, ignored);
-                    parse_content(text, c, after, ignored);
-                    const ListDiff d = diff_lists(before, after);
+                    const ListDiff d = diff_lists(before, fetched);
                     refresh_notes_.push_back(lib::Tf("{1}: {2} new, {3} changed, {4} removed",
                                                     {list, std::to_string(d.added), std::to_string(d.changed),
                                                      std::to_string(d.removed)}));
@@ -183,7 +195,10 @@ void Catalog::load_category(Category c) {
     }
     std::vector<Item>& out = items_[(int)c];
     const uint64_t parse_started = pal::clock().now_ms();
-    if (!parse_content(text, c, out, problem)) {
+    if (have_fetched) {
+        out.insert(out.end(), std::make_move_iterator(fetched.begin()), std::make_move_iterator(fetched.end()));
+        problem = fetched_problem;
+    } else if (!parse_content(text, c, out, problem)) {
         problems_.push_back(source + ": " + problem);
         return;
     }

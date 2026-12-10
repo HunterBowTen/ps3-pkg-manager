@@ -188,6 +188,22 @@ static char pkgi_separator(const std::string& body) {
     return lib::iequals(head, "Title ID") || is_title_id(head) ? ',' : 0;
 }
 
+static size_t likely_rows(const std::string& body) {
+    constexpr size_t kShortestRow = 16;
+    size_t rows = 0, at = 0;
+    while (at < body.size() && rows < kMaxListTitles) {
+        size_t end = body.find('\n', at);
+        if (end == std::string::npos) end = body.size();
+        if (end - at >= kShortestRow) ++rows;
+        at = end + 1;
+    }
+    return rows;
+}
+
+static std::string limit_note(size_t dropped) {
+    return std::to_string(dropped) + " entries past the limit of " + std::to_string(kMaxListTitles) + " were left out";
+}
+
 static bool parse_pkgi(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem) {
     using sv = std::string_view;
     auto trim_sv = [](sv s) {
@@ -197,8 +213,8 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     };
     constexpr int kMaxColumns = 16;
     int col_id = 0, col_region = 1, col_name = 2, col_url = 3, col_rap = 4, col_content = 5, col_date = 6, col_rap_url = 7, col_size = 8;
-    out.reserve(out.size() + (size_t)std::count(body.begin(), body.end(), '\n') + 1);
-    size_t skipped = 0, at = 0;
+    out.reserve(out.size() + likely_rows(body));
+    size_t skipped = 0, dropped = 0, at = 0;
     bool first = true;
     sv fields[kMaxColumns];
     while (at < body.size()) {
@@ -241,6 +257,10 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
             ++skipped;
             continue;
         }
+        if (out.size() >= kMaxListTitles) {
+            ++dropped;
+            continue;
+        }
         out.emplace_back();
         Item& item = out.back();
         item.url.assign(url);
@@ -257,6 +277,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         item.category = c;
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
+    if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
 
@@ -276,8 +297,8 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         return s;
     };
     constexpr int kColumns = 10;
-    out.reserve(out.size() + (size_t)std::count(body.begin(), body.end(), '\n') + 1);
-    size_t skipped = 0, at = lib::starts_with(body, "\xEF\xBB\xBF") ? 3 : 0;
+    out.reserve(out.size() + likely_rows(body));
+    size_t skipped = 0, dropped = 0, at = lib::starts_with(body, "\xEF\xBB\xBF") ? 3 : 0;
     sv f[kColumns];
     while (at < body.size()) {
         size_t end = body.find('\n', at);
@@ -296,6 +317,10 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         if (content_id.size() < 16 || name.empty() || bytes == 0 ||
             !lib::is_web_url(url)) {
             ++skipped;
+            continue;
+        }
+        if (out.size() >= kMaxListTitles) {
+            ++dropped;
             continue;
         }
         out.emplace_back();
@@ -317,6 +342,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         item.category = c;
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
+    if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
 
@@ -335,7 +361,7 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
         problem = "no \"DATA\" object";
         return false;
     }
-    size_t skipped = 0;
+    size_t skipped = 0, dropped = 0;
     for (const auto& [key, v] : data.members()) {
         Item item;
         item.url = proper_url(key);
@@ -373,9 +399,14 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
                 }
             }
         }
+        if (out.size() >= kMaxListTitles) {
+            ++dropped;
+            continue;
+        }
         out.push_back(std::move(item));
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a title ID, name or size were skipped";
+    if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
 

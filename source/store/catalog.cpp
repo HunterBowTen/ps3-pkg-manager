@@ -229,7 +229,13 @@ void group_versions(std::vector<Item>& items) {
     }
     std::vector<int> parent(n);
     for (int i = 0; i < n; ++i) parent[i] = i;
-    std::function<int(int)> root = [&](int i) { return parent[i] == i ? i : parent[i] = root(parent[i]); };
+    auto root = [&](int i) {
+        while (parent[i] != i) {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        return i;
+    };
     std::unordered_map<std::string, int> first;
     auto link = [&](const std::string& key, int i) {
         auto [at, fresh] = first.emplace(key, i);

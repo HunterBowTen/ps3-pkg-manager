@@ -22,6 +22,7 @@ public:
     static Json array() { Json j; j.type_ = Type::Array; return j; }
     static Json object() { Json j; j.type_ = Type::Object; return j; }
 
+    static constexpr size_t kMaxValues = 500000;
     static Json parse(const std::string& text, bool* ok = nullptr);
     std::string dump(bool pretty = false) const;
 

@@ -91,6 +91,7 @@ jobs:
           build-args: PS3DEV_TAG=${{ env.PS3DEV_TAG }}
           tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs3
           load: true
+          provenance: false
           cache-from: type=gha,scope=ps3-build
           cache-to: type=gha,mode=max,scope=ps3-build
       - name: Compiler cache

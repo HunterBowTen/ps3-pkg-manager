@@ -884,6 +884,11 @@ msgstr "{1}：無變更"
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}：未重新整理（{2}）"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1}: {2} new, {3} changed, {4} removed"
 msgstr "{1}：新增 {2}、變更 {3}、移除 {4}"
 
@@ -891,11 +896,6 @@ msgstr "{1}：新增 {2}、變更 {3}、移除 {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}：已下載"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}：未重新整理（{2}）"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."

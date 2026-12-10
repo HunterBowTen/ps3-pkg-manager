@@ -886,17 +886,17 @@ msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr ""
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1}: {2} new, {3} changed, {4} removed"
 msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: downloaded"
-msgstr ""
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
 msgstr ""
 
 #: source/store/metadata.cpp

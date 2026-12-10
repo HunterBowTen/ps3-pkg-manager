@@ -167,7 +167,7 @@ TEST(client_presets_set_timeouts_limits_and_retries) {
     const lib::HttpRequest list = lib::make_request(lib::Fetch::List, "http://lists.test/GAMES.json");
     CHECK(list.url == "http://lists.test/GAMES.json");
     CHECK(list.timeout_seconds == lib::fetch_profile(lib::Fetch::List).timeout_seconds);
-    CHECK(list.max_bytes == 64ull * 1024 * 1024);
+    CHECK(list.max_bytes == 16ull * 1024 * 1024);
     CHECK(list.retry.attempts > 1);
     CHECK(lib::make_request(lib::Fetch::Package, "http://x.test/a.pkg").retry.attempts == 1);
     CHECK(lib::make_request(lib::Fetch::Probe, "http://x.test/a.pkg").retry.attempts == 1);

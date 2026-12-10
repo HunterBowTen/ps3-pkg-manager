@@ -22,6 +22,7 @@ struct Parser {
     size_t i = 0;
     bool ok = true;
     int depth = 0;
+    size_t values = 0;
 
     void space() {
         while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r')) ++i;
@@ -75,7 +76,7 @@ struct Parser {
     }
     Json value() {
         space();
-        if (i >= s.size() || ++depth > 64) { ok = false; return Json(); }
+        if (i >= s.size() || ++depth > 64 || ++values > Json::kMaxValues) { ok = false; return Json(); }
         Json result;
         const char c = s[i];
         if (c == '{') {

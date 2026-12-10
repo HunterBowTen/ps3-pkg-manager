@@ -155,6 +155,7 @@ void set_catalog(std::shared_ptr<Catalog> c);
 constexpr const char* kSourcesFile = "pkg-manager-sources.json";
 int import_content_urls(const std::string& text, Config& config, std::string& problem);
 
+constexpr size_t kMaxListTitles = 100000;
 bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem);
 std::string game_date(const std::string& value);
 void apply_metadata(Item& item, const lib::Json& fields);
