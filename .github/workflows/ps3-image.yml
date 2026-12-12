@@ -1,0 +1,65 @@
+name: ps3-image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/ps3-build.Dockerfile
+      - tools/ps3-portlibs/**
+      - tools/ps3-image.sh
+      - .github/workflows/ps3-image.yml
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Build and push even if the image is already in GHCR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ps3-image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name
+        id: img
+        run: echo "ref=$(tools/ps3-image.sh)" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Already in GHCR?
+        id: have
+        run: |
+          if [ "${{ inputs.rebuild }}" != "true" ] && docker manifest inspect "${{ steps.img.outputs.ref }}" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "### ${{ steps.img.outputs.ref }} is already in GHCR" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: steps.have.outputs.found != 'true'
+      - name: Build and push
+        if: steps.have.outputs.found != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: tools
+          file: tools/ps3-build.Dockerfile
+          platforms: linux/amd64
+          tags: ${{ steps.img.outputs.ref }}
+          push: true
+          provenance: false
+          cache-from: type=gha,scope=ps3dk-build
+          cache-to: type=gha,mode=max,scope=ps3dk-build
+      - name: Summary
+        if: steps.have.outputs.found != 'true'
+        run: echo "### Pushed ${{ steps.img.outputs.ref }}" >> "$GITHUB_STEP_SUMMARY"

@@ -51,6 +51,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      packages: read
     env:
       PS3DK_REF: ps3dk-b1801cc8
       ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
@@ -58,17 +59,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: docker/setup-buildx-action@v3
+      - name: PS3 build image (from GHCR; built here only if it is not there yet)
         if: env.ON_MAC != 'true'
-      - if: env.ON_MAC != 'true'
-        name: Build image (cached)
+        id: img
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="$(tools/ps3-image.sh)"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker pull -q "$ref"; then
+            echo "pulled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pulled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$ref is not in GHCR yet (run the ps3-image workflow); building it here"
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: env.ON_MAC != 'true' && steps.img.outputs.pulled != 'true'
+      - name: Build the image here (cached)
+        if: env.ON_MAC != 'true' && steps.img.outputs.pulled != 'true'
         uses: docker/build-push-action@v6
         with:
           context: tools
           file: tools/ps3-build.Dockerfile
           platforms: linux/amd64
-          build-args: PS3DK_REF=${{ env.PS3DK_REF }}
-          tags: pkg-manager-ps3-build:${{ env.PS3DK_REF }}
+          tags: ${{ steps.img.outputs.ref }}
           load: true
           provenance: false
           cache-from: type=gha,scope=ps3dk-build
@@ -82,14 +97,14 @@ jobs:
           restore-keys: ps3-ccache-${{ env.PS3DK_REF }}-
       - name: Build package and EBOOT
         run: |
-          JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
-          JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh eboot
+          PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
+          PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh eboot
       - name: Compiler cache stats, keep only the newest cache
         if: env.ON_MAC != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          docker run --rm -v "$PWD:/build" pkg-manager-ps3-build:${{ env.PS3DK_REF }} ccache -s
+          docker run --rm -v "$PWD:/build" "${{ steps.img.outputs.ref }}" ccache -s
           gh cache list -R "$GITHUB_REPOSITORY" --key "ps3-ccache-${PS3DK_REF}-" --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id' |
             xargs -r -n1 gh cache delete -R "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@v4
