@@ -28,6 +28,9 @@ struct ItemDetails {
     std::string homebrew_category = N_("Other");
     std::string github_repo;
     std::string github_asset;
+    std::string sha256;
+    std::string package_version;
+    bool console_only = false;
     std::vector<int> versions;
 };
 
@@ -104,6 +107,7 @@ struct Config {
     bool regions_chosen = false;
     bool sort_chosen = false;
     std::string content_urls[(int)Category::Count];
+    bool homebrew_catalog_offered = false;
     using HttpHeader = lib::ScopedHeader;
     std::vector<HttpHeader> http_headers;
 };
@@ -154,6 +158,7 @@ void set_catalog(std::shared_ptr<Catalog> c);
 
 constexpr const char* kSourcesFile = "pkg-manager-sources.json";
 int import_content_urls(const std::string& text, Config& config, std::string& problem);
+bool offer_homebrew_catalog(Config& config);
 
 constexpr size_t kMaxListTitles = 100000;
 bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem);

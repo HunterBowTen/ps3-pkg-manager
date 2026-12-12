@@ -292,7 +292,7 @@ size_t item_heap_bytes(const Item& it) {
     for (const std::string* s : {&d.release_date, &d.description, &d.developer, &d.publisher, &d.genres, &d.players,
                                  &d.languages, &d.rating, &d.release_date_scope, &d.metadata_source,
                                  &d.latest_release_date, &d.rap_url, &d.homebrew_category, &d.github_repo,
-                                 &d.github_asset})
+                                 &d.github_asset, &d.sha256, &d.package_version})
         n += string_heap(*s, sso);
     for (const auto* list : {&d.screenshots, &d.artwork}) {
         n += heap_block(list->capacity() * sizeof(std::string));

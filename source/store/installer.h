@@ -40,6 +40,8 @@ bool is_installed(const Item& item);
 std::string app_delete_problem(const Item& item);
 void refresh_installed(bool force = false);
 uint32_t installed_generation();
+std::string installed_package_version(const Item& item);
+bool update_available(const Item& item);
 bool install_detectable(Category category);
 
 std::string package_path(const Item& item);

@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "File berukuran {1} tetapi daftar menyebut {2}: file mungkin rusak, atau daftarnya usang. File tetap disimpan."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "File tidak cocok dengan checksum SHA-256 dari daftar: file rusak atau diubah, sehingga dihapus."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "Diunduh ke {1}"
@@ -1276,9 +1280,17 @@ msgstr "{1} j {2} mnt"
 msgid "{1} left"
 msgstr "sisa {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "PS3 asli"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Terinstal"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Pembaruan tersedia"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1406,6 +1418,10 @@ msgid "Looking up game information..."
 msgstr "Mencari informasi game..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Perlu PS3 asli: aplikasi ini mengubah perangkat lunak sistem konsol atau memakai perangkat kerasnya, yang tidak diemulasikan RPCS3. Kamu tetap bisa mengunduhnya."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Pilih Selesaikan instalasi."
 
@@ -1509,6 +1525,10 @@ msgstr "Tidak tersedia"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "Tidak diketahui"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Versi terinstal"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1701,6 +1721,10 @@ msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduh
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "Lanjutkan unduhan"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "Unduh pembaruan"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2240,16 +2264,24 @@ msgid "Local files"
 msgstr "File lokal"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Katalog bawaan"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Sumber web"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "Gunakan katalog homebrew bawaan"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "Sumber konten"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Gunakan daftar konten Anda sendiri."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "Gunakan daftar konten Anda sendiri. Tab Homebrew dimulai dengan katalog homebrew bawaan: aplikasi dari rilis GitHub milik pembuatnya sendiri, diperiksa dengan checksum SHA-256."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2495,8 +2527,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} disimpan ke {2}. Tutup PKG Manager, lalu instal dari {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Buka · perlu PS3 asli"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Buka · terinstal, jalankan"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Buka · pembaruan tersedia"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

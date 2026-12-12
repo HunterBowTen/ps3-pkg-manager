@@ -685,6 +685,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr ""
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr ""
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr ""
@@ -1279,8 +1283,16 @@ msgstr ""
 msgid "{1} left"
 msgstr ""
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr ""
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
+msgstr ""
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
 msgstr ""
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
@@ -1411,6 +1423,10 @@ msgid "Looking up game information..."
 msgstr ""
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr ""
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr ""
 
@@ -1513,6 +1529,10 @@ msgstr ""
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
 msgstr ""
 
 #: source/ui/screens/details.cpp
@@ -1705,6 +1725,10 @@ msgstr ""
 
 #: source/ui/screens/details.cpp
 msgid "Continue download"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
 msgstr ""
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
@@ -2246,7 +2270,15 @@ msgid "Local files"
 msgstr ""
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
 msgstr ""
 
 #: source/ui/screens/settings.cpp
@@ -2254,7 +2286,7 @@ msgid "Content sources"
 msgstr ""
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
 msgstr ""
 
 #: source/ui/screens/settings.cpp
@@ -2501,7 +2533,15 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr ""
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
 msgstr ""
 
 #: source/ui/screens/store_grid.cpp

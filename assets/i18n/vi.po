@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "Tệp có dung lượng {1} nhưng danh sách ghi {2}: tệp có thể bị hỏng, hoặc danh sách đã cũ. Đã giữ lại tệp."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "Tệp không khớp checksum SHA-256 của danh sách: tệp bị hỏng hoặc đã bị sửa nên đã bị xóa."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "Đã tải về {1}"
@@ -1276,9 +1280,17 @@ msgstr "{1} giờ {2} phút"
 msgid "{1} left"
 msgstr "còn {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "PS3 thật"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Đã cài"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Có bản cập nhật"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1406,6 +1418,10 @@ msgid "Looking up game information..."
 msgstr "Đang tìm thông tin trò chơi..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Cần PS3 thật: ứng dụng thay đổi phần mềm hệ thống của máy hoặc dùng phần cứng mà RPCS3 không giả lập. Bạn vẫn có thể tải xuống."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Hãy chọn Xử lý cài đặt."
 
@@ -1509,6 +1525,10 @@ msgstr "Không có"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "Không rõ"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Phiên bản đã cài"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1701,6 +1721,10 @@ msgstr "Máy sẽ đóng PKG Manager để chạy mục này. Hàng chờ đư�
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "Tải tiếp"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "Tải bản cập nhật"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2240,16 +2264,24 @@ msgid "Local files"
 msgstr "Tệp cục bộ"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Danh mục tích hợp"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Nguồn web"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "Dùng danh mục homebrew tích hợp"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "Nguồn nội dung"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Dùng danh sách nội dung của riêng bạn."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "Dùng danh sách nội dung của riêng bạn. Tab Homebrew bắt đầu với danh mục homebrew tích hợp: ứng dụng từ bản phát hành GitHub của chính tác giả, được kiểm tra bằng checksum SHA-256."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2495,8 +2527,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "Đã lưu PKG Manager {1} vào {2}. Hãy đóng PKG Manager rồi cài từ {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Mở · cần PS3 thật"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Mở · đã cài, có thể chạy"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Mở · có bản cập nhật"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

@@ -81,7 +81,7 @@ std::string version_text(const Item& item);
 std::string duration_text(double seconds);
 std::string time_left_text(double seconds);
 
-enum class Status { None, Installed, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused };
+enum class Status { None, Installed, UpdateAvailable, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused };
 
 struct StatusInfo {
     Status status = Status::None;
@@ -98,6 +98,8 @@ Color status_color(Status s);
 void draw_badge(Canvas& c, int cx, int cy, int r, Status s);
 
 std::string install_label(const Context& ctx, bool installed = false, bool update = false);
+bool needs_real_ps3(const Context& ctx, const Item& item);
+void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name);

@@ -20,6 +20,10 @@ namespace store {
 
 namespace {
 
+bool is_sha256_hex(const std::string& s) {
+    return s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
+}
+
 int b64_value(char c) {
     if (c >= 'A' && c <= 'Z') return c - 'A';
     if (c >= 'a' && c <= 'z') return c - 'a' + 26;
@@ -383,6 +387,13 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
         item.version = text_of(v["version"]);
         item.release = text_of(v["release"]);
         apply_metadata(item, v);
+        if (const std::string sha = lib::lower(lib::trim(v["sha256"].str())); is_sha256_hex(sha))
+            item.edit_details().sha256 = sha;
+        if (std::string package_version = lib::trim(text_of(v["app_ver"])); !package_version.empty())
+            item.edit_details().package_version = std::move(package_version);
+        if (v["console_only"].boolean(false)) item.edit_details().console_only = true;
+        const bool resolved_by_list = c == Category::Homebrew && !item.details().release_date.empty();
+        if (resolved_by_list) item.edit_details().latest_release_date = item.details().release_date;
         item.min_fw = text_of(v["min_fw"]);
         item.cover_url = v["cover_url"].is_null() ? "" : proper_url(v["cover_url"].str());
         item.category = c;
@@ -391,7 +402,7 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
             size_t gh = u.find("github.com/");
             if (lib::starts_with(u, store::endpoints::kGithubSite) && gh != std::string::npos &&
                 (u.find("/releases/latest/download/") != std::string::npos ||
-                 (c == Category::Homebrew && u.find("/releases/download/") != std::string::npos))) {
+                 (c == Category::Homebrew && !resolved_by_list && u.find("/releases/download/") != std::string::npos))) {
                 std::vector<std::string> parts = lib::split(u.substr(gh + 11), '/');
                 if (parts.size() >= 2) {
                     item.edit_details().github_repo = parts[0] + "/" + parts[1];

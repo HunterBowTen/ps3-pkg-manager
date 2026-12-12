@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "파일 크기는 {1}인데 목록에는 {2}(으)로 되어 있습니다. 파일이 손상되었거나 목록이 오래되었을 수 있습니다. 파일은 유지했습니다."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "파일이 목록의 SHA-256 체크섬과 일치하지 않습니다. 손상되었거나 변조되어 삭제했습니다."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "{1}에 다운로드됨"
@@ -1276,9 +1280,17 @@ msgstr "{1}시간 {2}분"
 msgid "{1} left"
 msgstr "{1} 남음"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "실제 PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "설치됨"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "업데이트 있음"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1406,6 +1418,10 @@ msgid "Looking up game information..."
 msgstr "게임 정보를 찾는 중..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "실제 PS3가 필요합니다: 본체의 시스템 소프트웨어를 바꾸거나 RPCS3가 에뮬레이션하지 않는 하드웨어를 사용합니다. 다운로드는 할 수 있습니다."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "설치 문제 해결을 선택하십시오."
 
@@ -1509,6 +1525,10 @@ msgstr "미제공"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "알 수 없음"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "설치된 버전"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1701,6 +1721,10 @@ msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저�
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "다운로드 계속"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "업데이트 다운로드"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2240,16 +2264,24 @@ msgid "Local files"
 msgstr "로컬 파일"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "내장 카탈로그"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "웹 소스"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "내장 홈브루 카탈로그 사용"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "콘텐츠 소스"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "직접 준비한 콘텐츠 목록을 사용합니다."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "직접 준비한 콘텐츠 목록을 사용합니다. Homebrew 탭은 내장 홈브루 카탈로그로 시작합니다. 제작자 본인의 GitHub 릴리스에서 가져온 앱이며 SHA-256 체크섬으로 검증됩니다."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2495,8 +2527,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1}을(를) {2}에 저장했습니다. PKG Manager를 닫은 다음 {3}에서 설치하십시오."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "열기 · 실제 PS3 필요"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "열기 · 설치됨, 실행 가능"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "열기 · 업데이트 있음"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

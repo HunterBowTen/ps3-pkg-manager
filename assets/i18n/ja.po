@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "ファイルは{1}ですが、リストでは{2}です。破損しているか、リストが古い可能性があります。ファイルは保持されています。"
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "ファイルがリストのSHA-256チェックサムと一致しません。破損または改ざんされているため削除しました。"
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "{1}に保存済み"
@@ -1276,9 +1280,17 @@ msgstr "{1}時間{2}分"
 msgid "{1} left"
 msgstr "残り{1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "実機PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "インストール済み"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "アップデートあり"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1406,6 +1418,10 @@ msgid "Looking up game information..."
 msgstr "ゲーム情報を検索しています…"
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "実機のPS3が必要です：本体のシステムソフトウェアを変更するか、RPCS3がエミュレートしないハードウェアを使います。ダウンロードはできます。"
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "「インストールを解決」を選択してください。"
 
@@ -1509,6 +1525,10 @@ msgstr "未提供"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "不明"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "インストール済みバージョン"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1701,6 +1721,10 @@ msgstr "起動するため、PKG Managerは終了します。キューは保存�
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "ダウンロードを続行"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "アップデートをダウンロード"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2240,16 +2264,24 @@ msgid "Local files"
 msgstr "ローカル"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "内蔵カタログ"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Webソース"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "内蔵の自作ソフトカタログを使用"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "コンテンツソース"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "自分のコンテンツリストを使用します。"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "自分のコンテンツリストを使用します。Homebrewタブは内蔵の自作ソフトカタログから始まります。作者自身のGitHubリリースのアプリで、SHA-256チェックサムで検証されます。"
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2495,8 +2527,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1}を{2}に保存しました。PKG Managerを終了してから、{3}からインストールしてください。"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "開く · 実機のPS3が必要"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "開く · インストール済み、起動可能"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "開く · アップデートあり"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

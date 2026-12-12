@@ -152,7 +152,7 @@ StatusInfo status_of(const Item& item, const std::vector<store::Job>& jobs) {
             return s;
         }
     }
-    if (store::is_installed(item)) s.status = Status::Installed;
+    if (store::is_installed(item)) s.status = store::update_available(item) ? Status::UpdateAvailable : Status::Installed;
     return s;
 }
 
@@ -203,9 +203,20 @@ StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<s
     return s;
 }
 
+bool needs_real_ps3(const Context& ctx, const Item& item) {
+    return item.details().console_only && ctx.system().emulated();
+}
+
+void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius) {
+    c.fill_rounded(r, radius, gfx::with_alpha(gfx::rgb(0x0A0F1C), 150));
+    const int px = std::max(16, r.w / 14);
+    draw_chip(c, r.x + 12, r.y + 12, T("Real PS3"), gfx::rgb(0x0A0F1C), theme().warning, px);
+}
+
 const char* status_label(Status s) {
     switch (s) {
         case Status::Installed: return T("Installed");
+        case Status::UpdateAvailable: return T("Update available");
         case Status::Installing: return T("Installing");
         case Status::InstallIssue: return T("Install needs attention");
         case Status::Downloaded: return T("Downloaded");
@@ -247,6 +258,7 @@ Color status_color(Status s) {
     const Theme& t = theme();
     switch (s) {
         case Status::Installed: return t.success;
+        case Status::UpdateAvailable:
         case Status::InstallIssue:
         case Status::Downloaded: return t.warning;
         case Status::Partial: return gfx::rgb(0xE59A5C);
@@ -265,6 +277,10 @@ void draw_badge(Canvas& c, int cx, int cy, int r, Status s) {
     if (s == Status::Installed) {
         c.line(cx - r * 0.45f, cy + r * 0.02f, cx - r * 0.1f, cy + r * 0.38f, th, ink);
         c.line(cx - r * 0.1f, cy + r * 0.38f, cx + r * 0.5f, cy - r * 0.35f, th, ink);
+    } else if (s == Status::UpdateAvailable) {
+        c.line(cx, cy + r * 0.45f, cx, cy - r * 0.35f, th, ink);
+        c.line(cx - r * 0.35f, cy, cx, cy - r * 0.38f, th, ink);
+        c.line(cx + r * 0.35f, cy, cx, cy - r * 0.38f, th, ink);
     } else if (s == Status::Downloaded) {
         c.line(cx, cy - r * 0.5f, cx, cy + r * 0.3f, th, ink);
         c.line(cx - r * 0.35f, cy, cx, cy + r * 0.35f, th, ink);

@@ -1,4 +1,5 @@
 #include "store/catalog.h"
+#include "store/endpoints.h"
 
 #include "core/audio.h"
 #include "core/i18n.h"
@@ -212,6 +213,7 @@ void Catalog::load_config() {
         if (url.empty()) url = urls[kCategories[i].key].str();
         config_.content_urls[i] = url.empty() ? "" : proper_url(url);
     }
+    config_.homebrew_catalog_offered = config_json_[kOwnKey]["homebrewCatalogOffered"].boolean(false);
     config_.http_headers = parse_http_headers(prefs, &problems_);
     if (!config_.http_headers.empty()) {
         std::string names;
@@ -289,6 +291,7 @@ void Catalog::save_config() {
     root.set("PREFERENCES", prefs);
     lib::Json plus = root[kOwnKey].is_object() ? root[kOwnKey] : lib::Json::object();
     plus.set("debugLog", config_.debug_log);
+    plus.set("homebrewCatalogOffered", config_.homebrew_catalog_offered);
     plus.set("connections", config_.connections);
     plus.set("autoRefreshLists", config_.auto_refresh_lists);
     plus.set("listsCheckedAt", config_.lists_checked_at);
@@ -335,6 +338,18 @@ void Catalog::save_config() {
 
 
 std::string console_download_path() { return content::backend().download_root(); }
+
+bool offer_homebrew_catalog(Config& config) {
+    if (config.homebrew_catalog_offered) return false;
+    config.homebrew_catalog_offered = true;
+    std::string& url = config.content_urls[(int)Category::Homebrew];
+    if (!url.empty()) return false;
+    url = endpoints::kHomebrewCatalog;
+    bool other_web_lists = false;
+    for (const std::string& other : config.content_urls) other_web_lists = other_web_lists || (&other != &url && !other.empty());
+    if (!other_web_lists) config.populate_via_web = true;
+    return true;
+}
 
 int import_content_urls(const std::string& text, Config& config, std::string& problem) {
     bool ok = false;

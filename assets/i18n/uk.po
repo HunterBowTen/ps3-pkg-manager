@@ -681,6 +681,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "Файл має {1}, а в списку вказано {2}: можливо, він пошкоджений або список застарів. Файл збережено."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "Файл не збігається з контрольною сумою SHA-256 зі списку: він пошкоджений або змінений, тому його видалено."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "Завантажено в {1}"
@@ -1276,9 +1280,17 @@ msgstr "{1} год {2} хв"
 msgid "{1} left"
 msgstr "залишилось {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "Справжня PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Встановлено"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Доступне оновлення"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1410,6 +1422,10 @@ msgid "Looking up game information..."
 msgstr "Пошук інформації про гру..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Потрібна справжня PS3: змінює системне ПЗ консолі або використовує її обладнання, яке RPCS3 не емулює. Завантажити його все одно можна."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Виберіть «Виправити встановлення»."
 
@@ -1513,6 +1529,10 @@ msgstr "Не вказано"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "Невідомо"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Встановлена версія"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1705,6 +1725,10 @@ msgstr "Консоль закриє PKG Manager для запуску. Черг�
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "Продовжити завантаження"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "Завантажити оновлення"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2246,16 +2270,24 @@ msgid "Local files"
 msgstr "Локальні файли"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Вбудований каталог"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Веб-джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "Використовувати вбудований каталог homebrew"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "Джерела вмісту"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Використовуйте власні списки вмісту."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "Використовуйте власні списки вмісту. Вкладка Homebrew починається з вбудованого каталогу homebrew: програми з офіційних релізів їхніх авторів на GitHub, перевірені за контрольними сумами SHA-256."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2501,8 +2533,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} збережено в {2}. Закрийте PKG Manager і встановіть його з {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Відкрити · потрібна справжня PS3"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Відкрити · встановлено, можна запустити"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Відкрити · є оновлення"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

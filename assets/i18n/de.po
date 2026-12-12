@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "Die Datei ist {1} groß, laut Liste aber {2}: Sie ist eventuell beschädigt oder die Liste veraltet. Die Datei wurde behalten."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "Die Datei stimmt nicht mit der SHA-256-Prüfsumme der Liste überein: Sie ist beschädigt oder wurde verändert und wurde daher gelöscht."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "Gespeichert in {1}"
@@ -1277,9 +1281,17 @@ msgstr "{1} h {2} min"
 msgid "{1} left"
 msgstr "noch {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "Echte PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Installiert"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Update verfügbar"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1409,6 +1421,10 @@ msgid "Looking up game information..."
 msgstr "Spielinformationen werden gesucht..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Braucht eine echte PS3: Es ändert die Systemsoftware der Konsole oder nutzt ihre Hardware, die RPCS3 nicht emuliert. Herunterladen kannst du es trotzdem."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "„Installation klären“ auswählen."
 
@@ -1512,6 +1528,10 @@ msgstr "Nicht angegeben"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "Unbekannt"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Installierte Version"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1704,6 +1724,10 @@ msgstr "Die Konsole schließt PKG Manager, um es auszuführen. Die Warteschlange
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "Download fortsetzen"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "Update herunterladen"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2244,16 +2268,24 @@ msgid "Local files"
 msgstr "Lokale Dateien"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Integrierter Katalog"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Webquelle"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "Integrierten Homebrew-Katalog verwenden"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "Inhaltsquellen"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Eigene Inhaltslisten verwenden."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "Eigene Inhaltslisten verwenden. Der Homebrew-Tab beginnt mit dem integrierten Homebrew-Katalog: Apps aus den eigenen GitHub-Releases ihrer Autoren, geprüft anhand von SHA-256-Prüfsummen."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2499,8 +2531,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} wurde in {2} gespeichert. PKG Manager schließen und es dann über {3} installieren."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Öffnen · braucht eine echte PS3"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Öffnen · installiert, starten"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Öffnen · Update verfügbar"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

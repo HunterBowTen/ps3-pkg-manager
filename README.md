@@ -17,7 +17,7 @@ You add your own content lists, for example homebrew apps, your own package back
 **[Watch PKG Manager in one minute on YouTube](https://youtu.be/UHViSKpCRJs)**
 
 > [!IMPORTANT]
-> **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
+> **PKG Manager comes with no content.** Its only built-in list address is the [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) on the Homebrew tab: free homebrew apps from their authors' own GitHub releases. Every other tab shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
 
 **Comments, ideas, suggestions?** You can contact [me](https://github.com/HunterBowTen) on GitHub.
 
@@ -37,6 +37,7 @@ You add your own content lists, for example homebrew apps, your own package back
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.
+* **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own GitHub releases and refreshed every 6 hours. Each package is checked against its SHA-256 checksum, and installed apps show **Update available** when a newer version is out.
 * **Update check:** **Settings > Software update** tells you when a new version is out and downloads it for you to install from the XMB.
 
 ### Notes:
@@ -182,7 +183,7 @@ All titles, covers and details in these screenshots are placeholders.
 
 1. **Where do I get content lists?**
 
-   PKG Manager comes with none. Make your own in one of the [formats above](#list-formats), for example for your homebrew apps or your own package backups.
+   The Homebrew tab starts with the built-in [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog). For every other tab, make your own in one of the [formats above](#list-formats), for example for your own package backups.
 
 2. **A download says "Not enough free space". What now?**
 

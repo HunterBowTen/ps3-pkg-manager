@@ -13,6 +13,7 @@
 #include <time.h>
 
 #include "core/fs.h"
+#include "core/sha256.h"
 #include "core/log.h"
 #include "core/text.h"
 #include "core/usb_ext.h"
@@ -113,6 +114,15 @@ std::string job_message(const Job& job) {
 
 namespace {
 
+bool checksum_matches(const Item& item, const std::string& path) {
+    const std::string& expected = item.details().sha256;
+    if (expected.empty()) return true;
+    const std::string actual = lib::sha256_file(path);
+    if (lib::iequals(actual, expected)) return true;
+    LOG("downloads: %s: SHA-256 %s, the list says %s", item.title_id.c_str(), actual.c_str(), expected.c_str());
+    return false;
+}
+
 lib::Json item_json(const Item& item) {
     lib::Json j = lib::Json::object();
     j.set("url", item.url);
@@ -141,6 +151,9 @@ lib::Json item_json(const Item& item) {
     j.set("homebrew_category", d.homebrew_category);
     j.set("github_repo", d.github_repo);
     j.set("github_asset", d.github_asset);
+    j.set("sha256", d.sha256);
+    j.set("package_version", d.package_version);
+    if (d.console_only) j.set("console_only", true);
     j.set("size", (int64_t)item.size);
     if (!item.size_exact) j.set("size_exact", false);
     j.set("category", (int)item.category);
@@ -188,11 +201,14 @@ const char* item_from_json(const lib::Json& j, Item& item) {
                                  DetailField{"metadata_source", &ItemDetails::metadata_source},
                                  DetailField{"homebrew_category", &ItemDetails::homebrew_category},
                                  DetailField{"github_repo", &ItemDetails::github_repo},
-                                 DetailField{"github_asset", &ItemDetails::github_asset}}) {
+                                 DetailField{"github_asset", &ItemDetails::github_asset},
+                                 DetailField{"sha256", &ItemDetails::sha256},
+                                 DetailField{"package_version", &ItemDetails::package_version}}) {
         std::string value;
         ok = text(f.key, value) && ok;
         if (!value.empty()) item.edit_details().*f.field = std::move(value);
     }
+    if (j["console_only"].boolean(false)) item.edit_details().console_only = true;
     if (!ok) return "control characters in the title's details";
     if (!lib::is_web_url(item.url) || item.url.size() < 10 ||
         item.url.size() > 4096 || item.url.find_first_of(" \n\t") != std::string::npos)
@@ -421,6 +437,7 @@ void run_one(uint64_t id) {
     }
     const bool is_package = r.ok() && is_package_file(path);
     const uint64_t got = r.ok() ? lib::file_size(path) : 0;
+    const bool checksum_ok = !is_package || (item.size && item.size_exact && got != item.size) || checksum_matches(item, path);
     const uint64_t saved = lib::http_partial_bytes(path);
     bool drive_gone = false;
     if (!r.ok() && !r.insufficient_space && !usb_drive_of(path).empty())
@@ -486,6 +503,10 @@ void run_one(uint64_t id) {
                        {lib::format_bytes(got), lib::format_bytes(item.size)});
         LOG("downloads: %s: size %llu, the list says %llu", item.title_id.c_str(), (unsigned long long)got,
             (unsigned long long)item.size);
+    } else if (!checksum_ok) {
+        j.state = JobState::Failed;
+        j.message = N_("The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted.");
+        lib::remove_file(path);
     } else {
         j.state = JobState::Done;
         j.retries = 0;

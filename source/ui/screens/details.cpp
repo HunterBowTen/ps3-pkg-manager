@@ -245,6 +245,12 @@ public:
             gfx::draw_text(c, Face::Sans, m.small_px, x, y, T("Looking up game information..."), t.muted);
             y += 42;
         }
+        if (needs_real_ps3(ctx, item_)) {
+            y += gfx::draw_wrapped(c, Face::Sans, m.small_px, x, y, w,
+                                   T("Needs a real PS3: it changes the console's system software or uses its hardware, "
+                                     "which RPCS3 does not emulate. You can still download it."),
+                                   t.warning, 3) + 14;
+        }
         const std::string install_path = item_install_path(item_, jobs);
         const auto install = store::installation_progress(install_path);
         const bool install_held = store::installation_uses_file(install_path);
@@ -337,6 +343,7 @@ public:
             rows = {{N_("Category"), T(d.homebrew_category)},
                     {"Credits", d.developer.empty() ? T("Not supplied") : d.developer},
                     {N_("Version"), item_.version.empty() ? T("Unknown") : item_.version},
+                    {N_("Installed version"), store::is_installed(item_) ? store::installed_package_version(item_) : ""},
                     {N_("Latest release"), d.latest_release_date.empty() ? T("Unknown") : d.latest_release_date},
                     {N_("Required firmware"), item_.min_fw.empty() || item_.min_fw == "?.??" ? T("Unknown") : item_.min_fw},
                     {N_("Title ID"), item_.title_id},
@@ -602,7 +609,8 @@ private:
 
         } else {
             const bool partial = s.status == Status::Partial;
-            const bool startable = s.status == Status::Installed && ctx.content.launchable(item);
+            const bool installed = s.status == Status::Installed || s.status == Status::UpdateAvailable;
+            const bool startable = installed && ctx.content.launchable(item);
             if (startable)
                 out.push_back({N_("Launch"), [item, &ctx = ctx] {
                                    const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
@@ -614,7 +622,9 @@ private:
                                    else start();
                                }});
             if (s.status != Status::Installed) {
-                out.push_back({partial ? N_("Continue download") : N_("Download"), [item, &ctx = ctx] { get_item_direct(ctx, item); }});
+                out.push_back({partial ? N_("Continue download")
+                               : s.status == Status::UpdateAvailable ? N_("Download update") : N_("Download"),
+                               [item, &ctx = ctx] { get_item_direct(ctx, item); }});
                 if (!partial && ctx.content.caps().background_download &&
                     ctx.content.background_download_problem(item).empty())
                     out.push_back({background_busy_ ? N_("Adding...") : N_("Download in background"), [this, item, &ctx = ctx] {

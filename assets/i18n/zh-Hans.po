@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "文件大小为 {1}，但列表中为 {2}：文件可能已损坏，或列表已过时。文件已保留。"
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "文件与列表中的 SHA-256 校验和不匹配：文件已损坏或被篡改，因此已删除。"
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "已下载到 {1}"
@@ -1276,9 +1280,17 @@ msgstr "{1}小时{2}分"
 msgid "{1} left"
 msgstr "剩余 {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "真机 PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "已安装"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "有可用更新"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1406,6 +1418,10 @@ msgid "Looking up game information..."
 msgstr "正在查找游戏信息…"
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "需要真机 PS3：它会修改主机的系统软件或使用其硬件，而 RPCS3 不模拟这些。仍然可以下载。"
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "请选择“解决安装问题”。"
 
@@ -1509,6 +1525,10 @@ msgstr "未提供"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "未知"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "已安装版本"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1701,6 +1721,10 @@ msgstr "主机将关闭 PKG Manager 来启动它。队列会被保存：下次�
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "继续下载"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "下载更新"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2240,16 +2264,24 @@ msgid "Local files"
 msgstr "本地文件"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "内置目录"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "网络来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "使用内置自制软件目录"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "内容来源"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "使用自己的内容列表。"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "使用自己的内容列表。Homebrew 标签页默认使用内置自制软件目录：来自开发者自己 GitHub 发布版本的应用，并通过 SHA-256 校验和验证。"
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2495,8 +2527,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} 已保存到 {2}。请关闭 PKG Manager，然后从 {3} 安装。"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "打开 · 需要真机 PS3"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "打开 · 已安装，可启动"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "打开 · 有可用更新"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

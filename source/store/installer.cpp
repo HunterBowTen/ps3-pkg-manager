@@ -233,6 +233,26 @@ std::string installed_version(const std::string& title_id) {
 }
 }
 
+std::string installed_package_version(const Item& item) {
+    static uint32_t cached_generation = 0;
+    static std::map<std::string, std::string> versions;
+    if (cached_generation != g_installed_generation || versions.size() > 4096) {
+        versions.clear();
+        cached_generation = g_installed_generation;
+    }
+    auto found = versions.find(item.title_id);
+    if (found == versions.end()) found = versions.emplace(item.title_id, installed_version(item.title_id)).first;
+    return found->second;
+}
+
+bool update_available(const Item& item) {
+    const std::string& offered = item.details().package_version;
+    if (offered.empty() || (item.category != Category::Homebrew && item.category != Category::Emulators) ||
+        !is_installed(item))
+        return false;
+    return compare_app_versions(offered, installed_package_version(item)) == 1;
+}
+
 bool installation_uses_file(const std::string& path) {
     load_pending();
     for (const auto& pending : g_pending.items()) if (pending["path"].str() == path) return true;

@@ -2,6 +2,7 @@
 #include "ui/sound.h"
 #include "core/i18n.h"
 #include "net/url.h"
+#include "store/endpoints.h"
 
 namespace ui {
 using namespace detail;
@@ -51,10 +52,22 @@ void open_content_sources(const Context& ctx) {
     for (int i = 0; i < (int)Category::Count; ++i) {
         const auto category = (Category)i;
         items.push_back({store::category_name(category),
-            [cat, i] { return cat->config().content_urls[i].empty() ? N_("Local files") : N_("Web source"); },
+            [cat, i] {
+                const std::string& url = cat->config().content_urls[i];
+                return url.empty() ? N_("Local files")
+                       : url == store::endpoints::kHomebrewCatalog ? N_("Built-in catalog") : N_("Web source");
+            },
             [cat, i, &ctx = ctx] { edit_source_url(ctx, cat, i, cat->config().content_urls[i]); }, nullptr, true});
     }
-    open_menu(ctx, N_("Content sources"), std::move(items), N_("Use your own content lists."));
+    items.push_back({N_("Use the built-in homebrew catalog"), nullptr, [cat, &ctx = ctx] {
+                         cat->config().content_urls[(int)Category::Homebrew] = store::endpoints::kHomebrewCatalog;
+                         cat->config().populate_via_web = true;
+                         cat->save_config();
+                         reload_catalog(ctx);
+                     }, nullptr});
+    open_menu(ctx, N_("Content sources"), std::move(items),
+              N_("Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from "
+                 "their authors' own GitHub releases, checked against SHA-256 checksums."));
 }
 
 constexpr uint64_t kCacheBytesPerTitle = 15 * 1024, kCacheBackgroundBytes = 17 * 1024;

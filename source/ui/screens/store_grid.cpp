@@ -12,8 +12,10 @@ using namespace detail;
 namespace {
 
 std::string action_text(const Context& ctx, const Item& it, const StatusInfo& s) {
+    if (needs_real_ps3(ctx, it) && s.status == Status::None) return T("Open \xC2\xB7 needs a real PS3");
     switch (s.status) {
         case Status::Installed: return T("Open \xC2\xB7 installed, launch it");
+        case Status::UpdateAvailable: return T("Open \xC2\xB7 update available");
         case Status::Installing: return T("Open \xC2\xB7 installation in progress");
         case Status::InstallIssue: return T("Open \xC2\xB7 resolve installation");
         case Status::Downloaded:
@@ -681,6 +683,7 @@ private:
         }
         if (c.gpu()) c.flush();
         draw_game_box(c, r, cover_of(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
+        if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, std::max(4, r.w / 28));
         draw_badge(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status);
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
@@ -705,6 +708,7 @@ private:
         if (c.gpu()) c.flush();
         const BoxStyle platform = box_style(ctx, it);
         draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform);
+        if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, st.cover_radius);
         if (c.gpu()) c.flush();
         if (focused) {
             const int out = st.ring + st.ring_gap;

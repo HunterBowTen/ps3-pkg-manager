@@ -683,6 +683,10 @@ msgid "The file is {1} but the list says {2}: it may be damaged, or the list out
 msgstr "Soubor má {1}, ale seznam uvádí {2}: soubor může být poškozený, nebo je seznam zastaralý. Soubor byl ponechán."
 
 #: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "Soubor neodpovídá kontrolnímu součtu SHA-256 ze seznamu: je poškozený nebo upravený, proto byl smazán."
+
+#: source/store/downloads.cpp
 #, c-format
 msgid "Downloaded to {1}"
 msgstr "Staženo do {1}"
@@ -1278,9 +1282,17 @@ msgstr "{1} h {2} min"
 msgid "{1} left"
 msgstr "zbývá {1}"
 
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "Skutečná PS3"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Nainstalováno"
+
+#: source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Je dostupná aktualizace"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1412,6 +1424,10 @@ msgid "Looking up game information..."
 msgstr "Hledání informací o hře..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Vyžaduje skutečnou PS3: mění systémový software konzole nebo používá její hardware, který RPCS3 neemuluje. Stáhnout ho můžete i tak."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Vyberte „Vyřešit instalaci“."
 
@@ -1515,6 +1531,10 @@ msgstr "Neuvedeno"
 #: source/ui/screens/details.cpp
 msgid "Unknown"
 msgstr "Neznámé"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Nainstalovaná verze"
 
 #: source/ui/screens/details.cpp
 msgid "Latest release"
@@ -1707,6 +1727,10 @@ msgstr "Kvůli spuštění konzole zavře PKG Manager. Fronta se uloží: probí
 #: source/ui/screens/details.cpp
 msgid "Continue download"
 msgstr "Pokračovat ve stahování"
+
+#: source/ui/screens/details.cpp
+msgid "Download update"
+msgstr "Stáhnout aktualizaci"
 
 #: source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Download"
@@ -2248,16 +2272,24 @@ msgid "Local files"
 msgstr "Místní soubory"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Vestavěný katalog"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Webový zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Use the built-in homebrew catalog"
+msgstr "Použít vestavěný katalog homebrew"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
 msgstr "Zdroje obsahu"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Používejte vlastní seznamy obsahu."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
+msgstr "Používejte vlastní seznamy obsahu. Karta Homebrew začíná vestavěným katalogem homebrew: aplikace z vydání jejich autorů na GitHubu, ověřené kontrolními součty SHA-256."
 
 #: source/ui/screens/settings.cpp
 msgid "Not run yet"
@@ -2503,8 +2535,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} je uložen v {2}. Zavřete PKG Manager a pak ho nainstalujte z {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Otevřít · vyžaduje skutečnou PS3"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Otevřít · nainstalováno, lze spustit"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Otevřít · je dostupná aktualizace"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"

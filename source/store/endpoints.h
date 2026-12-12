@@ -25,6 +25,8 @@ inline std::string libretro_repo_page(const std::string& repo) {
 }
 
 constexpr const char* kGithubSite = "https://github.com/";
+constexpr const char* kHomebrewCatalog =
+    "https://raw.githubusercontent.com/HunterBowTen/ps3-homebrew-catalog/main/catalog/HOMEBREW.json";
 inline std::string github_latest_release(const std::string& repo) {
     return "https://api.github.com/repos/" + repo + "/releases/latest";
 }

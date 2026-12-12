@@ -3,7 +3,7 @@
 The detailed reference for PKG Manager: every feature, licences, list formats, custom HTTP headers, files on the console, and building from source. The short page for users is the [README](../README.md); how downloads, installs, licences, game pages and connections work inside is in [DETAILS.md](DETAILS.md).
 
 > [!IMPORTANT]
-> PKG Manager ships with no content lists and no content-list addresses. Everything it shows comes from lists the user adds.
+> PKG Manager ships with no content lists. Its one built-in list address is the homebrew catalog (`kHomebrewCatalog` in `source/store/endpoints.h`), set once on the Homebrew tab when that tab has no address: free homebrew from the authors' own GitHub releases, built by the [ps3-homebrew-catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) repository. Everything else comes from lists the user adds.
 
 ## Features
 
@@ -173,6 +173,14 @@ PKG Manager reads three formats, and works out which one a file is from what is 
 ```
 
 `title_id`, `name` and `size` are required; entries without them, or without a download link, are skipped. `content_id`, `rap` and `rap_url` are optional and used for licences and background downloads. These optional detail fields are also read: `description`, `developer`, `publisher`, `genres`, `players`, `languages`, `rating` and `release_date` (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`).
+
+Homebrew lists can also give:
+
+- `sha256`: the package's SHA-256 (64 hex digits). A finished download that does not match is deleted and reported as damaged or altered.
+- `app_ver`: the package's own PARAM.SFO `APP_VER` (for example `01.30`). When an installed app's `APP_VER` is lower, the title shows **Update available** and offers **Download update**.
+- `homebrew_category`: `Utilities`, `Media`, `Emulators`, `Games` or `Other`.
+
+A Homebrew entry whose URL is a GitHub release file and that has no `release_date` is checked against the repository's latest release on the console (one GitHub API call per repository, at most every 6 hours). An entry with `release_date` counts as already resolved by its list and is not looked up, so a large list such as the built-in catalog makes no GitHub API calls.
 
 A JSON list can also be copied to the console under these names: `GAMES.json`, `DLC.json`, `DEMOS.json`, `THEMES.json` or `AVATARS.json`, and `PS1.json`, `PS2.json` or `PSP.json` for a separate list of those. When a tab has both a `.json` and a `pkgi_*.txt` file, the `.json` file is used.
 
