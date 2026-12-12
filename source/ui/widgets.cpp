@@ -11,6 +11,7 @@
 #include "gfx/cover_preview.h"
 #include "gfx/draw_stats.h"
 #include "gfx/image_cache.h"
+#include "ui/stub_glyphs.h"
 #include "pal/services.h"
 #include "ui/app.h"
 #include "ui/i18n.h"
@@ -584,6 +585,43 @@ void draw_generated_cover(Canvas& c, const Rect& window, const std::string& titl
         gfx::draw_wrapped(c, Face::SansBold, px, window.x + pad, window.y + window.h / 6, window.w - 2 * pad, title,
                           stub.text, 4);
 }
+void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, const std::string& category,
+                        bool with_title) {
+    gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
+    uint32_t hash = 2166136261u;
+    for (char ch : title) hash = (hash ^ (uint8_t)ch) * 16777619u;
+    if (c.gpu()) c.flush();
+    c.fill_vgradient(r, gfx::rgb(0x1B3A60), gfx::rgb(0x0E1F36));
+    const float phase = (float)(hash % 628) / 100.f;
+    const int step = std::max(2, r.w / 80), thick = std::max(1, r.w / 110);
+    for (int wave = 0; wave < 2; ++wave) {
+        const float base = r.h * (wave ? 0.74f : 0.64f), amp = r.h * (wave ? 0.06f : 0.08f);
+        const Color col = gfx::with_alpha(gfx::rgb(0xFFFFFF), wave ? 30 : 48);
+        for (int x = 0; x < r.w; x += step) {
+            const float t = (float)x / std::max(1, r.w);
+            const int y = (int)lroundf(base + amp * sinf(t * 5.2f + phase + wave * 1.3f));
+            c.fill({r.x + x, r.y + y, step, thick}, col);
+        }
+    }
+    const int px = std::max(14, r.w / 11);
+    const int line_h = std::max(1, gfx::font_metrics(Face::SansSemiBold, px).line_height);
+    const std::vector<std::string> lines =
+        with_title ? gfx::wrap_text(Face::SansSemiBold, px, title, r.w * 84 / 100, 2) : std::vector<std::string>{};
+    const int side = r.w * 34 / 100;
+    const int block = side + (lines.empty() ? 0 : r.h / 16 + (int)lines.size() * line_h);
+    int y = r.y + (r.h - block) / 2;
+    if (const gfx::Image* glyph = ui::homebrew_glyph(category)) {
+        if (c.gpu()) c.flush();
+        c.draw_image_in(*glyph, {r.x + (r.w - side) / 2, y, side, side});
+        if (c.gpu()) c.flush();
+    }
+    y += side + r.h / 16;
+    for (const std::string& line : lines) {
+        gfx::draw_text(c, Face::SansSemiBold, px, r.x + (r.w - gfx::text_width(Face::SansSemiBold, px, line)) / 2, y,
+                       line, gfx::rgb(0xDCE6F2));
+        y += line_h;
+    }
+}
 }
 
 namespace {
@@ -612,13 +650,16 @@ Color edge_colour(const gfx::Image& img, bool sides) {
 }
 
 void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::string& title, int art_w, int shade,
-                bool over_picture, const BoxStyle* stub) {
+                bool over_picture, const BoxStyle* stub, const std::string* homebrew_category) {
     const Theme& t = theme();
     const Style& st = style();
     const int ask_w = art_w > 0 ? art_w : r.w;
     const int ask_h = std::max(1, (int)lround((double)ask_w * r.h / std::max(1, r.w)));
     const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Smart);
-    if (!img) {
+    if (!img && homebrew_category && !gfx::preview_get(art)) {
+        draw_homebrew_stub(c, r, title, *homebrew_category, shade == 0 && !g_covers_passing);
+        if (over_picture) return;
+    } else if (!img) {
         if (over_picture) {
             c.fill_rounded(r, st.cover_radius, gfx::mix(t.surface_hi, t.text, 28));
             const int px = std::max(22, r.w / 9);

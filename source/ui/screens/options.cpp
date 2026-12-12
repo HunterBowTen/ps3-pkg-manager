@@ -227,7 +227,9 @@ void open_options_menu(const Context& ctx, store::Category category) {
                      },
                      nullptr});
     if (g_lucky) items.push_back({N_("Show all titles"), nullptr, [] { g_lucky = 0; }, nullptr});
-    const int sort_count = has_scores(category) ? 8 : 4;
+    std::vector<int> sorts = {0, 1, 2, 3};
+    if (has_scores(category)) sorts = {0, 1, 2, 3, 4, 5, 6, 7};
+    else if (category == Category::Homebrew) sorts = {0, 1, 2, 3, 6, 7};
     MenuItem sort{N_("Sort by"),
                   [cat] {
                       for (int i = 0; i < 8; ++i)
@@ -235,12 +237,13 @@ void open_options_menu(const Context& ctx, store::Category category) {
                       return std::string(N_("Name"));
                   },
                   nullptr,
-                  [cat, changed, sort_count](int dir) {
+                  [cat, changed, sorts](int dir) {
+                      const int n = (int)sorts.size();
                       int i = 0;
-                      for (int k = 0; k < sort_count; ++k)
-                          if (cat->config().sort == kSorts[k]) i = k;
+                      for (int k = 0; k < n; ++k)
+                          if (cat->config().sort == kSorts[sorts[k]]) i = k;
                       const bool was_score = store::score_sort(cat->config().sort) != store::ScoreSort::None;
-                      cat->config().sort = kSorts[(i + dir + sort_count) % sort_count];
+                      cat->config().sort = kSorts[sorts[(i + dir + n) % n]];
                       const bool is_score = store::score_sort(cat->config().sort) != store::ScoreSort::None;
                       if (is_score != was_score) cat->config().ascending = !is_score;
                       cat->config().sort_chosen = true;

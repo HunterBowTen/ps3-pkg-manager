@@ -169,7 +169,8 @@ public:
         } else {
             const int aspect = cover_aspect(item_.category), side = m.details_cover;
             const Rect box{m.margin_x, m.details_top, side * 1000 / std::max(1000, aspect), side * std::min(1000, aspect) / 1000};
-            draw_cover(c, box, art, item_.name, 0, 0, true);
+            draw_cover(c, box, art, item_.name, 0, 0, true, nullptr,
+                       item_.category == Category::Homebrew ? &item_.details().homebrew_category : nullptr);
             draw_badge(c, box.right() - 30, box.y + 30, 20, s.status);
             x = box.right() + m.details_gap;
         }

@@ -181,7 +181,8 @@ public:
                 c.fill_rounded(row, 12, on ? t.surface_hi : gfx::with_alpha(t.surface, 200));
                 if (on) draw_focus_ring(c, row, 12);
                 bw = bh;
-                draw_cover(c, {row.x + 20, row.y + 10, bw, bh}, store::cover_source(r.item), r.item.name, 0, 0, true);
+                draw_cover(c, {row.x + 20, row.y + 10, bw, bh}, store::cover_source(r.item), r.item.name, 0, 0, true, nullptr,
+                           r.item.category == Category::Homebrew ? &r.item.details().homebrew_category : nullptr);
             }
             const int tx = row.x + 24 + bw + 32, tw = row.w - (tx - row.x) - 40;
             const int idw = gfx::text_width(Face::Sans, m.small_px, r.item.title_id);

@@ -74,3 +74,25 @@ TEST(built_in_homebrew_catalog_is_offered_once) {
     CHECK(store::offer_homebrew_catalog(offline));
     CHECK(!offline.populate_via_web);
 }
+
+TEST(homebrew_store_ranks_order_popularity) {
+    const char* list = R"({"DATA": {
+      "https://x/a.pkg": {"title_id": "AAAA00001", "name": "Top", "size": 1, "month_rank": 1, "new_rank": 2,
+                          "downloads": 500},
+      "https://x/b.pkg": {"title_id": "AAAA00002", "name": "Busy", "size": 1, "downloads": 900000},
+      "https://x/c.pkg": {"title_id": "AAAA00003", "name": "Quiet", "size": 1, "downloads": "lots", "month_rank": -3}
+    }})";
+    std::vector<store::Item> items;
+    std::string problem;
+    CHECK(store::parse_content(list, store::Category::Homebrew, items, problem));
+    const store::Item* top = named(items, "Top");
+    const store::Item* busy = named(items, "Busy");
+    const store::Item* quiet = named(items, "Quiet");
+    CHECK(top && busy && quiet);
+    if (!top || !busy || !quiet) return;
+    CHECK(top->details().month_rank == 1 && top->details().new_rank == 2);
+    CHECK(quiet->details().month_rank == 0 && quiet->details().downloads == 0);
+    CHECK(store::homebrew_popularity(top->details()) > store::homebrew_popularity(busy->details()));
+    CHECK(store::homebrew_popularity(busy->details()) == 900000);
+    CHECK(store::homebrew_popularity(quiet->details()) == 0);
+}

@@ -304,8 +304,9 @@ bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& 
             }
             crypt(info, entry.psp_key(), name_offset, name.data(), name_size);
             entry.name = c_string(name.data(), name_size);
-            if (!valid_name(entry.name)) bad = true;
-            else info.entries.push_back(std::move(entry));
+            while (!entry.name.empty() && entry.name[0] == '/') entry.name.erase(0, 1);
+            if (valid_name(entry.name)) info.entries.push_back(std::move(entry));
+            else ++info.outside_entries;
         }
         if (bad) {
             problem = "The package's file list could not be read (damaged, or an unsupported package).";

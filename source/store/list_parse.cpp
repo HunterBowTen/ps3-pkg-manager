@@ -392,6 +392,16 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
         if (std::string package_version = lib::trim(text_of(v["app_ver"])); !package_version.empty())
             item.edit_details().package_version = std::move(package_version);
         if (v["console_only"].boolean(false)) item.edit_details().console_only = true;
+        if (c == Category::Homebrew) {
+            const lib::Json& entry = v;
+            const auto count = [&entry](const char* key, int64_t most) {
+                const int64_t n = entry[key].type() == lib::Json::Type::Number ? (int64_t)entry[key].num() : 0;
+                return n > 0 && n <= most ? n : 0;
+            };
+            if (const int64_t n = count("new_rank", 1000)) item.edit_details().new_rank = (int)n;
+            if (const int64_t n = count("month_rank", 1000)) item.edit_details().month_rank = (int)n;
+            if (const int64_t n = count("downloads", 0xFFFFFFFFll)) item.edit_details().downloads = (uint32_t)n;
+        }
         const bool resolved_by_list = c == Category::Homebrew && !item.details().release_date.empty();
         if (resolved_by_list) item.edit_details().latest_release_date = item.details().release_date;
         item.min_fw = text_of(v["min_fw"]);

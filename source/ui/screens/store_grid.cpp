@@ -402,10 +402,15 @@ private:
         return 0.f;
     }
 
+    bool homebrew_store_sort() const {
+        const auto s = store::score_sort(ctx.store.catalog()->config().sort);
+        return category_ == Category::Homebrew && (s == store::ScoreSort::Popularity || s == store::ScoreSort::Year);
+    }
+
     std::string sort_label() const {
         const auto& cfg = ctx.store.catalog()->config();
         if (g_lucky) return Tn((int)order_.size(), "{1} random title", "{1} random titles", {std::to_string(order_.size())});
-        if (!has_scores(category_) && store::score_sort(cfg.sort) != store::ScoreSort::None)
+        if (!has_scores(category_) && !homebrew_store_sort() && store::score_sort(cfg.sort) != store::ScoreSort::None)
             return Tf("Sorted by {1}", {T("name")});
         const char* by = cfg.sort == "size" ? N_("size") : cfg.sort == "region" ? N_("region") : cfg.sort == "titleid" ? N_("title ID")
                        : cfg.sort == "critic" ? N_("critic score") : cfg.sort == "user" ? N_("user score")
@@ -482,6 +487,25 @@ private:
                 return a < b;
             });
         }
+        if (homebrew_store_sort()) {
+            const bool by_year = store::score_sort(cfg.sort) == store::ScoreSort::Year;
+            std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
+                const store::ItemDetails& x = items[a].details();
+                const store::ItemDetails& y = items[b].details();
+                if (by_year) {
+                    const std::string& dx = x.release_date;
+                    const std::string& dy = y.release_date;
+                    if (dx.empty() != dy.empty()) return dy.empty();
+                    if (dx != dy) return cfg.ascending ? dx < dy : dx > dy;
+                } else {
+                    const uint64_t px = store::homebrew_popularity(x), py = store::homebrew_popularity(y);
+                    if ((px == 0) != (py == 0)) return py == 0;
+                    if (px != py) return cfg.ascending ? px < py : px > py;
+                }
+                if (!lib::iequals(items[a].name, items[b].name)) return lib::natural_less(items[a].name, items[b].name);
+                return a < b;
+            });
+        }
         enum class By { Name, Size, Region, TitleId };
         const By by = cfg.sort == "size" ? By::Size : cfg.sort == "region" ? By::Region
                     : cfg.sort == "titleid" ? By::TitleId : By::Name;
@@ -495,7 +519,7 @@ private:
             return a < b;
         };
         const bool ascending = store::score_sort(cfg.sort) != store::ScoreSort::None ? true : cfg.ascending;
-        if (score_by == store::ScoreSort::None)
+        if (score_by == store::ScoreSort::None && !homebrew_store_sort())
             std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
                 return ascending ? key_less(a, b) : key_less(b, a);
             });
@@ -707,7 +731,8 @@ private:
         const bool on_art = focused && st.title_on_art;
         if (c.gpu()) c.flush();
         const BoxStyle platform = box_style(ctx, it);
-        draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform);
+        draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform,
+                   it.category == Category::Homebrew ? &it.details().homebrew_category : nullptr);
         if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, st.cover_radius);
         if (c.gpu()) c.flush();
         if (focused) {

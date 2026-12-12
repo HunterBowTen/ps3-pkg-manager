@@ -74,6 +74,6 @@ Image cover_image(const Image& src, int w, int h);
 Image fit_image(const Image& src, int w, int h);
 constexpr double kSmartCrop = 1.22;
 Image smart_image(const Image& src, int w, int h);
-bool encode_jpeg(const Image& image, int quality, std::string& out);
+bool encode_jpeg(const Image& image, int quality, std::string& out, uint32_t matte = 0xFFFFFF);
 
 }

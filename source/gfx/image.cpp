@@ -296,17 +296,18 @@ Image cover_image(const Image& src, int w, int h) {
     return scale_image(crop, w, h);
 }
 
-bool encode_jpeg(const Image& image, int quality, std::string& out) {
+bool encode_jpeg(const Image& image, int quality, std::string& out, uint32_t matte) {
     out.clear();
     if (image.empty()) return false;
     std::vector<unsigned char> rgb((size_t)image.w * image.h * 3);
+    const uint32_t mr = (matte >> 16) & 0xFF, mg = (matte >> 8) & 0xFF, mb = matte & 0xFF;
     for (size_t i = 0; i < image.px.size(); ++i) {
         const uint32_t p = image.px[i];
         const uint32_t a = p >> 24;
         const uint32_t r = (p >> 16) & 0xFF, g = (p >> 8) & 0xFF, b = p & 0xFF;
-        rgb[i * 3] = (unsigned char)((r * a + 255 * (255 - a)) / 255);
-        rgb[i * 3 + 1] = (unsigned char)((g * a + 255 * (255 - a)) / 255);
-        rgb[i * 3 + 2] = (unsigned char)((b * a + 255 * (255 - a)) / 255);
+        rgb[i * 3] = (unsigned char)((r * a + mr * (255 - a)) / 255);
+        rgb[i * 3 + 1] = (unsigned char)((g * a + mg * (255 - a)) / 255);
+        rgb[i * 3 + 2] = (unsigned char)((b * a + mb * (255 - a)) / 255);
     }
     auto append = [](void* context, void* data, int size) {
         static_cast<std::string*>(context)->append(static_cast<const char*>(data), (size_t)size);

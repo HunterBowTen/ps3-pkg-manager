@@ -2,6 +2,7 @@
 
 #include "gfx/image.h"
 #include "test.h"
+#include "ui/stub_glyphs.h"
 
 TEST(opaque_scaling_matches_the_general_path) {
     gfx::Image src;
@@ -44,4 +45,28 @@ TEST(smart_fit_fills_near_shapes_and_keeps_far_ones_whole) {
     CHECK(icon.w == 200 && icon.h == 110);
     gfx::Image ps2 = gfx::smart_image(make(200, 284), 200, 200);
     CHECK(ps2.h == 200 && ps2.w == 141);
+}
+
+TEST(jpeg_lays_transparency_over_the_matte) {
+    gfx::Image icon;
+    icon.w = icon.h = 16;
+    icon.opaque = false;
+    icon.px.assign((size_t)icon.w * icon.h, 0x00000000u);
+    std::string jpeg;
+    CHECK(gfx::encode_jpeg(icon, 90, jpeg, 0x14181E));
+    gfx::Image back;
+    CHECK(gfx::decode_image(jpeg, back));
+    const uint32_t p = back.px[(size_t)8 * back.w + 8];
+    CHECK(((p >> 16) & 255) < 40 && ((p >> 8) & 255) < 40 && (p & 255) < 50);
+}
+
+TEST(homebrew_stub_glyphs_decode_with_transparency) {
+    for (const char* category : {"Utilities", "Media", "Emulators", "Games", "Other", "Unknown"}) {
+        const gfx::Image* glyph = ui::homebrew_glyph(category);
+        CHECK(glyph && glyph->w == 96 && glyph->h == 96 && !glyph->opaque);
+        size_t lit = 0;
+        for (uint32_t p : glyph->px) lit += (p >> 24) > 128;
+        CHECK(lit > 300 && lit < 96 * 96 / 2);
+    }
+    CHECK(ui::homebrew_glyph("Games") != ui::homebrew_glyph("Media"));
 }

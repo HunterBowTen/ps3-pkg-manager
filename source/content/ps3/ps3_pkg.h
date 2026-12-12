@@ -26,6 +26,7 @@ struct Info {
     uint8_t iv[16] = {};
     uint8_t digest[16] = {};
     std::vector<Entry> entries;
+    size_t outside_entries = 0;
     bool files_known = true;
 
 };

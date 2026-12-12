@@ -44,7 +44,8 @@ void draw_game_box(gfx::Canvas& c, const gfx::Rect& r, const std::string& art, c
                    bool shadow = true, const char* tag = nullptr, int art_box_w = 0);
 
 void draw_cover(gfx::Canvas& c, const gfx::Rect& r, const std::string& art, const std::string& title, int art_w = 0,
-                int shade = 0, bool over_picture = false, const BoxStyle* stub = nullptr);
+                int shade = 0, bool over_picture = false, const BoxStyle* stub = nullptr,
+                const std::string* homebrew_category = nullptr);
 void set_covers_passing(bool on);
 bool covers_passing();
 const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit);

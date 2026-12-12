@@ -34,6 +34,8 @@
 
 namespace store {
 
+constexpr uint32_t kTransparentCoverMatte = 0x14181E;
+
 namespace {
 
 constexpr const char* kPrefix = "art:";
@@ -556,7 +558,7 @@ bool load(const std::string& source, std::string& bytes) {
     gfx::Image image;
     if (gfx::decode_image(bytes, image, cached_size(), cached_size())) {
         std::string jpeg;
-        if (gfx::encode_jpeg(image, 88, jpeg)) {
+        if (gfx::encode_jpeg(image, 88, jpeg, kTransparentCoverMatte)) {
             lib::make_dirs(covers_dir());
             lib::write_file_atomic(cached, jpeg);
             if (t_provisional) note_provisional(cached);

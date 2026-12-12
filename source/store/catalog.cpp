@@ -67,6 +67,11 @@ std::string game_date(const std::string& value) {
     return s;
 }
 
+uint64_t homebrew_popularity(const ItemDetails& d) {
+    if (d.month_rank > 0) return (uint64_t(1) << 40) - (uint64_t)d.month_rank;
+    return d.downloads;
+}
+
 static const ItemDetails kNoDetails;
 
 const ItemDetails& Item::details() const { return details_.get() ? *details_.get() : kNoDetails; }

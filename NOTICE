@@ -52,6 +52,8 @@ libwebp 1.4.0 (Google)                                    BSD-3-Clause and Googl
                                                           (licenses/libwebp-COPYING.txt, licenses/libwebp-PATENTS.txt)
 miniz 11.0.2 (Rich Geldreich, Tenacious Software; RAD Game Tools and Valve Software)
                                                           MIT (licenses/miniz-LICENSE.txt)
+Tabler Icons 3.19.0 (Paweł Kuna; five glyphs for homebrew covers without art,
+  rendered to PNG in source/ui/stub_glyphs.cpp)             MIT (licenses/tabler-icons-LICENSE.txt)
 Noto Sans 2.015 (The Noto Project Authors; cut down: tools/latin-fonts.sh)
                                                           SIL Open Font License 1.1 (licenses/fonts-OFL.txt)
 Noto Sans JP, KR, SC, TC 2.004 (Copyright 2014-2021 Adobe; notofonts/noto-cjk,
