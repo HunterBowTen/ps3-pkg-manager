@@ -170,7 +170,7 @@ void on_out_of_memory() {
 bool init() {
     g_memory_reserve = malloc(8 * 1024 * 1024);
     std::set_new_handler(on_out_of_memory);
-    const s32 registered = sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, nullptr);
+    const s32 registered = cellSysutilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, nullptr);
     sys_ppu_thread_t self;
     if (sysThreadGetId(&self) == 0) sysThreadGetPriority(self, &g_main_priority);
     lib::make_dirs(data_root());
@@ -220,7 +220,7 @@ void shutdown() {
     if (g_video && (display_stopped || !g_display_in_rsx)) ps3video::shutdown();
     mark("closing the display: pads");
     ioPadEnd();
-    sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+    cellSysutilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
 }
 
 static void stop_display_for_exit(int wait_ms) {
@@ -345,8 +345,8 @@ void* display_main(void*) {
         if (loop_start - loop_end >= 100)
             LOG("display: the display thread did not run for %llu ms (main thread in \"%s\")",
                 (unsigned long long)(loop_start - loop_end), g_stage.load());
-        display_step("the system's events (sysUtilCheckCallback)");
-        sysUtilCheckCallback();
+        display_step("the system's events (cellSysutilCheckCallback)");
+        cellSysutilCheckCallback();
         timed("the system's events", loop_start);
         const uint64_t pads_start = now_ms();
         display_step("reading the pads");
@@ -370,7 +370,7 @@ void* display_main(void*) {
                     display_step("debug screenshot (the PPU reads RSX memory: slow)");
                     shot = capture_half(ps3video::color_buffer[ps3video::current ^ 1]);
                     ++g_shots.taken;
-                    char suffix[8] = "";
+                    char suffix[16] = "";
                     if (g_shots.count > 1) snprintf(suffix, sizeof suffix, "-%02d", g_shots.taken);
                     shot_path = data_root() + "/shots/" + g_shots.name + suffix + ".bmp";
                     g_shots.next = now + (uint64_t)g_shots.interval_ms;
