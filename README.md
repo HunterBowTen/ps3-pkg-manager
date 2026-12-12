@@ -190,7 +190,7 @@ All titles, covers and details in these screenshots are placeholders.
 
 * [PKGi PS3](https://github.com/bucanero/pkgi-ps3): the inspiration for PKG Manager, and the list format it reads.
 * [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3) by [jw-notes](https://github.com/jw-notes): the interface layout PKG Manager carries over.
-* [PSL1GHT](https://github.com/ps3dev/PSL1GHT) and the [ps3toolchain](https://github.com/ps3dev/ps3toolchain): the open-source PS3 SDK.
+* [PSL1GHT](https://github.com/ps3dev/PSL1GHT) and [PS3DK](https://github.com/FirebirdTA01/PS3DK): the open-source PS3 SDK and toolchain.
 * Cover art from [GameTDB](https://www.gametdb.com), game details from the PlayStation Store, screenshots and box art from [libretro-thumbnails](https://github.com/libretro-thumbnails).
 * The libraries PKG Manager uses and their licences are listed in [NOTICE](NOTICE).
 

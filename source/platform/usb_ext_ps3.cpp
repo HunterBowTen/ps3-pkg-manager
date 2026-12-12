@@ -45,6 +45,7 @@ struct Stream {
     int fd = -1;
     FIL fil;
     bool writing = false;
+    FILE* file = nullptr;
 };
 
 std::recursive_mutex g_io;
@@ -170,6 +171,14 @@ int stream_seek(void* cookie, SeekOffset* offset, int whence) {
     return 0;
 }
 
+uint64_t ntfs_size(const std::string& native, uint64_t reported) {
+    const int fd = ps3ntfs_open(native.c_str(), O_RDONLY, 0);
+    if (fd < 0) return reported;
+    const s64 end = ps3ntfs_seek64(fd, 0, SEEK_END);
+    ps3ntfs_close(fd);
+    return end < 0 ? reported : (uint64_t)end;
+}
+
 int stream_close(void* cookie) {
     std::lock_guard<std::recursive_mutex> l(g_io);
     Stream* s = (Stream*)cookie;
@@ -216,6 +225,7 @@ FILE* open_stream(const std::string& path, bool write, bool append) {
         delete raw;
         return nullptr;
     }
+    raw->file = f;
     g_streams.insert(raw);
     if (write) setvbuf(f, nullptr, _IOFBF, 256 * 1024);
     return f;
@@ -462,6 +472,8 @@ bool list(const std::string& dir, std::vector<DirEntry>& out) {
             out.push_back(std::move(e));
         }
         ps3ntfs_dirclose(d);
+        for (DirEntry& e : out)
+            if (!e.is_dir) e.size = ntfs_size(native + (native.empty() || native.back() == '/' ? "" : "/") + e.name, e.size);
         return true;
     }
     DIR d;
@@ -503,7 +515,7 @@ uint64_t size(const std::string& path, bool* found) {
         struct stat st;
         if (ps3ntfs_stat(native.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return 0;
         if (found) *found = true;
-        return (uint64_t)st.st_size;
+        return ntfs_size(native, (uint64_t)st.st_size);
     }
     FILINFO info;
     if (f_stat(native.c_str(), &info) != FR_OK || (info.fattrib & AM_DIR)) return 0;
@@ -574,6 +586,21 @@ bool rename(const std::string& from, const std::string& to) {
 
 FILE* open_read(const std::string& path) { return open_stream(path, false, false); }
 FILE* open_write(const std::string& path, bool append) { return open_stream(path, true, append); }
+
+bool seek(FILE* file, uint64_t at, bool& handled) {
+    std::lock_guard<std::recursive_mutex> l(g_io);
+    handled = false;
+    Stream* s = nullptr;
+    for (Stream* candidate : g_streams)
+        if (candidate->file == file) { s = candidate; break; }
+    if (!s) return false;
+    handled = true;
+    if (s->writing && fflush(file) != 0) return false;
+    fpurge(file);
+    file->_flags &= ~(__SOFF | __SEOF);
+    SeekOffset offset = (SeekOffset)at;
+    return stream_seek(s, &offset, SEEK_SET) == 0 && (uint64_t)offset == at;
+}
 
 bool free_space(const std::string& path, uint64_t& bytes) {
     std::lock_guard<std::recursive_mutex> l(g_io);

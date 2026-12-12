@@ -16,6 +16,7 @@
 #include <memory>
 
 #include "core/fs.h"
+#include "core/light_mutex.h"
 #include "core/log.h"
 #include "core/text.h"
 #include "core/worker.h"
@@ -71,7 +72,7 @@ bool waiting(const std::map<std::string, Entry>::iterator& at) {
 uint64_t g_clock = 0;
 size_t g_bytes = 0;
 
-pthread_mutex_t g_loader_lock = PTHREAD_MUTEX_INITIALIZER;
+lib::LightMutex g_loader_lock;
 std::vector<std::pair<std::string, LocalLoader>> g_local_loaders;
 std::vector<std::pair<std::string, std::function<std::string(const std::string&)>>> g_sized_caches;
 
@@ -144,16 +145,16 @@ void evict() {
 bool fetch(const std::string& source, std::string& bytes) {
     {
         std::function<bool(const std::string&, std::string&)> prefixed;
-        pthread_mutex_lock(&g_loader_lock);
+        g_loader_lock.lock();
         for (const auto& [prefix, fn] : g_prefix_loaders)
             if (lib::starts_with(source, prefix)) prefixed = fn;
-        pthread_mutex_unlock(&g_loader_lock);
+        g_loader_lock.unlock();
         if (prefixed) return prefixed(source, bytes);
     }
     if (lib::starts_with(source, "http://") || lib::starts_with(source, "https://")) {
-        pthread_mutex_lock(&g_loader_lock);
+        g_loader_lock.lock();
         const ImageFetcher fetch = g_fetcher;
-        pthread_mutex_unlock(&g_loader_lock);
+        g_loader_lock.unlock();
         return fetch && fetch(source, bytes);
     }
     return lib::read_file(source, bytes, 64 * 1024 * 1024);
@@ -227,19 +228,19 @@ void prune_pending(std::list<std::string>& pending, bool downloads) {
 
 LocalLoader local_loader_for(const std::string& source) {
     LocalLoader out;
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     for (const auto& [prefix, fn] : g_local_loaders)
         if (lib::starts_with(source, prefix)) out = fn;
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
     return out;
 }
 
 std::string sized_base_for(const std::string& source) {
     std::function<std::string(const std::string&)> fn;
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     for (const auto& [prefix, f] : g_sized_caches)
         if (lib::starts_with(source, prefix)) fn = f;
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
     return fn ? fn(source) : "";
 }
 
@@ -633,22 +634,22 @@ void image_natural_size(const std::string& source, int& w, int& h) {
 }
 
 void image_register_sized_cache(const std::string& prefix, std::function<std::string(const std::string&)> base) {
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     g_sized_caches.emplace_back(prefix, std::move(base));
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
 }
 
 void image_register_local_loader(const std::string& prefix, LocalLoader loader) {
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     g_local_loaders.emplace_back(prefix, std::move(loader));
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
 }
 
 void image_register_prefix_loader(const std::string& prefix,
                                   std::function<bool(const std::string&, std::string&)> loader) {
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     g_prefix_loaders.emplace_back(prefix, std::move(loader));
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
 }
 
 void images_forget(const std::string& prefix) {
@@ -664,9 +665,9 @@ size_t images_memory() { return g_bytes; }
 size_t images_count() { return g_entries.size(); }
 
 void image_set_fetcher(ImageFetcher fetch) {
-    pthread_mutex_lock(&g_loader_lock);
+    g_loader_lock.lock();
     g_fetcher = std::move(fetch);
-    pthread_mutex_unlock(&g_loader_lock);
+    g_loader_lock.unlock();
 }
 
 void image_set_limits(size_t budget_bytes, size_t entries) {

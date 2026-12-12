@@ -161,7 +161,7 @@ bool check_payload(const Item& item, const Key& rap, bool& checked) {
             continue;
         }
         const ps3edat::Reader read = [file](uint64_t at,size_t size,uint8_t* out) {
-            return fseeko(file,(off_t)at,SEEK_SET)==0 && fread(out,1,size,file)==size;
+            return lib::seek_file(file,at) && fread(out,1,size,file)==size;
         };
         ps3edat::Opened edat;
         std::string block;

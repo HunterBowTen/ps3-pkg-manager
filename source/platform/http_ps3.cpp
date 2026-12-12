@@ -377,9 +377,8 @@ int connect_to(const Url& url, int timeout_seconds, std::string& error) {
     }
     int off = 0;
     netSetSockOpt(fd, SOL_SOCKET, SO_NBIO, &off, sizeof off);
-    timeval tv;
+    timeval tv{};
     tv.tv_sec = timeout_seconds > 0 ? timeout_seconds : 30;
-    tv.tv_usec = 0;
     netSetSockOpt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
     netSetSockOpt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
     return fd;

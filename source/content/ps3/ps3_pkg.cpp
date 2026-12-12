@@ -122,7 +122,7 @@ bool valid_name(const std::string& name) {
 }
 
 bool read_at(FILE* file, uint64_t at, void* out, size_t size) {
-    return fseeko(file, (off_t)at, SEEK_SET) == 0 && fread(out, 1, size, file) == size;
+    return lib::seek_file(file, at) && fread(out, 1, size, file) == size;
 }
 
 std::string c_string(const uint8_t* p, size_t size) {

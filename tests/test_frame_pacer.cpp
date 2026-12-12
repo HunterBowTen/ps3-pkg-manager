@@ -32,15 +32,16 @@ TEST(frame_pacer_falls_back_to_30_and_says_why) {
     FramePacer p;
     p.set_vblank_ms(16);
     std::string change;
-    CHECK(!p.note_draw(9000, change));
+    CHECK(!p.note_draw(11000, change));
     CHECK(!p.note_draw(500, change));
-    CHECK(!p.note_draw(12000, change));
-    CHECK(p.note_draw(8500, change));
+    CHECK(!p.note_draw(14000, change));
+    CHECK(!p.note_draw(9500, change));
+    CHECK(p.note_draw(10500, change));
     CHECK(!p.smooth());
     CHECK(p.interval_ms(true) == FramePacer::kCalmMs);
     CHECK(change.find("30 fps") != std::string::npos);
-    CHECK(change.find("3 of the last 4") != std::string::npos);
-    CHECK(change.find("12.0 ms") != std::string::npos);
+    CHECK(change.find("3 of the last 5") != std::string::npos);
+    CHECK(change.find("14.0 ms") != std::string::npos);
 }
 
 TEST(frame_pacer_returns_to_60_after_a_clean_window) {

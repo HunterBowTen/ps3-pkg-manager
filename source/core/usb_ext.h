@@ -34,6 +34,7 @@ bool remove_dir(const std::string& path);
 bool rename(const std::string& from, const std::string& to);
 FILE* open_read(const std::string& path);
 FILE* open_write(const std::string& path, bool append = false);
+bool seek(FILE* file, uint64_t at, bool& handled);
 bool free_space(const std::string& path, uint64_t& bytes);
 
 }

@@ -288,7 +288,10 @@ Downloads go to `/dev_hdd0/packages/` (or a USB drive's top folder); licences to
 
 ### The PS3 package
 
-The PS3 build runs in Docker, in an image with the ps3dev toolchain (PPU GCC 7.2.0), PSL1GHT, and the libraries the app links: libcurl 8.23, Mbed TLS 3.6 (LTS) and zlib 1.3.2, built by [tools/ps3-portlibs/build.sh](../tools/ps3-portlibs/build.sh), plus pthread-emb from ps3libraries. `tools/build-ps3.sh` builds that image from [tools/ps3-build.Dockerfile](../tools/ps3-build.Dockerfile) the first time (it downloads the [ps3toolchain](https://github.com/ps3dev/ps3toolchain/releases) nightly named by `PS3DEV_TAG`, about 150 MB, and builds PSL1GHT and the libraries from pinned commits and versions: a few minutes). On an Apple Silicon Mac the image runs under emulation: slower, same result.
+The PS3 build uses [PS3DK](https://github.com/FirebirdTA01/PS3DK) (PPU GCC 16.1, binutils 2.42, newlib 4.4, its PSL1GHT and SDK), and the libraries the app links: libcurl 8.24, Mbed TLS 3.6 (LTS) and zlib 1.4, built by [tools/ps3-portlibs/build.sh](../tools/ps3-portlibs/build.sh) into `$PS3DEV/pkgm-portlibs`, apart from PS3DK's own `portlibs`. On a Mac it runs natively:
+
+1. Build PS3DK from source as its `docs/building.md` describes, into `~/.ps3dk/<tag>/ps3dev` (about 16 minutes on an M-series Mac).
+2. Build the libraries: `PS3DEV=~/.ps3dk/<tag>/ps3dev PSL1GHT=$PS3DEV/ps3dk PATH=$PS3DEV/bin:$PS3DEV/ppu/bin:$PATH bash tools/ps3-portlibs/build.sh <work folder>`.
 
 ```sh
 tools/build-ps3.sh          # dist/ps3/UP0001-PKG228000_00-PKGMANAGERPS3001.pkg
@@ -296,30 +299,28 @@ tools/build-ps3.sh all      # build/ps3/out/EBOOT.BIN (signed, for the console) 
 tools/build-ps3.sh clean
 ```
 
-#### Natively on a Mac, without Docker
+`tools/build-ps3.sh` looks for the toolchain in `~/.ps3dk/$PS3DK_TAG/ps3dev` (`PS3DK_TAG` defaults to `v0.36.0`); `PS3DK_PREFIX` names another folder. A clean build takes about 15 s on an M-series Mac.
 
-On a Mac (Apple Silicon or Intel), the same toolchain can be installed natively. ps3dev publishes macOS builds of the same compiler, and `tools/ps3-toolchain.sh` builds PSL1GHT and pthread-emb from the commits pinned in the Dockerfile, which it reads, and the other libraries with the same `tools/ps3-portlibs/build.sh` as the image:
+The Docker image ([tools/ps3-build.Dockerfile](../tools/ps3-build.Dockerfile), used by CI and releases and by `PS3_BUILD=docker`) still holds the previous toolchain (ps3dev GCC 7.2) and does not build the current code; it moves to PS3DK next.
 
-```sh
-brew install gmp libelf wget automake autoconf pkgconf openssl@3 make
-tools/ps3-toolchain.sh      # once, about 1 to 2 minutes; into ~/.cache/pkg-manager-ps3dev/<PS3DEV_TAG>/ps3dev
-```
+What PS3DK changes for the app:
 
-After that, `tools/build-ps3.sh` builds natively (a clean build in about 30 s on an M-series Mac, against about 105 s in Docker under emulation). `PS3_BUILD=docker` or `PS3_BUILD=native` picks one. When the pins in the Dockerfile change, the native toolchain counts as out of date and the build falls back to Docker until `tools/ps3-toolchain.sh` runs again. CI and releases still build in Docker.
-
-The two builds are not byte-identical: GCC 7 sorts with the host's `qsort`, so a few functions get equivalent but different instruction orders or registers (on 2026-12-03, 5 of 285 objects). The libraries' code is identical. Both builds boot and run the same in RPCS3.
+- **32-bit pointers and `off_t`** (ILP32). Files over 2 GiB go through `lib::seek_file`, `lib::file_position` and `lib::resize_file` in `source/core/fs.h`, which the PS3 backs with `sysLv2FsLSeek64` and `sysLv2FsTruncate`; never `fseeko`, `ftello`, `truncate` or `stat` sizes on files that can be large.
+- **Threads:** libstdc++ has real `std::thread`, `std::mutex` and guarded statics; pthreads come from PS3DK's `librt`.
+- **The heap** is one arena sized at link time (`PS3TC_HEAP_SIZE` in `platform_ps3.cpp`, 150 MiB); PS3DK's default of 64 MiB is too small for the full catalog.
+- [source/platform/ps3dk_compat.h](../source/platform/ps3dk_compat.h), included into every file, keeps the third-party C (libntfs) building with newlib 4.4.
 
 #### The libraries (curl, Mbed TLS, zlib)
 
 [tools/ps3-portlibs/build.sh](../tools/ps3-portlibs/build.sh) pins each library's version and SHA-256 and builds it for the PS3. Both builds run it, so they link the same library code. What the PS3 needs:
 
-- **Mbed TLS:** no `/dev/urandom` and no `clock_gettime`, so entropy (`sysGetRandomNumber`) and the millisecond clock (`sysGetSystemTime`) come from [platform_ps3.c](../tools/ps3-portlibs/platform_ps3.c) through Mbed TLS's documented hooks. Its socket and timing modules are left out, because curl does its own I/O. It's built thread-safe on pthread-emb, because downloads run TLS on several threads.
+- **Mbed TLS:** no `/dev/urandom` and no `clock_gettime`, so entropy (`sysGetRandomNumber`) and the millisecond clock (`sysGetSystemTime`) come from [platform_ps3.c](../tools/ps3-portlibs/platform_ps3.c) through Mbed TLS's documented hooks. Its socket and timing modules are left out, because curl does its own I/O. It's built thread-safe on pthreads, because downloads run TLS on several threads, and without its assembly (`MBEDTLS_HAVE_ASM` off): the PowerPC64 bignum assembly loads pointers as 8 bytes and crashes under 32-bit pointers.
 - **libcurl:**
   - `--disable-socketpair`: the PS3 has no `socketpair`, and curl 8 otherwise fails every transfer with "Out of memory".
   - `SOCK_CLOEXEC=0`: the PS3's `fcntl` has no `FD_CLOEXEC`.
   - [curl-ps3-nonblock.patch](../tools/ps3-portlibs/curl-ps3-nonblock.patch) makes sockets non-blocking with `setsockopt(SO_NBIO)`. curl 7.64 ignored a failed `fcntl` and left its sockets blocking; curl 8 gives up instead.
 
-To change a version, edit `build.sh`, then give the image a new tag. `tools/build-ps3.sh` builds the image only when its tag is missing, so the tag must change in `tools/build-ps3.sh`, `tools/ci-local.sh` and `.github/workflows/`. Then run `tools/ps3-toolchain.sh`, which notices the change by itself. Test HTTPS in RPCS3: the app's firmware-TLS fallback (`http: libcurl TLS failed … trying the firmware's TLS` in the log) can hide a broken curl.
+To change a version, edit `build.sh`, then give the image a new tag. `tools/build-ps3.sh` builds the image only when its tag is missing, so the tag must change in `tools/build-ps3.sh`, `tools/ci-local.sh` and `.github/workflows/`. For the native build, run `build.sh` again (step 2 above). Test HTTPS in RPCS3: the app's firmware-TLS fallback (`http: libcurl TLS failed … trying the firmware's TLS` in the log) can hide a broken curl.
 
 #### The RSX shaders
 
@@ -375,7 +376,7 @@ The PS3's hard disk is far slower than a computer's: `PKGM_SLOW_FS=28` adds 28 m
 
 `APP=sdl tools/mac-run.sh` runs the windowed SDL build (`make sdl`) with the same script instead; with `PKGM_RENDERER=gpu` it draws through the GPU path (`gpu_sdl.cpp`), and `PKGM_CONSOLE_LIMITS=1` there also paces frames like the console: one 60 Hz vblank (a fixed 16.7 ms grid, whatever the Mac's display runs at) while something moves, 33 ms otherwise (`PKGM_VBLANK_MS=33` emulates a 30 Hz vblank instead). Without `PKGM_RENDERER=gpu` it keeps a fixed 33 ms. `debugToolChain/rsx-scenario.sh desktop` (or `rpcs3`, in RPCS3 in Docker) runs the RSX drawing scenario of [docs/plans/rsx/04-gpu-drawing-plan.md](plans/rsx/04-gpu-drawing-plan.md) §3: about 40 presses on the store grid, a download from a throttled local server, the Downloads tab, the details screen, back; `debugToolChain/rsx-numbers.py <log>` prints the numbers its §9 records (UI draw stage, layers rasterised, batches per list, flips, direct quads and atlas uploads, frames a second while moving and the 99th percentile frame interval, the backdrop's bakes and drawing time). `debugToolChain/rsx-scenario.sh rpcs3 --fps 60` lifts the emulator's frame limit for frame timings; `--covers` gives every synthetic title a cover from the local server (so the details screen and Downloads rows draw rounded covers) and `--flag NAME` installs with a data flag file such as `gpu_shape_program` or `renderer_cpu`; `--blur` picks the Ember theme, whose store grid shows the focused title's blurred cover behind it (with `--covers` every move makes a new backdrop; the numbers then include `backdrop_bake`); `SCENARIO_RENDERER=cpu` runs the desktop scenario on the CPU path; `SCENARIO_THEME=tide` (or any theme id) picks the theme; `debugToolChain/rsx-scenario.sh speed` (also with `--covers --blur`) compares a fast download's speed on the desktop while the store grid moves at 60 and at 30 fps.
 
-On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. A guard keeps it honest: when drawing a frame takes over 8 ms in 3 of the last 60 frames, moving screens drop to 30 fps until 60 frames in a row draw in under 8 ms; both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
+On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. A guard keeps it honest: when drawing a frame takes over 10 ms in 3 of the last 60 frames, moving screens drop to 30 fps until 60 frames in a row draw in under 10 ms; both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
 
 On the GPU paths (RSX and `gpu_sdl.cpp`) text and shapes are drawn from a UI atlas (`source/gfx/ui_atlas.cpp`): each glyph is rasterised once into a 1024 × 1024 texture and drawn as a textured quad; fills and gradients are quads on the atlas's white texel; rounded rectangles, rounded strokes, circles and rings are quarter-corner or disc sprites (made once by the rasteriser, mirrored by their texture coordinates) plus white quads. All of them use one program and texture, so a screen is a few batches, and new or moving text and shapes rasterise no layer. Lines, rounded images and shapes past the size caps (corner radius 128, disc radius 64) stay layers. An empty file `gpu_layers_only` in the data folder (PS3 and desktop) turns this off and draws text and shapes into layers as before, for comparing pictures and numbers during the RSX drawing experiment.
 
@@ -441,7 +442,7 @@ PKG Manager is free software under the [GNU GPL v3](../LICENSE); third-party lic
 - RIF signing uses mbedTLS under Apache-2.0.
 - NTFS drives: [libntfs_ext](https://github.com/Estwald/libntfs_ext) by Estwald, after NTFS-3G and libntfs-wii. exFAT drives: [FatFs](https://elm-chan.org/fsw/ff/) by ChaN.
 - HTTPS: [libcurl](https://curl.se) with [mbedTLS](https://www.trustedfirmware.org/projects/mbed-tls/) and zlib (built by `tools/ps3-portlibs/build.sh`).
-- Built with [PSL1GHT](https://github.com/ps3dev/PSL1GHT) and the ps3dev toolchain.
+- Built with [PS3DK](https://github.com/FirebirdTA01/PS3DK) and its [PSL1GHT](https://github.com/ps3dev/PSL1GHT).
 - Game details from the PlayStation Store. Screenshots and box art from [libretro-thumbnails](https://github.com/libretro-thumbnails). Cover art from [GameTDB](https://www.gametdb.com).
 - Third-party libraries, fonts and certificates are listed in [NOTICE](../NOTICE); their licences ship in the package's `USRDIR/licenses/` folder.
 

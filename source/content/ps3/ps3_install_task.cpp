@@ -187,7 +187,7 @@ std::string queue_download(const std::string& url, const std::string& title, con
     }
     const std::string pkg = folder + "/" + content_id + ".pkg";
     bool written = lib::write_file_atomic(folder + "/ICON_FILE", icon) && lib::write_file_atomic(pkg, "");
-    if (written && truncate(pkg.c_str(), (off_t)size) != 0) written = false;
+    if (written && !lib::resize_file(pkg, size)) written = false;
     if (written) written = lib::write_file_atomic(folder + "/d0.pdb", download_pdb(title, url, content_id, folder, size));
     if (!written) {
         problem = lib::Tf("Could not prepare the download task in {1} (is there {2} free?).", {folder, lib::format_bytes(size)});

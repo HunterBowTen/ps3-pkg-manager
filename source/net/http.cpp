@@ -755,9 +755,12 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                 if (!accepted) return true;
                 const uint64_t write_start = pal::clock().now_ms();
                 if (fwrite(data, 1, size, out) != size) { disk = false; return false; }
-                if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100)
+                if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100) {
+                    uint64_t at = 0;
+                    lib::file_position(out, at);
                     LOG("download: writing %u bytes at %llu MB took %llu ms", (unsigned)size,
-                        (unsigned long long)((uint64_t)ftello(out) >> 20), (unsigned long long)took);
+                        (unsigned long long)(at >> 20), (unsigned long long)took);
+                }
                 {
                     std::lock_guard<std::mutex> l(lock);
                     done[i] += size;
@@ -775,7 +778,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                     stop = true;
                     return false;
                 }
-                accepted = ranged && a == start && b == end && fseeko(out, (off_t)start, SEEK_SET) == 0;
+                accepted = ranged && a == start && b == end && lib::seek_file(out, start);
                 return accepted || raw.status >= 400;
             });
             const bool flushed = fflush(out) == 0;

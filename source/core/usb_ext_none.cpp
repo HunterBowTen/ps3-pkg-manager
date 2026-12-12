@@ -21,6 +21,10 @@ bool remove_dir(const std::string&) { return false; }
 bool rename(const std::string&, const std::string&) { return false; }
 FILE* open_read(const std::string&) { return nullptr; }
 FILE* open_write(const std::string&, bool) { return nullptr; }
+bool seek(FILE*, uint64_t, bool& handled) {
+    handled = false;
+    return false;
+}
 bool free_space(const std::string&, uint64_t&) { return false; }
 
 }

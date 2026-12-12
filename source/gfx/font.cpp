@@ -8,6 +8,8 @@
 #include <mutex>
 #include <unordered_map>
 
+#include "core/light_mutex.h"
+
 #include "core/fs.h"
 #include "core/i18n.h"
 #include "core/log.h"
@@ -106,7 +108,7 @@ const FontFile* fallback_for(uint32_t cp, int preferred, int& glyph_index) {
         if (const FontFile* f = try_fallback(order[k], cp, glyph_index)) return f;
     return nullptr;
 }
-pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+lib::LightMutex g_lock;
 std::unordered_map<uint64_t, Glyph> g_glyphs;
 std::unordered_map<uint64_t, int> g_kerning;
 int g_glyph_holds = 0;
@@ -184,16 +186,16 @@ int advance_of(const Glyph& g) { return g.advance < 0 ? 0 : g.advance; }
 }
 
 void glyph_cache_hold(bool on) {
-    pthread_mutex_lock(&g_lock);
+    g_lock.lock();
     g_glyph_holds += on ? 1 : -1;
-    pthread_mutex_unlock(&g_lock);
+    g_lock.unlock();
 }
 
 bool has_glyph(uint32_t cp) {
-    pthread_mutex_lock(&g_lock);
+    g_lock.lock();
     int index = 0;
     const FontFile* font = font_for(Face::Sans, cp, preferred_fallback(), index);
-    pthread_mutex_unlock(&g_lock);
+    g_lock.unlock();
     return font && index != 0;
 }
 
@@ -202,14 +204,14 @@ bool fonts_init(const std::string& directory, const std::string& system_director
     size_t bytes = 0;
     g_font_dir = directory;
     g_system_font_dir = system_directory;
-    pthread_mutex_lock(&g_lock);
+    g_lock.lock();
     for (Fallback& f : g_cjk) {
         f.font = FontFile{};
         f.tried = false;
     }
     g_glyphs.clear();
     g_kerning.clear();
-    pthread_mutex_unlock(&g_lock);
+    g_lock.unlock();
     for (int i = 0; i < (int)Face::Count; ++i) {
         FontFile& f = g_fonts[i];
         const std::string path = lib::join_path(directory, kFiles[i]);
@@ -264,7 +266,7 @@ FontMetrics font_metrics(Face face, int px) {
 
 namespace {
 
-std::mutex g_text_cache_lock;
+lib::LightMutex g_text_cache_lock;
 std::unordered_map<std::string, int> g_widths;
 std::unordered_map<std::string, std::string> g_ellipsized;
 std::unordered_map<std::string, std::vector<std::string>> g_wrapped;
@@ -286,12 +288,12 @@ int text_width(Face face, int lpx, std::string_view text) {
     draw_stats::Scope timed(draw_stats::kMeasure);
     const std::string key = text_key(face, lpx, 0, text);
     {
-        std::lock_guard<std::mutex> lock(g_text_cache_lock);
+        std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
         auto found = g_widths.find(key);
         if (found != g_widths.end()) return found->second;
     }
     const int width = measure(face, lpx, text);
-    std::lock_guard<std::mutex> lock(g_text_cache_lock);
+    std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
     if (g_widths.size() >= kTextCacheMax) g_widths.clear();
     g_widths.emplace(key, width);
     return width;
@@ -302,14 +304,14 @@ int measure(Face face, int lpx, std::string_view text) {
     const int px = real_px(lpx);
     int width = 0;
     uint32_t previous = 0;
-    pthread_mutex_lock(&g_lock);
+    g_lock.lock();
     for (size_t i = 0; i < text.size();) {
         const uint32_t cp = lib::utf8_next(text, i);
         if (previous) width += kern(face, px, previous, cp);
         width += advance_of(glyph(face, px, cp, false));
         previous = cp;
     }
-    pthread_mutex_unlock(&g_lock);
+    g_lock.unlock();
     return to_logical(width);
 }
 }
@@ -320,7 +322,7 @@ int draw_real(Canvas& canvas, Face face, int px, int x, int baseline, std::strin
     const int start = x;
     uint32_t previous = 0;
     const Rect& clip = canvas.clip();
-    pthread_mutex_lock(&g_lock);
+    g_lock.lock();
     for (size_t i = 0; i < text.size();) {
         const uint32_t cp = lib::utf8_next(text, i);
         if (cp == 0xAD) continue;
@@ -336,7 +338,7 @@ int draw_real(Canvas& canvas, Face face, int px, int x, int baseline, std::strin
                               key(face, px, cp >= 0x2000 ? preferred_fallback() : kJapanese, cp));
         x += advance_of(g);
     }
-    pthread_mutex_unlock(&g_lock);
+    g_lock.unlock();
     return x - start;
 }
 
@@ -359,7 +361,7 @@ std::string ellipsize(Face face, int px, std::string_view text, int max_width) {
     if (text_width(face, px, text) <= max_width) return std::string(text);
     const std::string key = text_key(face, px, max_width, text);
     {
-        std::lock_guard<std::mutex> lock(g_text_cache_lock);
+        std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
         auto found = g_ellipsized.find(key);
         if (found != g_ellipsized.end()) return found->second;
     }
@@ -373,7 +375,7 @@ std::string ellipsize(Face face, int px, std::string_view text, int max_width) {
         else hi = mid - 1;
     }
     std::string out = lib::trim(text.substr(0, lib::utf8_prefix(text, lo))) + dots;
-    std::lock_guard<std::mutex> lock(g_text_cache_lock);
+    std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
     if (g_ellipsized.size() >= kTextCacheMax) g_ellipsized.clear();
     g_ellipsized.emplace(key, out);
     return out;
@@ -460,12 +462,12 @@ std::vector<std::string> wrap_text(Face face, int px, std::string_view text, int
     draw_stats::Scope timed(draw_stats::kMeasure);
     const std::string key = text_key(face, px, width * 64 + std::min(max_lines, 63), text);
     {
-        std::lock_guard<std::mutex> lock(g_text_cache_lock);
+        std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
         auto found = g_wrapped.find(key);
         if (found != g_wrapped.end()) return found->second;
     }
     std::vector<std::string> lines = wrap_uncached(face, px, text, width, max_lines);
-    std::lock_guard<std::mutex> lock(g_text_cache_lock);
+    std::lock_guard<lib::LightMutex> lock(g_text_cache_lock);
     if (g_wrapped.size() >= kTextCacheMax / 4) g_wrapped.clear();
     g_wrapped.emplace(key, lines);
     return lines;

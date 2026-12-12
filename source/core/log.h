@@ -11,6 +11,7 @@ struct LogPolicy {
     bool narrow_length_modifiers = false;
     bool echo_stderr = false;
     bool force_debug = false;
+    void (*writer_thread_start)() = nullptr;
 };
 void log_configure(const LogPolicy& policy);
 

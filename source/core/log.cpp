@@ -46,6 +46,7 @@ static void write_pending() {
 }
 
 static void* log_writer(void*) {
+    if (g_policy.writer_thread_start) g_policy.writer_thread_start();
     for (;;) {
         usleep(500 * 1000);
         write_pending();

@@ -56,6 +56,7 @@ bool start_thread(std::function<void()> fn, pthread_t* joinable) {
     pthread_t thread;
     const int rc = pthread_create(&thread, &attr, [](void* context) -> void* {
         std::unique_ptr<std::function<void()>> run(static_cast<std::function<void()>*>(context));
+        if (pal::installed()) pal::threads().set_background_priority();
         (*run)();
         return nullptr;
     }, job);

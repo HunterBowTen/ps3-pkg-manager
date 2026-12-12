@@ -7,6 +7,7 @@
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <new>
@@ -46,6 +47,31 @@ FILE* open_file(const std::string& path, const char* mode) {
     if (usb_ext::handles(path))
         return mode[0] == 'w' || mode[0] == 'a' ? usb_ext::open_write(path, mode[0] == 'a') : usb_ext::open_read(path);
     return fopen(path.c_str(), mode);
+}
+
+bool seek_file(FILE* file, uint64_t at) {
+    if (!file) return false;
+    if (g_fs.seek) return g_fs.seek(file, at);
+    if (at > (uint64_t)std::numeric_limits<off_t>::max()) return false;
+    return fseeko(file, (off_t)at, SEEK_SET) == 0;
+}
+
+bool file_position(FILE* file, uint64_t& at) {
+    at = 0;
+    if (!file) return false;
+    if (g_fs.tell) return g_fs.tell(file, at);
+    const off_t here = ftello(file);
+    if (here < 0) return false;
+    at = (uint64_t)here;
+    return true;
+}
+
+bool resize_file(const std::string& path, uint64_t size) {
+    fs_call(path);
+    if (usb_ext::handles(path)) return false;
+    if (g_fs.resize) return g_fs.resize(path, size);
+    if (size > (uint64_t)std::numeric_limits<off_t>::max()) return false;
+    return truncate(path.c_str(), (off_t)size) == 0;
 }
 
 static bool replace_file(const char* from, const char* to) {

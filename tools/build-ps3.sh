@@ -9,16 +9,16 @@ MAKE_TARGETS=("$TARGET")
 [ "$TARGET" = pkg ] && MAKE_TARGETS=(all pkg)
 PS3_BUILD="${PS3_BUILD:-auto}"
 
+PS3DK_PREFIX="${PS3DK_PREFIX:-$HOME/.ps3dk/${PS3DK_TAG:-v0.36.0}/ps3dev}"
 native_ready() {
-  [ "$(uname -s)" = Darwin ] || return 1
-  NATIVE_PS3DEV="$(PS3DEV_TAG="$PS3DEV_TAG" tools/ps3-toolchain.sh --check)"
+  [ "$(uname -s)" = Darwin ] && [ -x "$PS3DK_PREFIX/ppu/bin/ppu-gcc" ] && [ -f "$PS3DK_PREFIX/pkgm-portlibs/lib/libcurl.a" ]
 }
 [ "$TARGET" = update-shaders ] && [ "$PS3_BUILD" = auto ] && PS3_BUILD=docker
 case "$PS3_BUILD" in
   auto) if native_ready; then PS3_BUILD=native; else PS3_BUILD=docker; fi ;;
   native)
     [ "$TARGET" = update-shaders ] && { echo "build-ps3: update-shaders needs Cg, which only the Docker image has" >&2; exit 2; }
-    native_ready || { echo "build-ps3: no current native toolchain: run tools/ps3-toolchain.sh" >&2; exit 2; } ;;
+    native_ready || { echo "build-ps3: no PS3DK with our libraries at $PS3DK_PREFIX (docs/DEVELOPMENT.md, PS3 build)" >&2; exit 2; } ;;
   docker) ;;
   *) echo "build-ps3: PS3_BUILD must be auto, native or docker" >&2; exit 2 ;;
 esac
@@ -26,11 +26,13 @@ esac
 if [ "$PS3_BUILD" = native ]; then
   JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
   command -v gmake >/dev/null || { echo "build-ps3: the native build needs GNU make 4: brew install make" >&2; exit 2; }
-  echo "build-ps3: native ($NATIVE_PS3DEV)"
+  echo "build-ps3: native PS3DK ($PS3DK_PREFIX)"
   run_make() {
-    PS3DEV="$NATIVE_PS3DEV" PSL1GHT="$NATIVE_PS3DEV" \
-      PATH="$PATH:$NATIVE_PS3DEV/bin:$NATIVE_PS3DEV/ppu/bin:$NATIVE_PS3DEV/spu/bin" \
-      gmake -f Makefile.ps3 -j"$JOBS" SHADERS=prebuilt ${DEBUG_LOG:+DEBUG_LOG="$DEBUG_LOG"} "${MAKE_TARGETS[@]}"
+    PS3DEV="$PS3DK_PREFIX" PSL1GHT="$PS3DK_PREFIX/ps3dk" PS3DK="$PS3DK_PREFIX/ps3dk" \
+      PPU_PREFIX="$PS3DK_PREFIX/ppu" SPU_PREFIX="$PS3DK_PREFIX/spu" \
+      PATH="$PS3DK_PREFIX/bin:$PS3DK_PREFIX/ppu/bin:$PS3DK_PREFIX/spu/bin:$PATH" \
+      gmake -f Makefile.ps3 -j"$JOBS" SHADERS=prebuilt PORTLIBS="$PS3DK_PREFIX/pkgm-portlibs" \
+      ${DEBUG_LOG:+DEBUG_LOG="$DEBUG_LOG"} "${MAKE_TARGETS[@]}"
   }
 else
 JOBS="${JOBS:-4}"

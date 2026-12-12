@@ -3,18 +3,18 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${1:?usage: build.sh <work folder>}"
 : "${PS3DEV:?set PS3DEV}" "${PSL1GHT:?set PSL1GHT}"
-PREFIX="$PS3DEV/portlibs/ppu"
+PREFIX="${PORTLIBS_PREFIX:-$PS3DEV/pkgm-portlibs}"
 JOBS="$( (nproc || sysctl -n hw.ncpu) 2>/dev/null || echo 4)"
 
-ZLIB_VERSION=1.3.2
-ZLIB_SHA256=bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16
+ZLIB_VERSION=1.4
+ZLIB_SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
 MBEDTLS_VERSION=3.6.8
 MBEDTLS_SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
-CURL_VERSION=8.23.0
-CURL_SHA256=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49
+CURL_VERSION=8.24.0
+CURL_SHA256=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4
 
 CC=ppu-gcc AR=ppu-ar RANLIB=ppu-ranlib
-CFLAGS_PS3="-O2 -mcpu=cell"
+CFLAGS_PS3="-O2 -mcpu=cell -std=gnu17"
 INC_PS3="-I$PSL1GHT/ppu/include -I$PREFIX/include"
 mkdir -p "$WORK" "$PREFIX/lib" "$PREFIX/include"
 cd "$WORK"
@@ -47,6 +47,7 @@ rm -rf "mbedtls-$MBEDTLS_VERSION" && tar -xjf "mbedtls-$MBEDTLS_VERSION.tar.bz2"
   cfg set MBEDTLS_PLATFORM_MS_TIME_ALT
   cfg unset MBEDTLS_NET_C
   cfg unset MBEDTLS_TIMING_C
+  cfg unset MBEDTLS_HAVE_ASM
   cfg set MBEDTLS_THREADING_C
   cfg set MBEDTLS_THREADING_PTHREAD
   cfg unset MBEDTLS_PSA_CRYPTO_STORAGE_C
@@ -68,9 +69,9 @@ rm -rf "curl-$CURL_VERSION" && tar -xzf "curl-$CURL_VERSION.tar.gz"
   mkdir build-ppu && cd build-ppu
   CC=$CC AR=$AR RANLIB=$RANLIB \
   CFLAGS="$CFLAGS_PS3" \
-  CPPFLAGS="$INC_PS3 -I$PSL1GHT/ppu/include/net -DSOCK_CLOEXEC=0" \
+  CPPFLAGS="$INC_PS3 -DSOCK_CLOEXEC=0" \
   LDFLAGS="-L$PSL1GHT/ppu/lib -L$PREFIX/lib" \
-  LIBS="-lnet -lsysutil -lsysmodule -lpthread -lrt -llv2 -lm" \
+  LIBS="-lnet -lsysutil -lsysmodule -lrt -llv2 -lm" \
   PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" \
     ../configure --host=powerpc64-ps3-elf --prefix="$PREFIX" \
       --disable-shared --enable-static \

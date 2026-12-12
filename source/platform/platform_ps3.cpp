@@ -24,6 +24,7 @@
 #include <sys/thread.h>
 #include <sysmodule/sysmodule.h>
 #include <sysutil/sysutil.h>
+#include <sys/heap_config.h>
 
 #include "core/fs.h"
 #include "gfx/frame_sink.h"
@@ -38,6 +39,8 @@
 #define PS3_APPID "PKG228000"
 #endif
 #define PS3_GAME_DIR "/dev_hdd0/game/" PS3_APPID
+
+PS3TC_HEAP_SIZE(UINT64_C(150) * 1024 * 1024);
 
 namespace platform {
 
@@ -168,6 +171,8 @@ bool init() {
     g_memory_reserve = malloc(8 * 1024 * 1024);
     std::set_new_handler(on_out_of_memory);
     const s32 registered = sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, nullptr);
+    sys_ppu_thread_t self;
+    if (sysThreadGetId(&self) == 0) sysThreadGetPriority(self, &g_main_priority);
     lib::make_dirs(data_root());
     lib::log_open(data_root() + "/pkg-manager.log");
     LOG("system events: callback registered 0x%08x", (unsigned)registered);
@@ -176,8 +181,6 @@ bool init() {
 #endif
     ioPadInit(7);
     g_circle_enter = system_param(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, 1) == 0;
-    sys_ppu_thread_t self;
-    if (sysThreadGetId(&self) == 0) sysThreadGetPriority(self, &g_main_priority);
     LOG("threads: main priority %d", (int)g_main_priority);
     pthread_t thread;
     pthread_attr_t attr;
@@ -762,6 +765,33 @@ bool ps3_file_size(const std::string& path, uint64_t& bytes) {
     return true;
 }
 
+bool ps3_seek(FILE* f, uint64_t at) {
+    bool handled = false;
+    const bool ok = lib::usb_ext::seek(f, at, handled);
+    if (handled) return ok;
+    if (fileno(f) < 0) return false;
+    if ((f->_flags & __SWR) && fflush(f) != 0) return false;
+    fpurge(f);
+    f->_flags &= ~(__SOFF | __SEOF);
+    u64 pos = 0;
+    return sysLv2FsLSeek64(fileno(f), at, SEEK_SET, &pos) == 0 && pos == at;
+}
+
+bool ps3_tell(FILE* f, uint64_t& at) {
+    u64 pos = 0;
+    if (fileno(f) >= 0 && sysLv2FsLSeek64(fileno(f), 0, SEEK_CUR, &pos) == 0) {
+        if (f->_flags & __SWR) at = pos + (uint64_t)(f->_p - f->_bf._base);
+        else at = pos - (uint64_t)(f->_r > 0 ? f->_r : 0);
+        return true;
+    }
+    const off_t here = ftello(f);
+    if (here < 0) return false;
+    at = (uint64_t)here;
+    return true;
+}
+
+bool ps3_resize(const std::string& path, uint64_t size) { return sysLv2FsTruncate(path.c_str(), size) == 0; }
+
 bool ps3_free_space(const std::string& path, uint64_t& bytes) {
     bytes = 0;
     if (!fs_module_loaded()) return false;
@@ -797,12 +827,16 @@ lib::FsPolicy fs_policy() {
     p.stat_reliable = false;
     p.free_space = ps3_free_space;
     p.file_size = ps3_file_size;
+    p.seek = ps3_seek;
+    p.tell = ps3_tell;
+    p.resize = ps3_resize;
     return p;
 }
 
 lib::LogPolicy log_policy() {
     lib::LogPolicy p;
     p.buffered_writer = true;
+    p.writer_thread_start = background_thread_priority;
     p.narrow_length_modifiers = true;
     return p;
 }

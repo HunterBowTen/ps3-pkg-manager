@@ -24,6 +24,8 @@ CCACHE ?= $(shell command -v ccache 2>/dev/null)
 APP_VERSION := $(shell python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')
 SFO_VERSION := $(shell python3 -c 'import re,sys; m=re.fullmatch(r"(0|[1-9][0-9]?)\.([0-9])\.([0-9])", sys.argv[1]); \
   print("%02d.%s%s" % (int(m[1]), m[2], m[3]) if m else "")' "$(APP_VERSION)")
+COMPAT     := -include source/platform/ps3dk_compat.h
+
 ifeq ($(SFO_VERSION),)
 $(error version.json app_version "$(APP_VERSION)" must be MAJOR.MINOR.PATCH with MAJOR 0-99 and MINOR and PATCH 0-9 (PARAM.SFO takes NN.NN))
 endif
@@ -43,13 +45,13 @@ WARN       := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializer
 TOCFLAGS   := -mminimal-toc
 CXXFLAGS   := -std=gnu++17 -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) $(CXXFLAGS_INIT) -DLIB_PS3 \
               -DLIB_VERSION=\"$(APP_VERSION)\" -DPS3_APPID=\"$(APPID)\" -DPKGM_UPDATE_REPO=\"$(UPDATE_REPO)\" -DPKGM_DEBUG_LOG_DEFAULT=$(DEBUG_LOG) -DPKGM_RSX_CHECK=$(RSX_CHECK) \
-              -include source/platform/ps3_std_thread.h $(WARN) $(INCLUDES)
-CFLAGS     := -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS_BIGENDIAN -w $(INCLUDES)
+              $(COMPAT) $(WARN) $(INCLUDES)
+CFLAGS     := -std=gnu17 $(COMPAT) -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS_BIGENDIAN -w $(INCLUDES)
 LDFLAGS    := $(MACHDEP) -Wl,--gc-sections -Wl,--no-multi-toc -Wl,-Map,$(OUT)/PKGManager.map
 LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
               -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz \
               -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
-              -lpthread -lrt -llv2 -lm
+              -lrt -llv2 -lm
 
 APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))
 
@@ -69,7 +71,7 @@ NTFS_OBJS  := $(patsubst %.c,$(OBJ)/%.o,$(NTFS_SOURCES))
 FATFS_OBJS := $(patsubst %.c,$(OBJ)/%.o,$(FATFS_SOURCES) $(PLATFORM_PS3_FATFS_SOURCES))
 LIB_OBJS   := $(patsubst %.c,$(OBJ)/%.o,$(LIB_SOURCES)) $(NTFS_OBJS) $(FATFS_OBJS)
 
-$(NTFS_OBJS): CFLAGS := -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DBIGENDIAN -fno-strict-aliasing -fgnu89-inline -DPS3_GEKKO -DHAVE_CONFIG_H -w \
+$(NTFS_OBJS): CFLAGS := -std=gnu17 $(COMPAT) -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DBIGENDIAN -fno-strict-aliasing -fgnu89-inline -DPS3_GEKKO -DHAVE_CONFIG_H -w \
               -Ithird_party/libntfs_ext/include -Ithird_party/libntfs_ext/source $(LIBPSL1GHT_INC) -I$(PORTLIBS)/include
 $(FATFS_OBJS): CFLAGS += -Ithird_party/fatfs -Ithird_party/libntfs_ext/source
 $(OBJ)/source/platform/usb_ext_ps3.o: CXXFLAGS += -Ithird_party/fatfs -Ithird_party/libntfs_ext/include

@@ -804,9 +804,18 @@ static void convertLv2Stat(struct stat *dst,sysFSStat *src)
 	dst->st_mode = src->st_mode;
 	dst->st_uid = src->st_uid;
 	dst->st_gid = src->st_gid;
-	dst->st_atime = src->st_atime;
-	dst->st_mtime = src->st_mtime;
-	dst->st_ctime = src->st_ctime;
+#pragma push_macro("st_atime")
+#pragma push_macro("st_mtime")
+#pragma push_macro("st_ctime")
+#undef st_atime
+#undef st_mtime
+#undef st_ctime
+	dst->st_atim.tv_sec = src->st_atime;
+	dst->st_mtim.tv_sec = src->st_mtime;
+	dst->st_ctim.tv_sec = src->st_ctime;
+#pragma pop_macro("st_atime")
+#pragma pop_macro("st_mtime")
+#pragma pop_macro("st_ctime")
 	dst->st_size = src->st_size;
 	dst->st_blksize = src->st_blksize;
 

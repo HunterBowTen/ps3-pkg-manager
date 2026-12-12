@@ -9,7 +9,7 @@ namespace ui {
 class FramePacer {
 public:
     static constexpr int kCalmMs = 33;
-    static constexpr uint64_t kDrawLimitUs = 8000;
+    static constexpr uint64_t kDrawLimitUs = 10000;
     static constexpr int kRecentFrames = 60;
     static constexpr int kSlowFramesToFallBack = 3;
     static constexpr uint64_t kLongestGapUs = 250000;
