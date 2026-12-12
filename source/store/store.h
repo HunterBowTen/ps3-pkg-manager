@@ -25,6 +25,9 @@ public:
     void check(int delay_ms = 0) { updater::check(delay_ms); }
     void download() { updater::download(); }
     void cancel() { updater::cancel(); }
+    std::string queue_for_xmb() { return updater::queue_for_xmb(); }
+    bool queued() { return updater::queued(); }
+    Item self_item() { return updater::self_item(); }
     updater::State state() { return updater::state(); }
     std::string available_version() { return updater::available_version(); }
     std::string error() { return updater::error(); }

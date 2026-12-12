@@ -1,12 +1,14 @@
-# PKG Manager for PS3
+# PKG Manager for PS3 and RPCS3
 
 [![Downloads][img_downloads]][app_downloads] [![Release][img_latest]][app_latest] [![License][img_license]][app_license]
 
-**PKG Manager is a homebrew app that downloads and installs `.pkg` files directly on your PS3, with no PC in the middle.**
+**PKG Manager is a homebrew app that downloads and installs .pkg files on your PS3 or in the RPCS3 emulator, without the hassle.**
+
+Inspired by [PKGi](https://github.com/bucanero/pkgi-ps3) and [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3), but written from scratch to be fast and modern, with a lot of features of its own.
 
 I built PKG Manager for my own PS3. It turned out so good that I decided to share it with the community.
 
-It is written from scratch in C++ with [PSL1GHT](https://github.com/ps3dev/PSL1GHT). The PS3's RSX graphics chip draws every frame, so browsing stays smooth even with large lists.
+It is written from scratch in C++. The PS3's RSX graphics chip draws every frame, so browsing stays smooth even with large lists.
 
 You add your own content lists, for example homebrew apps, your own package backups, themes or demos, and PKG Manager turns them into a store you can browse: covers, details, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
 
@@ -35,7 +37,7 @@ You add your own content lists, for example homebrew apps, your own package back
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.
-* **Self-updating:** **Settings > Software update** checks for a new version and downloads it for you.
+* **Update check:** **Settings > Software update** tells you when a new version is out and downloads it for you to install from the XMB.
 
 ### Notes:
 
@@ -47,11 +49,19 @@ You add your own content lists, for example homebrew apps, your own package back
 PKG Manager fully supports both the real console and [RPCS3](https://rpcs3.net), the PS3 emulator, from the same `.pkg` file:
 
 * **PS3:** any console running HEN or CFW (Evilnat, Cobra or similar) with a network connection.
-* **RPCS3:** install the `.pkg` with **File > Install Packages/Raps/Edats** and start it from the game list. Browsing, downloads and installs all work. PKG Manager knows when it runs in the emulator and shows RPCS3's own install steps.
+* **RPCS3 on Windows, macOS or Linux:** no console needed. Browse your own lists, download and install packages right in the emulator, on the computer you already use.
 
 Every release is tested on a real PS3 and in RPCS3.
 
-New to RPCS3? The guide [Install a package in RPCS3](docs/PLAY-ON-RPCS3.md) walks through it step by step.
+### Use it in RPCS3
+
+1. Install the PS3 system software in RPCS3: **File > Install Firmware**.
+2. Install PKG Manager: **File > Install Packages/Raps/Edats**, then pick `PKGManager.pkg`. It appears in RPCS3's game list.
+3. Start it from the game list, [add your lists](#add-your-lists) and download a title.
+4. On the **Downloads** tab, press <kbd>✕</kbd> on the finished download (**Send to XMB**), then quit PKG Manager.
+5. Choose **File > Boot VSH/XMB**, go to **Game > ★ Install** and install the package. Leave with **Emulation > Stop**, press **Refresh**, and the title is in your game list.
+
+PKG Manager knows when it runs in the emulator and shows these steps itself. The full guide, with RPCS3's keys and fixes for common problems, is [Install a package in RPCS3](docs/PLAY-ON-RPCS3.md).
 
 ## Download
 
@@ -146,7 +156,7 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
 
 ### Notes
 
-* PKG Manager never installs its own update while it is running. Close it first, then install the update from **Package Manager > Install Package Files**.
+* A downloaded update waits in the XMB under **★ PlayStation™Network Content**. Close PKG Manager, then install it there.
 * Delete installed games from the XMB (**△ > Delete**), so the XMB forgets them too.
 
 ## Screenshots
@@ -196,7 +206,7 @@ All titles, covers and details in these screenshots are placeholders.
 
 ## Building
 
-You need the PS3 toolchain with PSL1GHT. Then:
+You need [PS3DK](https://github.com/FirebirdTA01/PS3DK) (it brings its own PSL1GHT and SDK) and the libraries built by `tools/ps3-portlibs/build.sh`. Then:
 
 ```
 tools/build-ps3.sh pkg

@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include "store/catalog.h"
+
 namespace store::updater {
 
 enum class State { Idle, Checking, Current, Available, Downloading, Downloaded, Failed };
@@ -10,6 +12,9 @@ enum class State { Idle, Checking, Current, Available, Downloading, Downloaded, 
 void check(int delay_ms = 0);
 void download();
 void cancel();
+std::string queue_for_xmb();
+bool queued();
+Item self_item();
 State state();
 std::string available_version();
 std::string error();

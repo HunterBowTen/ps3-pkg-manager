@@ -21,8 +21,12 @@ std::vector<pthread_t> g_threads;
 bool g_stopping = false;
 int g_running = 0;
 
+void background_priority() {
+    if (pal::installed()) pal::threads().set_background_priority();
+}
+
 void* worker_main(void*) {
-    pal::threads().set_background_priority();
+    background_priority();
     for (;;) {
         pthread_mutex_lock(&g_lock);
         while (!g_stopping && g_jobs.empty()) pthread_cond_wait(&g_wake, &g_lock);
@@ -56,7 +60,7 @@ bool start_thread(std::function<void()> fn, pthread_t* joinable) {
     pthread_t thread;
     const int rc = pthread_create(&thread, &attr, [](void* context) -> void* {
         std::unique_ptr<std::function<void()>> run(static_cast<std::function<void()>*>(context));
-        if (pal::installed()) pal::threads().set_background_priority();
+        background_priority();
         (*run)();
         return nullptr;
     }, job);

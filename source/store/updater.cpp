@@ -17,6 +17,7 @@
 #include "net/client.h"
 #include "net/http.h"
 #include "store/github.h"
+#include "store/installer.h"
 #include "store/sfo.h"
 #include "content/api/backend.h"
 #include "pal/services.h"
@@ -38,6 +39,7 @@ pthread_t g_thread;
 bool g_joinable = false;
 std::atomic<uint64_t> g_start_at{0};
 std::atomic<bool> g_waiting{false};
+bool g_queue_tried = false, g_queued = false;
 
 void fail(const std::string& why) {
     pthread_mutex_lock(&g_lock);
@@ -54,12 +56,8 @@ void* check_main(void*) {
     if (g_cancel) return nullptr;
     g_state = State::Checking;
     const github::Answer answer = github::latest_release(repo());
-    if (answer.outcome == github::Outcome::NoRelease) {
-        LOG("update: no release published yet");
-        g_state = State::Current;
-        return nullptr;
-    }
-    if (answer.outcome == github::Outcome::Limited || answer.outcome == github::Outcome::Failed) {
+    if (answer.outcome == github::Outcome::NoRelease || answer.outcome == github::Outcome::Limited ||
+        answer.outcome == github::Outcome::Failed) {
         fail(answer.response.status < 0 ? N_("Could not reach GitHub.") : N_("GitHub did not answer the update check."));
         return nullptr;
     }
@@ -206,10 +204,39 @@ void download() {
     g_done = 0;
     g_total = 0;
     g_state = State::Downloading;
+    g_queue_tried = false;
+    g_queued = false;
     start(download_main);
 }
 
 void cancel() { g_cancel = true; }
+
+Item self_item() {
+    Item item;
+    item.name = "PKG Manager";
+    item.title_id = content::backend().self_title_id();
+    return item;
+}
+
+std::string queue_for_xmb() {
+    if (g_state != State::Downloaded || g_queue_tried) return "";
+    g_queue_tried = true;
+    content::Backend& backend = content::backend();
+    if (!backend.caps().pending_tasks) return "";
+    const Item item = self_item();
+    std::string removed;
+    if (backend.remove_waiting(item, removed)) LOG("update: removed an older update waiting in the XMB");
+    const InstallResult result = backend.install_local(file(), item);
+    if (!result.ok) {
+        LOG("update: could not queue %s in the XMB, it stays there: %s", file(), result.message.c_str());
+        return "";
+    }
+    LOG("update: queued in the XMB");
+    g_queued = true;
+    return result.message;
+}
+
+bool queued() { return g_queued; }
 
 State state() { return g_state; }
 

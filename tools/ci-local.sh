@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 
 ALL=(layers desktop cmake scripts linux-gcc ps3)
 JOBS="${JOBS:-$( (sysctl -n hw.ncpu || nproc) 2>/dev/null || echo 4)}"
-PS3DEV_TAG="${PS3DEV_TAG:-nightly-2026-07-24}"
-IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs3}"
+PS3DK_REF="${PS3DK_REF:-$(sed -n 's/^ARG PS3DK_REF=//p' tools/ps3-build.Dockerfile)}"
+IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DK_REF}"
 LOGS="build/ci-local"
 
 usage() {
@@ -14,7 +14,7 @@ usage: tools/ci-local.sh [--quick] [STEP ...]
 Runs CI's checks locally; logs go to build/ci-local/.
   steps: layers desktop cmake scripts linux-gcc ps3 (default: all)
   --quick   layers desktop cmake scripts (no Docker)
-  env: JOBS, PS3DEV_TAG, PS3_IMAGE
+  env: JOBS, PS3DK_REF, PS3_IMAGE
 TXT
 }
 
@@ -55,7 +55,7 @@ step_linux_gcc() {
     have_docker || { echo "Docker is not running"; return 3; }
     docker image inspect "$IMAGE" >/dev/null 2>&1 ||
         { echo "no image $IMAGE: run tools/build-ps3.sh once to build it"; return 3; }
-    docker run --rm --platform linux/amd64 -v "$PWD:/src:ro" -w /src "$IMAGE" bash -c '
+    docker run --rm --platform "${PS3_PLATFORM:-linux/amd64}" -v "$PWD:/src:ro" -w /src "$IMAGE" bash -c '
         fail=0 n=0
         while IFS= read -r f; do
             n=$((n + 1))
