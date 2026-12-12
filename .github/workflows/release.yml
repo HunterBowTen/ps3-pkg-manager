@@ -71,38 +71,53 @@ jobs:
     runs-on: ${{ (vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request') && fromJSON('["self-hosted","ps3-native"]') || 'ubuntu-24.04' }}
     permissions:
       contents: write
+      packages: read
     env:
-      PS3DEV_TAG: nightly-2026-07-24
+      PS3DK_REF: ps3dk-b1801cc8
       ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: docker/setup-buildx-action@v3
+      - name: PS3 build image (from GHCR; built here only if it is not there yet)
         if: env.ON_MAC != 'true'
-      - if: env.ON_MAC != 'true'
-        name: Build image (cached, shared with the build workflow)
+        id: img
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="$(tools/ps3-image.sh)"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker pull -q "$ref"; then
+            echo "pulled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pulled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$ref is not in GHCR yet (run the ps3-image workflow); building it here"
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: env.ON_MAC != 'true' && steps.img.outputs.pulled != 'true'
+      - name: Build the image here (cached)
+        if: env.ON_MAC != 'true' && steps.img.outputs.pulled != 'true'
         uses: docker/build-push-action@v6
         with:
           context: tools
           file: tools/ps3-build.Dockerfile
           platforms: linux/amd64
-          build-args: PS3DEV_TAG=${{ env.PS3DEV_TAG }}
-          tags: pkg-manager-ps3-build:${{ env.PS3DEV_TAG }}-cg-libs3
+          tags: ${{ steps.img.outputs.ref }}
           load: true
           provenance: false
-          cache-from: type=gha,scope=ps3-build
-          cache-to: type=gha,mode=max,scope=ps3-build
+          cache-from: type=gha,scope=ps3dk-build
+          cache-to: type=gha,mode=max,scope=ps3dk-build
       - name: Compiler cache
         if: env.ON_MAC != 'true'
         uses: actions/cache@v4
         with:
           path: build/ccache
-          key: ps3-ccache-release-${{ env.PS3DEV_TAG }}-${{ github.sha }}
-          restore-keys: ps3-ccache-release-${{ env.PS3DEV_TAG }}-
+          key: ps3-ccache-release-${{ env.PS3DK_REF }}-${{ github.sha }}
+          restore-keys: ps3-ccache-release-${{ env.PS3DK_REF }}-
       - name: Build the package (no debug log)
-        run: DEBUG_LOG=0 JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
+        run: DEBUG_LOG=0 PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
       - name: Release files
         run: |
           mkdir -p release

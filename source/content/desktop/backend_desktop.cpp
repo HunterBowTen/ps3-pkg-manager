@@ -30,7 +30,7 @@ public:
         if (!lib::ends_with(desktop_.downloads, "/")) desktop_.downloads += "/";
         update_folder_ = desktop_.downloads;
         update_file_ = desktop_.downloads + "PKGManager-update.pkg";
-        update_ = {" HunterBowTen/ps3-pkg-manager", update_folder_.c_str(), update_file_.c_str()};
+        update_ = {"HunterBowTen/ps3-pkg-manager", update_folder_.c_str(), update_file_.c_str()};
 
         caps_.installs = false;
         caps_.pending_tasks = false;

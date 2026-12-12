@@ -166,7 +166,7 @@ std::string data_root() {
     if (g_data_root.empty()) {
         if (const char* root = env("PKGM_DATA")) {
             g_data_root = without_slash(root);
-        } else if (char* pref = SDL_GetPrefPath(" HunterBowTen", "PKG Manager")) {
+        } else if (char* pref = SDL_GetPrefPath("HunterBowTen", "PKG Manager")) {
             g_data_root = without_slash(pref);
             SDL_free(pref);
         } else {

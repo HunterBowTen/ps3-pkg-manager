@@ -2,14 +2,16 @@
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PS3DEV_TAG="${PS3DEV_TAG:-$(sed -n 's/^ARG PS3DEV_TAG=//p' tools/ps3-build.Dockerfile)}"
-IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DEV_TAG-cg-libs3}"
+PS3DK_REF="${PS3DK_REF:-$(sed -n 's/^ARG PS3DK_REF=//p' tools/ps3-build.Dockerfile)}"
+IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DK_REF}"
+PLATFORM="${PS3_PLATFORM:-linux/amd64}"
+[ "$PLATFORM" = linux/amd64 ] || SHADERS="${SHADERS:-prebuilt}"
 TARGET="${1:-pkg}"
 MAKE_TARGETS=("$TARGET")
 [ "$TARGET" = pkg ] && MAKE_TARGETS=(all pkg)
 PS3_BUILD="${PS3_BUILD:-auto}"
 
-PS3DK_PREFIX="${PS3DK_PREFIX:-$HOME/.ps3dk/${PS3DK_TAG:-v0.36.0}/ps3dev}"
+PS3DK_PREFIX="${PS3DK_PREFIX:-$HOME/.ps3dk/${PS3DK_TAG:-v0.36.0-fixes}/ps3dev}"
 native_ready() {
   [ "$(uname -s)" = Darwin ] && [ -x "$PS3DK_PREFIX/ppu/bin/ppu-gcc" ] && [ -f "$PS3DK_PREFIX/pkgm-portlibs/lib/libcurl.a" ]
 }
@@ -37,18 +39,18 @@ if [ "$PS3_BUILD" = native ]; then
 else
 JOBS="${JOBS:-4}"
 if [ -z "${PS3_IMAGE:-}" ] && ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
-  echo "Building the image $IMAGE (once; downloads and builds the ps3dev toolchain's SDK, about 150 MB)"
-  docker build --platform linux/amd64 --build-arg PS3DEV_TAG="$PS3DEV_TAG" \
+  echo "Building the image $IMAGE (once; builds PS3DK from source, about an hour)"
+  docker build --platform "$PLATFORM" --build-arg PS3DK_REF="$PS3DK_REF" \
     -f tools/ps3-build.Dockerfile -t "$IMAGE" tools
 fi
 BUILD_NAME="ps3-build-$$-$RANDOM"
 trap 'docker rm -f "$BUILD_NAME" >/dev/null 2>&1' EXIT
 trap 'exit 130' INT TERM HUP
 run_make() {
-  docker run --rm --init --name "$BUILD_NAME" --platform linux/amd64 \
+  docker run --rm --init --name "$BUILD_NAME" --platform "$PLATFORM" \
     --mount "type=bind,source=$(pwd),target=/build" \
     -w /build "$IMAGE" timeout "${BUILD_TIMEOUT:-1800}" \
-    make -f Makefile.ps3 -j"$JOBS" ${DEBUG_LOG:+DEBUG_LOG="$DEBUG_LOG"} "${MAKE_TARGETS[@]}"
+    make -f Makefile.ps3 -j"$JOBS" ${DEBUG_LOG:+DEBUG_LOG="$DEBUG_LOG"} PORTLIBS=/usr/local/ps3dev/pkgm-portlibs ${SHADERS:+SHADERS="$SHADERS"} "${MAKE_TARGETS[@]}"
 }
 fi
 case "$TARGET" in clean|update-shaders) run_make; exit ;; esac

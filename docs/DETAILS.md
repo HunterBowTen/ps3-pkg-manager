@@ -66,9 +66,11 @@ The PS3 build ships no homebrew list. The Homebrew tab appears once you add a ho
 
 ## App updates
 
-About 30 seconds after starting, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. **Settings > Software update** shows the result, and selecting it checks again straight away. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
+When **Settings > Software update** is opened, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. The row shows the result (**1.2.3 available**, or **Up to date**), and selecting it checks again straight away. If GitHub cannot be reached or answers with an error (including 404), the row says the check failed instead of up to date. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
 
-PKG Manager never installs its own package. Every install path (Send to XMB, and installs from a link) refuses a package whose title ID, or whose header content ID, is this PKG Manager's own (`PKG228000`). Close the app and install the update from **Package Manager > Install Package Files**.
+Once the file is accepted, PKG Manager queues it in the XMB like **Send to XMB** does (an older update still waiting there is removed first), so it waits under **Game > ★ Package Manager > ★ PlayStation™Network Content**. The XMB installs it only after PKG Manager is closed, so the running app is never replaced. **Settings > Software update** then shows how to install it, with RPCS3's own steps in the emulator. If the update cannot be queued, it stays at `/dev_hdd0/packages/PKGManager-update.pkg` for **Package Manager > Install Package Files**, and the reason is in the log (`update: could not queue …`).
+
+Only the updater does this. Send to XMB and installs from a link refuse a package whose title ID, or whose header content ID, is this PKG Manager's own (`PKG228000`).
 
 ## Game details
 

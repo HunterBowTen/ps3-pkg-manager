@@ -288,9 +288,9 @@ Downloads go to `/dev_hdd0/packages/` (or a USB drive's top folder); licences to
 
 ### The PS3 package
 
-The PS3 build uses [PS3DK](https://github.com/FirebirdTA01/PS3DK) (PPU GCC 16.1, binutils 2.42, newlib 4.4, its PSL1GHT and SDK), and the libraries the app links: libcurl 8.24, Mbed TLS 3.6 (LTS) and zlib 1.4, built by [tools/ps3-portlibs/build.sh](../tools/ps3-portlibs/build.sh) into `$PS3DEV/pkgm-portlibs`, apart from PS3DK's own `portlibs`. On a Mac it runs natively:
+The PS3 build uses [PS3DK](https://github.com/FirebirdTA01/PS3DK), from the fork [HunterBowTen/PS3DK](https://github.com/HunterBowTen/PS3DK) at commit `b1801cc8` (upstream `main` of 2026-12-12 with fixes for the `.opd` descriptors, socket timeouts, `<sys/stat.h>` time macros and the `net/` headers) (PPU GCC 16.1, binutils 2.42, newlib 4.4, its PSL1GHT and SDK), and the libraries the app links: libcurl 8.24, Mbed TLS 3.6 (LTS) and zlib 1.4, built by [tools/ps3-portlibs/build.sh](../tools/ps3-portlibs/build.sh) into `$PS3DEV/pkgm-portlibs`, apart from PS3DK's own `portlibs`. On a Mac it runs natively:
 
-1. Build PS3DK from source as its `docs/building.md` describes, into `~/.ps3dk/<tag>/ps3dev` (about 16 minutes on an M-series Mac).
+1. Build that PS3DK from source as its `docs/building.md` describes, into `~/.ps3dk/<tag>/ps3dev` (about 16 minutes on an M-series Mac).
 2. Build the libraries: `PS3DEV=~/.ps3dk/<tag>/ps3dev PSL1GHT=$PS3DEV/ps3dk PATH=$PS3DEV/bin:$PS3DEV/ppu/bin:$PATH bash tools/ps3-portlibs/build.sh <work folder>`.
 
 ```sh
@@ -299,9 +299,9 @@ tools/build-ps3.sh all      # build/ps3/out/EBOOT.BIN (signed, for the console) 
 tools/build-ps3.sh clean
 ```
 
-`tools/build-ps3.sh` looks for the toolchain in `~/.ps3dk/$PS3DK_TAG/ps3dev` (`PS3DK_TAG` defaults to `v0.36.0`); `PS3DK_PREFIX` names another folder. A clean build takes about 15 s on an M-series Mac.
+`tools/build-ps3.sh` looks for the toolchain in `~/.ps3dk/$PS3DK_TAG/ps3dev` (`PS3DK_TAG` defaults to `v0.36.0-fixes`); `PS3DK_PREFIX` names another folder. A clean build takes about 15 s on an M-series Mac.
 
-The Docker image ([tools/ps3-build.Dockerfile](../tools/ps3-build.Dockerfile), used by CI and releases and by `PS3_BUILD=docker`) still holds the previous toolchain (ps3dev GCC 7.2) and does not build the current code; it moves to PS3DK next.
+The Docker image ([tools/ps3-build.Dockerfile](../tools/ps3-build.Dockerfile)) is what CI, releases and `PS3_BUILD=docker` use: it builds PS3DK from source at `PS3DK_COMMIT` (`PS3DK_REF` names the image and the CI caches), then the libraries, and adds NVIDIA's Cg for `cgcomp` on amd64. CI does not build it on every run: the `ps3-image` workflow builds it once on amd64 (about an hour) and pushes it to GHCR as `ghcr.io/hunterbowten/ps3-pkg-manager-build:<PS3DK_REF>-<hash>`, where the hash covers the Dockerfile and `tools/ps3-portlibs/` (`tools/ps3-image.sh` prints the name). It runs on pushes to `main` that change those, and by hand (Actions > ps3-image > Run workflow). `build` and `release` pull that image; when it is not there yet (a pull request that changes the Dockerfile, or before `ps3-image` has finished) they build it themselves from the GitHub Actions cache, without pushing it. To move to another PS3DK, change `PS3DK_COMMIT` and `PS3DK_REF` in the Dockerfile and `PS3DK_REF` in `build.yml` and `release.yml`; the commit must stay reachable in the fork (merged into `main` or tagged). `PS3_PLATFORM=linux/arm64` builds and runs the image natively on an Apple silicon Mac (no Cg, so only `SHADERS=prebuilt`).
 
 What PS3DK changes for the app:
 

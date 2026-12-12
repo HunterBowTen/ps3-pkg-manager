@@ -521,6 +521,7 @@ void App::run() {
         ctx_.system().mark("ticks");
         for (const std::string& m : ctx_.store.downloads().tick()) toast(m);
         for (const std::string& m : store::installer_tick()) toast(m);
+        if (const std::string queued = ctx_.store.updater().queue_for_xmb(); !queued.empty()) toast(queued);
         download_sounds(ctx_.store.downloads());
         static bool update_told = false;
         if (!update_told && ctx_.store.updater().state() == store::updater::State::Available) {

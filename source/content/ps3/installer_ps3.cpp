@@ -35,10 +35,6 @@ void forget_waiting();
 
 InstallResult platform_install_local(const std::string& file, const Item& item) {
     InstallResult r;
-    if (const std::string self = self_install_problem(file, item); !self.empty()) {
-        r.message = self;
-        return r;
-    }
     if (!is_package_file(file)) {
         r.message = N_("This file is not a PS3 package.");
         return r;
