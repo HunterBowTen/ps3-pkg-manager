@@ -50,7 +50,7 @@ CFLAGS     := -std=gnu17 $(COMPAT) -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS
 LDFLAGS    := $(MACHDEP) -Wl,--gc-sections -Wl,--no-multi-toc -Wl,-Map,$(OUT)/PKGManager.map
 LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
               -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz \
-              -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
+              -lsysutil_np_stub -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
               -lrt -llv2 -lm
 
 APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))

@@ -1,6 +1,9 @@
 #include <lv2/process.h>
 #include <ppu-lv2.h>
 #include <sys/process.h>
+#include <sysmodule/sysmodule.h>
+#include <cell/np/drm.h>
+#include <cell/np/init.h>
 
 #include <stdlib.h>
 
@@ -224,9 +227,16 @@ InstallResult launch_title(const Item& item) {
         r.message = Tf("Start {1} from the XMB (Game).", {item.name});
         return r;
     }
-    LOG("launch: %s (%s)", item.title_id.c_str(), eboot.c_str());
+    static uint8_t np_pool[128 * 1024];
+    const int module = sysModuleLoad(SYSMODULE_SYSUTIL_NP);
+    const int np = sceNpInit(sizeof(np_pool), np_pool);
+    const int licensed = sceNpDrmIsAvailable2(nullptr, eboot.c_str());
+    LOG("launch: %s (%s); NP module 0x%x, init 0x%x, licence check 0x%x", item.title_id.c_str(), eboot.c_str(),
+        (unsigned)module, (unsigned)np, (unsigned)licensed);
     downloads().stop();
     pal::system().shutdown();
+    if (licensed == 0)
+        sceNpDrmProcessExitSpawn2(nullptr, eboot.c_str(), nullptr, nullptr, 0, 0, 1001, SYS_PROCESS_SPAWN_STACK_SIZE_1M);
     sysProcessExitSpawn2(eboot.c_str(), nullptr, nullptr, nullptr, 0, 1001, SYS_PROCESS_SPAWN_STACK_SIZE_1M);
     r.message = Tf("Could not start {1}.", {item.name});
     return r;
