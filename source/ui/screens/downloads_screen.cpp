@@ -405,7 +405,7 @@ private:
         };
         if (!missing) add_dir(d.dir);
         add_dir(console);
-        for (const auto& slot : pal::storage().removable_roots())
+        for (const auto& slot : ctx.storage().removable_roots())
             if (store::destination_available(slot + "/")) add_dir(slot);
         for (const std::string& dir : dirs) {
         std::vector<lib::DirEntry> entries;
