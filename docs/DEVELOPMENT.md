@@ -12,13 +12,12 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 - **Most popular first:** game tabs are sorted by popularity until you pick another sort in **Sort & filter**; tabs without scores (add-ons, themes, homebrew) stay A-Z.
 - **PKGi lists work as they are:** on first launch PKG Manager imports PKGi-PS3's databases and list addresses. PKGi itself is not changed.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
-- **Downloads:** resumable downloads with up to 8 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
+- **Downloads:** resumable downloads with 4 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
 - **Background downloads:** hand a package to the PS3's own Download Manager, as PKGi's background mode does, so it downloads while PKG Manager is closed. See [Background downloads](#background-downloads).
 - **Send to XMB:** a downloaded PKG goes to the console's own installer, the way PKGi does it. It stays on the Downloads tab as **Waiting in XMB** until you install it.
 - **Licences (RAP/RIF):** a list's RAP is saved and turned into a signed RIF for the console's activated account. When a list has no RAP, PKG Manager looks for a licence you already have. See [Licences](#licences).
 - **Avatar and theme pictures:** they are no longer on any online store, so PKG Manager reads each one out of its package with range requests (about 100 KB for an avatar), using its own NPDRM (EDAT) decrypter. This needs the [keys file](#keys-file); without it the page says so and the game's cover is shown instead.
 - **Game details:** overview, publisher, release date, genre, players and age rating from the PlayStation Store, found by the list's content ID and cached for offline use. Only the details that are known are shown. Covers come from the list, else [GameTDB](https://www.gametdb.com) by title ID, else [libretro-thumbnails](https://github.com/libretro-thumbnails) box art by name (most PS1, PS2 and PSP titles), else the PlayStation Store's square cover.
-- **Cache images & info** (Settings): fetches the details, covers and screenshot thumbnails of every title, or of one tab, in the background, so pages open without waiting. It holds back while you use the controller. About 15 KB a title (roughly 250 MB and 4-5 hours for 17,500 titles); XMB-background thumbnails are optional. Already cached titles are skipped, so it can be stopped and started again. A bar under the header shows its progress from every tab.
 - **Pictures:** each game's page shows its own XMB background, read out of its package with range requests, and in-game screenshots from [libretro-thumbnails](https://github.com/libretro-thumbnails) where it has them (mostly disc releases, and PS1, PS2 and PSP titles). Browse them full screen with **Pictures**. The PlayStation Store has no screenshots for PS3 titles.
 - **Long names** scroll sideways on the selected item and on the details page instead of being cut off.
 - **About pages:** Settings > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
@@ -119,7 +118,7 @@ This happens only once. If PKGi's lists change later, copy the new files over yo
 
 1. Open **Settings > Content sources**.
 2. Pick a tab and enter the address of its list. The **PS3** entry is the games list: its PS2, PS1 and PSP titles and demos go to their own tabs.
-3. **Populate via web** turns on by itself. PKG Manager then downloads the lists each time it starts, and uses the last copy when it is offline.
+3. PKG Manager then checks the lists for changes each time it starts, and uses the last copy when it is offline. A tab with no address uses its local file.
 
 To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
 
@@ -217,7 +216,7 @@ If a list server or a package host needs a cookie, a token or another header, ad
 ```
 
 - `HTTP_HEADERS` are sent to every server; `HTTP_HEADERS_BY_HOST` only to the host named (any case; add `:port` to match one port only). A host's header replaces an every-server header of the same name.
-- They are sent with content-list downloads (**Populate via web**), package downloads and a list's separate RAP links. Covers, game details and PKG Manager's own update check do not send them.
+- They are sent with content-list downloads, package downloads and a list's separate RAP links. Covers, game details and PKG Manager's own update check do not send them.
 - A cookie is just a `Cookie` header.
 - When a server redirects to another host (a CDN, a mirror), that host gets only its own `HTTP_HEADERS_BY_HOST` entry and the harmless `HTTP_HEADERS`: a cookie, `Authorization` or any header whose name holds "auth", "token", "key", "secret", "session" or "pass" is not passed on. A redirect from `https://` to `http://` drops them as well, even on the same host.
 - A header PKG Manager sets itself (`Range`, `Host`, `Connection` and the like), a value that is not text in quotes, or one with a line break is skipped, and the reason is written to PKG Manager's log.
@@ -250,13 +249,9 @@ If a list server or a package host needs a cookie, a token or another header, ad
 
 | Setting | What it does |
 | --- | --- |
-| Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder). If several drives are connected, you choose one. |
-| Ask to delete USB copy after install | Off by default. After a title downloaded to a USB drive is installed, asks once whether to delete its PKG from the drive. |
-| Connections per download | 1–8 parallel connections (default 4). |
+| Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder): ← and → switch between them, ✕ opens the list. If several drives are connected, you choose one. After a title downloaded to a USB drive is installed, PKG Manager asks once whether to delete its PKG from the drive. |
 | Content sources | The content-list URL for each category. Leave a URL empty to use local files. **Reload content lists** there reads all lists again. |
-| Populate via web | Use the web URLs instead of local files. |
 | Update lists now | Downloads the lists' changes. |
-| Cache images & info | Downloads the details, covers and thumbnails of every tab or one tab in the background, with progress bars; select it again to stop. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
 | Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |

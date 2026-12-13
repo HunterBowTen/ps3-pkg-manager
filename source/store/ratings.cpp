@@ -160,7 +160,6 @@ int score_value(const Score& s, ScoreSort by) {
 bool score_passes(const Score& s, const ScoreFilter& f) {
     if (f.min_score && (s.critic ? s.critic : s.user) < f.min_score) return false;
     if (f.genre >= 0 && !(s.genres & (1u << f.genre))) return false;
-    if (f.hide_demos && (s.flags & Score::kDemo)) return false;
     if (f.only_rated && !s.rated()) return false;
     return true;
 }

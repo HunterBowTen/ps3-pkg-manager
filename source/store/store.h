@@ -51,7 +51,6 @@ public:
     void set_view(Category category, std::shared_ptr<const std::vector<int>> order, size_t focus) {
         cover_warmer::set_view(category, std::move(order), focus);
     }
-    void set_enabled(bool on) { cover_warmer::set_enabled(on); }
     void stop() { cover_warmer::stop(); }
 };
 

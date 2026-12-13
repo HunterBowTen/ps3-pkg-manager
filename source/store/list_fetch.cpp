@@ -76,7 +76,6 @@ std::string etag_value(const std::string& etag) {
 }
 
 bool Catalog::lists_changed(const Config& config, const std::string& data_root) {
-    if (!config.populate_via_web) return false;
     const std::string dir = lib::join_path(data_root, "ContentJSONs");
     for (int i = 0; i < (int)Category::Count; ++i) {
         const Category c = (Category)i;
@@ -124,10 +123,10 @@ void Catalog::load_category(Category c) {
     std::string saved, saved_url;
     const bool have_copy = lib::read_file(web_copy, saved) && lib::read_file(url_file, saved_url) &&
                            lib::trim(saved_url) == url && !saved.empty();
-    if (config_.populate_via_web && !url.empty() && have_copy && !refresh_) {
+    if (!url.empty() && have_copy && !refresh_) {
         text = std::move(saved);
         from_web = true;
-    } else if (config_.populate_via_web && !url.empty()) {
+    } else if (!url.empty()) {
         lib::HttpRequest request = lib::make_request(lib::Fetch::List, url);
         request.scoped_headers = config_.http_headers;
         const ListVersion version = have_copy ? read_list_version(web_copy) : ListVersion{};

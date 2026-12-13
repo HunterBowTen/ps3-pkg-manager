@@ -82,9 +82,6 @@ TEST(ratings_sort_values_and_filters) {
     f.genre = store::genre_bit("rpg");
     CHECK(store::score_passes(a, f) && !store::score_passes(b, f));
     f = {};
-    f.hide_demos = true;
-    CHECK(store::score_passes(a, f) && !store::score_passes(b, f));
-    f = {};
     f.only_rated = true;
     CHECK(store::score_passes(a, f) && !store::score_passes(none, f));
 

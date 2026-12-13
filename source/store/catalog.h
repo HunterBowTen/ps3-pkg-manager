@@ -83,15 +83,13 @@ std::string console_download_path();
 std::vector<std::string> connected_usb_drives();
 const std::vector<std::string>& homebrew_categories();
 
+enum class InstalledFilter { Any, Installed, NotInstalled };
+
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
-    bool ask_delete_usb_copy = false;
-    bool populate_via_web = false;
-    bool auto_refresh_lists = true;
     int64_t lists_checked_at = 0;
     bool debug_log = false;
-    int connections = 4;
     std::string theme = "ps3";
     bool theme_chosen = false;
     std::map<std::string, int> palettes;
@@ -99,7 +97,6 @@ struct Config {
     std::string start_tab;
     std::string language = "en";
     std::string background = "plain";
-    bool auto_cache_covers = true;
     std::string diagnostics = "off";
     bool sound_effects = true;
     std::string music = "ambient";
@@ -109,7 +106,7 @@ struct Config {
     bool ascending = true;
     ScoreFilter score_filter;
     bool score_chips = true;
-    bool only_installed = false;
+    InstalledFilter installed_filter = InstalledFilter::Any;
     std::vector<std::string> regions{N_("Asia"), N_("Europe"), N_("Japan"), N_("USA")};
     bool regions_chosen = false;
     bool sort_chosen = false;

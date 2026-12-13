@@ -30,20 +30,19 @@ You add your own content lists, for example homebrew apps, your own package back
 * **Search** by name with the on-screen keyboard.
 * **I'm feeling lucky:** 10 random titles from the tab you are on, from the button beside the search field.
 * **Game details:** overview, publisher, release date, genre, players and age rating, screenshots and the game's own XMB background, cached for offline use.
-* **Fast, resumable downloads:** up to 8 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
+* **Fast, resumable downloads:** 4 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
 * **Background downloads** through the PS3's own Download Manager, so a download continues after you close the app.
 * **Any drive:** the internal hard disk or a USB drive formatted FAT32, exFAT or NTFS.
 * **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
-* **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, resolution, language and more.
+* **Plenty of settings:** download destination, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, resolution, language and more.
 * **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own GitHub releases and refreshed every 6 hours. Each package is checked against its SHA-256 checksum, and installed apps show **Update available** when a newer version is out.
 * **Update check:** a few seconds after it starts, PKG Manager checks for a new version and offers to download it for you to install from the XMB. **Settings > Software update** checks again any time.
 
 ### Notes:
 
 * **Long names** scroll sideways on the selected title instead of being cut off.
-* **Cache images & info** in Settings can fetch covers and details in the background, so pages open without waiting.
 
 ## Runs everywhere: PS3 and RPCS3
 

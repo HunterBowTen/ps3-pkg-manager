@@ -164,7 +164,8 @@ int start_tab(const Context& ctx, const store::Config& cfg) {
 namespace {
 
 void check_lists_in_background(const Context& ctx, const store::Config& cfg) {
-    if (!cfg.populate_via_web || !cfg.auto_refresh_lists) return;
+    if (std::all_of(std::begin(cfg.content_urls), std::end(cfg.content_urls), [](const std::string& u) { return u.empty(); }))
+        return;
     const int64_t now = (int64_t)time(nullptr);
     if (cfg.lists_checked_at > 0 && cfg.lists_checked_at <= now && now - cfg.lists_checked_at < store::kListCheckSeconds)
         return;
@@ -242,6 +243,18 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
         2);
 }
 
+namespace {
+
+const char* installed_filter_label(store::InstalledFilter f) {
+    switch (f) {
+        case store::InstalledFilter::Installed: return N_("Installed");
+        case store::InstalledFilter::NotInstalled: return N_("Not installed");
+        default: return N_("Any");
+    }
+}
+
+}
+
 int active_filters(const store::Config& cfg, Category c) {
     int n = 0;
     if (c == Category::Homebrew && cfg.homebrew_category != "All") ++n;
@@ -249,9 +262,8 @@ int active_filters(const store::Config& cfg, Category c) {
         const store::ScoreFilter& f = cfg.score_filter;
         n += f.genre >= 0;
         n += f.min_score > 0 || f.only_rated;
-        n += f.hide_demos;
     }
-    n += cfg.only_installed && store::install_detectable(c);
+    n += cfg.installed_filter != store::InstalledFilter::Any && store::install_detectable(c);
     return n;
 }
 
@@ -262,9 +274,9 @@ std::vector<std::string> active_filter_labels(const store::Config& cfg, Category
         if (f.genre >= 0) labels.push_back(T(store::genre_label(f.genre)));
         if (f.min_score > 0) labels.push_back(std::to_string(f.min_score) + "+");
         else if (f.only_rated) labels.push_back(T("Has a score"));
-        if (f.hide_demos) labels.push_back(T("No demos"));
     }
-    if (cfg.only_installed && store::install_detectable(c)) labels.push_back(T("Installed only"));
+    if (store::install_detectable(c) && cfg.installed_filter != store::InstalledFilter::Any)
+        labels.push_back(T(installed_filter_label(cfg.installed_filter)));
     return labels;
 }
 
@@ -277,9 +289,8 @@ void clear_filters(store::Config& cfg, Category c) {
         f.genre = -1;
         f.min_score = 0;
         f.only_rated = false;
-        f.hide_demos = false;
     }
-    if (store::install_detectable(c)) cfg.only_installed = false;
+    if (store::install_detectable(c)) cfg.installed_filter = store::InstalledFilter::Any;
 }
 
 // The Score row's steps: any title, titles with a score, then a minimum score.
@@ -322,14 +333,6 @@ void open_homebrew_category_menu(const Context& ctx) {
     open_menu(ctx, N_("Homebrew categories"), std::move(groups), N_("Choose the type of homebrew to browse."), focus);
 }
 
-MenuItem toggle_row(const char* label, std::function<bool&()> field, const std::shared_ptr<store::Catalog>& cat) {
-    MenuItem m{label, [field] { return std::string(field() ? N_("On") : N_("Off")); }, nullptr, [field, cat](int) {
-        field() = !field();
-        cat->save_config();
-    }};
-    m.stay_open = true;
-    return m;
-}
 
 }
 
@@ -340,6 +343,15 @@ void open_options_menu(const Context& ctx, store::Category category) {
     const auto choices = sort_choices(category);
     MenuItem sort{N_("Sort by"), [cat, choices] { return std::string(sort_choice_label(sort_choice(cat->config(), choices))); },
                   [&ctx = ctx, choices] { open_sort_menu(ctx, choices); }, nullptr};
+    sort.adjust = [cat, choices](int dir) {
+        const int n = (int)choices.size();
+        const int now = sort_choice(cat->config(), choices);
+        int at = 0;
+        for (int k = 0; k < n; ++k)
+            if (choices[k] == now) at = k;
+        set_sort_choice(cat->config(), choices[(at + dir + n) % n]);
+        cat->save_config();
+    };
     sort.stay_open = sort.submenu = true;
     items.push_back(sort);
 
@@ -352,7 +364,7 @@ void open_options_menu(const Context& ctx, store::Category category) {
     }
     MenuItem regions{N_("Regions"), [cat] { return regions_text(cat->config()); }, [&ctx = ctx] { open_regions_menu(ctx); },
                      nullptr};
-    regions.stay_open = regions.submenu = true;
+    regions.stay_open = true;
     items.push_back(regions);
     if (has_scores(category)) {
         MenuItem genre{N_("Genre"),
@@ -361,6 +373,12 @@ void open_options_menu(const Context& ctx, store::Category category) {
                            return g < 0 ? std::string(N_("Any")) : std::string(store::genre_label(g));
                        },
                        [&ctx = ctx] { open_genre_menu(ctx); }, nullptr};
+        genre.adjust = [cat](int dir) {
+            const int n = store::kGenreCount + 1;
+            int& g = cat->config().score_filter.genre;
+            g = (g + 1 + dir + n) % n - 1;
+            cat->save_config();
+        };
         genre.stay_open = genre.submenu = true;
         items.push_back(genre);
         MenuItem score{N_("Score"),
@@ -382,10 +400,16 @@ void open_options_menu(const Context& ctx, store::Category category) {
         score.stay_open = true;
         items.push_back(score);
     }
-    if (store::install_detectable(category))
-        items.push_back(toggle_row(N_("Installed only"), [cat]() -> bool& { return cat->config().only_installed; }, cat));
-    if (has_scores(category))
-        items.push_back(toggle_row(N_("Hide demos"), [cat]() -> bool& { return cat->config().score_filter.hide_demos; }, cat));
+    if (store::install_detectable(category)) {
+        MenuItem installed{N_("Install status"), [cat] { return std::string(installed_filter_label(cat->config().installed_filter)); },
+                           nullptr, [cat](int dir) {
+                               auto& f = cat->config().installed_filter;
+                               f = (store::InstalledFilter)(((int)f + dir + 3) % 3);
+                               cat->save_config();
+                           }};
+        installed.stay_open = true;
+        items.push_back(installed);
+    }
     MenuItem clear{N_("Clear filters"), [cat, category] { return std::to_string(active_filters(cat->config(), category)); },
                    [cat, category] {
                        clear_filters(cat->config(), category);

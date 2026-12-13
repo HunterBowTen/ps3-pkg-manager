@@ -44,8 +44,7 @@ std::string settings_in(const std::string& data) {
     return "sort=" + c.sort + " asc=" + std::to_string(c.ascending) + " regions=" + regions +
            " theme=" + c.theme + " music=" + c.music + " vol=" + std::to_string(c.music_volume) +
            " fx=" + std::to_string(c.sound_effects) + " cols=" + std::to_string(c.grid_columns) +
-           " conn=" + std::to_string(c.connections) + " covers=" + std::to_string(c.auto_cache_covers) +
-           " bg=" + c.background + " lang=" + c.language + " installed=" + std::to_string(c.only_installed) +
+           " bg=" + c.background + " lang=" + c.language + " installed=" + std::to_string((int)c.installed_filter) +
            " chips=" + std::to_string(c.score_chips) + " debug=" + std::to_string(c.debug_log);
 }
 

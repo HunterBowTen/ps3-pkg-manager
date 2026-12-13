@@ -377,7 +377,7 @@ void run_one(uint64_t id) {
         return true;
     };
     request.stop = [&keep_going] { return !keep_going(); };
-    const int connections = catalog()->config().connections;
+    constexpr int connections = 4;
     const bool in_order = lib::usb_ext::handles(path);
     const lib::HttpResponse r = lib::http_download_parallel(
         request, path,

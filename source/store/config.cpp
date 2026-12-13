@@ -163,15 +163,12 @@ void Catalog::load_config() {
     const lib::Json& filtering = config_json_["FILTERING"];
     const lib::Json& prefs = config_json_["PREFERENCES"];
     const lib::Json& dl = prefs["DOWNLOADS"];
-    const lib::Json& app = prefs["APPLICATION"];
     const std::string path_value = lib::trim(dl["downloadPath"].str());
     for (const std::string& slot : pal::storage().removable_roots())
         if (path_value == slot || path_value == slot + "/") config_.download_path = slot + "/";
     config_.download_to_usb = dl["downloadToUsb"].boolean(config_.download_path != console_download_path());
-    config_.ask_delete_usb_copy = dl["askDeleteUsbCopy"].boolean(false);
     if (config_.download_to_usb && config_.download_path == console_download_path()) config_.download_path.clear();
     if (!config_.download_to_usb) config_.download_path = console_download_path();
-    config_.populate_via_web = app["populateViaWeb"].boolean(false);
     const std::string sort = lib::lower(filtering["SORT"]["type"].str());
     if (sort == "size" || sort == "region" || sort == "name" || sort == "titleid") config_.sort = sort;
     config_.ascending = filtering["SORT"]["ascending"].boolean(true);
@@ -187,10 +184,13 @@ void Catalog::load_config() {
         const int64_t older = std::max(f["minCritic"].integer(0), f["minUser"].integer(0));
         config_.score_filter.min_score = clamp_score(f["minScore"].integer(older));
         config_.score_filter.genre = genre_bit(f["genre"].str());
-        config_.score_filter.hide_demos = f["hideDemos"].boolean(false);
         config_.score_filter.only_rated = f["onlyRated"].boolean(false);
         config_.score_chips = plus["scoreChips"].boolean(true);
-        config_.only_installed = plus["onlyInstalled"].boolean(false);
+        const std::string installed = plus["installedFilter"].str();
+        config_.installed_filter = installed == "installed"      ? InstalledFilter::Installed
+                                 : installed == "notInstalled"   ? InstalledFilter::NotInstalled
+                                 : installed.empty() && plus["onlyInstalled"].boolean(false) ? InstalledFilter::Installed
+                                                                 : InstalledFilter::Any;
         config_.sort_chosen = plus["sortChosen"].boolean(false);
         if (!config_.sort_chosen) {
             config_.sort = "popularity";
@@ -225,8 +225,6 @@ void Catalog::load_config() {
         LOG("catalog: custom HTTP headers: %s", names.c_str());
     }
     const lib::Json& plus = config_json_[kOwnKey];
-    config_.connections = (int)std::max<int64_t>(1, std::min<int64_t>(8, plus["connections"].integer(4)));
-    config_.auto_refresh_lists = plus["autoRefreshLists"].boolean(true);
     config_.lists_checked_at = plus["listsCheckedAt"].integer(0);
     {
         config_.theme_chosen = plus["themeChosen"].boolean(false);
@@ -250,7 +248,6 @@ void Catalog::load_config() {
         const std::string bg = plus["background"].str();
         config_.background = bg == "blur" ? bg : "plain";
     }
-    config_.auto_cache_covers = plus["autoCacheCovers"].boolean(true);
     {
         const std::string shown = plus["diagnostics"].str();
         config_.diagnostics = shown == "compact" || shown == "full" ? shown : "off";
@@ -288,10 +285,8 @@ void Catalog::save_config() {
     lib::Json dl = prefs["DOWNLOADS"].is_object() ? prefs["DOWNLOADS"] : lib::Json::object();
     dl.set("downloadPath", config_.download_path);
     dl.set("downloadToUsb", config_.download_to_usb);
-    dl.set("askDeleteUsbCopy", config_.ask_delete_usb_copy);
     prefs.set("DOWNLOADS", dl);
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
-    app.set("populateViaWeb", config_.populate_via_web);
     prefs.set("APPLICATION", app);
     lib::Json urls = lib::Json::object();
     for (int i = 0; i < (int)Category::Count; ++i) urls.set(kConfigSpelling[i], config_.content_urls[i]);
@@ -300,8 +295,6 @@ void Catalog::save_config() {
     lib::Json plus = root[kOwnKey].is_object() ? root[kOwnKey] : lib::Json::object();
     plus.set("debugLog", config_.debug_log);
     plus.set("homebrewCatalogOffered", config_.homebrew_catalog_offered);
-    plus.set("connections", config_.connections);
-    plus.set("autoRefreshLists", config_.auto_refresh_lists);
     plus.set("listsCheckedAt", config_.lists_checked_at);
     plus.set("theme", config_.theme);
     plus.set("themeChosen", config_.theme_chosen);
@@ -312,7 +305,6 @@ void Catalog::save_config() {
     plus.set("startTab", config_.start_tab);
     plus.set("language", config_.language);
     plus.set("background", config_.background);
-    plus.set("autoCacheCovers", config_.auto_cache_covers);
     plus.set("diagnostics", config_.diagnostics);
     plus.set("soundEffects", config_.sound_effects);
     plus.set("music", config_.music);
@@ -332,12 +324,13 @@ void Catalog::save_config() {
         lib::Json f = lib::Json::object();
         f.set("minScore", (int64_t)sf.min_score);
         f.set("genre", std::string(genre_key(sf.genre)));
-        f.set("hideDemos", sf.hide_demos);
         f.set("onlyRated", sf.only_rated);
         plus.set("scoreFilter", f);
     }
     plus.set("scoreChips", config_.score_chips);
-    plus.set("onlyInstalled", config_.only_installed);
+    plus.set("installedFilter", std::string(config_.installed_filter == InstalledFilter::Installed      ? "installed"
+                                            : config_.installed_filter == InstalledFilter::NotInstalled ? "notInstalled"
+                                                                                                         : "any"));
     root.set(kOwnKey, plus);
     config_json_ = root;
     const std::string path = lib::join_path(pal::storage().data_root(), "config.json");
@@ -353,9 +346,6 @@ bool offer_homebrew_catalog(Config& config) {
     std::string& url = config.content_urls[(int)Category::Homebrew];
     if (!url.empty()) return false;
     url = endpoints::kHomebrewCatalog;
-    bool other_web_lists = false;
-    for (const std::string& other : config.content_urls) other_web_lists = other_web_lists || (&other != &url && !other.empty());
-    if (!other_web_lists) config.populate_via_web = true;
     return true;
 }
 
@@ -387,7 +377,6 @@ int import_content_urls(const std::string& text, Config& config, std::string& pr
         }
     }
     if (set == 0) problem = N_("no http:// or https:// list addresses");
-    else config.populate_via_web = true;
     return set;
 }
 

@@ -103,7 +103,7 @@ void run_install(const Context& ctx, const std::string& path, const Item& item) 
         else ctx.app.toast(T(problem));
         return;
     }
-    if (ctx.store.catalog()->config().ask_delete_usb_copy && caps.usb_destination &&
+    if (caps.usb_destination &&
         !lib::starts_with(path, store::console_download_path()) && store::install_detectable(item.category) &&
         !store::is_installed(item))
         store::remember_usb_copy(path, item);

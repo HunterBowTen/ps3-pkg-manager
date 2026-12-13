@@ -56,7 +56,6 @@ TEST(built_in_homebrew_catalog_is_offered_once) {
     store::Config fresh;
     CHECK(store::offer_homebrew_catalog(fresh));
     CHECK(fresh.content_urls[(int)store::Category::Homebrew] == store::endpoints::kHomebrewCatalog);
-    CHECK(fresh.populate_via_web);
     CHECK(fresh.homebrew_catalog_offered);
 
     fresh.content_urls[(int)store::Category::Homebrew].clear();
@@ -72,7 +71,6 @@ TEST(built_in_homebrew_catalog_is_offered_once) {
     store::Config offline;
     offline.content_urls[(int)store::Category::Games] = "https://example.org/games.json";
     CHECK(store::offer_homebrew_catalog(offline));
-    CHECK(!offline.populate_via_web);
 }
 
 TEST(homebrew_store_ranks_order_popularity) {

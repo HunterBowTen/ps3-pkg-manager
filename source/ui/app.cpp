@@ -488,7 +488,6 @@ void App::pointer(const pal::PointerEvent& e) {
 void App::run() {
     LOG("settings: background %s", ctx_.store.catalog()->config().background.c_str());
     sync_profile();
-    ctx_.store.cover_warmer().set_enabled(ctx_.store.catalog()->config().auto_cache_covers);
     open();
     bool toast_visible = false, first_frame_shown = false;
     uint64_t last_progress = 0;
@@ -546,7 +545,7 @@ void App::run() {
         if (stack_.size() == 1 && usb_asked != store::installed_generation() && ctx_.store.catalog() &&
             ctx_.store.catalog()->loaded()) {
             usb_asked = store::installed_generation();
-            if (ctx_.store.catalog()->config().ask_delete_usb_copy) offer_usb_cleanup(ctx_);
+            offer_usb_cleanup(ctx_);
         }
         lap(kWork);
 

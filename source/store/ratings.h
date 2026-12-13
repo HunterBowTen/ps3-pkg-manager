@@ -46,7 +46,6 @@ int score_value(const Score& s, ScoreSort by);
 struct ScoreFilter {
     int min_score = 0;
     int genre = -1;
-    bool hide_demos = false;
     bool only_rated = false;
 };
 bool score_passes(const Score& s, const ScoreFilter& f);

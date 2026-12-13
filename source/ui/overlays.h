@@ -12,7 +12,7 @@ namespace ui {
 
 enum class KeyboardKind { Text, Url, Password };
 
-// A button beside the text field, such as I'm feeling lucky on the search keyboard. Pressing it closes
+// Buttons beside the text field, such as I'm feeling lucky on the search keyboard. Pressing one closes
 // the keyboard and passes the text typed so far.
 struct KeyboardExtra {
     std::string label;
@@ -20,7 +20,7 @@ struct KeyboardExtra {
 };
 
 void open_keyboard(const Context& ctx, const std::string& title, const std::string& initial, KeyboardKind kind,
-                   std::function<void(const std::string&)> done, KeyboardExtra extra = {});
+                   std::function<void(const std::string&)> done, std::vector<KeyboardExtra> extras = {});
 
 struct MenuItem {
     std::string label;

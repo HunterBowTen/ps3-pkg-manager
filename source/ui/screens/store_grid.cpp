@@ -54,7 +54,7 @@ public:
     bool moving() const override { return moving_ || drew_passing_; }
 
     std::vector<Hint> hints() const override {
-        std::vector<Hint> h = {{kCircle, N_("Quit")}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
+        std::vector<Hint> h = {{kCircle, clear_label()}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
         if (order_.empty()) return h;
         h.push_back({kCross, N_("Open"), true, true});
         const Status s = full_status(ctx, current(), ctx.store.downloads().snapshot()).status;
@@ -73,6 +73,11 @@ public:
     }
 
     void update(const Input& in) override {
+        if (in.press(kCircle) && narrowed()) {
+            sound(Sfx::Back);
+            clear_search();
+            return;
+        }
         if (in.press(kCircle)) {
             std::string note;
             if (ctx.store.downloads().active() > 0) {
@@ -123,15 +128,21 @@ public:
             return;
         }
         if (in.press(kSquare) || in.press(kSelect)) {
+            std::vector<KeyboardExtra> extras;
+            if (narrowed()) extras.push_back({N_("Clear search"), [](const std::string&) {
+                                                  g_search.clear();
+                                                  g_lucky = 0;
+                                              }});
+            extras.push_back({N_("I'm feeling lucky"), [&ctx = ctx](const std::string& text) {
+                                  g_search = lib::trim(text);
+                                  g_lucky = (uint32_t)ctx.clock().now_ms() * 2654435761u | 1u;
+                              }});
             open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text,
                           [](const std::string& text) {
                               g_search = lib::trim(text);
                               g_lucky = 0;
                           },
-                          {N_("I'm feeling lucky"), [&ctx = ctx](const std::string& text) {
-                               g_search = lib::trim(text);
-                               g_lucky = (uint32_t)ctx.clock().now_ms() * 2654435761u | 1u;
-                           }});
+                          std::move(extras));
             return;
         }
         if (order_.empty()) return;
@@ -202,6 +213,11 @@ public:
             if (st.classic) x += draw_chip(c, x, y0 + 8, search, t.accent_text, t.accent) + 12;
             else x += gfx::draw_text(c, Face::SansSemiBold, m.small_px, x, y0 + 14, search, t.text) + 20;
         }
+        if (narrowed()) {
+            const int cy = y0 + 14 + gfx::font_metrics(Face::Sans, m.small_px).line_height / 2;
+            x += draw_button_glyph(c, kCircle, x, cy, 26) + 8;
+            x += gfx::draw_text(c, Face::Sans, m.small_px, x, y0 + 14, T("Clear"), t.muted) + 20;
+        }
         const std::string sort = sort_label();
         const int sort_x = grid_right - gfx::text_width(Face::Sans, m.small_px, sort);
         for (const std::string& label : filter_labels_) {
@@ -219,7 +235,8 @@ public:
                     why = Tf("Titles match \"{1}\" only in regions turned off in Sort & filter.", {g_search});
                     break;
                 case Empty::Scores: why = T("No title here passes the score filters in Sort & filter."); break;
-                case Empty::Installed: why = T("Nothing here is installed. Installed only is on in Sort & filter."); break;
+                case Empty::Installed: why = T("Nothing here is installed. Installed is chosen in Sort & filter."); break;
+                case Empty::NotInstalled: why = T("Everything here is installed. Not installed is chosen in Sort & filter."); break;
                 default: why = T("No titles here in the regions chosen in Sort & filter."); break;
             }
             draw_message(c, m, {grid_x, m.list_y, grid_right - grid_x, 2 * square_row_pitch()}, N_("Nothing matches"), why);
@@ -445,6 +462,20 @@ private:
         return category_ == Category::Homebrew && (s == store::ScoreSort::Popularity || s == store::ScoreSort::Year);
     }
 
+    static bool narrowed() { return !g_search.empty() || g_lucky; }
+
+    static const char* clear_label() {
+        if (!g_search.empty()) return N_("Clear search");
+        if (g_lucky) return N_("Show all titles");
+        return N_("Quit");
+    }
+
+    void clear_search() {
+        g_search.clear();
+        g_lucky = 0;
+        rebuild();
+    }
+
     std::string sort_label() const {
         if (g_lucky) return Tn((int)order_.size(), "{1} random title", "{1} random titles", {std::to_string(order_.size())});
         return T(sort_choice_label(sort_choice(ctx.store.catalog()->config(), sort_choices(category_))));
@@ -501,7 +532,7 @@ private:
             empty_reason_ = (Empty)saved.reason;
             const store::ScoreFilter& f = cfg.score_filter;
             built_score_key_ = (store::score_sort(cfg.sort) == store::ScoreSort::None ? "" : cfg.sort + (cfg.ascending ? "a" : "d")) +
-                               "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) + (f.hide_demos ? "d" : "") +
+                               "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) +
                                (f.only_rated ? "r" : "");
             place(keep);
             return;
@@ -509,7 +540,7 @@ private:
         const store::ScoreFilter& sf = cfg.score_filter;
         const std::string score_view = store::score_sort(cfg.sort) == store::ScoreSort::None ? "" :
             cfg.sort + (cfg.ascending ? "a" : "d");
-        const std::string score_key = score_view + "|" + std::to_string(sf.min_score) + "," + std::to_string(sf.genre) + (sf.hide_demos ? "d" : "") +
+        const std::string score_key = score_view + "|" + std::to_string(sf.min_score) + "," + std::to_string(sf.genre) +
             (sf.only_rated ? "r" : "");
         if (score_key != built_score_key_) {
             if (!built_score_key_.empty()) keep.clear();
@@ -517,7 +548,9 @@ private:
         }
         const std::string q = lib::lower(g_search);
         const bool scored = has_scores(category_);
-        const bool only_installed = cfg.only_installed && store::install_detectable(category_);
+        const store::InstalledFilter installed =
+            store::install_detectable(category_) ? cfg.installed_filter : store::InstalledFilter::Any;
+        const bool only_installed = installed == store::InstalledFilter::Installed;
         int after_place = 0, after_search = 0, after_scores = 0, search_elsewhere = 0;
         for (int i = 0; i < (int)items.size(); ++i) {
             const Item& it = items[i];
@@ -534,14 +567,16 @@ private:
             ++after_search;
             if (scored && !store::score_passes(it.score, cfg.score_filter)) continue;
             ++after_scores;
-            if (only_installed && !store::is_installed(it)) continue;
+            if (installed != store::InstalledFilter::Any &&
+                store::is_installed(it) != only_installed) continue;
             order_.push_back(i);
         }
         empty_reason_ = !order_.empty()                        ? Empty::None
                       : after_place == 0 && search_elsewhere == 0 ? (only_installed ? Empty::Installed : Empty::Regions)
                       : after_search == 0                        ? (search_elsewhere ? Empty::SearchElsewhere : Empty::Search)
                       : after_scores == 0                        ? Empty::Scores
-                                                                 : Empty::Installed;
+                      : only_installed                            ? Empty::Installed
+                                                                 : Empty::NotInstalled;
         const store::ScoreSort score_by = scored ? store::score_sort(cfg.sort) : store::ScoreSort::None;
         if (score_by != store::ScoreSort::None) {
             std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
@@ -620,8 +655,9 @@ private:
         for (const auto& r : cfg.regions) key += r + ",";
         const store::ScoreFilter& f = cfg.score_filter;
         key += "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) +
-               (f.hide_demos ? "d" : "") + (f.only_rated ? "r" : "");
-        if (cfg.only_installed) key += "|i" + std::to_string(store::installed_generation());
+               (f.only_rated ? "r" : "");
+        if (cfg.installed_filter != store::InstalledFilter::Any)
+            key += "|i" + std::to_string((int)cfg.installed_filter) + "," + std::to_string(store::installed_generation());
         if (g_lucky) key += "|l" + std::to_string(g_lucky);
         return key;
     }
@@ -748,7 +784,7 @@ private:
 
     void draw_region_chip(Canvas& c, const Rect& r, const Item& it, int bottom) {
         const auto& cfg = ctx.store.catalog()->config();
-        if (cfg.regions.size() < 2 && !(cfg.only_installed && store::install_detectable(category_))) return;
+        if (cfg.regions.size() < 2 && !(cfg.installed_filter == store::InstalledFilter::Installed && store::install_detectable(category_))) return;
         const std::string region = store::region_label(it.region);
         const char* text = region == "USA" ? "US" : region == "EUR" ? "EU" : region == "JAP" ? "JP"
                          : region == "ASIA" ? "ASIA" : nullptr;
@@ -898,7 +934,7 @@ private:
     float zoom_prev_from_ = 0;
     uint64_t zoom_since_ = 0;
     uint64_t last_move_ms_ = 0;
-    enum class Empty { None, Regions, Installed, Search, SearchElsewhere, Scores };
+    enum class Empty { None, Regions, Installed, NotInstalled, Search, SearchElsewhere, Scores };
     Empty empty_reason_ = Empty::None;
     uint64_t passing_until_ = 0;
     bool drew_passing_ = false;

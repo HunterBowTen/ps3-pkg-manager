@@ -27,6 +27,7 @@ bool is_demo_name(const std::string& name) {
     const std::string n = lib::lower(name);
     if (n.find("trial to full") != std::string::npos) return false;
     if (n.find("\xE4\xBD\x93\xE9\xA8\x93\xE7\x89\x88") != std::string::npos) return true;
+    if (n.find("\xEC\xB2\xB4\xED\x97\x98\xED\x8C\x90") != std::string::npos) return true;
     auto word = [&](const char* w) {
         const size_t len = strlen(w);
         for (size_t at = n.find(w); at != std::string::npos; at = n.find(w, at + 1)) {
