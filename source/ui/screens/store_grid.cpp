@@ -439,6 +439,31 @@ private:
             g_search.empty() ? "" : ", searching");
     }
 
+    struct Ordered {
+        std::string key;
+        std::vector<int> order;
+        int reason = 0;
+    };
+
+    static Ordered& ordered(Category c) {
+        static Ordered kept[(int)Category::Count];
+        return kept[(int)c];
+    }
+
+    void place(const std::string& keep) {
+        const auto cat = ctx.store.catalog();
+        const auto& items = cat->items(category_);
+        built_lucky_ = g_lucky;
+        nav_.index = 0;
+        for (int i = 0; i < (int)order_.size(); ++i)
+            if (!keep.empty() && items[order_[i]].url == keep) nav_.index = i;
+        nav_.top_row = std::max(0, nav_.index / cols() - 1);
+        nav_.clamp((int)order_.size(), cols(), rows());
+        built_at_ = ctx.clock().now_ms();
+        built_key_ = order_key();
+        filter_labels_ = active_filter_labels(cat->config(), category_);
+    }
+
     void rebuild_order() {
         const auto cat = ctx.store.catalog();
         std::string keep = order_.empty() || nav_.index >= (int)order_.size() ? "" : current().url;
@@ -447,6 +472,18 @@ private:
         if (!cat->loaded()) return;
         const auto& items = cat->items(category_);
         const auto& cfg = cat->config();
+        Ordered& saved = ordered(category_);
+        const std::string key = order_key();
+        if (saved.key == key) {
+            order_ = saved.order;
+            empty_reason_ = (Empty)saved.reason;
+            const store::ScoreFilter& f = cfg.score_filter;
+            built_score_key_ = (store::score_sort(cfg.sort) == store::ScoreSort::None ? "" : cfg.sort + (cfg.ascending ? "a" : "d")) +
+                               "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) + (f.hide_demos ? "d" : "") +
+                               (f.only_rated ? "r" : "");
+            place(keep);
+            return;
+        }
         const store::ScoreFilter& sf = cfg.score_filter;
         const std::string score_view = store::score_sort(cfg.sort) == store::ScoreSort::None ? "" :
             cfg.sort + (cfg.ascending ? "a" : "d");
@@ -546,15 +583,10 @@ private:
             order_.resize(n);
             if (built_lucky_ != g_lucky) keep.clear();
         }
-        built_lucky_ = g_lucky;
-        nav_.index = 0;
-        for (int i = 0; i < (int)order_.size(); ++i)
-            if (items[order_[i]].url == keep) nav_.index = i;
-        nav_.top_row = std::max(0, nav_.index / cols() - 1);
-        nav_.clamp((int)order_.size(), cols(), rows());
-        built_at_ = ctx.clock().now_ms();
-        built_key_ = order_key();
-        filter_labels_ = active_filter_labels(cfg, category_);
+        saved.key = key;
+        saved.order = order_;
+        saved.reason = (int)empty_reason_;
+        place(keep);
     }
 
     std::string order_key() const {
