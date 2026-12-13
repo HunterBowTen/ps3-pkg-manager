@@ -1288,7 +1288,7 @@ msgstr "Strana"
 msgid "Scroll"
 msgstr "Posun"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1} z {2}"
@@ -1347,7 +1347,7 @@ msgstr "zbývá {1}"
 msgid "Real PS3"
 msgstr "Skutečná PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -2192,20 +2192,16 @@ msgid "No lists with a web address to refresh."
 msgstr "Žádné seznamy s webovou adresou k obnovení."
 
 #: source/ui/screens/options.cpp
-msgid "Has a score"
-msgstr "Má skóre"
-
-#: source/ui/screens/options.cpp
-msgid "No demos"
-msgstr "Bez dem"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Jen nainstalované"
+msgid "Not installed"
+msgstr "Nenainstalováno"
 
 #: source/ui/screens/options.cpp
 msgid "Any"
 msgstr "Vše"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "Má skóre"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2232,8 +2228,8 @@ msgid "Score"
 msgstr "Skóre"
 
 #: source/ui/screens/options.cpp
-msgid "Hide demos"
-msgstr "Skrýt dema"
+msgid "Install status"
+msgstr "Stav instalace"
 
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
@@ -2243,7 +2239,7 @@ msgstr "Zrušit filtry"
 msgid "Sort & filter"
 msgstr "Řazení a filtr"
 
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "Stahování se uloží do: {1}"
@@ -2337,79 +2333,6 @@ msgid "Use your own content lists. The Homebrew tab starts with the built-in hom
 msgstr "Používejte vlastní seznamy obsahu. Karta Homebrew začíná vestavěným katalogem homebrew: aplikace z vydání jejich autorů na GitHubu, ověřené kontrolními součty SHA-256."
 
 #: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "Zatím nespuštěno"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "zbývá asi {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "Uložit obrázky a info?"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Jejich podrobnosti, obaly, náhledy snímků obrazovky i náhledy pozadí XMB se stáhnou a uloží v komprimované podobě: asi {1} (volno {2})."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Jejich podrobnosti, obaly a náhledy snímků obrazovky se stáhnou a uloží v komprimované podobě: asi {1} (volno {2})."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "Trvá to {1} a běží, dokud je PKG Manager otevřený; již uložené tituly se přeskočí, takže lze ukládání zastavit a znovu spustit. Obrázky na celou obrazovku se stahují až při otevření. Ukládání se zastaví, zbývá-li méně než 1 GB."
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "chvíli"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "asi {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "Spustit"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "Ukládání obrázků a info na pozadí."
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "Ukládání už probíhá."
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "Zastavit ukládání?"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "Dosud uložená data zůstanou; nové spuštění naváže tam, kde se skončilo."
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "Náhledy pozadí XMB"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "Všechny karty"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "Uložit obrázky a info"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "Které tituly uložit? Obaly, podrobnosti a náhledy snímků obrazovky se ukládají na pevný disk, aby je stránky obchodu zobrazily bez čekání. Náhledy pozadí XMB jsou pomalé (každý znamená stažení 1–2 MB); jsou-li vypnuté, stránka si náhled vytvoří sama při otevření."
-
-#: source/ui/screens/settings.cpp
 msgid "Sections"
 msgstr "Sekce"
 
@@ -2430,24 +2353,8 @@ msgid "Download folder"
 msgstr "Složka stahování"
 
 #: source/ui/screens/settings.cpp
-msgid "Ask to delete USB copy after install"
-msgstr "Po instalaci nabídnout smazání kopie na USB"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "Připojení na stahování"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "(nejpomalejší)"
-
-#: source/ui/screens/settings.cpp
 msgid "Content"
 msgstr "Obsah"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Doplnit z webu"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists now"
@@ -2460,14 +2367,6 @@ msgstr "Obnovování…"
 #: source/ui/screens/settings.cpp
 msgid "Refreshing the lists…"
 msgstr "Obnovování seznamů…"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "Obnovit seznamy při startu"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Ukládat obaly automaticky"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"
@@ -2627,10 +2526,6 @@ msgid "Open · download ({1})"
 msgstr "Otevřít · stáhnout ({1})"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "Ukončit"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Hledat"
 
@@ -2693,16 +2588,24 @@ msgstr[1] "Předat {1} stahování do PS3 a ukončit"
 msgstr[2] "Předat {1} stahování do PS3 a ukončit"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Ukončit"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Ukončit PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Hledat podle názvu či ID titulu"
+msgid "Clear search"
+msgstr "Zrušit hledání"
 
 #: source/ui/screens/store_grid.cpp
 msgid "I'm feeling lucky"
 msgstr "Zkusím štěstí"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hledat podle názvu či ID titulu"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2728,6 +2631,10 @@ msgid "Search: {1}"
 msgstr "Hledat: {1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "Zrušit"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "Žádný název neobsahuje „{1}“ a žádné ID titulu tím nezačíná."
@@ -2742,8 +2649,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "Žádný titul zde neprojde filtry skóre v nabídce „Řazení a filtr“."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "Nic zde není nainstalováno. V nabídce „Řazení a filtr“ je zapnuto „Jen nainstalované“."
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "Nic z tohoto není nainstalováno. V nabídce Řazení a filtr je zvoleno Nainstalováno."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "Vše zde je nainstalováno. V nabídce Řazení a filtr je zvoleno Nenainstalováno."
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2768,6 +2679,10 @@ msgstr "Ne všechna stahování byla předána"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Ta zůstanou ve stahování aplikace PKG Manager a budou pokračovat při jejím příštím otevření."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Show all titles"
+msgstr "Zobrazit všechny tituly"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

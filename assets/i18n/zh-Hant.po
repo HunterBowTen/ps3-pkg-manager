@@ -1288,7 +1288,7 @@ msgstr "翻頁"
 msgid "Scroll"
 msgstr "捲動"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1}/{2}"
@@ -1345,7 +1345,7 @@ msgstr "剩餘 {1}"
 msgid "Real PS3"
 msgstr "真機 PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "已安裝"
 
@@ -2186,20 +2186,16 @@ msgid "No lists with a web address to refresh."
 msgstr "沒有含網址、可重新整理的清單。"
 
 #: source/ui/screens/options.cpp
-msgid "Has a score"
-msgstr "有評分"
-
-#: source/ui/screens/options.cpp
-msgid "No demos"
-msgstr "不含試玩"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "僅已安裝"
+msgid "Not installed"
+msgstr "未安裝"
 
 #: source/ui/screens/options.cpp
 msgid "Any"
 msgstr "不限"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "有評分"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2226,8 +2222,8 @@ msgid "Score"
 msgstr "評分"
 
 #: source/ui/screens/options.cpp
-msgid "Hide demos"
-msgstr "隱藏試玩"
+msgid "Install status"
+msgstr "安裝狀態"
 
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
@@ -2237,7 +2233,7 @@ msgstr "清除篩選"
 msgid "Sort & filter"
 msgstr "排序與篩選"
 
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "下載將儲存至：{1}"
@@ -2331,79 +2327,6 @@ msgid "Use your own content lists. The Homebrew tab starts with the built-in hom
 msgstr "使用自有的內容清單。Homebrew 分頁預設使用內建自製軟體目錄：來自開發者自己 GitHub 發行版本的應用程式，並以 SHA-256 校驗碼驗證。"
 
 #: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "尚未執行"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "約剩 {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "要快取圖片與資訊嗎？"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "將下載並壓縮保存詳細資訊、封面、截圖縮圖及 XMB 背景縮圖：約 {1}（可用 {2}）。"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "將下載並壓縮保存詳細資訊、封面與截圖縮圖：約 {1}（可用 {2}）。"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "需時 {1}，會在 PKG Manager 開啟期間執行；已快取的項目會略過，因此可隨時停止再重新開始。全螢幕圖片會在開啟時才下載。剩餘空間不足 1 GB 時會自動停止。"
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "一段時間"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "約 {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "開始"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "正在背景快取圖片與資訊。"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "快取已在執行中。"
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "要停止快取嗎？"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "已快取的內容會保留；重新開始時會從該處繼續。"
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "XMB 背景縮圖"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "所有分頁"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "快取圖片與資訊"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "要快取哪些項目？封面、詳細資訊與截圖縮圖會保存在硬碟上，商店頁面即可直接顯示。XMB 背景縮圖較慢（每張需下載 1–2 MB）；關閉時，會在開啟頁面時才產生。"
-
-#: source/ui/screens/settings.cpp
 msgid "Sections"
 msgstr "分類"
 
@@ -2424,24 +2347,8 @@ msgid "Download folder"
 msgstr "下載資料夾"
 
 #: source/ui/screens/settings.cpp
-msgid "Ask to delete USB copy after install"
-msgstr "安裝後確認刪除USB上的檔案"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "單一下載連線數"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "（最慢）"
-
-#: source/ui/screens/settings.cpp
 msgid "Content"
 msgstr "內容"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "從網路取得清單"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists now"
@@ -2454,14 +2361,6 @@ msgstr "重新整理中…"
 #: source/ui/screens/settings.cpp
 msgid "Refreshing the lists…"
 msgstr "正在重新整理清單…"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "啟動時更新清單"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "自動快取封面"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"
@@ -2621,10 +2520,6 @@ msgid "Open · download ({1})"
 msgstr "開啟 · 下載（{1}）"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "結束"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "搜尋"
 
@@ -2679,16 +2574,24 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "將 {1} 個下載交給 PS3 並結束"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "結束"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "要結束 PKG Manager 嗎？"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "依名稱或遊戲 ID 搜尋"
+msgid "Clear search"
+msgstr "清除搜尋"
 
 #: source/ui/screens/store_grid.cpp
 msgid "I'm feeling lucky"
 msgstr "好手氣"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "依名稱或遊戲 ID 搜尋"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2714,6 +2617,10 @@ msgid "Search: {1}"
 msgstr "搜尋：{1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "清除"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "沒有項目的名稱包含「{1}」，也沒有以此開頭的遊戲 ID。"
@@ -2728,8 +2635,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "這裡沒有項目符合「排序與篩選」中的評分條件。"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "這裡沒有已安裝的項目。「排序與篩選」中已開啟「僅已安裝」。"
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "這裡沒有已安裝的內容。排序與篩選中選擇了「已安裝」。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "這裡的內容都已安裝。排序與篩選中選擇了「未安裝」。"
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2752,6 +2663,10 @@ msgstr "並非所有下載都已移交"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "這些下載會留在 PKG Manager 中，下次開啟時繼續。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Show all titles"
+msgstr "顯示全部遊戲"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

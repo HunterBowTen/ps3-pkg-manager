@@ -1288,7 +1288,7 @@ msgstr "Seite"
 msgid "Scroll"
 msgstr "Scrollen"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1} von {2}"
@@ -1346,7 +1346,7 @@ msgstr "noch {1}"
 msgid "Real PS3"
 msgstr "Echte PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "Installiert"
 
@@ -2189,20 +2189,16 @@ msgid "No lists with a web address to refresh."
 msgstr "Keine Listen mit Webadresse zum Aktualisieren."
 
 #: source/ui/screens/options.cpp
-msgid "Has a score"
-msgstr "Mit Wertung"
-
-#: source/ui/screens/options.cpp
-msgid "No demos"
-msgstr "Ohne Demos"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Nur installierte"
+msgid "Not installed"
+msgstr "Nicht installiert"
 
 #: source/ui/screens/options.cpp
 msgid "Any"
 msgstr "Alle"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "Mit Wertung"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2229,8 +2225,8 @@ msgid "Score"
 msgstr "Wertung"
 
 #: source/ui/screens/options.cpp
-msgid "Hide demos"
-msgstr "Demos ausblenden"
+msgid "Install status"
+msgstr "Installationsstatus"
 
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
@@ -2240,7 +2236,7 @@ msgstr "Filter zurücksetzen"
 msgid "Sort & filter"
 msgstr "Sortieren/Filter"
 
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "Downloads werden gespeichert in: {1}"
@@ -2334,79 +2330,6 @@ msgid "Use your own content lists. The Homebrew tab starts with the built-in hom
 msgstr "Eigene Inhaltslisten verwenden. Der Homebrew-Tab beginnt mit dem integrierten Homebrew-Katalog: Apps aus den eigenen GitHub-Releases ihrer Autoren, geprüft anhand von SHA-256-Prüfsummen."
 
 #: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "Noch nie"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "noch etwa {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "Bilder & Infos vorladen?"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Details, Cover und Screenshot-Miniaturen sowie Miniaturen der XMB-Hintergründe werden heruntergeladen und komprimiert gespeichert: etwa {1} ({2} frei)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Details, Cover und Screenshot-Miniaturen werden heruntergeladen und komprimiert gespeichert: etwa {1} ({2} frei)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "Es dauert {1} und läuft, solange PKG Manager geöffnet ist; bereits gespeicherte Titel werden übersprungen, daher lässt es sich stoppen und neu starten. Vollbilder werden beim Öffnen geladen. Es stoppt, wenn weniger als 1 GB frei ist."
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "eine Weile"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "etwa {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "Start"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "Bilder & Infos werden im Hintergrund vorgeladen."
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "Vorladen läuft bereits."
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "Vorladen stoppen?"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "Bisher Gespeichertes bleibt erhalten; ein Neustart setzt dort fort."
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "XMB-Hintergrundminiaturen"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "Alle Tabs"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "Bilder & Infos vorladen"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "Welche Titel vorladen? Cover, Details und Screenshot-Miniaturen werden auf der Festplatte gespeichert, damit die Store-Seiten sie ohne Wartezeit zeigen. XMB-Hintergrundminiaturen sind langsam (je 1-2 MB Download); wenn aus, erstellt eine Seite ihre eigene beim Öffnen."
-
-#: source/ui/screens/settings.cpp
 msgid "Sections"
 msgstr "Bereiche"
 
@@ -2427,24 +2350,8 @@ msgid "Download folder"
 msgstr "Download-Ordner"
 
 #: source/ui/screens/settings.cpp
-msgid "Ask to delete USB copy after install"
-msgstr "Nach Installation USB-Kopie löschen fragen"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "Verbindungen pro Download"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "(langsam)"
-
-#: source/ui/screens/settings.cpp
 msgid "Content"
 msgstr "Inhalte"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Aus dem Web laden"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists now"
@@ -2457,14 +2364,6 @@ msgstr "Abruf läuft…"
 #: source/ui/screens/settings.cpp
 msgid "Refreshing the lists…"
 msgstr "Listen werden abgerufen…"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "Listen beim Start laden"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Cover automatisch laden"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"
@@ -2624,10 +2523,6 @@ msgid "Open · download ({1})"
 msgstr "Öffnen · Download ({1})"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "Beenden"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Suchen"
 
@@ -2686,16 +2581,24 @@ msgstr[0] "{1} Download an PS3 übergeben und beenden"
 msgstr[1] "{1} Downloads an PS3 übergeben und beenden"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Beenden"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "PKG Manager beenden?"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Nach Name oder Titel-ID suchen"
+msgid "Clear search"
+msgstr "Suche löschen"
 
 #: source/ui/screens/store_grid.cpp
 msgid "I'm feeling lucky"
 msgstr "Auf gut Glück"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Nach Name oder Titel-ID suchen"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2721,6 +2624,10 @@ msgid "Search: {1}"
 msgstr "Suche: {1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "Löschen"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "Kein Titelname enthält „{1}“, und keine Titel-ID beginnt damit."
@@ -2735,8 +2642,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "Kein Titel hier erfüllt die Wertungsfilter unter „Sortieren/Filter“."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "Hier ist nichts installiert. „Nur installierte“ ist unter „Sortieren/Filter“ aktiviert."
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "Hier ist nichts installiert. In Sortieren/Filter ist Installiert gewählt."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "Hier ist alles installiert. In Sortieren/Filter ist Nicht installiert gewählt."
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2760,6 +2671,10 @@ msgstr "Nicht alle Downloads wurden übergeben"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Diese bleiben in den Downloads von PKG Manager und werden beim nächsten Öffnen fortgesetzt."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Show all titles"
+msgstr "Alle Titel anzeigen"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

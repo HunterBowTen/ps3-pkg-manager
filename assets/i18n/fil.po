@@ -1288,7 +1288,7 @@ msgstr "Pahina"
 msgid "Scroll"
 msgstr "Scroll"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1} sa {2}"
@@ -1346,7 +1346,7 @@ msgstr "{1} pa"
 msgid "Real PS3"
 msgstr "Totoong PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "Naka-install"
 
@@ -2189,20 +2189,16 @@ msgid "No lists with a web address to refresh."
 msgstr "Walang list na may web address na ire-refresh."
 
 #: source/ui/screens/options.cpp
-msgid "Has a score"
-msgstr "May score"
-
-#: source/ui/screens/options.cpp
-msgid "No demos"
-msgstr "Walang demo"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Naka-install lang"
+msgid "Not installed"
+msgstr "Hindi naka-install"
 
 #: source/ui/screens/options.cpp
 msgid "Any"
 msgstr "Anuman"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "May score"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2229,8 +2225,8 @@ msgid "Score"
 msgstr "Score"
 
 #: source/ui/screens/options.cpp
-msgid "Hide demos"
-msgstr "Itago ang demos"
+msgid "Install status"
+msgstr "Status ng install"
 
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
@@ -2240,7 +2236,7 @@ msgstr "I-clear ang mga filter"
 msgid "Sort & filter"
 msgstr "Sort at filter"
 
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "Dito ise-save ang mga download: {1}"
@@ -2334,79 +2330,6 @@ msgid "Use your own content lists. The Homebrew tab starts with the built-in hom
 msgstr "Gamitin ang sarili mong mga content list. Nagsisimula ang Homebrew tab sa built-in na homebrew catalogue: mga app mula sa sariling GitHub release ng mga author, sinuri gamit ang SHA-256 checksum."
 
 #: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "Hindi pa nasimulan"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "mga {1} pa"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "I-cache ang larawan at info?"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Ida-download at itatabi nang naka-compress ang kanilang mga detalye, cover at screenshot thumbnail, pati ang thumbnail ng kanilang XMB background: mga {1} ({2} libre)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Ida-download at itatabi nang naka-compress ang kanilang mga detalye, cover at screenshot thumbnail: mga {1} ({2} libre)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "Aabutin ito ng {1} at tumatakbo habang bukas ang PKG Manager; nilalaktawan ang mga title na naka-cache na, kaya puwede itong ihinto at simulan ulit. Kinukuha ang mga full-screen na larawan kapag binuksan mo ang mga ito. Hihinto ito kapag kulang na sa 1 GB ang natitira."
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "matagal"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "mga {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "Simulan"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "Kina-cache ang mga larawan at info sa background."
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "Tumatakbo na ang caching."
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "Ihinto ang caching?"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "Itatabi ang na-cache na; kapag sinimulan ulit, itutuloy mula roon."
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "XMB background thumbnails"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "Lahat ng tab"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "I-cache ang larawan at info"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "Aling mga title ang ika-cache? Itinatabi sa hard disk ang mga cover, detalye at screenshot thumbnail para agad itong maipakita ng mga page ng store. Mabagal ang XMB background thumbnail (1-2 MB na download bawat isa); kapag naka-off, gagawa ang page ng sarili nito pagbukas."
-
-#: source/ui/screens/settings.cpp
 msgid "Sections"
 msgstr "Mga seksyon"
 
@@ -2427,24 +2350,8 @@ msgid "Download folder"
 msgstr "Folder ng download"
 
 #: source/ui/screens/settings.cpp
-msgid "Ask to delete USB copy after install"
-msgstr "Itanong kung buburahin ang kopya sa USB pagka-install"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "Koneksyon bawat download"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "(pinakamabagal)"
-
-#: source/ui/screens/settings.cpp
 msgid "Content"
 msgstr "Content"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Punan mula sa web"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists now"
@@ -2457,14 +2364,6 @@ msgstr "Nire-refresh…"
 #: source/ui/screens/settings.cpp
 msgid "Refreshing the lists…"
 msgstr "Nire-refresh ang mga list…"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "I-update ang mga list pagbukas"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Kusang i-cache ang mga cover"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"
@@ -2624,10 +2523,6 @@ msgid "Open · download ({1})"
 msgstr "Buksan · i-download ({1})"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "Lumabas"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Hanapin"
 
@@ -2686,16 +2581,24 @@ msgstr[0] "Ipasa ang {1} download sa PS3 at lumabas"
 msgstr[1] "Ipasa ang {1} download sa PS3 at lumabas"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Lumabas"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Lumabas sa PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Hanapin ayon sa pangalan o title ID"
+msgid "Clear search"
+msgstr "I-clear ang paghahanap"
 
 #: source/ui/screens/store_grid.cpp
 msgid "I'm feeling lucky"
 msgstr "Sinuswerte ako"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hanapin ayon sa pangalan o title ID"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2721,6 +2624,10 @@ msgid "Search: {1}"
 msgstr "Hanapin: {1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "I-clear"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "Walang pangalan ng title na may \"{1}\", at walang title ID na nagsisimula rito."
@@ -2735,8 +2642,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "Walang title dito na pumasa sa mga score filter sa Sort at filter."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "Walang naka-install dito. Naka-on ang Naka-install lang sa Sort at filter."
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "Walang naka-install dito. Naka-install ang napili sa Sort at filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "Naka-install na ang lahat dito. Hindi naka-install ang napili sa Sort at filter."
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2760,6 +2671,10 @@ msgstr "Hindi lahat ng download ay naipasa"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Mananatili ang mga iyon sa mga download ng PKG Manager at itutuloy sa susunod mong pagbukas nito."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Show all titles"
+msgstr "Ipakita ang lahat ng title"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
