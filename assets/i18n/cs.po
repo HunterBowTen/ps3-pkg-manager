@@ -2117,37 +2117,9 @@ msgstr "Obnovování…"
 msgid "Refreshing the lists…"
 msgstr "Obnovování seznamů…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Hledat"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Hledat podle názvu či ID titulu"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Vymazat hledání"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Jen nainstalované"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Zkusím štěstí"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} náhodný titul"
-msgstr[1] "{1} náhodné tituly"
-msgstr[2] "{1} náhodných titulů"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Zobrazit vše"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2592,6 +2564,10 @@ msgid "Quit"
 msgstr "Ukončit"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Hledat"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Fronta"
 
@@ -2658,6 +2634,14 @@ msgid "Quit PKG Manager?"
 msgstr "Ukončit PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hledat podle názvu či ID titulu"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Zkusím štěstí"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "{1} is already installed."
 msgstr "Titul {1} už je nainstalován."
@@ -2721,6 +2705,14 @@ msgstr "Ne všechna stahování byla předána"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Ta zůstanou ve stahování aplikace PKG Manager a budou pokračovat při jejím příštím otevření."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} náhodný titul"
+msgstr[1] "{1} náhodné tituly"
+msgstr[2] "{1} náhodných titulů"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

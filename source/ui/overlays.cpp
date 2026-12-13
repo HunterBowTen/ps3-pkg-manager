@@ -19,13 +19,14 @@ namespace {
 
 void dim(gfx::Canvas& c, int alpha = 170) { c.fill({0, 0, c.width(), c.height()}, gfx::with_alpha(gfx::rgb(0x05070B), alpha)); }
 
-constexpr int kKeyRow = 16, kActionKeys = 1000;
+constexpr int kKeyRow = 16, kActionKeys = 1000, kExtraKey = 2000;
 
 class KeyboardScreen : public Screen {
 public:
     KeyboardScreen(const Context& context, std::string title, std::string text, KeyboardKind kind,
-                   std::function<void(const std::string&)> done)
-        : Screen(context), title_(std::move(title)), text_(std::move(text)), kind_(kind), done_(std::move(done)) {
+                   std::function<void(const std::string&)> done, KeyboardExtra extra)
+        : Screen(context), title_(std::move(title)), text_(std::move(text)), kind_(kind), done_(std::move(done)),
+          extra_(std::move(extra)) {
         cursor_ = text_.size();
     }
 
@@ -38,6 +39,10 @@ public:
 
     bool point_at(int id) override {
         const auto& rows = layout();
+        if (id == kExtraKey && extra_.run) {
+            row_ = extra_row();
+            return true;
+        }
         if (id >= kActionKeys && id < kActionKeys + 5) {
             row_ = (int)rows.size();
             action_ = id - kActionKeys;
@@ -69,14 +74,15 @@ public:
         }
         const auto& rows = layout();
         const int was_row = row_, was_col = col_, was_action = action_;
-        if (in.repeat(kUp)) row_ = (row_ + (int)rows.size()) % ((int)rows.size() + 1);
-        if (in.repeat(kDown)) row_ = (row_ + 1) % ((int)rows.size() + 1);
+        const int places = (int)rows.size() + (extra_.run ? 2 : 1);
+        if (in.repeat(kUp)) row_ = (row_ + places - 1) % places;
+        if (in.repeat(kDown)) row_ = (row_ + 1) % places;
         if (row_ < (int)rows.size()) {
             const int n = (int)rows[row_].size();
             if (in.repeat(kLeft)) col_ = (col_ + n - 1) % n;
             if (in.repeat(kRight)) col_ = (col_ + 1) % n;
             col_ = std::min(col_, n - 1);
-        } else {
+        } else if (row_ == (int)rows.size()) {
             if (in.repeat(kLeft)) action_ = (action_ + 4) % 5;
             if (in.repeat(kRight)) action_ = (action_ + 1) % 5;
         }
@@ -97,6 +103,11 @@ public:
         if (in.press(kTriangle)) toggle_caps();
         if (in.press(kR2)) symbols_ = !symbols_;
         if (in.press(kCross)) {
+            if (row_ == extra_row()) {
+                sound(Sfx::Key);
+                run_extra();
+                return;
+            }
             if (row_ < (int)rows.size()) sound(Sfx::Key);
             if (row_ < (int)rows.size()) {
                 std::string key = rows[row_][col_];
@@ -126,7 +137,18 @@ public:
         const int w = m.kb(1240), x = (c.width() - w) / 2, y = std::max(m.keyboard_top, (c.height() - h) / 2 - 20);
         c.fill_rounded({x, y, w, h}, 22, t.surface);
         gfx::draw_text(c, Face::SansSemiBold, m.kb(m.head_px), x + pad, y + m.kb(30), T(title_), t.text);
-        const Rect field{x + pad, y + m.kb(92), w - 2 * pad, key_h};
+        Rect field{x + pad, y + m.kb(92), w - 2 * pad, key_h};
+        if (extra_.run) {
+            const int epx = m.kb(26);
+            const std::string label = gfx::ellipsize(Face::SansSemiBold, epx, T(extra_.label), m.kb(360));
+            const int ew = gfx::text_width(Face::SansSemiBold, epx, label) + m.kb(64);
+            field.w -= ew + gap;
+            const bool on = row_ == extra_row();
+            const Rect k{field.right() + gap, field.y, ew, key_h};
+            ctx.app.add_target(k, kExtraKey);
+            c.fill_rounded(k, 10, on ? t.accent : t.surface_hi);
+            gfx::draw_text(c, Face::SansSemiBold, epx, k.x + m.kb(32), k.y + m.kb(18), label, on ? t.accent_text : t.text);
+        }
         c.fill_rounded(field, 12, t.bg);
         c.stroke_rounded(field, 12, 2, t.accent);
         std::string shown = text_;
@@ -238,6 +260,15 @@ private:
         cursor_ = start;
     }
 
+    int extra_row() const { return extra_.run ? (int)layout().size() + 1 : -1; }
+
+    void run_extra() {
+        auto run = extra_.run;
+        const std::string text = text_;
+        ctx.app.pop();
+        run(text);
+    }
+
     void finish() {
         auto done = done_;
         const std::string text = text_;
@@ -248,6 +279,7 @@ private:
     std::string title_, text_;
     KeyboardKind kind_;
     std::function<void(const std::string&)> done_;
+    KeyboardExtra extra_;
     size_t cursor_ = 0;
     int row_ = 1, col_ = 0, action_ = 4;
     bool shift_ = false, caps_ = false, symbols_ = false;
@@ -368,8 +400,8 @@ private:
 }
 
 void open_keyboard(const Context& ctx, const std::string& title, const std::string& initial, KeyboardKind kind,
-                   std::function<void(const std::string&)> done) {
-    ctx.app.push(std::make_unique<KeyboardScreen>(ctx, title, initial, kind, std::move(done)));
+                   std::function<void(const std::string&)> done, KeyboardExtra extra) {
+    ctx.app.push(std::make_unique<KeyboardScreen>(ctx, title, initial, kind, std::move(done), std::move(extra)));
 }
 
 void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle) {

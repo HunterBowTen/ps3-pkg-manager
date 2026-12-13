@@ -2117,37 +2117,9 @@ msgstr "Обновление…"
 msgid "Refreshing the lists…"
 msgstr "Обновление списков…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Поиск"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Поиск по названию или ID"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Очистить поиск"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Только установленные"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Мне повезет"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} случайный элемент"
-msgstr[1] "{1} случайных элемента"
-msgstr[2] "{1} случайных элементов"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Показать все"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2592,6 +2564,10 @@ msgid "Quit"
 msgstr "Выйти"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Поиск"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "В очередь"
 
@@ -2658,6 +2634,14 @@ msgid "Quit PKG Manager?"
 msgstr "Выйти из PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Поиск по названию или ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Мне повезет"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "{1} is already installed."
 msgstr "{1}: уже установлено."
@@ -2721,6 +2705,14 @@ msgstr "Не все загрузки удалось передать"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Они остаются в загрузках PKG Manager и продолжатся в следующий раз, когда вы его откроете."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} случайный элемент"
+msgstr[1] "{1} случайных элемента"
+msgstr[2] "{1} случайных элементов"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

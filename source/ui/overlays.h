@@ -12,8 +12,15 @@ namespace ui {
 
 enum class KeyboardKind { Text, Url, Password };
 
+// A button beside the text field, such as I'm feeling lucky on the search keyboard. Pressing it closes
+// the keyboard and passes the text typed so far.
+struct KeyboardExtra {
+    std::string label;
+    std::function<void(const std::string&)> run;
+};
+
 void open_keyboard(const Context& ctx, const std::string& title, const std::string& initial, KeyboardKind kind,
-                   std::function<void(const std::string&)> done);
+                   std::function<void(const std::string&)> done, KeyboardExtra extra = {});
 
 struct MenuItem {
     std::string label;

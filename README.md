@@ -28,7 +28,7 @@ You add your own content lists, for example homebrew apps, your own package back
 * **A tab for each package type:** apps and games, themes, avatars, demos and more.
 * **Sorting and filtering:** sort by popularity, name, size or release year; show one region or several; show only installed titles.
 * **Search** by name with the on-screen keyboard.
-* **I'm feeling lucky:** 10 random titles from the tab you are on.
+* **I'm feeling lucky:** 10 random titles from the tab you are on, from the button beside the search field.
 * **Game details:** overview, publisher, release date, genre, players and age rating, screenshots and the game's own XMB background, cached for offline use.
 * **Fast, resumable downloads:** up to 8 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
 * **Background downloads** through the PS3's own Download Manager, so a download continues after you close the app.
@@ -144,8 +144,8 @@ Every column and field is described in the [developer guide](docs/DEVELOPMENT.md
 | Everywhere | <kbd>L1</kbd> / <kbd>R1</kbd> | Previous / next tab |
 | Store | <kbd>✕</kbd> | Open the title |
 | | <kbd>START</kbd> | Add to the download queue |
-| | <kbd>□</kbd> | Search |
-| | <kbd>△</kbd> | Sort & filter, I'm feeling lucky |
+| | <kbd>□</kbd> | Search, I'm feeling lucky |
+| | <kbd>△</kbd> | Sort & filter |
 | | <kbd>○</kbd> | Quit |
 | Title page | <kbd>✕</kbd> | Download, download in background, launch |
 | | <kbd>START</kbd> | Title options |
@@ -165,7 +165,7 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
 <table>
   <tr>
     <td><img src="docs/screenshots/game-details.png" alt="A title's page"></td>
-    <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter with I'm feeling lucky"></td>
+    <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter"></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/theme-tide.png" alt="The Tide theme"></td>

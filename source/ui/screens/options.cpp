@@ -203,14 +203,6 @@ void open_options_menu(const Context& ctx, store::Category category) {
     };
     items.push_back({N_("Refresh lists"), [] { return std::string(g_refreshing ? N_("Refreshing\xE2\x80\xA6") : ""); },
                      [&ctx = ctx] { reload_catalog(ctx, true); ctx.app.toast(N_("Refreshing the lists\xE2\x80\xA6")); }, nullptr});
-    items.push_back({N_("Search"), [] { return g_search.empty() ? std::string(N_("Off")) : g_search; },
-                     [&ctx = ctx] {
-                         open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text,
-                                       [](const std::string& text) { g_search = lib::trim(text); });
-                     },
-                     nullptr});
-    if (!g_search.empty())
-        items.push_back({N_("Clear search"), nullptr, [] { g_search.clear(); }, nullptr});
     if (store::install_detectable(category)) {
         MenuItem installed{N_("Installed only"),
                            [cat] { return std::string(cat->config().only_installed ? N_("On") : N_("Off")); }, nullptr,
@@ -221,12 +213,6 @@ void open_options_menu(const Context& ctx, store::Category category) {
         installed.stay_open = true;
         items.push_back(installed);
     }
-    items.push_back({N_("I'm feeling lucky"), [] { return Tn(kLuckyCount, "{1} random title", "{1} random titles", {std::to_string(kLuckyCount)}); },
-                     [&ctx = ctx] {
-                         g_lucky = (uint32_t)ctx.clock().now_ms() * 2654435761u | 1u;
-                     },
-                     nullptr});
-    if (g_lucky) items.push_back({N_("Show all titles"), nullptr, [] { g_lucky = 0; }, nullptr});
     std::vector<int> sorts = {0, 1, 2, 3};
     if (has_scores(category)) sorts = {0, 1, 2, 3, 4, 5, 6, 7};
     else if (category == Category::Homebrew) sorts = {0, 1, 2, 3, 6, 7};

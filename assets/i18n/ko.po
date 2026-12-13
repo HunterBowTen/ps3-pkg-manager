@@ -2111,35 +2111,9 @@ msgstr "새로 고침 중…"
 msgid "Refreshing the lists…"
 msgstr "목록을 새로 고치는 중…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "검색"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "이름 또는 타이틀 ID로 검색"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "검색 지우기"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "설치된 항목만"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "운에 맡기기"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "무작위 {1}개"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "모두 보기"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2584,6 +2558,10 @@ msgid "Quit"
 msgstr "종료"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "검색"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "대기열"
 
@@ -2640,6 +2618,14 @@ msgstr[0] "다운로드 {1}개를 PS3에 넘기고 종료"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "PKG Manager를 종료하시겠습니까?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "이름 또는 타이틀 ID로 검색"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "운에 맡기기"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2703,6 +2689,12 @@ msgstr "일부 다운로드를 넘기지 못했습니다"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "이 다운로드는 PKG Manager에 남아 있으며 다음에 열 때 이어서 진행됩니다."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "무작위 {1}개"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

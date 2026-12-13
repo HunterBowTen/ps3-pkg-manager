@@ -2111,35 +2111,9 @@ msgstr "Đang làm mới…"
 msgid "Refreshing the lists…"
 msgstr "Đang làm mới danh sách…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Tìm"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Tìm theo tên hoặc ID tựa"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Xóa tìm kiếm"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Chỉ mục đã cài"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Thử vận may"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} tựa ngẫu nhiên"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Hiện tất cả"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2584,6 +2558,10 @@ msgid "Quit"
 msgstr "Thoát"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Tìm"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Hàng chờ"
 
@@ -2640,6 +2618,14 @@ msgstr[0] "Chuyển {1} lượt tải cho PS3 rồi thoát"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Thoát PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Tìm theo tên hoặc ID tựa"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Thử vận may"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2703,6 +2689,12 @@ msgstr "Không chuyển được hết các lượt tải"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Các lượt đó vẫn nằm trong mục tải xuống của PKG Manager và sẽ tiếp tục vào lần mở sau."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} tựa ngẫu nhiên"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

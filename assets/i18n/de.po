@@ -2114,36 +2114,9 @@ msgstr "Abruf läuft…"
 msgid "Refreshing the lists…"
 msgstr "Listen werden abgerufen…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Suchen"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Nach Name oder Titel-ID suchen"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Suche löschen"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Nur installierte"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Auf gut Glück"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} zufälliger Titel"
-msgstr[1] "{1} zufällige Titel"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Alle Titel zeigen"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2588,6 +2561,10 @@ msgid "Quit"
 msgstr "Beenden"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Suchen"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Einreihen"
 
@@ -2648,6 +2625,14 @@ msgstr[1] "{1} Downloads an PS3 übergeben und beenden"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "PKG Manager beenden?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Nach Name oder Titel-ID suchen"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Auf gut Glück"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2712,6 +2697,13 @@ msgstr "Nicht alle Downloads wurden übergeben"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Diese bleiben in den Downloads von PKG Manager und werden beim nächsten Öffnen fortgesetzt."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} zufälliger Titel"
+msgstr[1] "{1} zufällige Titel"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

@@ -117,9 +117,15 @@ public:
             return;
         }
         if (in.press(kSquare) || in.press(kSelect)) {
-            open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text, [](const std::string& text) {
-                g_search = lib::trim(text);
-            });
+            open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text,
+                          [](const std::string& text) {
+                              g_search = lib::trim(text);
+                              g_lucky = 0;
+                          },
+                          {N_("I'm feeling lucky"), [&ctx = ctx](const std::string& text) {
+                               g_search = lib::trim(text);
+                               g_lucky = (uint32_t)ctx.clock().now_ms() * 2654435761u | 1u;
+                           }});
             return;
         }
         if (order_.empty()) return;

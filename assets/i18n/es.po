@@ -2114,36 +2114,9 @@ msgstr "Actualizando…"
 msgid "Refreshing the lists…"
 msgstr "Actualizando las listas…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Buscar"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Buscar por nombre o ID de título"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Borrar búsqueda"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Solo instalados"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Voy a tener suerte"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} título al azar"
-msgstr[1] "{1} títulos al azar"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Mostrar todos"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2588,6 +2561,10 @@ msgid "Quit"
 msgstr "Salir"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Buscar"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Cola"
 
@@ -2648,6 +2625,14 @@ msgstr[1] "Pasar {1} descargas a la PS3 y salir"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "¿Salir de PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Buscar por nombre o ID de título"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Voy a tener suerte"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2712,6 +2697,13 @@ msgstr "No se pasaron todas las descargas"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Esas se quedan en las descargas de PKG Manager y continuarán la próxima vez que lo abra."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} título al azar"
+msgstr[1] "{1} títulos al azar"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

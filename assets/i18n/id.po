@@ -2111,35 +2111,9 @@ msgstr "Memperbarui…"
 msgid "Refreshing the lists…"
 msgstr "Memperbarui daftar…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Cari"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Cari nama atau ID judul"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Hapus pencarian"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Hanya terinstal"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Saya lagi beruntung"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} judul acak"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Tampilkan semua"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2584,6 +2558,10 @@ msgid "Quit"
 msgstr "Keluar"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Cari"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Antrean"
 
@@ -2640,6 +2618,14 @@ msgstr[0] "Serahkan {1} unduhan ke PS3 dan keluar"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Keluar dari PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Cari nama atau ID judul"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Saya lagi beruntung"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2703,6 +2689,12 @@ msgstr "Tidak semua unduhan berhasil diserahkan"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Unduhan tersebut tetap ada di PKG Manager dan berlanjut saat Anda membukanya lagi."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} judul acak"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

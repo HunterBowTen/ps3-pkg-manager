@@ -2114,36 +2114,9 @@ msgstr "Atualizando…"
 msgid "Refreshing the lists…"
 msgstr "Atualizando as listas…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Buscar"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Buscar por nome ou ID"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Limpar busca"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Só instalados"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Estou com sorte"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} título aleatório"
-msgstr[1] "{1} títulos aleatórios"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Mostrar todos"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2588,6 +2561,10 @@ msgid "Quit"
 msgstr "Sair"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Buscar"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Fila"
 
@@ -2648,6 +2625,14 @@ msgstr[1] "Passar {1} downloads ao PS3 e sair"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Sair do PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Buscar por nome ou ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Estou com sorte"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2712,6 +2697,13 @@ msgstr "Nem todos os downloads foram passados"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Esses ficam nos downloads do PKG Manager e continuam na próxima vez que você o abrir."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} título aleatório"
+msgstr[1] "{1} títulos aleatórios"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

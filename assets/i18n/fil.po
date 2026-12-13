@@ -2114,36 +2114,9 @@ msgstr "Nire-refresh…"
 msgid "Refreshing the lists…"
 msgstr "Nire-refresh ang mga list…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Hanapin"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Hanapin ayon sa pangalan o title ID"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "I-clear ang search"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Naka-install lang"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Sinuswerte ako"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} random na title"
-msgstr[1] "{1} random na title"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Ipakita lahat"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2588,6 +2561,10 @@ msgid "Quit"
 msgstr "Lumabas"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Hanapin"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Pila"
 
@@ -2648,6 +2625,14 @@ msgstr[1] "Ipasa ang {1} download sa PS3 at lumabas"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Lumabas sa PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hanapin ayon sa pangalan o title ID"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Sinuswerte ako"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2712,6 +2697,13 @@ msgstr "Hindi lahat ng download ay naipasa"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Mananatili ang mga iyon sa mga download ng PKG Manager at itutuloy sa susunod mong pagbukas nito."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} random na title"
+msgstr[1] "{1} random na title"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

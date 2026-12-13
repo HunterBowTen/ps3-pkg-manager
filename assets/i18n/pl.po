@@ -2117,37 +2117,9 @@ msgstr "Odświeżanie…"
 msgid "Refreshing the lists…"
 msgstr "Odświeżanie list…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Szukaj"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Szukaj po nazwie lub ID tytułu"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Wyczyść szukanie"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Tylko zainstalowane"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Szczęśliwy traf"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} losowy tytuł"
-msgstr[1] "{1} losowe tytuły"
-msgstr[2] "{1} losowych tytułów"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Pokaż wszystkie"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2592,6 +2564,10 @@ msgid "Quit"
 msgstr "Wyjdź"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Szukaj"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "Kolejka"
 
@@ -2658,6 +2634,14 @@ msgid "Quit PKG Manager?"
 msgstr "Wyjść z PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Szukaj po nazwie lub ID tytułu"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Szczęśliwy traf"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "{1} is already installed."
 msgstr "Tytuł {1} jest już zainstalowany."
@@ -2721,6 +2705,14 @@ msgstr "Nie wszystkie pobierania zostały przekazane"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Te zostają w pobieraniach PKG Manager i będą kontynuowane przy następnym otwarciu."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} losowy tytuł"
+msgstr[1] "{1} losowe tytuły"
+msgstr[2] "{1} losowych tytułów"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

@@ -2111,35 +2111,9 @@ msgstr "重新整理中…"
 msgid "Refreshing the lists…"
 msgstr "正在重新整理清單…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "搜尋"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "依名稱或遊戲 ID 搜尋"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "清除搜尋"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "僅已安裝"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "好手氣"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "隨機 {1} 個"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "顯示全部"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2584,6 +2558,10 @@ msgid "Quit"
 msgstr "結束"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "搜尋"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "佇列"
 
@@ -2640,6 +2618,14 @@ msgstr[0] "將 {1} 個下載交給 PS3 並結束"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "要結束 PKG Manager 嗎？"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "依名稱或遊戲 ID 搜尋"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "好手氣"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2703,6 +2689,12 @@ msgstr "並非所有下載都已移交"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "這些下載會留在 PKG Manager 中，下次開啟時繼續。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "隨機 {1} 個"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

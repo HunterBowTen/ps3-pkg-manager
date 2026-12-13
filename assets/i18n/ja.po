@@ -2111,35 +2111,9 @@ msgstr "更新中…"
 msgid "Refreshing the lists…"
 msgstr "リストを更新しています…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "検索"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "名前またはタイトルIDで検索"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "検索をクリア"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "インストール済みのみ"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "おまかせ"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "ランダムに{1}本"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "すべて表示"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2584,6 +2558,10 @@ msgid "Quit"
 msgstr "終了"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "検索"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "キュー"
 
@@ -2640,6 +2618,14 @@ msgstr[0] "{1}件のダウンロードをPS3に引き渡して終了"
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "PKG Managerを終了しますか？"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "名前またはタイトルIDで検索"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "おまかせ"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2703,6 +2689,12 @@ msgstr "一部のダウンロードを引き渡せませんでした"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "これらはPKG Managerのダウンロードに残り、次回開いたときに再開します。"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "ランダムに{1}本"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format

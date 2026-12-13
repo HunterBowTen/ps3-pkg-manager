@@ -2115,37 +2115,9 @@ msgstr "Оновлення…"
 msgid "Refreshing the lists…"
 msgstr "Оновлення списків…"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Пошук"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Пошук за назвою або ідентифікатором"
-
-#: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Очистити пошук"
-
 #: source/ui/screens/options.cpp
 msgid "Installed only"
 msgstr "Лише встановлені"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Мені пощастить"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} випадкова гра"
-msgstr[1] "{1} випадкові гри"
-msgstr[2] "{1} випадкових ігор"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Показати всі"
 
 #: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Sort by"
@@ -2590,6 +2562,10 @@ msgid "Quit"
 msgstr "Вийти"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search"
+msgstr "Пошук"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Queue"
 msgstr "У чергу"
 
@@ -2656,6 +2632,14 @@ msgid "Quit PKG Manager?"
 msgstr "Вийти з PKG Manager?"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Пошук за назвою або ідентифікатором"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Мені пощастить"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "{1} is already installed."
 msgstr "{1} уже встановлено."
@@ -2719,6 +2703,14 @@ msgstr "Не всі завантаження вдалося передати"
 #: source/ui/screens/store_grid.cpp
 msgid "Those stay in PKG Manager's downloads and continue the next time you open it."
 msgstr "Вони лишаються в завантаженнях PKG Manager і продовжаться наступного разу, коли ви його відкриєте."
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} випадкова гра"
+msgstr[1] "{1} випадкові гри"
+msgstr[2] "{1} випадкових ігор"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
