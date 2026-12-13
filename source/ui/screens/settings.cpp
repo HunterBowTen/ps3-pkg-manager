@@ -482,55 +482,14 @@ private:
                              },
                              false});
 
-        rows_.push_back({N_("Defaults"), "", nullptr, nullptr, true});
-        rows_.push_back({N_("Sort by"), sort_name(cfg.sort), nullptr,
+        rows_.push_back({N_("System"), "", nullptr, nullptr, true});
+        if (ctx.content.caps().self_update)
+            rows_.push_back({N_("Software update"), update_value(ctx), [&ctx = ctx] { update_action(ctx); }, nullptr, false});
+        rows_.push_back({N_("About PKG Manager"), "", [&ctx = ctx] { open_about(ctx); }, nullptr, false});
+        rows_.push_back({N_("Diagnostics"), diagnostics_label(diagnostics_mode(cfg.diagnostics)), nullptr,
                          [cat](int step) {
-                             auto& c = cat->config();
-                             int i = 0;
-                             for (int k = 0; k < kSortCount; ++k)
-                                 if (c.sort == kSorts[k]) i = k;
-                             const bool was_score = store::score_sort(c.sort) != store::ScoreSort::None;
-                             c.sort = kSorts[(i + step + kSortCount) % kSortCount];
-                             const bool is_score = store::score_sort(c.sort) != store::ScoreSort::None;
-                             if (is_score != was_score) c.ascending = !is_score;
-                             c.sort_chosen = true;
-                             cat->save_config();
-                         },
-                         false});
-        rows_.push_back({N_("Order"), cfg.ascending ? N_("Ascending") : N_("Descending"), nullptr,
-                         [cat](int) {
-                             cat->config().ascending = !cat->config().ascending;
-                             cat->config().sort_chosen = true;
-                             cat->save_config();
-                         },
-                         false});
-        {
-            const auto names = tab_names(ctx);
-            std::string shown = names.empty() ? std::string() : names[0];
-            for (const auto& n : names)
-                if (n == cfg.start_tab) shown = n;
-            rows_.push_back({N_("Start on"), shown, nullptr,
-                             [cat, names](int step) {
-                                 if (names.empty()) return;
-                                 int i = 0;
-                                 for (int k = 0; k < (int)names.size(); ++k)
-                                     if (names[k] == cat->config().start_tab) i = k;
-                                 i = (i + step + (int)names.size()) % (int)names.size();
-                                 cat->config().start_tab = i == 0 ? std::string() : names[i];
-                                 cat->save_config();
-                             },
-                             false});
-        }
-        rows_.push_back({N_("Regions"), regions_text(cfg), [&ctx = ctx] { open_regions_menu(ctx); }, nullptr, false});
-        rows_.push_back({N_("Language"), language_name(cfg.language), [&ctx = ctx] { open_language_menu(ctx); },
-                         [cat, &ctx = ctx](int step) {
-                             size_t count = 0;
-                             const lib::Language* all = lib::languages(count);
-                             size_t i = 0;
-                             for (size_t k = 0; k < count; ++k)
-                                 if (cat->config().language == all[k].code) i = k;
-                             cat->config().language = all[(i + count + (size_t)step) % count].code;
-                             apply_appearance(ctx, cat->config());
+                             auto& shown = cat->config().diagnostics;
+                             shown = diagnostics_name(next_diagnostics(diagnostics_mode(shown), step));
                              cat->save_config();
                          },
                          false});

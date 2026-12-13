@@ -262,6 +262,10 @@ void App::apply_pending() {
     if (stack_.empty()) stack_.push_back(make_tab_screen(ctx_, 0));
 }
 
+DiagnosticsMode App::diagnostics_mode() const {
+    return ui::diagnostics_mode(ctx_.store.catalog()->config().diagnostics);
+}
+
 void App::draw() {
     sync_profile();
     tickers_new_frame();
@@ -300,6 +304,8 @@ void App::draw_frame(gfx::Canvas& c) {
     }
     target_layer_ = kHeaderLayer;
     if (stack_.size() - 1 > first) draw_footer(c, m, stack_.back()->hints(), this);
+
+    if (diagnostics_mode() == DiagnosticsMode::Full) draw_diagnostics_panel(c, ctx_);
 
     if (!toast_.empty() && ctx_.clock().now_ms() < toast_until_) {
         const Theme& t = theme();
@@ -564,7 +570,18 @@ void App::run() {
         const size_t cache_now = cache.running ? cache.done : (size_t)-2;
         const bool cache_moved = cache_now != cache_seen;
         cache_seen = cache_now;
-        bool dirty = input || lib::take_redraw() || worked || stack_.back()->animating() || tickers_animating() || cache_moved ||
+        bool sampled = false;
+        if (diagnostics_mode() != DiagnosticsMode::Off && diagnostics_.due(ctx_.clock().now_ms())) {
+            uint64_t download_bps = 0;
+            if (ctx_.store.downloads().active() > 0)
+                for (const auto& job : ctx_.store.downloads().snapshot())
+                    if (job.state == store::JobState::Downloading) download_bps += (uint64_t)job.speed;
+            diagnostics_.sample(ctx_.clock().now_ms(), ctx_.display().sink().animation_interval_ms(),
+                                ctx_.sensors() ? ctx_.sensors()->read() : pal::Vitals(), ctx_.memory().free_bytes(),
+                                download_bps);
+            sampled = true;
+        }
+        bool dirty = input || lib::take_redraw() || worked || sampled || stack_.back()->animating() || tickers_animating() || cache_moved ||
                      toast_now != toast_visible || lib::jobs_in_flight() > 0 || progress;
         static uint64_t last_drawn = 0;
         const int spacing = ctx_.display().sink().animation_interval_ms();
@@ -604,6 +621,7 @@ void App::run() {
             const uint64_t draw_start_us = ctx_.clock().now_us();
             draw();
             const uint64_t draw_us = ctx_.clock().now_us() - draw_start_us;
+            diagnostics_.note_frame(draw_us);
             lap(kDraw);
             if (profiling) {
                 for (int k = 0; k < gfx::draw_stats::kKinds; ++k) {

@@ -248,6 +248,10 @@ void Catalog::load_config() {
         config_.background = bg == "blur" ? bg : "plain";
     }
     config_.auto_cache_covers = plus["autoCacheCovers"].boolean(true);
+    {
+        const std::string shown = plus["diagnostics"].str();
+        config_.diagnostics = shown == "compact" || shown == "full" ? shown : "off";
+    }
     config_.sound_effects = plus["soundEffects"].boolean(true);
     {
         const std::string music = plus["music"].str();
@@ -305,6 +309,7 @@ void Catalog::save_config() {
     plus.set("language", config_.language);
     plus.set("background", config_.background);
     plus.set("autoCacheCovers", config_.auto_cache_covers);
+    plus.set("diagnostics", config_.diagnostics);
     plus.set("soundEffects", config_.sound_effects);
     plus.set("music", config_.music);
     plus.set("musicVolume", (int64_t)config_.music_volume);

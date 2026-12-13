@@ -99,6 +99,7 @@ struct Config {
     std::string language = "en";
     std::string background = "plain";
     bool auto_cache_covers = true;
+    std::string diagnostics = "off";
     bool sound_effects = true;
     std::string music = "ambient";
     int music_volume = 40;

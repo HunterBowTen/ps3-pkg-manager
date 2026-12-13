@@ -345,7 +345,9 @@ void draw_header(Canvas& c, const Context& ctx, int active) {
         draw_download_icon(c, rx, cy, 26, t.accent);
     } else if (lib::jobs_in_flight() > 0) {
         draw_spinner(c, rx - 36, cy, 11);
+        rx -= 47;
     }
+    if (ctx.app.diagnostics_mode() == DiagnosticsMode::Compact) draw_diagnostics_strip(c, ctx, rx - 32, cy);
 }
 
 int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
