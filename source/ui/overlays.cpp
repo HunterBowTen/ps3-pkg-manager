@@ -515,6 +515,17 @@ private:
 
 }
 
+void offer_update(const Context& ctx) {
+    const std::string where = std::string(ctx.content.update_source().file);
+    const std::string installer = ctx.content.strings().update_installer;
+    open_menu(ctx, N_("Update available"),
+              {{N_("Download"), nullptr, [&ctx = ctx] { ctx.store.updater().download(); }, nullptr},
+               {N_("Not now"), nullptr, [] {}, nullptr}},
+              "PKG Manager " + ctx.store.updater().available_version() + ". " +
+              Tf("It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not "
+                 "install its own updates.", {where, installer}));
+}
+
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
                          std::vector<std::string> log_lines) {
     ctx.app.push(std::make_unique<StartupReportScreen>(ctx, step, version, std::move(log_lines)));

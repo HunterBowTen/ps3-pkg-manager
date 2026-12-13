@@ -9,6 +9,6 @@ SYS_PROCESS_PARAM(1001, 0x100000);
 int main(int argc, char** argv) {
     const pal::Services services = platform::services();
     apps::Options options;
-    options.check_for_update = false;
+    options.check_for_update = true;
     apps::run(services, content::platform_backend(), options);
 }

@@ -84,7 +84,7 @@ void run(const pal::Services& services, content::Backend& backend, const Options
     startup::enter(Step::Catalog);
     ui::apply_saved_settings(app.context());
     ui::reload_catalog(app.context());
-    if (options.check_for_update) store.updater().check(30000);
+    if (options.check_for_update) store.updater().check(10000);
     if (stopped_at != Step::kCount)
         ui::show_startup_report(app.context(), startup::name(stopped_at), kVersion,
                                 startup::log_tail(lib::join_path(data_root, "pkg-manager.prev.log"), 20));

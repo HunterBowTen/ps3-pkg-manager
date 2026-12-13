@@ -49,6 +49,7 @@ void open_menu(const Context& ctx, const std::string& title, std::vector<MenuIte
 // A full screen about a launch that did not finish starting, made to be photographed for a bug report:
 // the step it stopped at, the version, and the last lines of that launch's log. In English whatever the
 // language, so the photo reads the same in any report. X or O closes it.
+void offer_update(const Context& ctx);
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
                          std::vector<std::string> log_lines);
 

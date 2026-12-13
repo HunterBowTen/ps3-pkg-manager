@@ -26,6 +26,7 @@
 #include "store/installer.h"
 #include "store/updater.h"
 #include "ui/widgets.h"
+#include "ui/overlays.h"
 #include "ui/sound.h"
 #include "store/prefetch.h"
 
@@ -534,10 +535,10 @@ void App::run() {
         for (const std::string& m : store::installer_tick()) toast(m);
         if (const std::string queued = ctx_.store.updater().queue_for_xmb(); !queued.empty()) toast(queued);
         download_sounds(ctx_.store.downloads());
-        static bool update_told = false;
-        if (!update_told && ctx_.store.updater().state() == store::updater::State::Available) {
-            update_told = true;
-            toast(Tf("PKG Manager {1} is available: Settings > System > Software update", {ctx_.store.updater().available_version()}));
+        static bool update_offered = false;
+        if (!update_offered && stack_.size() == 1 && ctx_.store.updater().state() == store::updater::State::Available) {
+            update_offered = true;
+            offer_update(ctx_);
         }
         lap(kWork);
 
