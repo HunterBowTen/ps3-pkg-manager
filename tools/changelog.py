@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import datetime
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 VERSION_JSON = os.path.join(ROOT, "version.json")
 FIRST_RELEASE = os.path.join(ROOT, "tools", "changelog-0.0.1.txt")
+NOTES_DIR = os.path.join(ROOT, "changelog")
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 VERSIONED = re.compile(r"^(\d+\.\d+\.\d+):\s+(.+)$")
@@ -41,14 +43,40 @@ def split_subject(subject):
     return (m.group(1), m.group(2).strip()) if m else (None, subject.strip())
 
 
-def app_log(commits, current, first_release=""):
+def parse_notes(text, where):
+    lines = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if not line.startswith(("* ", "- ")) or not line[2:].strip():
+            raise Error(f"{where}:{n}: write each change on its own line, starting with '* '")
+        lines.append(line[2:].strip())
+    if not lines:
+        raise Error(f"{where}: no changes in it: add a '* ' line for each change users will notice")
+    return lines
+
+
+def read_notes(version, notes_dir=NOTES_DIR):
+    path = os.path.join(notes_dir, f"{version}.md")
+    where = os.path.relpath(path, ROOT)
+    if not os.path.exists(path):
+        raise Error(f"no release notes for {version}: write {where}, one '* ' line per change, for the people "
+                    f"who install it (docs/DEVELOPMENT.md, Releases)")
+    return parse_notes(read(path), where)
+
+
+def app_log(commits, current, first_release="", notes=None):
     releases = {}
     for date, subject in commits:
         version, text = split_subject(subject)
-        if not version or version_key(version) > version_key(current):
+        if not version or version_key(version) > version_key(current) or version in (notes or {}):
             continue
         entry = releases.setdefault(version, {"date": date, "lines": []})
         entry["lines"].append(text.replace("`", "").replace("**", ""))
+    for version, (date, lines) in (notes or {}).items():
+        if version_key(version) <= version_key(current):
+            releases[version] = {"date": date, "lines": [line.replace("`", "").replace("**", "") for line in lines]}
     out = []
     for version in sorted(releases, key=version_key, reverse=True):
         entry = releases[version]
@@ -58,13 +86,9 @@ def app_log(commits, current, first_release=""):
     return text + first_release
 
 
-def release_notes(commits, pkg):
-    subjects = [subject for _, subject in commits]
-    lines = [text for version, text in map(split_subject, subjects) if version]
+def release_notes(lines, pkg):
     if not lines:
-        lines = [subject.strip() for subject in subjects if subject.strip()]
-    if not lines:
-        raise Error("no commits since the previous release")
+        raise Error("no changes to publish")
     return "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
 
 
@@ -105,11 +129,37 @@ def current_version(path):
     return json.loads(read(path))["app_version"]
 
 
+def release_date(version, path):
+    for args in (("log", "-1", "--format=%cs", f"v{version}", "--"), ("log", "-1", "--format=%cs", "--", path)):
+        try:
+            date = git(*args).strip()
+        except Error:
+            continue
+        if date:
+            return date
+    return datetime.date.today().isoformat()
+
+
+def notes_by_version(current, notes_dir=NOTES_DIR):
+    notes = {}
+    if not os.path.isdir(notes_dir):
+        return notes
+    for name in sorted(os.listdir(notes_dir)):
+        version = name[:-3] if name.endswith(".md") else ""
+        if not SEMVER.match(version) or version_key(version) > version_key(current):
+            continue
+        path = os.path.join(notes_dir, name)
+        notes[version] = (release_date(version, path), read_notes(version, notes_dir))
+    return notes
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Release notes and the app's update log, from commit subjects.")
+    ap = argparse.ArgumentParser(description="Release notes and the app's update log, from changelog/<version>.md "
+                                             "(and, for versions without one, versioned commit subjects).")
     ap.add_argument("--version-json", default=VERSION_JSON)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check-version").add_argument("version")
+    sub.add_parser("check-notes").add_argument("version")
     sub.add_parser("unreleased")
     p = sub.add_parser("notes")
     p.add_argument("version")
@@ -120,6 +170,9 @@ def main(argv=None):
     try:
         if a.cmd == "check-version":
             check_version(a.version)
+        elif a.cmd == "check-notes":
+            check_version(a.version)
+            read_notes(a.version)
         elif a.cmd == "unreleased":
             commits = history(previous_tag(None))
             if not commits:
@@ -127,12 +180,12 @@ def main(argv=None):
             print("\n".join(f"* {subject}" for _, subject in commits))
         elif a.cmd == "notes":
             check_version(a.version)
-            print(release_notes(history(previous_tag(a.version)), a.pkg), end="")
+            print(release_notes(read_notes(a.version), a.pkg), end="")
         elif a.cmd == "app-log":
             version = current_version(a.version_json)
             check_version(version)
             first = read(FIRST_RELEASE) if os.path.exists(FIRST_RELEASE) else ""
-            text = app_log(history(), version, first)
+            text = app_log(history(), version, first, notes_by_version(version))
             if a.out:
                 write(a.out, text)
             else:

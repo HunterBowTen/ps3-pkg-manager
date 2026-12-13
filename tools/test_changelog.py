@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,21 +49,62 @@ class AppLog(unittest.TestCase):
 
 
 class Notes(unittest.TestCase):
-    def test_only_versioned_subjects(self):
-        notes = changelog.release_notes(COMMITS[:4], "P.pkg")
+    def test_lines_become_changes_then_install(self):
+        notes = changelog.release_notes(["Stop one server holding up others", "Fix `icon` on **Downloads**"], "P.pkg")
         self.assertTrue(notes.startswith(
             "### Changes\n\n"
-            "* Stop one unreachable server from holding up other downloads\n"
-            "* Fix another title's `icon` on **Downloads** rows\n"))
+            "* Stop one server holding up others\n"
+            "* Fix `icon` on **Downloads**\n"))
         self.assertIn("`P.pkg`", notes)
 
-    def test_falls_back_to_every_subject(self):
-        notes = changelog.release_notes([("2026-12-07", "Bump the version")], "P.pkg")
-        self.assertTrue(notes.startswith("### Changes\n\n* Bump the version\n"))
-
-    def test_refuses_no_commits(self):
+    def test_refuses_no_changes(self):
         with self.assertRaises(changelog.Error):
             changelog.release_notes([], "P.pkg")
+
+
+class NotesFiles(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def write(self, version, text):
+        with open(os.path.join(self.dir.name, f"{version}.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_reads_star_and_dash_lines(self):
+        self.write("1.3.0", "* One change\n\n- Another change  \n")
+        self.assertEqual(changelog.read_notes("1.3.0", self.dir.name), ["One change", "Another change"])
+
+    def test_a_missing_file_stops_the_release(self):
+        with self.assertRaises(changelog.Error) as e:
+            changelog.read_notes("1.3.1", self.dir.name)
+        self.assertIn("1.3.1.md", str(e.exception))
+
+    def test_an_empty_file_or_loose_text_is_refused(self):
+        self.write("1.3.0", "\n\n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_notes("1.3.0", self.dir.name)
+        self.write("1.3.0", "Some words without a bullet\n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_notes("1.3.0", self.dir.name)
+        self.write("1.3.0", "* \n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_notes("1.3.0", self.dir.name)
+
+
+class AppLogWithNotes(unittest.TestCase):
+    def test_a_notes_file_replaces_that_versions_subjects(self):
+        notes = {"0.0.3": ("2026-12-08", ["Downloads keep going when one server is down", "Fix `this`"])}
+        self.assertEqual(changelog.app_log(COMMITS, "0.0.3", notes=notes),
+                         "# 0.0.3 · 2026-12-08\n"
+                         "- Downloads keep going when one server is down\n"
+                         "- Fix this\n"
+                         "# 0.0.2 · 2026-12-05\n"
+                         "- Fix another title's icon on Downloads rows\n")
+
+    def test_notes_after_the_current_version_are_left_out(self):
+        notes = {"0.0.4": ("2026-12-09", ["Later"])}
+        self.assertNotIn("0.0.4", changelog.app_log(COMMITS, "0.0.3", notes=notes))
 
 
 if __name__ == "__main__":

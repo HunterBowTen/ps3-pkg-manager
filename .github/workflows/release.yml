@@ -17,6 +17,9 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
     outputs:
       publish: ${{ steps.v.outputs.publish }}
       version: ${{ steps.v.outputs.version }}
@@ -35,6 +38,11 @@ jobs:
             exit 0
           fi
           python3 -I tools/changelog.py check-version "$version"
+          if ! python3 -I tools/changelog.py check-notes "$version" 2> notes-error.txt; then
+            cat notes-error.txt >&2
+            { echo "### No release notes for v$version"; echo; cat notes-error.txt; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
           tools/release-notes.sh "$version" > notes.md
           {
@@ -46,6 +54,28 @@ jobs:
             echo
             cat notes.md
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Show the notes on the pull request
+        if: github.event_name == 'pull_request' && steps.v.outputs.publish == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          marker='<!-- release-notes -->'
+          {
+            echo "$marker"
+            echo "**Merging this publishes v$VERSION with these notes** (from \`changelog/$VERSION.md\`):"
+            echo
+            cat notes.md
+          } > comment.md
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+                 --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+          fi
 
   tests:
     needs: prepare
