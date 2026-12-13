@@ -29,9 +29,23 @@ struct MenuItem {
     std::function<void(int)> adjust;
     bool stay_open = false;
     bool destructive = false;
+    // Opens a list to choose from: drawn with a › after its value.
+    bool submenu = false;
+    // A section title: drawn small, never focused.
+    bool heading = false;
+    // When set, the row is listed only while it returns true.
+    std::function<bool()> shown;
 };
 
-void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle = "");
+inline MenuItem menu_heading(const std::string& label) {
+    MenuItem h{label, nullptr, nullptr, nullptr};
+    h.heading = true;
+    return h;
+}
+
+// focus: the row focused when it opens, such as the current choice in a list to choose from.
+void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle = "",
+               int focus = 0);
 // A full screen about a launch that did not finish starting, made to be photographed for a bug report:
 // the step it stopped at, the version, and the last lines of that launch's log. In English whatever the
 // language, so the photo reads the same in any report. X or O closes it.

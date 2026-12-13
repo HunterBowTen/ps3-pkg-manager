@@ -48,9 +48,16 @@ std::string download_location_name(const std::string& path);
 void open_download_location_menu(const Context& ctx);
 
 extern bool g_refreshing;
-extern const char* const kSorts[];
-constexpr int kSortCount = 8;
-std::string sort_name(const std::string& sort);
+// The sorts offered, each a sort key with its direction ("Name A-Z", "Newest"), by index.
+std::vector<int> sort_choices();
+std::vector<int> sort_choices(Category c);
+int sort_choice(const store::Config& cfg, const std::vector<int>& choices);
+const char* sort_choice_label(int choice);
+void set_sort_choice(store::Config& cfg, int choice);
+void open_sort_menu(const Context& ctx, std::vector<int> choices);
+// Filters on in Sort & filter for a tab (regions aside), and their short names for the grid header.
+int active_filters(const store::Config& cfg, Category c);
+std::vector<std::string> active_filter_labels(const store::Config& cfg, Category c);
 std::string regions_text(const store::Config& cfg);
 void open_regions_menu(const Context& ctx);
 std::string language_name(const std::string& code);

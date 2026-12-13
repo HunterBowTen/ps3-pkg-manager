@@ -42,9 +42,9 @@ std::vector<RatingRow> load_ratings_file(std::string* generated = nullptr);
 enum class ScoreSort { None, Critic, User, Popularity, Year };
 ScoreSort score_sort(const std::string& config_sort);
 int score_value(const Score& s, ScoreSort by);
+// min_score applies to a title's headline score: its critic score, or its user score when it has none.
 struct ScoreFilter {
-    int min_critic = 0;
-    int min_user = 0;
+    int min_score = 0;
     int genre = -1;
     bool hide_demos = false;
     bool only_rated = false;

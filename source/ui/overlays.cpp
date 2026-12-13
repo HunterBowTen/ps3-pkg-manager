@@ -287,27 +287,32 @@ private:
 
 class MenuScreen : public Screen {
 public:
-    MenuScreen(const Context& context, std::string title, std::vector<MenuItem> items, std::string subtitle)
-        : Screen(context), title_(std::move(title)), subtitle_(std::move(subtitle)), items_(std::move(items)) {}
+    MenuScreen(const Context& context, std::string title, std::vector<MenuItem> items, std::string subtitle, int focus)
+        : Screen(context), title_(std::move(title)), subtitle_(std::move(subtitle)), items_(std::move(items)) {
+        nav_.index = std::max(0, focus);
+        settle(rows(), 1);
+    }
 
     bool overlay() const override { return true; }
 
     std::vector<Hint> hints() const override {
         std::vector<Hint> h = {{kCircle, N_("Close")}};
-        if (!items_.empty() && items_[nav_.index].adjust) h.insert(h.begin(), {kLeft | kRight, N_("Change")});
-        else h.insert(h.begin(), {kCross, N_("Select")});
+        const MenuItem* item = focused(rows());
+        if (item && item->adjust) h.push_back({kLeft | kRight, N_("Change")});
+        else if (item) h.push_back({kCross, N_("Select")});
         return h;
     }
 
     bool point_at(int id) override {
-        if (id < 0 || id >= (int)items_.size()) return false;
+        const auto shown = rows();
+        if (id < 0 || id >= (int)shown.size() || items_[shown[id]].heading) return false;
         nav_.index = id;
-        nav_.clamp((int)items_.size(), visible());
+        nav_.clamp((int)shown.size(), visible());
         return true;
     }
     bool click(int id, int x, int) override {
         if (!point_at(id)) return false;
-        MenuItem& item = items_[nav_.index];
+        MenuItem& item = items_[rows()[nav_.index]];
         if (item.activate || !item.adjust || !item.value) return false;
         const Metrics& m = ctx.metrics;
         const std::string v = "\xE2\x80\xB9  " + std::string(T(item.value())) + "  \xE2\x80\xBA";
@@ -317,13 +322,18 @@ public:
     }
 
     void update(const Input& in) override {
-        nav_.update(in, (int)items_.size(), visible(), false);
+        auto shown = rows();
+        const int before = nav_.index;
+        nav_.update(in, (int)shown.size(), visible(), false);
+        if (nav_.index != before) settle(shown, in.repeat(kUp) ? -1 : 1, in.press(kUp) || in.press(kDown) ? -1 : before);
+        else settle(shown, 1);
         if (in.press(kCircle) || in.press(kTriangle)) {
             ctx.app.pop();
             return;
         }
-        if (items_.empty()) return;
-        MenuItem& item = items_[nav_.index];
+        MenuItem* found = focused(shown);
+        if (!found) return;
+        MenuItem& item = *found;
         if (item.adjust) {
             if (in.repeat(kLeft)) item.adjust(-1);
             if (in.repeat(kRight)) item.adjust(1);
@@ -343,6 +353,8 @@ public:
     void draw(gfx::Canvas& c) override {
         const Theme& t = theme();
         const Metrics& m = ctx.metrics;
+        const auto shown = rows();
+        settle(shown, -1);
         dim(c, 140);
         const int w = m.menu_w, x = c.width() - w;
         c.fill({x, 0, w, c.height()}, t.surface);
@@ -354,21 +366,30 @@ public:
         }
         y += 20;
         const int row_h = m.menu_row_h, body = m.body_px;
-        const int count = (int)items_.size();
+        const int count = (int)shown.size();
         for (int i = nav_.top; i < std::min(count, nav_.top + visible()); ++i) {
-            const MenuItem& item = items_[i];
-            const bool on = i == nav_.index;
+            const MenuItem& item = items_[shown[i]];
             const Rect r{x + 32, y, w - 64, row_h - 10};
+            if (item.heading) {
+                const int hy = r.bottom() - gfx::font_metrics(Face::SansSemiBold, m.small_px).line_height - 2;
+                draw_ticker(c, Face::SansSemiBold, m.small_px, r.x + 28, hy, r.w - 56, T(item.label), t.faint, false);
+                y += row_h;
+                continue;
+            }
+            const bool on = i == nav_.index;
             ctx.app.add_target(r, i);
             if (on) c.fill_rounded(r, 12, t.accent);
             const gfx::Color fg = on ? t.accent_text : item.destructive ? t.error : t.text;
             const int ty = r.y + (r.h - gfx::font_metrics(Face::Sans, body).line_height) / 2;
-            draw_ticker(c, Face::Sans, body, r.x + 28, ty, item.value ? r.w - m.menu_value_w : r.w - 56, T(item.label), fg, on);
-            if (item.value) {
-                std::string v = T(item.value());
-                if (item.adjust) v = "\xE2\x80\xB9  " + v + "  \xE2\x80\xBA";
-                const int vw = gfx::text_width(Face::SansSemiBold, body, v);
-                gfx::draw_text(c, Face::SansSemiBold, body, r.right() - 28 - vw, ty, v, on ? t.accent_text : t.muted);
+            std::string value = item.value ? std::string(T(item.value())) : std::string();
+            if (!value.empty()) value = gfx::ellipsize(Face::SansSemiBold, body, value, (r.w - 56) * 11 / 20);
+            if (item.submenu) value += value.empty() ? "\xE2\x80\xBA" : "  \xE2\x80\xBA";
+            else if (item.adjust && !value.empty()) value = "\xE2\x80\xB9  " + value + "  \xE2\x80\xBA";
+            const int vw = value.empty() ? 0 : gfx::text_width(Face::SansSemiBold, body, value);
+            const int label_w = value.empty() ? r.w - 56 : std::min(r.w - m.menu_value_w, r.w - 56 - vw - 24);
+            draw_ticker(c, Face::Sans, body, r.x + 28, ty, label_w, T(item.label), fg, on);
+            if (!value.empty()) {
+                gfx::draw_text(c, Face::SansSemiBold, body, r.right() - 28 - vw, ty, value, on ? t.accent_text : t.muted);
             }
             y += row_h;
         }
@@ -377,11 +398,41 @@ public:
     }
 
 private:
+    std::vector<int> rows() const {
+        std::vector<int> r;
+        for (int i = 0; i < (int)items_.size(); ++i)
+            if (!items_[i].shown || items_[i].shown()) r.push_back(i);
+        return r;
+    }
+    MenuItem* focused(const std::vector<int>& shown) {
+        if (nav_.index < 0 || nav_.index >= (int)shown.size() || items_[shown[nav_.index]].heading) return nullptr;
+        return &items_[shown[nav_.index]];
+    }
+    const MenuItem* focused(const std::vector<int>& shown) const {
+        return const_cast<MenuScreen*>(this)->focused(shown);
+    }
+    // Keeps the focus off headings: steps past them in the direction of travel, without wrapping unless
+    // `back_to` is negative, and keeps a section's heading in view above its first row.
+    void settle(const std::vector<int>& shown, int dir, int back_to = -1) const {
+        const int n = (int)shown.size();
+        if (n == 0) return;
+        nav_.index = std::max(0, std::min(nav_.index, n - 1));
+        for (int step = 0; step < n && items_[shown[nav_.index]].heading; ++step) {
+            int next = nav_.index + dir;
+            if (next < 0 || next >= n) {
+                if (back_to >= 0) { next = back_to; dir = -dir; }
+                else next = (next + n) % n;
+            }
+            nav_.index = next;
+        }
+        nav_.clamp(n, visible());
+        if (nav_.top > 0 && nav_.top == nav_.index && items_[shown[nav_.top - 1]].heading) --nav_.top;
+    }
     int subtitle_lines() const {
         if (subtitle_.empty()) return 0;
         const Metrics& m = ctx.metrics;
         const int line = gfx::font_metrics(Face::Sans, m.small_px).line_height;
-        const int room = m.footer_top - 20 - (m.menu_top + 94) - std::min((int)items_.size(), 4) * m.menu_row_h;
+        const int room = m.footer_top - 20 - (m.menu_top + 94) - std::min((int)rows().size(), 4) * m.menu_row_h;
         const int wanted = (int)gfx::wrap_text(Face::Sans, m.small_px, T(subtitle_), m.menu_w - 112).size();
         return std::max(3, std::min(wanted, room / std::max(1, line)));
     }
@@ -394,7 +445,7 @@ private:
 
     std::string title_, subtitle_;
     std::vector<MenuItem> items_;
-    ListNav nav_;
+    mutable ListNav nav_;
 };
 
 }
@@ -404,8 +455,9 @@ void open_keyboard(const Context& ctx, const std::string& title, const std::stri
     ctx.app.push(std::make_unique<KeyboardScreen>(ctx, title, initial, kind, std::move(done), std::move(extra)));
 }
 
-void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle) {
-    ctx.app.push(std::make_unique<MenuScreen>(ctx, title, std::move(items), subtitle));
+void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle,
+               int focus) {
+    ctx.app.push(std::make_unique<MenuScreen>(ctx, title, std::move(items), subtitle, focus));
 }
 
 namespace {

@@ -10,13 +10,78 @@ using namespace detail;
 
 bool g_refreshing = false;
 
-const char* const kSorts[] = {"name", N_("size"), N_("region"), "titleid", "critic", "user", N_("popularity"), "year"};
-const char* const kSortNames[] = {N_("Name"), N_("Size"), N_("Region"), N_("Title ID"), N_("Critic score"), N_("User score"), N_("Popularity"),
-                                  N_("Release year")};
-std::string sort_name(const std::string& sort) {
-    for (int i = 0; i < kSortCount; ++i)
-        if (sort == kSorts[i]) return kSortNames[i];
-    return N_("Name");
+namespace {
+
+struct SortChoice {
+    const char* sort;
+    bool ascending;
+    const char* label;
+};
+const SortChoice kSortChoices[] = {
+    {"popularity", false, N_("Most popular")},  {"critic", false, N_("Highest critic score")},
+    {"user", false, N_("Highest user score")},  {"year", false, N_("Newest")},
+    {"year", true, N_("Oldest")},               {"name", true, N_("Name A\xE2\x80\x93Z")},
+    {"name", false, N_("Name Z\xE2\x80\x93" "A")}, {"size", false, N_("Largest")},
+    {"size", true, N_("Smallest")},             {"region", true, N_("Region")},
+    {"titleid", true, N_("Title ID")},
+};
+constexpr int kSortChoiceCount = (int)(sizeof kSortChoices / sizeof kSortChoices[0]);
+constexpr int kNameAtoZ = 5;
+
+}
+
+std::vector<int> sort_choices() {
+    std::vector<int> all;
+    for (int i = 0; i < kSortChoiceCount; ++i) all.push_back(i);
+    return all;
+}
+
+std::vector<int> sort_choices(Category c) {
+    std::vector<int> out;
+    for (int i = 0; i < kSortChoiceCount; ++i) {
+        const store::ScoreSort by = store::score_sort(kSortChoices[i].sort);
+        const bool homebrew_ok = by == store::ScoreSort::Popularity || by == store::ScoreSort::Year;
+        if (by == store::ScoreSort::None || has_scores(c) || (c == Category::Homebrew && homebrew_ok)) out.push_back(i);
+    }
+    return out;
+}
+
+int sort_choice(const store::Config& cfg, const std::vector<int>& choices) {
+    for (int i : choices)
+        if (cfg.sort == kSortChoices[i].sort && cfg.ascending == kSortChoices[i].ascending) return i;
+    for (int i : choices)
+        if (cfg.sort == kSortChoices[i].sort) return i;
+    return kNameAtoZ;
+}
+
+const char* sort_choice_label(int choice) {
+    return choice >= 0 && choice < kSortChoiceCount ? kSortChoices[choice].label : kSortChoices[kNameAtoZ].label;
+}
+
+void set_sort_choice(store::Config& cfg, int choice) {
+    if (choice < 0 || choice >= kSortChoiceCount) return;
+    cfg.sort = kSortChoices[choice].sort;
+    cfg.ascending = kSortChoices[choice].ascending;
+    cfg.sort_chosen = true;
+}
+
+void open_sort_menu(const Context& ctx, std::vector<int> choices) {
+    auto cat = ctx.store.catalog();
+    std::vector<MenuItem> items;
+    int focus = 0;
+    for (int choice : choices) {
+        if (choice == sort_choice(cat->config(), choices)) focus = (int)items.size();
+        items.push_back({kSortChoices[choice].label,
+                         [cat, choice, choices] {
+                             return std::string(sort_choice(cat->config(), choices) == choice ? "\xE2\x80\xA2" : "");
+                         },
+                         [cat, choice] {
+                             set_sort_choice(cat->config(), choice);
+                             cat->save_config();
+                         },
+                         nullptr});
+    }
+    open_menu(ctx, N_("Sort by"), std::move(items), "", focus);
 }
 
 std::string regions_text(const store::Config& cfg) {
@@ -177,150 +242,160 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
         2);
 }
 
+int active_filters(const store::Config& cfg, Category c) {
+    int n = 0;
+    if (c == Category::Homebrew && cfg.homebrew_category != "All") ++n;
+    if (has_scores(c)) {
+        const store::ScoreFilter& f = cfg.score_filter;
+        n += f.genre >= 0;
+        n += f.min_score > 0 || f.only_rated;
+        n += f.hide_demos;
+    }
+    n += cfg.only_installed && store::install_detectable(c);
+    return n;
+}
+
+std::vector<std::string> active_filter_labels(const store::Config& cfg, Category c) {
+    std::vector<std::string> labels;
+    if (has_scores(c)) {
+        const store::ScoreFilter& f = cfg.score_filter;
+        if (f.genre >= 0) labels.push_back(T(store::genre_label(f.genre)));
+        if (f.min_score > 0) labels.push_back(std::to_string(f.min_score) + "+");
+        else if (f.only_rated) labels.push_back(T("Has a score"));
+        if (f.hide_demos) labels.push_back(T("No demos"));
+    }
+    if (cfg.only_installed && store::install_detectable(c)) labels.push_back(T("Installed only"));
+    return labels;
+}
+
+namespace {
+
+void clear_filters(store::Config& cfg, Category c) {
+    if (c == Category::Homebrew) cfg.homebrew_category = "All";
+    if (has_scores(c)) {
+        store::ScoreFilter& f = cfg.score_filter;
+        f.genre = -1;
+        f.min_score = 0;
+        f.only_rated = false;
+        f.hide_demos = false;
+    }
+    if (store::install_detectable(c)) cfg.only_installed = false;
+}
+
+// The Score row's steps: any title, titles with a score, then a minimum score.
+const int kScoreSteps[] = {0, -1, 50, 60, 70, 80, 90};
+constexpr int kScoreStepCount = (int)(sizeof kScoreSteps / sizeof kScoreSteps[0]);
+
+int score_step(const store::ScoreFilter& f) { return f.min_score > 0 ? f.min_score : f.only_rated ? -1 : 0; }
+
+void open_genre_menu(const Context& ctx) {
+    auto cat = ctx.store.catalog();
+    std::vector<MenuItem> items;
+    for (int g = -1; g < store::kGenreCount; ++g)
+        items.push_back({g < 0 ? std::string(N_("Any")) : std::string(store::genre_label(g)),
+                         [cat, g] { return std::string(cat->config().score_filter.genre == g ? "\xE2\x80\xA2" : ""); },
+                         [cat, g] {
+                             cat->config().score_filter.genre = g;
+                             cat->save_config();
+                         },
+                         nullptr});
+    open_menu(ctx, N_("Genre"), std::move(items), "", cat->config().score_filter.genre + 1);
+}
+
+void open_homebrew_category_menu(const Context& ctx) {
+    auto cat = ctx.store.catalog();
+    std::vector<MenuItem> groups;
+    int focus = 0;
+    for (const auto& group : store::homebrew_categories()) {
+        int count = 0;
+        for (const auto& item : cat->items(Category::Homebrew))
+            if (group == "All" || item.details().homebrew_category == group) ++count;
+        if (group == "Other" && count == 0) continue;
+        if (cat->config().homebrew_category == group) focus = (int)groups.size();
+        groups.push_back({group, [cat, group, count] {
+            return std::to_string(count) + (cat->config().homebrew_category == group ? "  \xE2\x80\xA2" : "");
+        }, [cat, group] {
+            cat->config().homebrew_category = group;
+            cat->save_config();
+        }, nullptr});
+    }
+    open_menu(ctx, N_("Homebrew categories"), std::move(groups), N_("Choose the type of homebrew to browse."), focus);
+}
+
+MenuItem toggle_row(const char* label, std::function<bool&()> field, const std::shared_ptr<store::Catalog>& cat) {
+    MenuItem m{label, [field] { return std::string(field() ? N_("On") : N_("Off")); }, nullptr, [field, cat](int) {
+        field() = !field();
+        cat->save_config();
+    }};
+    m.stay_open = true;
+    return m;
+}
+
+}
+
 void open_options_menu(const Context& ctx, store::Category category) {
     auto cat = ctx.store.catalog();
     std::vector<MenuItem> items;
-    if (category == Category::Homebrew) {
-        items.push_back({N_("Homebrew category"), [cat] { return cat->config().homebrew_category; }, [cat, &ctx = ctx] {
-            std::vector<MenuItem> groups;
-            for (const auto& group : store::homebrew_categories()) {
-                int count = 0;
-                for (const auto& item : cat->items(Category::Homebrew))
-                    if (group == "All" || item.details().homebrew_category == group) ++count;
-                if (group == "Other" && count == 0) continue;
-                groups.push_back({group, [cat, group, count] {
-                    return std::to_string(count) + (cat->config().homebrew_category == group ? " / " + std::string(T("Selected")) : "");
-                }, [cat, group] {
-                    cat->config().homebrew_category = group;
-                    cat->save_config();
-                }, nullptr});
-            }
-            open_menu(ctx, N_("Homebrew categories"), std::move(groups), N_("Choose the type of homebrew to browse."));
-        }, nullptr});
-    }
-    auto changed = [cat] {
-        cat->save_config();
-    };
-    items.push_back({N_("Refresh lists"), [] { return std::string(g_refreshing ? N_("Refreshing\xE2\x80\xA6") : ""); },
-                     [&ctx = ctx] { reload_catalog(ctx, true); ctx.app.toast(N_("Refreshing the lists\xE2\x80\xA6")); }, nullptr});
-    if (store::install_detectable(category)) {
-        MenuItem installed{N_("Installed only"),
-                           [cat] { return std::string(cat->config().only_installed ? N_("On") : N_("Off")); }, nullptr,
-                           [cat, changed](int) {
-                               cat->config().only_installed = !cat->config().only_installed;
-                               changed();
-                           }};
-        installed.stay_open = true;
-        items.push_back(installed);
-    }
-    std::vector<int> sorts = {0, 1, 2, 3};
-    if (has_scores(category)) sorts = {0, 1, 2, 3, 4, 5, 6, 7};
-    else if (category == Category::Homebrew) sorts = {0, 1, 2, 3, 6, 7};
-    MenuItem sort{N_("Sort by"),
-                  [cat] {
-                      for (int i = 0; i < 8; ++i)
-                          if (cat->config().sort == kSorts[i]) return std::string(kSortNames[i]);
-                      return std::string(N_("Name"));
-                  },
-                  nullptr,
-                  [cat, changed, sorts](int dir) {
-                      const int n = (int)sorts.size();
-                      int i = 0;
-                      for (int k = 0; k < n; ++k)
-                          if (cat->config().sort == kSorts[sorts[k]]) i = k;
-                      const bool was_score = store::score_sort(cat->config().sort) != store::ScoreSort::None;
-                      cat->config().sort = kSorts[sorts[(i + dir + n) % n]];
-                      const bool is_score = store::score_sort(cat->config().sort) != store::ScoreSort::None;
-                      if (is_score != was_score) cat->config().ascending = !is_score;
-                      cat->config().sort_chosen = true;
-                      changed();
-                  }};
-    sort.stay_open = true;
+    items.push_back(menu_heading(N_("Sort")));
+    const auto choices = sort_choices(category);
+    MenuItem sort{N_("Sort by"), [cat, choices] { return std::string(sort_choice_label(sort_choice(cat->config(), choices))); },
+                  [&ctx = ctx, choices] { open_sort_menu(ctx, choices); }, nullptr};
+    sort.stay_open = sort.submenu = true;
     items.push_back(sort);
-    MenuItem order{N_("Order"), [cat] { return std::string(cat->config().ascending ? N_("Ascending") : N_("Descending")); }, nullptr,
-                   [cat, changed](int) {
-                       cat->config().ascending = !cat->config().ascending;
-                       cat->config().sort_chosen = true;
-                       changed();
-                   }};
-    order.stay_open = true;
-    items.push_back(order);
-    for (const char* region : {N_("USA"), N_("Europe"), N_("Japan"), N_("Asia")}) {
-        const std::string name = region;
-        MenuItem r{Tf("Show {1}", {T(name)}),
-                   [cat, name] {
-                       const auto& rs = cat->config().regions;
-                       return std::string(std::find(rs.begin(), rs.end(), name) != rs.end() ? N_("On") : N_("Off"));
-                   },
-                   nullptr,
-                   [cat, name, changed](int) {
-                       auto& rs = cat->config().regions;
-                       auto found = std::find(rs.begin(), rs.end(), name);
-                       if (found != rs.end()) rs.erase(found);
-                       else rs.push_back(name);
-                       cat->config().regions_chosen = true;
-                       changed();
-                   }};
-        r.stay_open = true;
-        items.push_back(r);
+
+    items.push_back(menu_heading(N_("Filter")));
+    if (category == Category::Homebrew) {
+        MenuItem group{N_("Homebrew category"), [cat] { return cat->config().homebrew_category; },
+                       [&ctx = ctx] { open_homebrew_category_menu(ctx); }, nullptr};
+        group.stay_open = group.submenu = true;
+        items.push_back(group);
     }
+    MenuItem regions{N_("Regions"), [cat] { return regions_text(cat->config()); }, [&ctx = ctx] { open_regions_menu(ctx); },
+                     nullptr};
+    regions.stay_open = regions.submenu = true;
+    items.push_back(regions);
     if (has_scores(category)) {
-        static const int kMins[] = {0, 50, 60, 70, 80, 90};
-        auto min_item = [cat, changed](const char* label, int store::ScoreFilter::*field) {
-            MenuItem m{label,
-                       [cat, field] {
-                           const int v = cat->config().score_filter.*field;
-                           return v ? std::to_string(v) + "+" : std::string(N_("Any"));
-                       },
-                       nullptr,
-                       [cat, changed, field](int dir) {
-                           int i = 0;
-                           for (int k = 0; k < 6; ++k)
-                               if (cat->config().score_filter.*field == kMins[k]) i = k;
-                           cat->config().score_filter.*field = kMins[(i + dir + 6) % 6];
-                           changed();
-                       }};
-            m.stay_open = true;
-            return m;
-        };
-        items.push_back(min_item(N_("Min critic score"), &store::ScoreFilter::min_critic));
-        items.push_back(min_item(N_("Min user score"), &store::ScoreFilter::min_user));
         MenuItem genre{N_("Genre"),
                        [cat] {
                            const int g = cat->config().score_filter.genre;
                            return g < 0 ? std::string(N_("Any")) : std::string(store::genre_label(g));
                        },
-                       nullptr,
-                       [cat, changed](int dir) {
-                           int& g = cat->config().score_filter.genre;
-                           g = (g + 1 + dir + store::kGenreCount + 1) % (store::kGenreCount + 1) - 1;
-                           changed();
-                       }};
-        genre.stay_open = true;
+                       [&ctx = ctx] { open_genre_menu(ctx); }, nullptr};
+        genre.stay_open = genre.submenu = true;
         items.push_back(genre);
-        auto toggle = [cat, changed](const char* label, bool store::ScoreFilter::*field, const char* on,
-                                     const char* off) {
-            MenuItem m{label,
-                       [cat, field, on, off] { return std::string(cat->config().score_filter.*field ? on : off); },
+        MenuItem score{N_("Score"),
+                       [cat] {
+                           const int v = score_step(cat->config().score_filter);
+                           return v > 0 ? std::to_string(v) + "+" : std::string(v < 0 ? N_("Has a score") : N_("Any"));
+                       },
                        nullptr,
-                       [cat, changed, field](int) {
-                           cat->config().score_filter.*field = !(cat->config().score_filter.*field);
-                           changed();
+                       [cat](int dir) {
+                           store::ScoreFilter& f = cat->config().score_filter;
+                           int i = 0;
+                           for (int k = 0; k < kScoreStepCount; ++k)
+                               if (score_step(f) == kScoreSteps[k]) i = k;
+                           const int next = kScoreSteps[(i + dir + kScoreStepCount) % kScoreStepCount];
+                           f.min_score = std::max(0, next);
+                           f.only_rated = next < 0;
+                           cat->save_config();
                        }};
-            m.stay_open = true;
-            return m;
-        };
-        items.push_back(toggle(N_("Only titles with scores"), &store::ScoreFilter::only_rated, N_("On"), N_("Off")));
-        items.push_back(toggle(N_("Demos"), &store::ScoreFilter::hide_demos, N_("Hidden"), N_("Shown")));
-        MenuItem chips{N_("Scores on covers"), [cat] { return std::string(cat->config().score_chips ? N_("On") : N_("Off")); },
-                       nullptr, [cat, changed](int) {
-                           cat->config().score_chips = !cat->config().score_chips;
-                           changed();
-                       }};
-        chips.stay_open = true;
-        items.push_back(chips);
+        score.stay_open = true;
+        items.push_back(score);
     }
-    open_menu(ctx, N_("Sort & filter"), std::move(items), N_("Download, install and system options are in the Settings tab."));
+    if (store::install_detectable(category))
+        items.push_back(toggle_row(N_("Installed only"), [cat]() -> bool& { return cat->config().only_installed; }, cat));
+    if (has_scores(category))
+        items.push_back(toggle_row(N_("Hide demos"), [cat]() -> bool& { return cat->config().score_filter.hide_demos; }, cat));
+    MenuItem clear{N_("Clear filters"), [cat, category] { return std::to_string(active_filters(cat->config(), category)); },
+                   [cat, category] {
+                       clear_filters(cat->config(), category);
+                       cat->save_config();
+                   },
+                   nullptr};
+    clear.stay_open = true;
+    clear.shown = [cat, category] { return active_filters(cat->config(), category) > 0; };
+    items.push_back(clear);
+    open_menu(ctx, N_("Sort & filter"), std::move(items));
 }
 
 std::string download_location_name(const std::string& path) { return store::destination_label(path); }

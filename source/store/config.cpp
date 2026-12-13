@@ -183,8 +183,8 @@ void Catalog::load_config() {
         }
         const lib::Json& f = plus["scoreFilter"];
         auto clamp_score = [](int64_t v) { return (int)std::max<int64_t>(0, std::min<int64_t>(100, v)); };
-        config_.score_filter.min_critic = clamp_score(f["minCritic"].integer(0));
-        config_.score_filter.min_user = clamp_score(f["minUser"].integer(0));
+        const int64_t older = std::max(f["minCritic"].integer(0), f["minUser"].integer(0));
+        config_.score_filter.min_score = clamp_score(f["minScore"].integer(older));
         config_.score_filter.genre = genre_bit(f["genre"].str());
         config_.score_filter.hide_demos = f["hideDemos"].boolean(false);
         config_.score_filter.only_rated = f["onlyRated"].boolean(false);
@@ -195,6 +195,8 @@ void Catalog::load_config() {
             config_.sort = "popularity";
             config_.ascending = false;
         }
+        if (config_.sort == "critic" || config_.sort == "user" || config_.sort == "popularity") config_.ascending = false;
+        if (config_.sort == "region" || config_.sort == "titleid") config_.ascending = true;
     }
     if (filtering["REGIONS"].is_array()) {
         config_.regions.clear();
@@ -326,8 +328,7 @@ void Catalog::save_config() {
     {
         const ScoreFilter& sf = config_.score_filter;
         lib::Json f = lib::Json::object();
-        f.set("minCritic", (int64_t)sf.min_critic);
-        f.set("minUser", (int64_t)sf.min_user);
+        f.set("minScore", (int64_t)sf.min_score);
         f.set("genre", std::string(genre_key(sf.genre)));
         f.set("hideDemos", sf.hide_demos);
         f.set("onlyRated", sf.only_rated);
