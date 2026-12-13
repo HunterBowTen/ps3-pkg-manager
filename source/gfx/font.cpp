@@ -199,6 +199,27 @@ bool has_glyph(uint32_t cp) {
     return font && index != 0;
 }
 
+void fonts_preload_system() {
+    if (g_system_font_dir.empty()) return;
+    for (int i : {(int)kSystemJapanese, (int)kSystemChinese}) {
+        g_lock.lock();
+        const bool wanted = !g_cjk[i].tried;
+        g_lock.unlock();
+        if (!wanted) continue;
+        std::string data;
+        const bool read = lib::read_file(lib::join_path(g_system_font_dir, g_cjk[i].file), data);
+        g_lock.lock();
+        Fallback& f = g_cjk[i];
+        if (!f.tried) {
+            f.tried = true;
+            f.font.data = std::move(data);
+            f.font.ok = read && stbtt_InitFont(&f.font.info, (const unsigned char*)f.font.data.data(), 0) != 0;
+            LOG("font: %s %s in the background (%zu KB)", f.file, f.font.ok ? "loaded" : "missing", f.font.data.size() / 1024);
+        }
+        g_lock.unlock();
+    }
+}
+
 bool fonts_init(const std::string& directory, const std::string& system_directory) {
     bool all = true;
     size_t bytes = 0;

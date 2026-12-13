@@ -22,6 +22,7 @@ struct FontMetrics {
 };
 
 bool fonts_init(const std::string& directory, const std::string& system_directory = "");
+void fonts_preload_system();
 bool has_glyph(uint32_t cp);
 void glyph_cache_hold(bool on);
 FontMetrics font_metrics(Face face, int px);

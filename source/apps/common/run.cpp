@@ -79,6 +79,7 @@ void run(const pal::Services& services, content::Backend& backend, const Options
     lib::audio::start(services.audio);
     startup::enter(Step::Store);
     lib::workers_start(12);
+    lib::run_async([] { gfx::fonts_preload_system(); }, 0);
     store.open();
     ui::App app(services, backend, store);
     startup::enter(Step::Catalog);
