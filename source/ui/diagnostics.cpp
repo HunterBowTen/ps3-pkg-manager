@@ -18,7 +18,7 @@ namespace {
 constexpr const char* kNames[] = {"off", "compact", "full"};
 constexpr const char* kLabels[] = {N_("Off"), N_("Compact"), N_("Full")};
 constexpr int kModes = 3;
-constexpr int kPanelAlpha = 100;
+constexpr int kPanelAlpha = 235;
 
 struct Cell {
     std::string label, value;

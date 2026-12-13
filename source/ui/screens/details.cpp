@@ -122,7 +122,12 @@ public:
     bool animating() const override { return metadata_busy_; }
 
     bool own_background() const override { return true; }
-    std::vector<Hint> hints() const override { return {{kCircle, N_("Back")}, {kUp | kDown, N_("Scroll")}, {kStart, N_("Options")}, {kCross, N_("Select")}}; }
+    std::vector<Hint> hints() const override {
+        std::vector<Hint> h = {{kCircle, N_("Back")}, {kUp | kDown, N_("Scroll")}};
+        if (has_options()) h.push_back({kStart, N_("Options")});
+        h.push_back({kCross, N_("Select")});
+        return h;
+    }
     FooterNote footer_note() const override { return free_space_note(ctx, &item_); }
     std::string subject() const override { return item_.name; }
 
@@ -393,6 +398,8 @@ public:
 private:
     int scroll_ = 0, max_scroll_ = 0;
     lib::CancelToken metadata_token_ = lib::make_token();
+    mutable uint64_t options_checked_ = 0;
+    mutable bool has_options_ = false;
     bool metadata_busy_ = false;
     bool metadata_started_ = false;
     bool info_loaded_ = false;
@@ -408,7 +415,22 @@ private:
         open_menu(ctx, title, {{N_("OK"), nullptr, [] {}, nullptr}}, text);
     }
 
+    bool has_options() const {
+        const uint64_t now = ctx.clock().now_ms();
+        if (!options_checked_ || now - options_checked_ >= 1000) {
+            options_checked_ = now ? now : 1;
+            has_options_ = !const_cast<DetailsScreen*>(this)->title_options().empty();
+        }
+        return has_options_;
+    }
+
     void open_title_options() {
+        std::vector<MenuItem> options = title_options();
+        if (options.empty()) return;
+        open_menu(ctx, N_("Options"), std::move(options), item_.name);
+    }
+
+    std::vector<MenuItem> title_options() {
         const Item item = item_;
         std::vector<MenuItem> options;
         if (item.category != Category::Homebrew)
@@ -479,8 +501,7 @@ private:
             }, nullptr};
             remove.destructive = true; options.push_back(remove);
         }
-        if (options.empty()) options.push_back({N_("Close"), nullptr, [] {}, nullptr});
-        open_menu(ctx, N_("Options"), std::move(options), item.name);
+        return options;
     }
 
     static store::MetadataResult with_saved_metadata(const Item& item, store::MetadataResult found) {
@@ -569,12 +590,12 @@ private:
             const auto attention = store::installation_progress(install_path).attention;
             if (attention == store::InstallAttention::None) {
                 out.push_back({N_("Installing..."), [] {}});
-                out.push_back({N_("Options"), [this] { open_title_options(); }});
+                if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
                 return out;
             }
             out.push_back({N_("Resolve installation"), [install_path, item, &ctx = ctx] { open_install_recovery(ctx, install_path, item.name); }});
             if (attention != store::InstallAttention::ReleaseStalled) {
-                out.push_back({N_("Options"), [this] { open_title_options(); }});
+                if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
                 return out;
             }
         }
@@ -682,7 +703,7 @@ private:
                                          N_("The same game, listed more than once. The first is shown in the store."));
                            }});
         }
-        out.push_back({N_("Options"), [this] { open_title_options(); }});
+        if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
         if (item.category != Category::Updates && item.category != Category::DLC) {
             const std::vector<Item> extras = related(ctx, item);
             if (!extras.empty())

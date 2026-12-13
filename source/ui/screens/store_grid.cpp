@@ -57,10 +57,10 @@ public:
         std::vector<Hint> h = {{kCircle, N_("Quit")}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
         if (order_.empty()) return h;
         h.push_back({kCross, N_("Open"), true, true});
-        const Item& it = current();
-        if (store::is_installed(it)) return h;
-        const bool ready = file_state(ctx, it) == store::Downloads::FileState::Complete;
-        h.push_back({kStart, ready ? install_label(ctx) : std::string(N_("Download")), true});
+        const Status s = full_status(ctx, current(), ctx.store.downloads().snapshot()).status;
+        if (s == Status::Downloaded) h.push_back({kStart, install_label(ctx), true});
+        else if (s == Status::Partial) h.push_back({kStart, N_("Continue download"), true});
+        else if (s == Status::None) h.push_back({kStart, N_("Download"), true});
         return h;
     }
 
@@ -139,10 +139,11 @@ public:
         if (in.press(kCross)) ctx.app.push(make_details_screen(ctx, current()));
         else if (in.press(kStart)) {
             const Item& it = current();
-            if (store::is_installed(it)) ctx.app.toast(Tf("{1} is already installed.", {it.name}));
-            else if (file_state(ctx, it) == store::Downloads::FileState::Complete)
-                run_install(ctx, store::package_path(it), it);
-            else get_item_direct(ctx, it);
+            const Status s = full_status(ctx, it, ctx.store.downloads().snapshot()).status;
+            if (s == Status::Downloaded) run_install(ctx, store::package_path(it), it);
+            else if (s == Status::None || s == Status::Partial) get_item_direct(ctx, it);
+            else if (s == Status::Installed || s == Status::UpdateAvailable)
+                ctx.app.toast(Tf("{1} is already installed.", {it.name}));
         }
     }
 

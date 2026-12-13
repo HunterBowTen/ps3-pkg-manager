@@ -264,7 +264,9 @@ void App::apply_pending() {
 }
 
 DiagnosticsMode App::diagnostics_mode() const {
-    return ui::diagnostics_mode(ctx_.store.catalog()->config().diagnostics);
+    const DiagnosticsMode mode = ui::diagnostics_mode(ctx_.store.catalog()->config().diagnostics);
+    const bool covered = !stack_.empty() && stack_.back()->overlay();
+    return mode == DiagnosticsMode::Full && covered ? DiagnosticsMode::Compact : mode;
 }
 
 void App::draw() {

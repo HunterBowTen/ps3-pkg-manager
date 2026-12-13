@@ -344,6 +344,7 @@ private:
         }
         std::string told = Tf("Packages sent to the installer: {1}", {std::to_string(sent)});
         if (!failed.empty()) told += "\n" + failed;
+        if (sent > 1) last.name = titles_text(sent);
         if (ctx.content.caps().pending_tasks) show_install_help(ctx, last, told);
         else ctx.app.toast(told);
     }
@@ -531,12 +532,17 @@ private:
             Row r;
             r.waiting_xmb = true;
             r.path = pending.path;
+            const std::string title = pending.content_id.size() >= 16 ? pending.content_id.substr(7, 9) : std::string();
+            const store::Job* sent = nullptr;
+            for (const auto& j : d.jobs)
+                if (!title.empty() && j.item.title_id == title) sent = &j;
             auto found = by_content_.find(pending.content_id);
-            if (found != by_content_.end()) r.item = *found->second;
+            if (sent) r.item = sent->item;
+            else if (found != by_content_.end()) r.item = *found->second;
             else {
                 r.item.content_id = pending.content_id;
-                r.item.title_id = pending.content_id.substr(7, 9);
-                r.item.name = pending.content_id;
+                r.item.title_id = title;
+                r.item.name = title == ctx.content.self_title_id() ? std::string("PKG Manager") : pending.content_id;
             }
             rows_.push_back(std::move(r));
         }
