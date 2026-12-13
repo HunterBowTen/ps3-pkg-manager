@@ -1118,7 +1118,7 @@ msgstr "記号"
 msgid "Space"
 msgstr "スペース"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "閉じる"
 
@@ -1276,7 +1276,7 @@ msgstr "PKG Managerについて"
 msgid "Credits"
 msgstr "クレジット"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "戻る"
 
@@ -1345,7 +1345,7 @@ msgstr "残り{1}"
 msgid "Real PS3"
 msgstr "実機PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -1442,6 +1442,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store 星{1}"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "別のプラットフォーム"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "スクリーンショット {1}/{2}"
@@ -1500,84 +1504,28 @@ msgid "No overview supplied for this title."
 msgstr "このタイトルの概要はありません。"
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "スクリーンショット：libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "タイトルID"
+msgid "Less"
+msgstr "閉じる"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "サイズ"
+msgid "More"
+msgstr "もっと見る"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "バージョン"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "必要ファームウェア"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "評論家評価"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "ユーザー評価"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "人気"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "発売日"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "発売元"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "開発元"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "ジャンル"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "プレイ人数"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "言語"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "年齢区分"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "情報"
+msgid "About"
+msgstr "概要"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "パッケージ"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "入手元"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "カテゴリー"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "未提供"
+msgid "Version"
+msgstr "バージョン"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1592,12 +1540,84 @@ msgid "Latest release"
 msgstr "最新リリース"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "必要ファームウェア"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "サイズ"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "未提供"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "プロジェクト"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "タイトルID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "ファイル"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "スクリーンショット：libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "発売日"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "ジャンル"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "プレイ人数"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "年齢区分"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "発売元"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "開発元"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "言語"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "評論家評価"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "ユーザー評価"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "人気"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "情報"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "ライセンス"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "入手元"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1762,20 +1782,20 @@ msgstr "保存場所"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}はXMBのダウンロードにあります。開始するにはPS3を再起動してください。ダウンロード後は{2}にインストール対象として表示されます。"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "起動"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1}を起動しますか？"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "起動するため、PKG Managerは終了します。キューは保存され、実行中のダウンロードは次回PKG Managerを開いたときに一時停止状態で戻り、再開できます。"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "ダウンロードを続行"
 

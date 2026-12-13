@@ -1118,7 +1118,7 @@ msgstr "Simbolo"
 msgid "Space"
 msgstr "Espasyo"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Isara"
 
@@ -1276,7 +1276,7 @@ msgstr "Tungkol sa PKG Manager"
 msgid "Credits"
 msgstr "Credits"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Bumalik"
 
@@ -1346,7 +1346,7 @@ msgstr "{1} pa"
 msgid "Real PS3"
 msgstr "Totoong PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Naka-install"
 
@@ -1445,6 +1445,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} star"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "ibang platform"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Screenshot {1} sa {2}"
@@ -1503,84 +1507,28 @@ msgid "No overview supplied for this title."
 msgstr "Walang overview para sa title na ito."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Screenshots: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "Title ID"
+msgid "Less"
+msgstr "Mas kaunti"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Laki"
+msgid "More"
+msgstr "Higit pa"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Bersyon"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Kailangang firmware"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Score ng kritiko"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Score ng user"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Kasikatan"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Petsa ng release"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Publisher"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Developer"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Genre"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Manlalaro"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Mga wika"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Rating sa edad"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Impormasyon"
+msgid "About"
+msgstr "Tungkol"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Package"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Source"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Kategorya"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Hindi ibinigay"
+msgid "Version"
+msgstr "Bersyon"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1595,12 +1543,84 @@ msgid "Latest release"
 msgstr "Pinakabagong release"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Kailangang firmware"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Laki"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Hindi ibinigay"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Project"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "Title ID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "File"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Screenshots: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Petsa ng release"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Manlalaro"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Rating sa edad"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Publisher"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Developer"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Mga wika"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Score ng kritiko"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Score ng user"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Kasikatan"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Impormasyon"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Lisensya"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Source"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1765,20 +1785,20 @@ msgstr "Nasaan ito?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "Nasa mga download ng XMB ang {1}. I-restart ang PS3 para magsimula ito; kapag na-download na, makikita ito para i-install sa {2}."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "I-launch"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "I-launch ang {1}?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Ituloy ang download"
 

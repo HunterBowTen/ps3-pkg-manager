@@ -1118,7 +1118,7 @@ msgstr "Simbol"
 msgid "Space"
 msgstr "Spasi"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Tutup"
 
@@ -1276,7 +1276,7 @@ msgstr "Tentang PKG Manager"
 msgid "Credits"
 msgstr "Kredit"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Kembali"
 
@@ -1345,7 +1345,7 @@ msgstr "sisa {1}"
 msgid "Real PS3"
 msgstr "PS3 asli"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Terinstal"
 
@@ -1442,6 +1442,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} bintang"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "platform lain"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Tangkapan layar {1} dari {2}"
@@ -1500,84 +1504,28 @@ msgid "No overview supplied for this title."
 msgstr "Tidak ada ringkasan untuk judul ini."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Tangkapan layar: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID judul"
+msgid "Less"
+msgstr "Ringkas"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Ukuran"
+msgid "More"
+msgstr "Lainnya"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Versi"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Firmware minimal"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Skor kritikus"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Skor pengguna"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Popularitas"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Tanggal rilis"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Penerbit"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Pengembang"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Genre"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Pemain"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Bahasa"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Rating usia"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Informasi"
+msgid "About"
+msgstr "Tentang"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Paket"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Sumber"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Kategori"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Tidak tersedia"
+msgid "Version"
+msgstr "Versi"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1592,12 +1540,84 @@ msgid "Latest release"
 msgstr "Rilis terbaru"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Firmware minimal"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Ukuran"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Tidak tersedia"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Proyek"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "ID judul"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Berkas"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Tangkapan layar: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Tanggal rilis"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Pemain"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Rating usia"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Penerbit"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Pengembang"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Bahasa"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Skor kritikus"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Skor pengguna"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Popularitas"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Informasi"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Lisensi"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Sumber"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1762,20 +1782,20 @@ msgstr "Di mana?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} ada di unduhan XMB. Mulai ulang PS3 untuk memulainya; setelah terunduh, item ini muncul di {2} untuk diinstal."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Jalankan"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "Jalankan {1}?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Lanjutkan unduhan"
 

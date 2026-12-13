@@ -1118,7 +1118,7 @@ msgstr "Symbole"
 msgid "Space"
 msgstr "Leertaste"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Schließen"
 
@@ -1276,7 +1276,7 @@ msgstr "Über PKG Manager"
 msgid "Credits"
 msgstr "Credits"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Zurück"
 
@@ -1346,7 +1346,7 @@ msgstr "noch {1}"
 msgid "Real PS3"
 msgstr "Echte PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Installiert"
 
@@ -1445,6 +1445,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} Sterne"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "andere Plattform"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Screenshot {1} von {2}"
@@ -1503,84 +1507,28 @@ msgid "No overview supplied for this title."
 msgstr "Für diesen Titel gibt es keine Beschreibung."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Screenshots: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "Titel-ID"
+msgid "Less"
+msgstr "Weniger"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Größe"
+msgid "More"
+msgstr "Mehr"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Version"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Benötigte Firmware"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Kritikerwertung"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Nutzerwertung"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Beliebtheit"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Erschienen"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Publisher"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Entwickler"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Genre"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Spieler"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Sprachen"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Altersfreigabe"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Informationen"
+msgid "About"
+msgstr "Info"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Paket"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Quelle"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Kategorie"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Nicht angegeben"
+msgid "Version"
+msgstr "Version"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1595,12 +1543,84 @@ msgid "Latest release"
 msgstr "Neueste Version"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Benötigte Firmware"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Größe"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Nicht angegeben"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Projekt"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "Titel-ID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Datei"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Screenshots: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Erschienen"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Spieler"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Altersfreigabe"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Publisher"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Entwickler"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Sprachen"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Kritikerwertung"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Nutzerwertung"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Beliebtheit"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Informationen"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Lizenz"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Quelle"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1765,20 +1785,20 @@ msgstr "Wo ist es?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} ist in den XMB-Downloads. Zum Starten die PS3 neu starten; nach dem Download steht es unter {2} zur Installation bereit."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Starten"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1} starten?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Die Konsole schließt PKG Manager, um es auszuführen. Die Warteschlange wird gespeichert: Der laufende Download ist beim nächsten Öffnen von PKG Manager pausiert und kann fortgesetzt werden."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Download fortsetzen"
 

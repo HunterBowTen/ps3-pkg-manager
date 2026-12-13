@@ -1118,7 +1118,7 @@ msgstr "Tekens"
 msgid "Space"
 msgstr "Spatie"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Sluiten"
 
@@ -1276,7 +1276,7 @@ msgstr "Over PKG Manager"
 msgid "Credits"
 msgstr "Credits"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Terug"
 
@@ -1346,7 +1346,7 @@ msgstr "nog {1}"
 msgid "Real PS3"
 msgstr "Echte PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Geïnstalleerd"
 
@@ -1445,6 +1445,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} sterren"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "ander platform"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Screenshot {1} van {2}"
@@ -1503,84 +1507,28 @@ msgid "No overview supplied for this title."
 msgstr "Geen beschrijving voor deze titel."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Screenshots: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "Titel-ID"
+msgid "Less"
+msgstr "Minder"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Grootte"
+msgid "More"
+msgstr "Meer"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Versie"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Vereiste firmware"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Score critici"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Score spelers"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Populariteit"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Releasedatum"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Uitgever"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Ontwikkelaar"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Genre"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Spelers"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Talen"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Leeftijd"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Informatie"
+msgid "About"
+msgstr "Over"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Pakket"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Bron"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Categorie"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Niet opgegeven"
+msgid "Version"
+msgstr "Versie"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1595,12 +1543,84 @@ msgid "Latest release"
 msgstr "Laatste release"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Vereiste firmware"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Grootte"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Niet opgegeven"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Project"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "Titel-ID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Bestand"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Screenshots: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Releasedatum"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Genre"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Spelers"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Leeftijd"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Uitgever"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Ontwikkelaar"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Talen"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Score critici"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Score spelers"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Populariteit"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Informatie"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Licentie"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Bron"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1765,20 +1785,20 @@ msgstr "Waar staat het?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} staat in de downloads van de XMB. Start de PS3 opnieuw om de download te starten; daarna staat het klaar voor installatie in {2}."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Starten"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1} starten?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "De console sluit PKG Manager om het te starten. De wachtrij wordt bewaard: de lopende download komt gepauzeerd terug, klaar om te hervatten, wanneer PKG Manager weer wordt geopend."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Download hervatten"
 

@@ -1118,7 +1118,7 @@ msgstr "Symboly"
 msgid "Space"
 msgstr "Mezera"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Zavřít"
 
@@ -1276,7 +1276,7 @@ msgstr "O aplikaci PKG Manager"
 msgid "Credits"
 msgstr "Autoři"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Zpět"
 
@@ -1347,7 +1347,7 @@ msgstr "zbývá {1}"
 msgid "Real PS3"
 msgstr "Skutečná PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -1448,6 +1448,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} z 5 hvězd"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "jiná platforma"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Snímek {1} z {2}"
@@ -1506,67 +1510,15 @@ msgid "No overview supplied for this title."
 msgstr "Tento titul nemá popis."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Snímky obrazovky: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID titulu"
+msgid "Less"
+msgstr "Méně"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Velikost"
+msgid "More"
+msgstr "Více"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Verze"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Potřebný firmware"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Skóre kritiků"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Skóre hráčů"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Popularita"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Datum vydání"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Vydavatel"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Vývojář"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Žánr"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Hráči"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Jazyky"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Věková kat."
-
-#: source/ui/screens/details.cpp
-msgid "Information"
+msgid "About"
 msgstr "Informace"
 
 #: source/ui/screens/details.cpp
@@ -1574,16 +1526,12 @@ msgid "Package"
 msgstr "Balíček"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Zdroj"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Kategorie"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Neuvedeno"
+msgid "Version"
+msgstr "Verze"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1598,12 +1546,84 @@ msgid "Latest release"
 msgstr "Poslední vydání"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Potřebný firmware"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Velikost"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Neuvedeno"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Projekt"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "ID titulu"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Soubor"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Snímky obrazovky: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Datum vydání"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Žánr"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Hráči"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Věková kat."
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Vydavatel"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Vývojář"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Jazyky"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Skóre kritiků"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Skóre hráčů"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Popularita"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Informace"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Licence"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Zdroj"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1768,20 +1788,20 @@ msgstr "Kde to najdu?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} je ve stahování XMB. Stahování spustíte restartem PS3; po stažení bude připraveno k instalaci v {2}."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Spustit"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "Spustit {1}?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Kvůli spuštění konzole zavře PKG Manager. Fronta se uloží: probíhající stahování bude při příštím otevření aplikace PKG Manager pozastavené a připravené pokračovat."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Pokračovat ve stahování"
 

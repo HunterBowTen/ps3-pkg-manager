@@ -1118,7 +1118,7 @@ msgstr "기호"
 msgid "Space"
 msgstr "스페이스"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "닫기"
 
@@ -1276,7 +1276,7 @@ msgstr "PKG Manager 정보"
 msgid "Credits"
 msgstr "제작진"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "뒤로"
 
@@ -1345,7 +1345,7 @@ msgstr "{1} 남음"
 msgid "Real PS3"
 msgstr "실제 PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "설치됨"
 
@@ -1442,6 +1442,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store 별점 {1}"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "다른 플랫폼"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "스크린샷 {1}/{2}"
@@ -1500,67 +1504,15 @@ msgid "No overview supplied for this title."
 msgstr "이 타이틀의 개요가 제공되지 않았습니다."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "스크린샷: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "타이틀 ID"
+msgid "Less"
+msgstr "접기"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "크기"
+msgid "More"
+msgstr "더 보기"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "버전"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "필요 펌웨어"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "평론가 점수"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "사용자 점수"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "인기도"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "발매일"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "퍼블리셔"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "개발사"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "장르"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "플레이 인원"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "언어"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "연령 등급"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
+msgid "About"
 msgstr "정보"
 
 #: source/ui/screens/details.cpp
@@ -1568,16 +1520,12 @@ msgid "Package"
 msgstr "패키지"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "소스"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "카테고리"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "미제공"
+msgid "Version"
+msgstr "버전"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1592,12 +1540,84 @@ msgid "Latest release"
 msgstr "최신 릴리스"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "필요 펌웨어"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "크기"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "미제공"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "프로젝트"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "타이틀 ID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "파일"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "스크린샷: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "발매일"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "장르"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "플레이 인원"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "연령 등급"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "퍼블리셔"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "개발사"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "언어"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "평론가 점수"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "사용자 점수"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "인기도"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "정보"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "라이선스"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "소스"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1762,20 +1782,20 @@ msgstr "어디에 있나요?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}은(는) XMB의 다운로드에 있습니다. 시작하려면 PS3를 다시 시작하십시오. 다운로드가 끝나면 {2}에서 설치할 수 있습니다."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "실행"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1}을(를) 실행하시겠습니까?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "다운로드 계속"
 

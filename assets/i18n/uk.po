@@ -1116,7 +1116,7 @@ msgstr "Символи"
 msgid "Space"
 msgstr "Пробіл"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Закрити"
 
@@ -1274,7 +1274,7 @@ msgstr "Про PKG Manager"
 msgid "Credits"
 msgstr "Подяки"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Назад"
 
@@ -1345,7 +1345,7 @@ msgstr "залишилось {1}"
 msgid "Real PS3"
 msgstr "Справжня PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Встановлено"
 
@@ -1446,6 +1446,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} зірки"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "інша платформа"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Знімок екрана {1} з {2}"
@@ -1504,84 +1508,28 @@ msgid "No overview supplied for this title."
 msgstr "Для цієї назви немає опису."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Знімки екрана: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID гри"
+msgid "Less"
+msgstr "Менше"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Розмір"
+msgid "More"
+msgstr "Більше"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Версія"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Потрібна прошивка"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Оцінка критиків"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Оцінка гравців"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Популярність"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Дата виходу"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Видавець"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Розробник"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Жанр"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Гравці"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Мови"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Віковий рейтинг"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Відомості"
+msgid "About"
+msgstr "Про гру"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Пакет"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Джерело"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Категорія"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Не вказано"
+msgid "Version"
+msgstr "Версія"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1596,12 +1544,84 @@ msgid "Latest release"
 msgstr "Останній випуск"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Потрібна прошивка"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Розмір"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Не вказано"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Проєкт"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "ID гри"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Файл"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Знімки екрана: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Дата виходу"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Жанр"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Гравці"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Віковий рейтинг"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Видавець"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Розробник"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Мови"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Оцінка критиків"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Оцінка гравців"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Популярність"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Відомості"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Ліцензія"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Джерело"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1766,20 +1786,20 @@ msgstr "Де воно?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} є в завантаженнях XMB. Перезапустіть PS3, щоб почати; після завантаження його можна встановити в {2}."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Запустити"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "Запустити {1}?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Консоль закриє PKG Manager для запуску. Черга зберігається: поточне завантаження повернеться призупиненим і готовим до продовження, коли ви знову відкриєте PKG Manager."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Продовжити завантаження"
 

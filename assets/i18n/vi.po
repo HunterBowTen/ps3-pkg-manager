@@ -1118,7 +1118,7 @@ msgstr "Ký hiệu"
 msgid "Space"
 msgstr "Dấu cách"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Đóng"
 
@@ -1276,7 +1276,7 @@ msgstr "Giới thiệu PKG Manager"
 msgid "Credits"
 msgstr "Ghi công"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Quay lại"
 
@@ -1345,7 +1345,7 @@ msgstr "còn {1}"
 msgid "Real PS3"
 msgstr "PS3 thật"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "Đã cài"
 
@@ -1442,6 +1442,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} sao"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "nền tảng khác"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Ảnh chụp {1}/{2}"
@@ -1500,84 +1504,28 @@ msgid "No overview supplied for this title."
 msgstr "Tựa này không có phần giới thiệu."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Ảnh chụp màn hình: libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID tựa"
+msgid "Less"
+msgstr "Ẩn bớt"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "Dung lượng"
+msgid "More"
+msgstr "Thêm"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "Phiên bản"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "Firmware yêu cầu"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "Điểm báo chí"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "Điểm người chơi"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "Độ phổ biến"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "Ngày phát hành"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Nhà phát hành"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Nhà phát triển"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "Thể loại"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "Số người chơi"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "Ngôn ngữ"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Độ tuổi"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "Thông tin"
+msgid "About"
+msgstr "Giới thiệu"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "Gói"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "Nguồn"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "Danh mục"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Không có"
+msgid "Version"
+msgstr "Phiên bản"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1592,12 +1540,84 @@ msgid "Latest release"
 msgstr "Bản mới nhất"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "Firmware yêu cầu"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Dung lượng"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Không có"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "Dự án"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "ID tựa"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Tệp"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Ảnh chụp màn hình: libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "Ngày phát hành"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "Thể loại"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "Số người chơi"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Độ tuổi"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Nhà phát hành"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Nhà phát triển"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "Ngôn ngữ"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "Điểm báo chí"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Điểm người chơi"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Độ phổ biến"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "Thông tin"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "Giấy phép"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "Nguồn"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1762,20 +1782,20 @@ msgstr "Nằm ở đâu?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} đang ở mục tải xuống của XMB. Hãy khởi động lại PS3 để bắt đầu tải; tải xong, gói sẽ hiện để cài trong {2}."
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "Chạy"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "Chạy {1}?"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Máy sẽ đóng PKG Manager để chạy mục này. Hàng chờ được lưu: lượt tải đang chạy sẽ trở lại ở trạng thái tạm dừng, sẵn sàng tiếp tục, vào lần mở PKG Manager sau."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Tải tiếp"
 

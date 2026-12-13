@@ -1118,7 +1118,7 @@ msgstr "符号"
 msgid "Space"
 msgstr "空格"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "关闭"
 
@@ -1276,7 +1276,7 @@ msgstr "关于 PKG Manager"
 msgid "Credits"
 msgstr "致谢"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "返回"
 
@@ -1345,7 +1345,7 @@ msgstr "剩余 {1}"
 msgid "Real PS3"
 msgstr "真机 PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installed"
 msgstr "已安装"
 
@@ -1442,6 +1442,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} 星"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "其他平台"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "截图 {1}/{2}"
@@ -1500,84 +1504,28 @@ msgid "No overview supplied for this title."
 msgstr "此内容没有提供简介。"
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "截图：libretro-thumbnails"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "游戏 ID"
+msgid "Less"
+msgstr "收起"
 
 #: source/ui/screens/details.cpp
-msgid "Size"
-msgstr "大小"
+msgid "More"
+msgstr "更多"
 
 #: source/ui/screens/details.cpp
-msgid "Version"
-msgstr "版本"
-
-#: source/ui/screens/details.cpp
-msgid "Required firmware"
-msgstr "所需固件"
-
-#: source/ui/screens/details.cpp
-msgid "Critic score"
-msgstr "媒体评分"
-
-#: source/ui/screens/details.cpp
-msgid "User score"
-msgstr "用户评分"
-
-#: source/ui/screens/details.cpp
-msgid "Popularity"
-msgstr "热度"
-
-#: source/ui/screens/details.cpp
-msgid "Release date"
-msgstr "发售日期"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "发行商"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "开发商"
-
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Genre"
-msgstr "类型"
-
-#: source/ui/screens/details.cpp
-msgid "Players"
-msgstr "人数"
-
-#: source/ui/screens/details.cpp
-msgid "Languages"
-msgstr "语言"
-
-#: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "年龄分级"
-
-#: source/ui/screens/details.cpp
-msgid "Information"
-msgstr "信息"
+msgid "About"
+msgstr "简介"
 
 #: source/ui/screens/details.cpp
 msgid "Package"
 msgstr "软件包"
 
 #: source/ui/screens/details.cpp
-msgid "Source"
-msgstr "来源"
-
-#: source/ui/screens/details.cpp
 msgid "Category"
 msgstr "分类"
 
 #: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "未提供"
+msgid "Version"
+msgstr "版本"
 
 #: source/ui/screens/details.cpp
 msgid "Unknown"
@@ -1592,12 +1540,84 @@ msgid "Latest release"
 msgstr "最新版本"
 
 #: source/ui/screens/details.cpp
+msgid "Required firmware"
+msgstr "所需固件"
+
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "大小"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "未提供"
+
+#: source/ui/screens/details.cpp
 msgid "Project"
 msgstr "项目"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Title ID"
+msgstr "游戏 ID"
+
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "文件"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "截图：libretro-thumbnails"
+
+#: source/ui/screens/details.cpp
+msgid "Release date"
+msgstr "发售日期"
+
+#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+msgid "Genre"
+msgstr "类型"
+
+#: source/ui/screens/details.cpp
+msgid "Players"
+msgstr "人数"
+
+#: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "年龄分级"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "发行商"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "开发商"
+
+#: source/ui/screens/details.cpp
+msgid "Languages"
+msgstr "语言"
+
+#: source/ui/screens/details.cpp
+msgid "Critic score"
+msgstr "媒体评分"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "用户评分"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "热度"
+
+#: source/ui/screens/details.cpp
+msgid "Information"
+msgstr "信息"
 
 #: source/ui/screens/details.cpp
 msgid "Licence"
 msgstr "许可证"
+
+#: source/ui/screens/details.cpp
+msgid "Source"
+msgstr "来源"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1762,20 +1782,20 @@ msgstr "在哪里？"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} 在 XMB 的下载列表中。请重启 PS3 以开始下载；下载完成后，可在 {2} 中安装。"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "Launch"
 msgstr "启动"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "启动 {1}？"
 
-#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
+#: source/ui/screens/details.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "主机将关闭 PKG Manager 来启动它。队列会被保存：下次打开 PKG Manager 时，正在进行的下载将处于暂停状态，可随时恢复。"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "继续下载"
 
