@@ -1,5 +1,6 @@
 #include "ui/screens/common.h"
 
+#include "core/fs.h"
 #include "core/i18n.h"
 
 namespace ui {
@@ -102,6 +103,10 @@ void run_install(const Context& ctx, const std::string& path, const Item& item) 
         else ctx.app.toast(T(problem));
         return;
     }
+    if (ctx.store.catalog()->config().ask_delete_usb_copy && caps.usb_destination &&
+        !lib::starts_with(path, store::console_download_path()) && store::install_detectable(item.category) &&
+        !store::is_installed(item))
+        store::remember_usb_copy(path, item);
     if (caps.copy_from_ext_drives && lib::usb_ext::handles(path)) {
         if (const std::string self = store::self_install_problem(path, item); !self.empty()) {
             ctx.app.toast(self);
@@ -160,4 +165,21 @@ void open_install_recovery(const Context& ctx, const std::string& path, const st
 }
 
 }
+
+void offer_usb_cleanup(const Context& ctx) {
+    const auto copies = store::take_installed_usb_copies();
+    if (copies.empty()) return;
+    std::string names;
+    for (const auto& copy : copies) names += (names.empty() ? "" : ", ") + (copy.name.empty() ? lib::file_name(copy.path) : copy.name);
+    confirm(ctx, N_("Delete USB copy?"),
+            Tf("Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed.", {names}), N_("Delete"),
+            [copies, &ctx = ctx] {
+                std::string problem, failed;
+                for (const auto& copy : copies)
+                    if (!store::delete_downloaded_package(copy.path, problem)) failed = problem;
+                detail::forget_file_states();
+                ctx.app.toast(failed.empty() ? std::string(N_("Download files deleted.")) : failed);
+            });
+}
+
 }

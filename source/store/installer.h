@@ -35,6 +35,11 @@ std::string package_file_name(const Item& item, const std::string& folder);
 bool own_package_file_name(const std::string& name);
 constexpr uint64_t kFat32MaxFile = 0xFFFFFFFFull;
 InstallResult install_local(const std::string& file, const Item& item);
+struct UsbCopy {
+    std::string path, name;
+};
+void remember_usb_copy(const std::string& path, const Item& item);
+std::vector<UsbCopy> take_installed_usb_copies();
 
 bool is_installed(const Item& item);
 std::string app_delete_problem(const Item& item);

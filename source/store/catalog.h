@@ -86,6 +86,7 @@ const std::vector<std::string>& homebrew_categories();
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
+    bool ask_delete_usb_copy = false;
     bool populate_via_web = false;
     bool auto_refresh_lists = true;
     int64_t lists_checked_at = 0;

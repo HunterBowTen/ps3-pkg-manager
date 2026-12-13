@@ -540,6 +540,12 @@ void App::run() {
             update_offered = true;
             offer_update(ctx_);
         }
+        static uint32_t usb_asked = ~0u;
+        if (stack_.size() == 1 && usb_asked != store::installed_generation() && ctx_.store.catalog() &&
+            ctx_.store.catalog()->loaded()) {
+            usb_asked = store::installed_generation();
+            if (ctx_.store.catalog()->config().ask_delete_usb_copy) offer_usb_cleanup(ctx_);
+        }
         lap(kWork);
 
         handle(in);

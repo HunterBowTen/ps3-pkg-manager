@@ -274,6 +274,47 @@ bool delete_downloaded_package(const std::string& path, std::string& problem) {
     return downloads().delete_files(path, problem);
 }
 
+namespace {
+std::string usb_copies_path() { return lib::join_path(pal::storage().data_root(), "usb-copies.json"); }
+
+lib::Json read_usb_copies() {
+    std::string bytes;
+    bool ok = false;
+    lib::Json list = lib::read_file(usb_copies_path(), bytes, 1 << 20) ? lib::Json::parse(bytes, &ok) : lib::Json();
+    return ok && list.is_array() ? list : lib::Json::array();
+}
+}
+
+void remember_usb_copy(const std::string& path, const Item& item) {
+    lib::Json list = read_usb_copies();
+    for (const auto& copy : list.items())
+        if (copy["path"].str() == path) return;
+    lib::Json copy = lib::Json::object();
+    copy.set("path", path);
+    copy.set("name", item.name);
+    copy.set("title", item.title_id);
+    copy.set("category", (int)item.category);
+    list.push(copy);
+    lib::write_file_atomic(usb_copies_path(), list.dump());
+    LOG("usb: %s is remembered until %s is installed", path.c_str(), item.title_id.c_str());
+}
+
+std::vector<UsbCopy> take_installed_usb_copies() {
+    std::vector<UsbCopy> out;
+    const lib::Json list = read_usb_copies();
+    if (list.items().empty()) return out;
+    lib::Json kept = lib::Json::array();
+    for (const auto& copy : list.items()) {
+        Item item;
+        item.title_id = copy["title"].str();
+        item.category = (Category)copy["category"].integer();
+        if (!is_installed(item)) kept.push(copy);
+        else out.push_back({copy["path"].str(), copy["name"].str()});
+    }
+    if (!out.empty()) lib::write_file_atomic(usb_copies_path(), kept.dump());
+    return out;
+}
+
 InstallResult install_local(const std::string& file, const Item& item) {
     if (const std::string self = self_install_problem(file, item); !self.empty()) return {false, self};
     if (installation_uses_file(file)) return {false, T("This PKG is already being installed.")};

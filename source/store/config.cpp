@@ -168,6 +168,7 @@ void Catalog::load_config() {
     for (const std::string& slot : pal::storage().removable_roots())
         if (path_value == slot || path_value == slot + "/") config_.download_path = slot + "/";
     config_.download_to_usb = dl["downloadToUsb"].boolean(config_.download_path != console_download_path());
+    config_.ask_delete_usb_copy = dl["askDeleteUsbCopy"].boolean(false);
     if (config_.download_to_usb && config_.download_path == console_download_path()) config_.download_path.clear();
     if (!config_.download_to_usb) config_.download_path = console_download_path();
     config_.populate_via_web = app["populateViaWeb"].boolean(false);
@@ -287,6 +288,7 @@ void Catalog::save_config() {
     lib::Json dl = prefs["DOWNLOADS"].is_object() ? prefs["DOWNLOADS"] : lib::Json::object();
     dl.set("downloadPath", config_.download_path);
     dl.set("downloadToUsb", config_.download_to_usb);
+    dl.set("askDeleteUsbCopy", config_.ask_delete_usb_copy);
     prefs.set("DOWNLOADS", dl);
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
     app.set("populateViaWeb", config_.populate_via_web);

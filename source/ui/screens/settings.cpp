@@ -408,6 +408,13 @@ private:
                 if (!ctx.content.show_in_folder(store::console_download_path(), problem)) ctx.app.toast(T(problem));
             }, nullptr, false});
         }
+        if (ctx.content.caps().usb_destination && ctx.content.caps().installs)
+            rows_.push_back({N_("Ask to delete USB copy after install"), onoff(cfg.ask_delete_usb_copy), nullptr,
+                             [cat](int) {
+                                 cat->config().ask_delete_usb_copy = !cat->config().ask_delete_usb_copy;
+                                 cat->save_config();
+                             },
+                             false});
         rows_.push_back({N_("Connections per download"),
                          std::to_string(cfg.connections) + (cfg.connections == 1 ? " " + std::string(T("(slowest)")) : ""), nullptr,
                          [cat](int dir) {
