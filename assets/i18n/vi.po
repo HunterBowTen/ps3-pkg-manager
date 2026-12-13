@@ -1091,6 +1091,10 @@ msgstr "Đóng"
 msgid "Change"
 msgstr "Đổi"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Tiếp tục"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Hắc diện thạch"
@@ -1820,10 +1824,6 @@ msgstr "Lên"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Xử lý"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Tiếp tục"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

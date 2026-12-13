@@ -287,10 +287,11 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | `OpenMedia/` | libretro-thumbnails name lists with their match keys (`.idx`, kept 30 days) |
 | `download-queue.json` | The saved download queue |
 | `pending-installs.json`, `cleared-downloads.json` | Downloads sent to the XMB, and finished entries you cleared |
-| `pkg-manager.log`, `pkg-manager.prev.log` | Logs from this run and the previous one |
+| `pkg-manager.log`, `pkg-manager.prev.log` | Logs from this run and the previous one. A run whose log passes 4 MB starts it over, keeping the newest lines. On the PS3, lines are written as they come until the first frame, then every half second |
 | `crash.log` | Written if the app crashes |
+| `startup-step.txt` | The startup step in progress, deleted once the first frame is on screen. One left behind means the last launch stopped at that step: the next launch logs it and shows a report to photograph |
 
-Downloads go to `/dev_hdd0/packages/` (or a USB drive's top folder); licences to `/dev_hdd0/exdata/` and the users' `exdata` folders. If you report a problem, please attach `pkg-manager.log` (and `crash.log` if there is one).
+Downloads go to `/dev_hdd0/packages/` (or a USB drive's top folder); licences to `/dev_hdd0/exdata/` and the users' `exdata` folders. If you report a problem, please attach `pkg-manager.log` (`pkg-manager.prev.log` after a freeze, since the next launch starts a new log) and `crash.log` if there is one, or a photo of the startup report.
 
 ## Building from source
 

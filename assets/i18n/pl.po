@@ -1091,6 +1091,10 @@ msgstr "Zamknij"
 msgid "Change"
 msgstr "Zmień"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Kontynuuj"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Obsydian"
@@ -1826,10 +1830,6 @@ msgstr "W górę"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Napraw"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Kontynuuj"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

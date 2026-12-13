@@ -1091,6 +1091,10 @@ msgstr "닫기"
 msgid "Change"
 msgstr "변경"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "계속"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "흑요석"
@@ -1820,10 +1824,6 @@ msgstr "위로"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "해결"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "계속"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

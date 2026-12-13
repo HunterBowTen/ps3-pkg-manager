@@ -20,11 +20,15 @@ static LogPolicy g_policy;
 
 void log_configure(const LogPolicy& policy) { g_policy = policy; }
 
-static std::string g_log_path;
+static std::string g_log_path, g_log_path_direct;
 static std::string g_pending;
 static pthread_mutex_t g_write_lock = PTHREAD_MUTEX_INITIALIZER;
 constexpr size_t kPendingMax = 512 * 1024;
 static bool g_pending_dropped = false;
+static size_t g_written = 0;
+static FILE* g_open_file = nullptr;
+static std::atomic<bool> g_immediate{true};
+static const char kStartedOver[] = "[log: this log reached its size limit and started over; earlier lines are gone]\n";
 
 static void write_pending() {
     pthread_mutex_lock(&g_write_lock);
@@ -36,11 +40,28 @@ static void write_pending() {
     const std::string path = g_log_path;
     pthread_mutex_unlock(&g_log_lock);
     if (dropped) lines += "[log: lines were dropped: too many at once]\n";
+    const bool keep_open = g_immediate;
     if (!lines.empty() && !path.empty()) {
-        if (FILE* file = fopen(path.c_str(), "a")) {
-            fwrite(lines.data(), 1, lines.size(), file);
-            fclose(file);
+        const bool over = g_written + lines.size() > g_policy.max_bytes;
+        if (over && g_open_file) {
+            fclose(g_open_file);
+            g_open_file = nullptr;
         }
+        FILE* file = g_open_file ? g_open_file : fopen(path.c_str(), over ? "w" : "a");
+        if (file) {
+            if (over) {
+                fputs(kStartedOver, file);
+                g_written = sizeof kStartedOver - 1;
+            }
+            fwrite(lines.data(), 1, lines.size(), file);
+            g_written += lines.size();
+            fflush(file);
+            g_open_file = file;
+        }
+    }
+    if (g_open_file && !keep_open) {
+        fclose(g_open_file);
+        g_open_file = nullptr;
     }
     pthread_mutex_unlock(&g_write_lock);
 }
@@ -59,7 +80,13 @@ static char g_recent[kRecentLines][kRecentWidth];
 static int g_recent_next = 0;
 
 void log_open(const std::string& path) {
+    pthread_mutex_lock(&g_write_lock);
+    if (g_open_file) {
+        fclose(g_open_file);
+        g_open_file = nullptr;
+    }
     pthread_mutex_lock(&g_log_lock);
+    g_written = 0;
     if (g_log) fclose(g_log);
     const std::string previous = path.substr(0, path.rfind('.')) + ".prev.log";
     if (g_policy.buffered_writer) {
@@ -76,8 +103,31 @@ void log_open(const std::string& path) {
     } else {
         rename(path.c_str(), previous.c_str());
         g_log = fopen(path.c_str(), "w");
+        g_log_path_direct = path;
     }
     pthread_mutex_unlock(&g_log_lock);
+    pthread_mutex_unlock(&g_write_lock);
+}
+
+void log_close() {
+    if (g_policy.buffered_writer) write_pending();
+    pthread_mutex_lock(&g_write_lock);
+    if (g_open_file) {
+        fclose(g_open_file);
+        g_open_file = nullptr;
+    }
+    pthread_mutex_unlock(&g_write_lock);
+    pthread_mutex_lock(&g_log_lock);
+    if (g_log) fclose(g_log);
+    g_log = nullptr;
+    g_log_path.clear();
+    g_log_path_direct.clear();
+    pthread_mutex_unlock(&g_log_lock);
+}
+
+void log_set_immediate(bool on) {
+    g_immediate = on;
+    if (g_policy.buffered_writer) write_pending();
 }
 
 namespace {
@@ -125,8 +175,19 @@ void log_line(const char* format, ...) {
     const unsigned long long ms = (pal::installed() ? pal::clock().now_ms() : 0);
     pthread_mutex_lock(&g_log_lock);
     if (g_log) {
-        fprintf(g_log, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);
+        const int written = fprintf(g_log, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);
         fflush(g_log);
+        if (written > 0) g_written += (size_t)written;
+        if (g_written > g_policy.max_bytes && !g_log_path_direct.empty()) {
+            if (FILE* fresh = freopen(g_log_path_direct.c_str(), "w", g_log)) {
+                g_log = fresh;
+                fputs(kStartedOver, g_log);
+                fflush(g_log);
+                g_written = sizeof kStartedOver - 1;
+            } else {
+                g_log = nullptr;
+            }
+        }
     }
     if (!g_log_path.empty()) {
         if (g_pending.size() < kPendingMax) {
@@ -142,7 +203,9 @@ void log_line(const char* format, ...) {
     snprintf(g_recent[g_recent_next], kRecentWidth, "[%7llu.%03llu] %.200s", ms / 1000, ms % 1000, message);
     g_recent_next = (g_recent_next + 1) % kRecentLines;
     if (g_policy.echo_stderr) fprintf(stderr, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);
+    const bool write_now = g_policy.buffered_writer && g_immediate && !g_log_path.empty();
     pthread_mutex_unlock(&g_log_lock);
+    if (write_now) write_pending();
     if (const LogSink sink = g_sink.load()) {
         char line[1100];
         const int length = snprintf(line, sizeof line, "[%7llu.%03llu] %s\n", ms / 1000, ms % 1000, message);

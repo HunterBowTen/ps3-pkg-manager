@@ -1089,6 +1089,10 @@ msgstr "Закрити"
 msgid "Change"
 msgstr "Змінити"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Продовжити"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Обсидіан"
@@ -1824,10 +1828,6 @@ msgstr "Вище"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Виправити"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Продовжити"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

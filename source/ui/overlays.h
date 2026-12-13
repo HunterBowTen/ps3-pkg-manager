@@ -25,6 +25,12 @@ struct MenuItem {
 };
 
 void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle = "");
+// A full screen about a launch that did not finish starting, made to be photographed for a bug report:
+// the step it stopped at, the version, and the last lines of that launch's log. In English whatever the
+// language, so the photo reads the same in any report. X or O closes it.
+void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
+                         std::vector<std::string> log_lines);
+
 void confirm(const Context& ctx, const std::string& title, const std::string& message, const std::string& yes_label,
              std::function<void()> yes);
 
