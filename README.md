@@ -38,7 +38,6 @@ You add your own content lists, for example homebrew apps, your own package back
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, resolution, language and more.
 * **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own GitHub releases and refreshed every 6 hours. Each package is checked against its SHA-256 checksum, and installed apps show **Update available** when a newer version is out.
-* **Installed tab:** see everything installed on the console with its version and size, and launch it.
 * **Update check:** a few seconds after it starts, PKG Manager checks for a new version and offers to download it for you to install from the XMB. **Settings > Software update** checks again any time.
 
 ### Notes:

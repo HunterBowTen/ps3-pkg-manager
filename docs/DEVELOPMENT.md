@@ -243,7 +243,6 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | | Triangle | Clear finished entries (their PKGs are kept) |
 | | L2 / R2 | Move the selected waiting download up / down the queue. Moved above the running one, it starts in its place after a second; the other goes back to the queue and continues later |
 | | Select | Back to the top |
-| Installed | Cross | Launch the selected title (PSN-style titles; others are started from the XMB) |
 | About | Left / Right (or L1 / R1) | Previous / next page |
 | | Up / Down | Scroll the page |
 
