@@ -360,7 +360,7 @@ private:
         store::Downloads::FileState state = store::Downloads::FileState::None;
     };
     struct FolderFile {
-        std::string name;
+        std::string dir, name;
         uint64_t size = 0;
         bool is_package = false;
         bool finished_exists = false;
@@ -397,8 +397,19 @@ private:
                                                             : std::string(T("free space not reported"));
         if (!d.dir.empty() && d.dir != console && lib::free_space(console, free_bytes))
             d.space_text += "  \xC2\xB7  " + Tf("console {1} free", {lib::format_bytes(free_bytes)});
+        std::vector<std::string> dirs;
+        auto add_dir = [&](std::string dir) {
+            if (dir.empty()) return;
+            if (!lib::ends_with(dir, "/")) dir += "/";
+            if (std::find(dirs.begin(), dirs.end(), dir) == dirs.end()) dirs.push_back(dir);
+        };
+        if (!missing) add_dir(d.dir);
+        add_dir(console);
+        for (const auto& slot : pal::storage().removable_roots())
+            if (store::destination_available(slot + "/")) add_dir(slot);
+        for (const std::string& dir : dirs) {
         std::vector<lib::DirEntry> entries;
-        lib::list_dir(d.dir, entries, false);
+        lib::list_dir(dir, entries, false);
         std::sort(entries.begin(), entries.end(), [](const lib::DirEntry& a, const lib::DirEntry& b) {
             return lib::natural_less(lib::lower(a.name), lib::lower(b.name));
         });
@@ -409,14 +420,16 @@ private:
             if (!finished && !partial) continue;
             if (!store::own_package_file_name(e.name)) continue;
             FolderFile f;
+            f.dir = dir;
             f.name = e.name;
-            const std::string path = lib::join_path(d.dir, e.name);
+            const std::string path = lib::join_path(dir, e.name);
             auto known = d.sizes.find(path);
             if (known == d.sizes.end()) known = d.sizes.emplace(path, lib::file_size(path)).first;
             f.size = known->second;
             if (finished) f.is_package = store::is_package_file(path);
             else f.finished_exists = lib::file_exists(path.substr(0, path.rfind(".pkg") + 4));
             d.files.push_back(std::move(f));
+        }
         }
         d.pending = ctx.content.pending_installs();
         return d;
@@ -498,7 +511,7 @@ private:
                    row.job.state == store::JobState::Paused;
         });
         for (const auto& f : d.files) {
-            std::string pkg = lib::join_path(d.dir, f.name);
+            std::string pkg = lib::join_path(f.dir, f.name);
             store::Downloads::FileState state = store::Downloads::FileState::Complete;
             if (!lib::ends_with(f.name, ".pkg")) {
                 state = store::Downloads::FileState::Partial;
@@ -509,10 +522,12 @@ private:
             paths.insert(pkg);
             Row r;
             r.file = state;
-            r.path = lib::join_path(d.dir, f.name);
+            r.path = lib::join_path(f.dir, f.name);
             r.size = f.size;
             if (ctx.store.downloads().file_cleared(r.path, r.size)) continue;
             auto found = by_path_.find(pkg);
+            if (found == by_path_.end() && !indexed_folder_.empty())
+                found = by_path_.find(lib::join_path(indexed_folder_, pkg.substr(pkg.rfind('/') + 1)));
             if (found != by_path_.end()) {
                 r.item = *found->second;
                 if (state == store::Downloads::FileState::Complete && (!f.is_package || (r.item.size && r.item.size_exact && f.size != r.item.size)))
