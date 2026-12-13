@@ -1087,6 +1087,10 @@ msgstr "Zavřít"
 msgid "Change"
 msgstr "Změnit"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Pokračovat"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Obsidián"
@@ -1802,10 +1806,6 @@ msgstr "Výš"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Vyřešit"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Pokračovat"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

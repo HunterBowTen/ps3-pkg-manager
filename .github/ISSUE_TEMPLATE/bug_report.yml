@@ -48,4 +48,4 @@ body:
     id: log
     attributes:
       label: Log
-      description: Attach /dev_hdd0/game/PKG228000/USRDIR/data/pkg-manager.log (drag the file here). Remove any list addresses first.
+      description: If PKG Manager showed a report after it froze while starting, attach a photo of that screen. If you can copy files off the console, also attach /dev_hdd0/game/PKG228000/USRDIR/data/pkg-manager.log, or pkg-manager.prev.log after a freeze (drag the file here). Remove any list addresses first.

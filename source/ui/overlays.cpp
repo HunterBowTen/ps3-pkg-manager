@@ -376,6 +376,66 @@ void open_menu(const Context& ctx, const std::string& title, std::vector<MenuIte
     ctx.app.push(std::make_unique<MenuScreen>(ctx, title, std::move(items), subtitle));
 }
 
+namespace {
+
+class StartupReportScreen : public Screen {
+public:
+    StartupReportScreen(const Context& context, std::string step, std::string version, std::vector<std::string> lines)
+        : Screen(context), step_(std::move(step)), version_(std::move(version)), lines_(std::move(lines)) {}
+
+    bool overlay() const override { return true; }
+    bool keep_on_root_change() const override { return true; }
+    std::vector<Hint> hints() const override { return {{kCross, N_("Continue")}}; }
+
+    void update(const Input& in) override {
+        if (in.press(kCross) || in.press(kCircle)) ctx.app.pop();
+    }
+
+    void draw(gfx::Canvas& c) override {
+        const Theme& t = theme();
+        const Metrics& m = ctx.metrics;
+        dim(c, 235);
+        const int x = 80, w = c.width() - 160;
+        const int small_line = gfx::font_metrics(Face::Sans, m.small_px).line_height;
+        const int body_line = gfx::font_metrics(Face::Sans, m.body_px).line_height;
+        int y = m.menu_top;
+        c.fill_rounded({x - 32, y - 28, w + 64, m.footer_top - 24 - (y - 28)}, 16, t.surface);
+        y += gfx::draw_wrapped(c, Face::SansBold, m.head_px, x, y, w,
+                               "PKG Manager did not finish starting last time", t.error, 2) + 18;
+        gfx::draw_text(c, Face::Sans, m.body_px, x, y, "It stopped at: " + step_, t.text);
+        y += body_line;
+        gfx::draw_text(c, Face::Sans, m.body_px, x, y, "PKG Manager " + version_, t.text);
+        y += body_line + 16;
+        if (!lines_.empty()) {
+            gfx::draw_text(c, Face::Sans, m.small_px, x, y, "The last lines of its log:", t.muted);
+            y += small_line + 4;
+            const int trace_px = std::max(14, m.small_px * 3 / 4);
+            const int trace_line = gfx::font_metrics(Face::Sans, trace_px).line_height;
+            const int room = std::max(1, (m.footer_top - 130 - y) / std::max(1, trace_line));
+            const size_t first = lines_.size() > (size_t)room ? lines_.size() - room : 0;
+            for (size_t i = first; i < lines_.size(); ++i) {
+                draw_ticker(c, Face::Sans, trace_px, x + 16, y, w - 16, lines_[i], t.text, false);
+                y += trace_line;
+            }
+            y += 16;
+        }
+        gfx::draw_wrapped(c, Face::Sans, m.small_px, x, std::max(y, m.footer_top - 130), w,
+                          "If this keeps happening, take a photo of this screen and add it to a bug report on GitHub.",
+                          t.muted, 3);
+    }
+
+private:
+    std::string step_, version_;
+    std::vector<std::string> lines_;
+};
+
+}
+
+void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
+                         std::vector<std::string> log_lines) {
+    ctx.app.push(std::make_unique<StartupReportScreen>(ctx, step, version, std::move(log_lines)));
+}
+
 void confirm(const Context& ctx, const std::string& title, const std::string& message, const std::string& yes_label,
              std::function<void()> yes) {
     std::vector<MenuItem> items;

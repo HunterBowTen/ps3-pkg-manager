@@ -12,6 +12,7 @@
 #include "store/store.h"
 #include "test.h"
 #include "ui/app.h"
+#include "ui/overlays.h"
 #include "ui/screens.h"
 
 namespace {
@@ -92,6 +93,10 @@ TEST(app_opens_a_title_from_the_first_tab) {
     app.switch_tab(settings);
     app.handle(ui::Input());
     CHECK(app.root_tab() == settings);
+    ui::show_startup_report(app.context(), "USB drives", "test", {"[ 0.565] usb: /exfat1: mounted"});
+    app.handle(ui::Input());
+    top = app.top();
+    CHECK(top && ui::screen_name(*top) == "StartupReportScreen");
     lib::workers_start(2);
     ui::reload_catalog(app.context());
     const auto before = store.catalog();
@@ -102,6 +107,9 @@ TEST(app_opens_a_title_from_the_first_tab) {
     app.handle(ui::Input());
     CHECK(store.catalog() != before);
     CHECK(app.root_tab() == settings);
+    top = app.top();
+    CHECK(top && ui::screen_name(*top) == "StartupReportScreen");
+    app.handle(press(kCross));
     top = app.top();
     CHECK(top && ui::screen_name(*top) == "SettingsScreen");
     app.close_all();

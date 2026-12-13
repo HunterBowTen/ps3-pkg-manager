@@ -1087,6 +1087,10 @@ msgstr "閉じる"
 msgid "Change"
 msgstr "変更"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "続行"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "黒曜石"
@@ -1796,10 +1800,6 @@ msgstr "上へ移動"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "解決"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "続行"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

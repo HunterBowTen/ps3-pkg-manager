@@ -1087,6 +1087,10 @@ msgstr "Sluiten"
 msgid "Change"
 msgstr "Wijzigen"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Doorgaan"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Obsidiaan"
@@ -1799,10 +1803,6 @@ msgstr "Omhoog"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Oplossen"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Doorgaan"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

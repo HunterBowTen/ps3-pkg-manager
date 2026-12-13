@@ -194,7 +194,10 @@ All titles, covers and details in these screenshots are placeholders.
 
 4. **Something went wrong. How do I report it?**
 
-   Open an [issue](https://github.com/HunterBowTen/ps3-pkg-manager/issues) and attach `/dev_hdd0/game/PKG228000/USRDIR/data/pkg-manager.log`.
+   Open an [issue](https://github.com/HunterBowTen/ps3-pkg-manager/issues) and add what you can:
+
+   * **A photo of the screen.** If PKG Manager froze or stayed on a black screen while starting, start it again: it opens a report with the step it stopped at and the last lines of its log. Take a photo of that screen and attach it. A photo of any other error helps too.
+   * **The log, if you can copy it off the console.** `/dev_hdd0/game/PKG228000/USRDIR/data/pkg-manager.log` is the current run and `pkg-manager.prev.log` the one before it, which is the one to send after a freeze. Copy them with webMAN MOD's FTP server, or to a USB drive with a file manager such as multiMAN or IRISMAN, and remove any list addresses before you post them.
 
 ## Credits
 

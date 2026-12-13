@@ -1087,6 +1087,10 @@ msgstr "Isara"
 msgid "Change"
 msgstr "Palitan"
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr "Ituloy"
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr "Obsidian"
@@ -1799,10 +1803,6 @@ msgstr "Itaas"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
 msgstr "Ayusin"
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
-msgstr "Ituloy"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Retry"

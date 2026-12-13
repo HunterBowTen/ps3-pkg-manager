@@ -18,6 +18,7 @@
 #include "gfx/image_cache.h"
 #include "net/http.h"
 #include "core/redraw.h"
+#include "core/startup_step.h"
 #include "pal/services.h"
 #include "store/catalog.h"
 #include "store/cover_warmer.h"
@@ -230,8 +231,12 @@ Screen* App::below(const Screen* s) {
 void App::apply_pending() {
     bool changed = false;
     if (pending_root_) {
+        std::vector<std::unique_ptr<Screen>> kept;
+        for (auto& s : stack_)
+            if (s && s->keep_on_root_change()) kept.push_back(std::move(s));
         stack_.clear();
         stack_.push_back(std::move(pending_root_));
+        for (auto& s : kept) stack_.push_back(std::move(s));
         pending_pops_ = 0;
         changed = true;
     }
@@ -476,7 +481,7 @@ void App::run() {
     sync_profile();
     ctx_.store.cover_warmer().set_enabled(ctx_.store.catalog()->config().auto_cache_covers);
     open();
-    bool toast_visible = false;
+    bool toast_visible = false, first_frame_shown = false;
     uint64_t last_progress = 0;
     uint64_t stats_since = ctx_.clock().now_ms(), draw_ms = 0, present_ms = 0, worst_ms = 0;
     int frames = 0;
@@ -621,6 +626,11 @@ void App::run() {
             const uint64_t t1 = ctx_.clock().now_ms();
             ctx_.display().sink().show();
             lap(kPresent);
+            if (!first_frame_shown) {
+                first_frame_shown = true;
+                lib::startup_step::finish();
+                lib::log_set_immediate(false);
+            }
             if (paced) {
                 std::string change;
                 if (moving && pacer_.note_draw(draw_us, change)) LOG("video: %s", change.c_str());

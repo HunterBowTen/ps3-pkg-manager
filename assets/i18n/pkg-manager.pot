@@ -1089,6 +1089,10 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+msgid "Continue"
+msgstr ""
+
 #: source/ui/theme.cpp
 msgid "Obsidian"
 msgstr ""
@@ -1800,10 +1804,6 @@ msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Resolve"
-msgstr ""
-
-#: source/ui/screens/downloads_screen.cpp
-msgid "Continue"
 msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
