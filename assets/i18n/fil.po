@@ -146,7 +146,7 @@ msgstr "Nasa mga download na ng XMB ang {1}."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "Hindi maabot ang server para sa {1}. Tingnan ang network at subukan ulit."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "Kulang ang free space para sa {1}: kailangan ng {2}, {3} lang ang libre."
@@ -373,7 +373,7 @@ msgstr "Piliin mismo ang naka-install na game para tanggalin ito."
 msgid "This title is not installed."
 msgstr "Hindi naka-install ang title na ito."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "Off"
 
@@ -595,7 +595,7 @@ msgstr "Apps"
 msgid "Updates"
 msgstr "Updates"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "Demos"
 
@@ -1038,10 +1038,45 @@ msgstr "Hindi ma-save ang package."
 msgid "Could not start."
 msgstr "Hindi masimulan."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "May PKG Manager {1} na: Mga Setting > Sistema > Update ng software"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "Compact"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "Buo"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "May kable"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "Hindi konektado"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "Frame"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "Draw load"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "Fan"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "Bakanteng memory"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Network"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "Bilis ng download"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1063,7 +1098,7 @@ msgstr "Cursor"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "I-delete"
 
@@ -1083,17 +1118,34 @@ msgstr "Simbolo"
 msgid "Space"
 msgstr "Espasyo"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Isara"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "Palitan"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "Ituloy"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "May update"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "I-download"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "Mamaya na"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Ise-save ito sa {1} at susuriin. Pagkatapos, isara ang PKG Manager at i-install ito mula sa {2}. Hindi ini-install ng PKG Manager ang sarili nitong mga update."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1216,7 +1268,7 @@ msgstr "Berdeng salamin"
 msgid "What's new in {1}"
 msgstr "Mga bago sa {1}"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "Tungkol sa PKG Manager"
 
@@ -1224,7 +1276,7 @@ msgstr "Tungkol sa PKG Manager"
 msgid "Credits"
 msgstr "Credits"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Bumalik"
 
@@ -1255,6 +1307,11 @@ msgstr "Nakapila ang {1}"
 #, c-format
 msgid "Downloading {1}"
 msgstr "Dina-download ang {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "{1} libre"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1289,13 +1346,9 @@ msgstr "{1} pa"
 msgid "Real PS3"
 msgstr "Totoong PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
 msgid "Installed"
 msgstr "Naka-install"
-
-#: source/ui/screens/common.cpp
-msgid "Update available"
-msgstr "May update"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1457,7 +1510,7 @@ msgstr "Screenshots: libretro-thumbnails"
 msgid "Title ID"
 msgstr "Title ID"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Size"
 msgstr "Laki"
 
@@ -1469,15 +1522,15 @@ msgstr "Bersyon"
 msgid "Required firmware"
 msgstr "Kailangang firmware"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Critic score"
 msgstr "Score ng kritiko"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "User score"
 msgstr "Score ng user"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Popularity"
 msgstr "Kasikatan"
 
@@ -1641,7 +1694,7 @@ msgstr "Ide-delete din ang mga partial file at resume data. Mananatili ang naka-
 msgid "Delete download"
 msgstr "I-delete ang download"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Na-delete ang mga download file."
 
@@ -1712,16 +1765,16 @@ msgstr "Nasaan ito?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "Nasa mga download ng XMB ang {1}. I-restart ang PS3 para magsimula ito; kapag na-download na, makikita ito para i-install sa {2}."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "Launch"
 msgstr "I-launch"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "I-launch ang {1}?"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
 
@@ -1732,10 +1785,6 @@ msgstr "Ituloy ang download"
 #: source/ui/screens/details.cpp
 msgid "Download update"
 msgstr "I-download ang update"
-
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "I-download"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1813,6 +1862,10 @@ msgid "Clear finished"
 msgstr "Alisin ang tapos na"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "I-install lahat"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "I-delete ang file"
 
@@ -1836,7 +1889,7 @@ msgstr "Ulitin"
 msgid "Delete this file?"
 msgstr "I-delete ang file na ito?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -1891,15 +1944,15 @@ msgstr "(wala sa iyong mga content list, hindi maituloy)"
 msgid "licence missing from list"
 msgstr "walang lisensya sa list"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "Mga package na ipinadala sa installer: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "Hindi naka-connect ang {1}"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "{1} libre"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2038,29 +2091,58 @@ msgstr "Gawin lang ito kapag wala na ang entry nito sa Notifications > Downloads
 msgid "Forget task"
 msgstr "Kalimutan"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "laki"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "Burahin ang kopya sa USB?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "rehiyon"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "kasikatan"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "Na-install: {1}. Nasa USB drive pa ang na-download na PKG at hindi na kailangan."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "Pangalan"
+msgid "Most popular"
+msgstr "Pinakasikat"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "Top score ng kritiko"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "Top score ng user"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "Pinakabago"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "Pinakaluma"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "Pangalan A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "Pangalan Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "Pinakamalaki"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "Pinakamaliit"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "Rehiyon"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "Taon ng release"
+msgid "Sort by"
+msgstr "I-sort ayon sa"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2070,7 +2152,7 @@ msgstr "Wala"
 msgid "On"
 msgstr "On"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "Mga rehiyon"
 
@@ -2087,12 +2169,20 @@ msgid "No lists with a web address to refresh."
 msgstr "Walang list na may web address na ire-refresh."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "Kategorya ng homebrew"
+msgid "Has a score"
+msgstr "May score"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "Napili"
+msgid "No demos"
+msgstr "Walang demo"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "Naka-install lang"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "Anuman"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2102,78 +2192,33 @@ msgstr "Mga kategorya ng homebrew"
 msgid "Choose the type of homebrew to browse."
 msgstr "Piliin ang uri ng homebrew na ibo-browse."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "I-refresh ang mga list"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "Nire-refresh…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Nire-refresh ang mga list…"
+#: source/ui/screens/options.cpp
+msgid "Sort"
+msgstr "Pag-sort"
 
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Naka-install lang"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
-msgstr "I-sort ayon sa"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "Order"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "Pataas"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "Pababa"
+msgid "Filter"
+msgstr "Filter"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "Ipakita ang {1}"
+msgid "Homebrew category"
+msgstr "Kategorya ng homebrew"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "Anuman"
+msgid "Score"
+msgstr "Score"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "Min score ng kritiko"
+msgid "Hide demos"
+msgstr "Itago ang demos"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "Min score ng user"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "Mga title na may score lang"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "Nakatago"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "Nakikita"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "Score sa mga cover"
+msgid "Clear filters"
+msgstr "I-clear ang mga filter"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "Sort at filter"
-
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "Nasa tab na Mga Setting ang mga opsyon sa download, install at sistema."
 
 #: source/ui/screens/options.cpp
 #, c-format
@@ -2251,6 +2296,14 @@ msgstr "Mula sa web"
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
 msgstr "Gamitin ang built-in na homebrew catalogue"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "I-reload ang mga content list"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "Nire-reload…"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
@@ -2342,8 +2395,20 @@ msgid "Settings"
 msgstr "Mga Setting"
 
 #: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "Pangkalahatan"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Simulan sa"
+
+#: source/ui/screens/settings.cpp
 msgid "Download folder"
 msgstr "Folder ng download"
+
+#: source/ui/screens/settings.cpp
+msgid "Ask to delete USB copy after install"
+msgstr "Itanong kung buburahin ang kopya sa USB pagka-install"
 
 #: source/ui/screens/settings.cpp
 msgid "Connections per download"
@@ -2362,24 +2427,28 @@ msgid "Populate via web"
 msgstr "Punan mula sa web"
 
 #: source/ui/screens/settings.cpp
-msgid "Reload content lists"
-msgstr "I-reload ang mga content list"
+msgid "Update lists now"
+msgstr "I-update ang mga listahan ngayon"
 
 #: source/ui/screens/settings.cpp
-msgid "Reloading…"
-msgstr "Nire-reload…"
+msgid "Refreshing…"
+msgstr "Nire-refresh…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "Kunin ang bago"
+msgid "Refreshing the lists…"
+msgstr "Nire-refresh ang mga list…"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists at start"
 msgstr "I-update ang mga list pagbukas"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "Itsura"
+msgid "Cache covers automatically"
+msgstr "Kusang i-cache ang mga cover"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "Hitsura at tunog"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2399,8 +2468,8 @@ msgid "{1} a row"
 msgstr "{1} bawat row"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Kusang i-cache ang mga cover"
+msgid "Scores on covers"
+msgstr "Score sa mga cover"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2419,10 +2488,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "I-restart ang PKG Manager para magamit ang bagong resolution."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "Tunog"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Mga sound effect"
 
@@ -2431,24 +2496,20 @@ msgid "Music volume"
 msgstr "Lakas ng musika"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "Mga default"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "Simulan sa"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "Sistema"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "Debug logging"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "Update ng software"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Debug logging"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2471,20 +2532,6 @@ msgstr "May {1} na"
 #: source/ui/screens/settings.cpp
 msgid "Failed: select to try again"
 msgstr "Nabigo: piliin para subukan ulit"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "I-download ang PKG Manager {1}?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "Mamaya na"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "Ise-save ito sa {1} at susuriin. Pagkatapos, isara ang PKG Manager at i-install ito mula sa {2}. Hindi ini-install ng PKG Manager ang sarili nitong mga update."
 
 #: source/ui/screens/settings.cpp
 msgid "Stop the download?"
@@ -2563,10 +2610,6 @@ msgstr "Lumabas"
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Hanapin"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "Pila"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2704,36 +2747,6 @@ msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "{1} random na title"
 msgstr[1] "{1} random na title"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "Ayon sa {1}"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "pangalan"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "title ID"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "score ng kritiko"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "score ng user"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "taon ng release"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "Ayon sa {1}, baligtad"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

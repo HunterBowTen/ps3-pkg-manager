@@ -144,7 +144,7 @@ msgstr "{1} уже є в завантаженнях XMB."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "Не вдалося зв’язатися із сервером для {1}. Перевірте мережу й спробуйте ще раз."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "Недостатньо місця для {1}: потрібно {2}, вільно {3}."
@@ -371,7 +371,7 @@ msgstr "Щоб видалити, виберіть саму встановлен�
 msgid "This title is not installed."
 msgstr "Цю назву не встановлено."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "Вимк."
 
@@ -593,7 +593,7 @@ msgstr "Програми"
 msgid "Updates"
 msgstr "Оновлення"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "Демо"
 
@@ -1036,10 +1036,45 @@ msgstr "Не вдалося зберегти пакет."
 msgid "Could not start."
 msgstr "Не вдалося почати."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "Доступний PKG Manager {1}: Налаштування > Система > Оновлення програми"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "Компактно"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "Повністю"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "Кабель"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "Немає з'єднання"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "Кадр"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "Навантаження"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "Вентилятор"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "Вільна пам'ять"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Мережа"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "Швидкість завантаження"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1061,7 +1096,7 @@ msgstr "Курсор"
 msgid "Caps"
 msgstr "Великі"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1081,17 +1116,34 @@ msgstr "Символи"
 msgid "Space"
 msgstr "Пробіл"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Закрити"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "Змінити"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "Продовжити"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Доступне оновлення"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "Завантажити"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "Не зараз"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Його буде збережено в {1} і перевірено. Потім закрийте PKG Manager і встановіть його з {2}. PKG Manager не встановлює власні оновлення."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1214,7 +1266,7 @@ msgstr "Зелене скло"
 msgid "What's new in {1}"
 msgstr "Що нового у {1}"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "Про PKG Manager"
 
@@ -1222,7 +1274,7 @@ msgstr "Про PKG Manager"
 msgid "Credits"
 msgstr "Подяки"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Назад"
 
@@ -1253,6 +1305,11 @@ msgstr "{1} у черзі"
 #, c-format
 msgid "Downloading {1}"
 msgstr "Завантаження {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "вільно {1}"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1288,13 +1345,9 @@ msgstr "залишилось {1}"
 msgid "Real PS3"
 msgstr "Справжня PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
 msgid "Installed"
 msgstr "Встановлено"
-
-#: source/ui/screens/common.cpp
-msgid "Update available"
-msgstr "Доступне оновлення"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1458,7 +1511,7 @@ msgstr "Знімки екрана: libretro-thumbnails"
 msgid "Title ID"
 msgstr "ID гри"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Size"
 msgstr "Розмір"
 
@@ -1470,15 +1523,15 @@ msgstr "Версія"
 msgid "Required firmware"
 msgstr "Потрібна прошивка"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Critic score"
 msgstr "Оцінка критиків"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "User score"
 msgstr "Оцінка гравців"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Popularity"
 msgstr "Популярність"
 
@@ -1642,7 +1695,7 @@ msgstr "Часткові файли й дані для продовження т
 msgid "Delete download"
 msgstr "Видалити завантаження"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Файли завантаження видалено."
 
@@ -1713,16 +1766,16 @@ msgstr "Де воно?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} є в завантаженнях XMB. Перезапустіть PS3, щоб почати; після завантаження його можна встановити в {2}."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "Launch"
 msgstr "Запустити"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "Запустити {1}?"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "Консоль закриє PKG Manager для запуску. Черга зберігається: поточне завантаження повернеться призупиненим і готовим до продовження, коли ви знову відкриєте PKG Manager."
 
@@ -1733,10 +1786,6 @@ msgstr "Продовжити завантаження"
 #: source/ui/screens/details.cpp
 msgid "Download update"
 msgstr "Завантажити оновлення"
-
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "Завантажити"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1814,6 +1863,10 @@ msgid "Clear finished"
 msgstr "Прибрати завершені"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "Встановити все"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Видалити файл"
 
@@ -1837,7 +1890,7 @@ msgstr "Повторити"
 msgid "Delete this file?"
 msgstr "Видалити цей файл?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "Завантаження"
 
@@ -1892,15 +1945,15 @@ msgstr "(немає у ваших списках вмісту, продовжи�
 msgid "licence missing from list"
 msgstr "немає ліцензії в списку"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "Пакетів надіслано на встановлення: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1} не підключено"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "вільно {1}"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2039,29 +2092,58 @@ msgstr "Лише після того, як запис зник із Notification
 msgid "Forget task"
 msgstr "Забути завдання"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "розмір"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "Видалити копію з USB?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "регіон"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "популярність"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "Встановлено: {1}. Завантажений PKG досі на USB-накопичувачі й більше не потрібен."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "Назва"
+msgid "Most popular"
+msgstr "Найпопулярніші"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "Найвища оцінка критиків"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "Найвища оцінка гравців"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "Спершу нові"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "Спершу старі"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "Назва A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "Назва Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "Спершу великі"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "Спершу малі"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "Регіон"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "Рік випуску"
+msgid "Sort by"
+msgstr "Сортувати за"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2071,7 +2153,7 @@ msgstr "Жодного"
 msgid "On"
 msgstr "Увімк."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "Регіони"
 
@@ -2088,12 +2170,20 @@ msgid "No lists with a web address to refresh."
 msgstr "Немає списків із веб-адресою для оновлення."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "Категорія homebrew"
+msgid "Has a score"
+msgstr "З оцінкою"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "Вибрано"
+msgid "No demos"
+msgstr "Без демо"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "Лише встановлені"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "Усі"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2103,78 +2193,33 @@ msgstr "Категорії homebrew"
 msgid "Choose the type of homebrew to browse."
 msgstr "Виберіть тип homebrew для перегляду."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "Оновити списки"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "Оновлення…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Оновлення списків…"
+#: source/ui/screens/options.cpp
+msgid "Sort"
+msgstr "Сортування"
 
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Лише встановлені"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
-msgstr "Сортувати за"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "Порядок"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "За зростанням"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "За спаданням"
+msgid "Filter"
+msgstr "Фільтр"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "Показувати: {1}"
+msgid "Homebrew category"
+msgstr "Категорія homebrew"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "Усі"
+msgid "Score"
+msgstr "Оцінка"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "Мін. оцінка критиків"
+msgid "Hide demos"
+msgstr "Приховати демо"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "Мін. оцінка гравців"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "Лише з оцінками"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "Приховано"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "Показано"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "Оцінки на обкладинках"
+msgid "Clear filters"
+msgstr "Скинути фільтри"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "Сортування й фільтр"
-
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "Параметри завантаження, встановлення й системи — у вкладці «Налаштування»."
 
 #: source/ui/screens/options.cpp
 #, c-format
@@ -2252,6 +2297,14 @@ msgstr "Веб-джерело"
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
 msgstr "Використовувати вбудований каталог homebrew"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "Перечитати списки вмісту"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "Перечитування…"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
@@ -2343,8 +2396,20 @@ msgid "Settings"
 msgstr "Налаштування"
 
 #: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "Загальні"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Початкова вкладка"
+
+#: source/ui/screens/settings.cpp
 msgid "Download folder"
 msgstr "Тека завантажень"
+
+#: source/ui/screens/settings.cpp
+msgid "Ask to delete USB copy after install"
+msgstr "Питати про видалення копії з USB після встановлення"
 
 #: source/ui/screens/settings.cpp
 msgid "Connections per download"
@@ -2363,24 +2428,28 @@ msgid "Populate via web"
 msgstr "Заповнювати з інтернету"
 
 #: source/ui/screens/settings.cpp
-msgid "Reload content lists"
-msgstr "Перечитати списки вмісту"
+msgid "Update lists now"
+msgstr "Оновити списки зараз"
 
 #: source/ui/screens/settings.cpp
-msgid "Reloading…"
-msgstr "Перечитування…"
+msgid "Refreshing…"
+msgstr "Оновлення…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "Завантажити зміни"
+msgid "Refreshing the lists…"
+msgstr "Оновлення списків…"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists at start"
 msgstr "Оновлювати списки при запуску"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "Вигляд"
+msgid "Cache covers automatically"
+msgstr "Автокешування обкладинок"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "Вигляд і звук"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2400,8 +2469,8 @@ msgid "{1} a row"
 msgstr "{1} у ряд"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Автокешування обкладинок"
+msgid "Scores on covers"
+msgstr "Оцінки на обкладинках"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2420,10 +2489,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Перезапустіть PKG Manager, щоб застосувати нову роздільність."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "Звук"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Звукові ефекти"
 
@@ -2432,24 +2497,20 @@ msgid "Music volume"
 msgstr "Гучність музики"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "За замовчуванням"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "Початкова вкладка"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "Система"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "Журнал налагодження"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "Оновлення програми"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "Діагностика"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Журнал налагодження"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2472,20 +2533,6 @@ msgstr "Доступна {1}"
 #: source/ui/screens/settings.cpp
 msgid "Failed: select to try again"
 msgstr "Помилка: виберіть, щоб повторити"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "Завантажити PKG Manager {1}?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "Не зараз"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "Його буде збережено в {1} і перевірено. Потім закрийте PKG Manager і встановіть його з {2}. PKG Manager не встановлює власні оновлення."
 
 #: source/ui/screens/settings.cpp
 msgid "Stop the download?"
@@ -2564,10 +2611,6 @@ msgstr "Вийти"
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Пошук"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "У чергу"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2711,36 +2754,6 @@ msgid_plural "{1} random titles"
 msgstr[0] "{1} випадкова гра"
 msgstr[1] "{1} випадкові гри"
 msgstr[2] "{1} випадкових ігор"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "Сортування: {1}"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "назва"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "ідентифікатор"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "оцінка критиків"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "оцінка гравців"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "рік випуску"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "Сортування: {1}, у зворотному порядку"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

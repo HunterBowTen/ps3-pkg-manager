@@ -26,7 +26,7 @@ You add your own content lists, for example homebrew apps, your own package back
 * **A smooth, modern interface:** a store-style grid with covers, a details page for every title and smooth animations, drawn by the RSX at 720p or 1080p.
 * **Easy to use:** browse, press <kbd>START</kbd> to queue a title, and the PS3 installs it from the XMB when it is done.
 * **A tab for each package type:** apps and games, themes, avatars, demos and more.
-* **Sorting and filtering:** sort by popularity, name, size or release year; show one region or several; show only installed titles.
+* **Sorting and filtering:** sort by popularity, score, name, size or release year; filter by region, genre and score, show only installed titles or hide demos, and clear every filter at once. The filters that are on show next to the title count.
 * **Search** by name with the on-screen keyboard.
 * **I'm feeling lucky:** 10 random titles from the tab you are on, from the button beside the search field.
 * **Game details:** overview, publisher, release date, genre, players and age rating, screenshots and the game's own XMB background, cached for offline use.
@@ -36,9 +36,10 @@ You add your own content lists, for example homebrew apps, your own package back
 * **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
-* **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.
+* **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, resolution, language and more.
 * **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own GitHub releases and refreshed every 6 hours. Each package is checked against its SHA-256 checksum, and installed apps show **Update available** when a newer version is out.
-* **Update check:** **Settings > Software update** tells you when a new version is out and downloads it for you to install from the XMB.
+* **Installed tab:** see everything installed on the console with its version and size, and launch it.
+* **Update check:** a few seconds after it starts, PKG Manager checks for a new version and offers to download it for you to install from the XMB. **Settings > Software update** checks again any time.
 
 ### Notes:
 
@@ -92,7 +93,7 @@ PKG Manager is empty until you give it lists. Each tab (PS3, Themes and so on) h
 
 * **On the console:** **Settings > Content sources**, pick a tab and type its list's web address. Lists with an address are downloaded again each time the app starts, and the last copy is used offline.
 * **From a USB drive:** save a small `pkg-manager-sources.json` file with your list addresses on a USB drive, then choose **Settings > Content sources > Import from USB**.
-* **Local files:** copy list files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`, then choose **Settings > Reload content lists**.
+* **Local files:** copy list files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`, then choose **Settings > Content sources > Reload content lists**.
 
 ### Optional extras
 

@@ -146,7 +146,7 @@ msgstr "{1}은(는) 이미 XMB의 다운로드에 있습니다."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "{1}의 서버에 연결할 수 없습니다. 네트워크를 확인한 후 다시 시도하십시오."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "{1}의 여유 공간이 부족합니다. {2}이(가) 필요하지만 {3}만 남아 있습니다."
@@ -373,7 +373,7 @@ msgstr "삭제하려면 설치된 게임 자체를 선택하십시오."
 msgid "This title is not installed."
 msgstr "이 타이틀은 설치되어 있지 않습니다."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "끔"
 
@@ -595,7 +595,7 @@ msgstr "앱"
 msgid "Updates"
 msgstr "업데이트"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "체험판"
 
@@ -1038,10 +1038,45 @@ msgstr "패키지를 저장할 수 없습니다."
 msgid "Could not start."
 msgstr "시작할 수 없습니다."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "PKG Manager {1}을(를) 사용할 수 있습니다: 설정 > 시스템 > 소프트웨어 업데이트"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "간략히"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "전체"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "유선"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "연결 안 됨"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "프레임"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "그리기 부하"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "팬"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "여유 메모리"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "네트워크"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "다운로드 속도"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1063,7 +1098,7 @@ msgstr "커서"
 msgid "Caps"
 msgstr "대문자"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "삭제"
 
@@ -1083,17 +1118,34 @@ msgstr "기호"
 msgid "Space"
 msgstr "스페이스"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "닫기"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "변경"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "계속"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "업데이트 있음"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "다운로드"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "나중에"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "{1}에 저장하고 검사합니다. 그다음 PKG Manager를 닫고 {2}에서 설치하십시오. PKG Manager는 자신의 업데이트를 직접 설치하지 않습니다."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1216,7 +1268,7 @@ msgstr "유리 초록"
 msgid "What's new in {1}"
 msgstr "{1}의 새로운 기능"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "PKG Manager 정보"
 
@@ -1224,7 +1276,7 @@ msgstr "PKG Manager 정보"
 msgid "Credits"
 msgstr "제작진"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "뒤로"
 
@@ -1255,6 +1307,11 @@ msgstr "{1} 대기 중"
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1} 다운로드 중"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "여유 {1}"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1288,13 +1345,9 @@ msgstr "{1} 남음"
 msgid "Real PS3"
 msgstr "실제 PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
 msgid "Installed"
 msgstr "설치됨"
-
-#: source/ui/screens/common.cpp
-msgid "Update available"
-msgstr "업데이트 있음"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1454,7 +1507,7 @@ msgstr "스크린샷: libretro-thumbnails"
 msgid "Title ID"
 msgstr "타이틀 ID"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Size"
 msgstr "크기"
 
@@ -1466,15 +1519,15 @@ msgstr "버전"
 msgid "Required firmware"
 msgstr "필요 펌웨어"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Critic score"
 msgstr "평론가 점수"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "User score"
 msgstr "사용자 점수"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Popularity"
 msgstr "인기도"
 
@@ -1638,7 +1691,7 @@ msgstr "부분 파일과 이어받기 데이터도 삭제됩니다. 설치된 �
 msgid "Delete download"
 msgstr "다운로드 삭제"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "다운로드 파일을 삭제했습니다."
 
@@ -1709,16 +1762,16 @@ msgstr "어디에 있나요?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}은(는) XMB의 다운로드에 있습니다. 시작하려면 PS3를 다시 시작하십시오. 다운로드가 끝나면 {2}에서 설치할 수 있습니다."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "Launch"
 msgstr "실행"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1}을(를) 실행하시겠습니까?"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
 
@@ -1729,10 +1782,6 @@ msgstr "다운로드 계속"
 #: source/ui/screens/details.cpp
 msgid "Download update"
 msgstr "업데이트 다운로드"
-
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "다운로드"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1810,6 +1859,10 @@ msgid "Clear finished"
 msgstr "완료 항목 지우기"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "모두 설치"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "파일 삭제"
 
@@ -1833,7 +1886,7 @@ msgstr "재시도"
 msgid "Delete this file?"
 msgstr "이 파일을 삭제하시겠습니까?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "다운로드"
 
@@ -1888,15 +1941,15 @@ msgstr "(콘텐츠 목록에 없어 계속할 수 없음)"
 msgid "licence missing from list"
 msgstr "목록에 라이선스 없음"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "설치 대기 패키지: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1}이(가) 연결되어 있지 않음"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "여유 {1}"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2035,29 +2088,58 @@ msgstr "본체의 알림 > 다운로드에서 해당 항목이 사라진 후(삭
 msgid "Forget task"
 msgstr "추적 중지"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "크기"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "USB 파일을 삭제할까요?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "지역"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "인기도"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "설치됨: {1}. 다운로드한 PKG가 USB 드라이브에 남아 있으며 더 이상 필요하지 않습니다."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "이름"
+msgid "Most popular"
+msgstr "인기순"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "평론가 점수 높은순"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "사용자 점수 높은순"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "최신순"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "오래된순"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "이름 A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "이름 Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "큰 크기순"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "작은 크기순"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "지역"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "발매 연도"
+msgid "Sort by"
+msgstr "정렬"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2067,7 +2149,7 @@ msgstr "없음"
 msgid "On"
 msgstr "켬"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "지역"
 
@@ -2084,12 +2166,20 @@ msgid "No lists with a web address to refresh."
 msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "홈브루 카테고리"
+msgid "Has a score"
+msgstr "점수 있음"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "선택됨"
+msgid "No demos"
+msgstr "체험판 제외"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "설치된 항목만"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "전체"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2099,78 +2189,33 @@ msgstr "홈브루 카테고리"
 msgid "Choose the type of homebrew to browse."
 msgstr "둘러볼 홈브루 종류를 선택하십시오."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "목록 새로 고침"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "새로 고침 중…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "목록을 새로 고치는 중…"
-
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "설치된 항목만"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
+msgid "Sort"
 msgstr "정렬"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "순서"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "오름차순"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "내림차순"
+#: source/ui/screens/options.cpp
+msgid "Filter"
+msgstr "필터"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "{1} 표시"
+msgid "Homebrew category"
+msgstr "홈브루 카테고리"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "전체"
+msgid "Score"
+msgstr "점수"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "최소 평론가 점수"
+msgid "Hide demos"
+msgstr "체험판 숨기기"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "최소 사용자 점수"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "점수 있는 타이틀만"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "숨김"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "표시"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "커버에 점수 표시"
+msgid "Clear filters"
+msgstr "필터 지우기"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "정렬 및 필터"
-
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "다운로드, 설치, 시스템 옵션은 설정 탭에 있습니다."
 
 #: source/ui/screens/options.cpp
 #, c-format
@@ -2248,6 +2293,14 @@ msgstr "웹 소스"
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
 msgstr "내장 홈브루 카탈로그 사용"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "목록 다시 불러오기"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "불러오는 중…"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
@@ -2339,8 +2392,20 @@ msgid "Settings"
 msgstr "설정"
 
 #: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "기본"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "시작 탭"
+
+#: source/ui/screens/settings.cpp
 msgid "Download folder"
 msgstr "다운로드 폴더"
+
+#: source/ui/screens/settings.cpp
+msgid "Ask to delete USB copy after install"
+msgstr "설치 후 USB 파일 삭제 확인"
 
 #: source/ui/screens/settings.cpp
 msgid "Connections per download"
@@ -2359,24 +2424,28 @@ msgid "Populate via web"
 msgstr "웹에서 채우기"
 
 #: source/ui/screens/settings.cpp
-msgid "Reload content lists"
-msgstr "목록 다시 불러오기"
+msgid "Update lists now"
+msgstr "지금 목록 업데이트"
 
 #: source/ui/screens/settings.cpp
-msgid "Reloading…"
-msgstr "불러오는 중…"
+msgid "Refreshing…"
+msgstr "새로 고침 중…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "변경 사항 다운로드"
+msgid "Refreshing the lists…"
+msgstr "목록을 새로 고치는 중…"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists at start"
 msgstr "시작 시 목록 새로 고침"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "화면"
+msgid "Cache covers automatically"
+msgstr "커버 자동 캐시"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "화면 및 소리"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2396,8 +2465,8 @@ msgid "{1} a row"
 msgstr "줄당 {1}개"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "커버 자동 캐시"
+msgid "Scores on covers"
+msgstr "커버에 점수 표시"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2416,10 +2485,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "새 해상도를 적용하려면 PKG Manager를 다시 시작하십시오."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "사운드"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "효과음"
 
@@ -2428,24 +2493,20 @@ msgid "Music volume"
 msgstr "음악 볼륨"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "기본값"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "시작 탭"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "시스템"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "디버그 로그"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "소프트웨어 업데이트"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "진단"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "디버그 로그"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2468,20 +2529,6 @@ msgstr "{1} 사용 가능"
 #: source/ui/screens/settings.cpp
 msgid "Failed: select to try again"
 msgstr "실패: 선택하여 재시도"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "PKG Manager {1}을(를) 다운로드하시겠습니까?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "나중에"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "{1}에 저장하고 검사합니다. 그다음 PKG Manager를 닫고 {2}에서 설치하십시오. PKG Manager는 자신의 업데이트를 직접 설치하지 않습니다."
 
 #: source/ui/screens/settings.cpp
 msgid "Stop the download?"
@@ -2560,10 +2607,6 @@ msgstr "종료"
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "검색"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "대기열"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2695,36 +2738,6 @@ msgstr "이 다운로드는 PKG Manager에 남아 있으며 다음에 열 때 �
 msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "무작위 {1}개"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "{1}순 정렬"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "이름"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "타이틀 ID"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "평론가 점수"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "사용자 점수"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "발매 연도"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "{1}순 역정렬"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

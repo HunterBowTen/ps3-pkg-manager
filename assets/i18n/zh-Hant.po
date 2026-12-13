@@ -146,7 +146,7 @@ msgstr "{1} 已在 XMB 的下載項目中。"
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "無法連線至 {1} 的伺服器。請檢查網路後再試一次。"
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "{1} 的可用空間不足：需要 {2}，目前可用 {3}。"
@@ -373,7 +373,7 @@ msgstr "請選擇已安裝的遊戲本身來移除。"
 msgid "This title is not installed."
 msgstr "此項目尚未安裝。"
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "關"
 
@@ -595,7 +595,7 @@ msgstr "應用程式"
 msgid "Updates"
 msgstr "更新"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "試玩"
 
@@ -1038,10 +1038,45 @@ msgstr "無法儲存套件。"
 msgid "Could not start."
 msgstr "無法開始。"
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "PKG Manager {1} 已推出：設定 > 系統 > 軟體更新"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "精簡"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "完整"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "有線"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "未連線"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "影格"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "繪製負載"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "風扇"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "可用記憶體"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "網路"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "下載速度"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1063,7 +1098,7 @@ msgstr "游標"
 msgid "Caps"
 msgstr "大寫"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "刪除"
 
@@ -1083,17 +1118,34 @@ msgstr "符號"
 msgid "Space"
 msgstr "空白"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "關閉"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "變更"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "繼續"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "有可用更新"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "下載"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "稍後"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "檔案會儲存至 {1} 並進行檢查。之後請關閉 PKG Manager，再從 {2} 安裝。PKG Manager 不會自行安裝更新。"
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1216,7 +1268,7 @@ msgstr "玻璃綠"
 msgid "What's new in {1}"
 msgstr "{1} 的新功能"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "關於 PKG Manager"
 
@@ -1224,7 +1276,7 @@ msgstr "關於 PKG Manager"
 msgid "Credits"
 msgstr "製作群"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "返回"
 
@@ -1255,6 +1307,11 @@ msgstr "已將 {1} 加入佇列"
 #, c-format
 msgid "Downloading {1}"
 msgstr "正在下載 {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "可用 {1}"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1288,13 +1345,9 @@ msgstr "剩餘 {1}"
 msgid "Real PS3"
 msgstr "真機 PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
 msgid "Installed"
 msgstr "已安裝"
-
-#: source/ui/screens/common.cpp
-msgid "Update available"
-msgstr "有可用更新"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1454,7 +1507,7 @@ msgstr "截圖：libretro-thumbnails"
 msgid "Title ID"
 msgstr "遊戲 ID"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Size"
 msgstr "大小"
 
@@ -1466,15 +1519,15 @@ msgstr "版本"
 msgid "Required firmware"
 msgstr "所需韌體"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Critic score"
 msgstr "媒體評分"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "User score"
 msgstr "玩家評分"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Popularity"
 msgstr "熱門度"
 
@@ -1638,7 +1691,7 @@ msgstr "未完成的檔案與續傳資料也會一併刪除。已安裝的遊戲
 msgid "Delete download"
 msgstr "刪除下載"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "已刪除下載檔案。"
 
@@ -1709,16 +1762,16 @@ msgstr "在哪裡？"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} 已在 XMB 的下載項目中。請重新啟動 PS3 以開始下載；下載完成後，會列在 {2} 中等待安裝。"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "Launch"
 msgstr "啟動"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "要啟動 {1} 嗎？"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "主機會關閉 PKG Manager 再執行它。佇列會保存下來：下次開啟 PKG Manager 時，進行中的下載會以暫停狀態恢復，可隨時繼續。"
 
@@ -1729,10 +1782,6 @@ msgstr "繼續下載"
 #: source/ui/screens/details.cpp
 msgid "Download update"
 msgstr "下載更新"
-
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "下載"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1810,6 +1859,10 @@ msgid "Clear finished"
 msgstr "清除已完成"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "全部安裝"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "刪除檔案"
 
@@ -1833,7 +1886,7 @@ msgstr "重試"
 msgid "Delete this file?"
 msgstr "要刪除此檔案嗎？"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "下載"
 
@@ -1888,15 +1941,15 @@ msgstr "（不在內容清單中，無法繼續）"
 msgid "licence missing from list"
 msgstr "清單中缺少授權"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "已傳送到安裝程式的套件：{1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1} 未連接"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "可用 {1}"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2035,29 +2088,58 @@ msgstr "請在主機的 Notifications > Downloads 中已不見此項目（已移
 msgid "Forget task"
 msgstr "忽略工作"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "大小"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "刪除USB上的檔案？"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "地區"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "熱門度"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "已安裝：{1}。下載的PKG仍在 USB 隨身碟上，已不再需要。"
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "名稱"
+msgid "Most popular"
+msgstr "最熱門"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "媒體評分最高"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "玩家評分最高"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "最新"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "最早"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "名稱 A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "名稱 Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "最大"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "最小"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "地區"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "發售年份"
+msgid "Sort by"
+msgstr "排序"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2067,7 +2149,7 @@ msgstr "無"
 msgid "On"
 msgstr "開"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "地區"
 
@@ -2084,12 +2166,20 @@ msgid "No lists with a web address to refresh."
 msgstr "沒有含網址、可重新整理的清單。"
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "自製軟體類別"
+msgid "Has a score"
+msgstr "有評分"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "已選擇"
+msgid "No demos"
+msgstr "不含試玩"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "僅已安裝"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "不限"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2099,78 +2189,33 @@ msgstr "自製軟體類別"
 msgid "Choose the type of homebrew to browse."
 msgstr "選擇要瀏覽的自製軟體類型。"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "重新整理清單"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "重新整理中…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "正在重新整理清單…"
-
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "僅已安裝"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
+msgid "Sort"
 msgstr "排序"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "順序"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "遞增"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "遞減"
+#: source/ui/screens/options.cpp
+msgid "Filter"
+msgstr "篩選"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "顯示{1}"
+msgid "Homebrew category"
+msgstr "自製軟體類別"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "不限"
+msgid "Score"
+msgstr "評分"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "最低媒體評分"
+msgid "Hide demos"
+msgstr "隱藏試玩"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "最低玩家評分"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "僅限有評分的項目"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "隱藏"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "顯示"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "封面顯示評分"
+msgid "Clear filters"
+msgstr "清除篩選"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "排序與篩選"
-
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "下載、安裝與系統選項位於「設定」分頁。"
 
 #: source/ui/screens/options.cpp
 #, c-format
@@ -2248,6 +2293,14 @@ msgstr "網路來源"
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
 msgstr "使用內建自製軟體目錄"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "重新載入內容清單"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "重新載入中…"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
@@ -2339,8 +2392,20 @@ msgid "Settings"
 msgstr "設定"
 
 #: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "通用"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "起始分頁"
+
+#: source/ui/screens/settings.cpp
 msgid "Download folder"
 msgstr "下載資料夾"
+
+#: source/ui/screens/settings.cpp
+msgid "Ask to delete USB copy after install"
+msgstr "安裝後確認刪除USB上的檔案"
 
 #: source/ui/screens/settings.cpp
 msgid "Connections per download"
@@ -2359,24 +2424,28 @@ msgid "Populate via web"
 msgstr "從網路取得清單"
 
 #: source/ui/screens/settings.cpp
-msgid "Reload content lists"
-msgstr "重新載入內容清單"
+msgid "Update lists now"
+msgstr "立即更新清單"
 
 #: source/ui/screens/settings.cpp
-msgid "Reloading…"
-msgstr "重新載入中…"
+msgid "Refreshing…"
+msgstr "重新整理中…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "下載變更內容"
+msgid "Refreshing the lists…"
+msgstr "正在重新整理清單…"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists at start"
 msgstr "啟動時更新清單"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "外觀"
+msgid "Cache covers automatically"
+msgstr "自動快取封面"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "外觀與聲音"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2396,8 +2465,8 @@ msgid "{1} a row"
 msgstr "每列 {1}"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "自動快取封面"
+msgid "Scores on covers"
+msgstr "封面顯示評分"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2416,10 +2485,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "請重新啟動 PKG Manager 以套用新解析度。"
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "聲音"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "音效"
 
@@ -2428,24 +2493,20 @@ msgid "Music volume"
 msgstr "音樂音量"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "預設值"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "起始分頁"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "系統"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "除錯記錄"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "軟體更新"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "診斷"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "除錯記錄"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2468,20 +2529,6 @@ msgstr "{1} 已推出"
 #: source/ui/screens/settings.cpp
 msgid "Failed: select to try again"
 msgstr "失敗：選擇即可重試"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "要下載 PKG Manager {1} 嗎？"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "稍後"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "檔案會儲存至 {1} 並進行檢查。之後請關閉 PKG Manager，再從 {2} 安裝。PKG Manager 不會自行安裝更新。"
 
 #: source/ui/screens/settings.cpp
 msgid "Stop the download?"
@@ -2560,10 +2607,6 @@ msgstr "結束"
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "搜尋"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "佇列"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2695,36 +2738,6 @@ msgstr "這些下載會留在 PKG Manager 中，下次開啟時繼續。"
 msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "隨機 {1} 個"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "依{1}排序"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "名稱"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "遊戲 ID"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "媒體評分"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "玩家評分"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "發售年份"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "依{1}排序（反向）"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

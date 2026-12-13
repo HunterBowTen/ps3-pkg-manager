@@ -56,6 +56,14 @@ PKG Manager hands every package to the console's own installer; it never unpacks
 
 On Cobra firmware, opening a RIF's normal path (`/dev_hdd0/home/<user>/exdata/<content-id>.rif`) can make Cobra create one there. PKG Manager therefore checks, reads and writes RIFs through Cobra's raw path (a leading `//`), and reads the file back after writing it; only if that fails does it write through the normal path. A licence that already exists and differs is never overwritten. If a licence cannot be prepared, the download does not start, and the reason is written to the log (`downloads: ... not started: ...`).
 
+## USB copies after installing
+
+A PKG downloaded to a USB drive stays on the drive after its title is installed. With **Settings > General > Ask to delete USB copy after install** on, PKG Manager remembers each USB package it sends to install (in `usb-copies.json`). When it next sees the title installed, also after a restart, it asks once whether to delete the PKG from the drive. Cancel keeps the file. Titles that were already installed, and content whose installation cannot be detected (DLC, themes, avatars), are never asked about.
+
+## Installed tab
+
+The **Installed** tab lists every title folder in `/dev_hdd0/game/`, whether or not it is in a content list: its name and version from the folder's `PARAM.SFO`, its `ICON0.PNG`, and its size on disk. Sizes are added up in the background, one title at a time, and kept until the installed titles change. Cross launches a title that can be launched (see below). Nothing is deleted from this tab.
+
 ## Launching
 
 Installed PSN titles (title IDs starting `NP`) can be started from their page: PKG Manager saves the download queue, closes and runs the title's `USRDIR/EBOOT.BIN`. Disc games' folders hold only their updates, so they are started from the XMB with the disc.
@@ -66,7 +74,7 @@ The PS3 build ships no homebrew list. The Homebrew tab appears once you add a ho
 
 ## App updates
 
-When **Settings > Software update** is opened, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. The row shows the result (**1.2.3 available**, or **Up to date**), and selecting it checks again straight away. If GitHub cannot be reached or answers with an error (including 404), the row says the check failed instead of up to date. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
+Ten seconds after it starts, in the background, and when **Settings > Software update** is selected, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. The row shows the result (**1.2.3 available**, or **Up to date**), and selecting it checks again straight away. When the check at start finds a newer release, **Update available** opens once over the store with **Download** and **Not now**; it waits while a menu, the keyboard or another screen is open. A check at start that fails says nothing. If GitHub cannot be reached or answers with an error (including 404), the row says the check failed instead of up to date. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
 
 Once the file is accepted, PKG Manager queues it in the XMB like **Send to XMB** does (an older update still waiting there is removed first), so it waits under **Game > ★ Package Manager > ★ PlayStation™Network Content**. The XMB installs it only after PKG Manager is closed, so the running app is never replaced. **Settings > Software update** then shows how to install it, with RPCS3's own steps in the emulator. If the update cannot be queued, it stays at `/dev_hdd0/packages/PKGManager-update.pkg` for **Package Manager > Install Package Files**, and the reason is in the log (`update: could not queue …`).
 

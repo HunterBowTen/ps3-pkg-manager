@@ -146,7 +146,7 @@ msgstr "{1} staat al in de downloads van de XMB."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "Kan de server voor {1} niet bereiken. Controleer het netwerk en probeer het opnieuw."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "Niet genoeg vrije ruimte voor {1}: nodig is {2}, vrij is {3}."
@@ -373,7 +373,7 @@ msgstr "Selecteer de geïnstalleerde game zelf om die te verwijderen."
 msgid "This title is not installed."
 msgstr "Deze titel is niet geïnstalleerd."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "Uit"
 
@@ -595,7 +595,7 @@ msgstr "Apps"
 msgid "Updates"
 msgstr "Updates"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "Demo's"
 
@@ -1038,10 +1038,45 @@ msgstr "Kan het pakket niet opslaan."
 msgid "Could not start."
 msgstr "Kan niet starten."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "PKG Manager {1} is beschikbaar: Instellingen > Systeem > Software-update"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "Compact"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "Volledig"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "Bekabeld"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "Niet verbonden"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "Frame"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "Tekenbelasting"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "Ventilator"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "Vrij geheugen"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Netwerk"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "Downloadsnelheid"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1063,7 +1098,7 @@ msgstr "Cursor"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Wissen"
 
@@ -1083,17 +1118,34 @@ msgstr "Tekens"
 msgid "Space"
 msgstr "Spatie"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Sluiten"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "Wijzigen"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "Doorgaan"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Update beschikbaar"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "Download"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "Niet nu"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Het wordt opgeslagen in {1} en gecontroleerd. Sluit daarna PKG Manager en installeer het vanuit {2}. PKG Manager installeert zijn eigen updates niet."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1216,7 +1268,7 @@ msgstr "Glasgroen"
 msgid "What's new in {1}"
 msgstr "Nieuw in {1}"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "Over PKG Manager"
 
@@ -1224,7 +1276,7 @@ msgstr "Over PKG Manager"
 msgid "Credits"
 msgstr "Credits"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp source/ui/screens/settings.cpp
 msgid "Back"
 msgstr "Terug"
 
@@ -1255,6 +1307,11 @@ msgstr "{1} in wachtrij"
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1} wordt gedownload"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "{1} vrij"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1289,13 +1346,9 @@ msgstr "nog {1}"
 msgid "Real PS3"
 msgstr "Echte PS3"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/installed_screen.cpp
 msgid "Installed"
 msgstr "Geïnstalleerd"
-
-#: source/ui/screens/common.cpp
-msgid "Update available"
-msgstr "Update beschikbaar"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Installing"
@@ -1457,7 +1510,7 @@ msgstr "Screenshots: libretro-thumbnails"
 msgid "Title ID"
 msgstr "Titel-ID"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Size"
 msgstr "Grootte"
 
@@ -1469,15 +1522,15 @@ msgstr "Versie"
 msgid "Required firmware"
 msgstr "Vereiste firmware"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Critic score"
 msgstr "Score critici"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "User score"
 msgstr "Score spelers"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
+#: source/ui/screens/details.cpp
 msgid "Popularity"
 msgstr "Populariteit"
 
@@ -1641,7 +1694,7 @@ msgstr "Gedeeltelijke bestanden en hervatgegevens worden ook verwijderd. De geï
 msgid "Delete download"
 msgstr "Download verwijderen"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Downloadbestanden verwijderd."
 
@@ -1712,16 +1765,16 @@ msgstr "Waar staat het?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} staat in de downloads van de XMB. Start de PS3 opnieuw om de download te starten; daarna staat het klaar voor installatie in {2}."
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "Launch"
 msgstr "Starten"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 #, c-format
 msgid "Launch {1}?"
 msgstr "{1} starten?"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/installed_screen.cpp
 msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
 msgstr "De console sluit PKG Manager om het te starten. De wachtrij wordt bewaard: de lopende download komt gepauzeerd terug, klaar om te hervatten, wanneer PKG Manager weer wordt geopend."
 
@@ -1732,10 +1785,6 @@ msgstr "Download hervatten"
 #: source/ui/screens/details.cpp
 msgid "Download update"
 msgstr "Update downloaden"
-
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "Download"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1813,6 +1862,10 @@ msgid "Clear finished"
 msgstr "Voltooide wissen"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "Alles installeren"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Bestand wissen"
 
@@ -1836,7 +1889,7 @@ msgstr "Opnieuw"
 msgid "Delete this file?"
 msgstr "Dit bestand wissen?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -1891,15 +1944,15 @@ msgstr "(niet in uw inhoudslijsten, kan niet verder)"
 msgid "licence missing from list"
 msgstr "licentie ontbreekt in lijst"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "Pakketten naar de installer gestuurd: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1} is niet aangesloten"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "{1} vrij"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2038,29 +2091,58 @@ msgstr "Alleen nadat het item uit Notifications > Downloads op de console is ver
 msgid "Forget task"
 msgstr "Taak vergeten"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "grootte"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "USB-kopie verwijderen?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "regio"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "populariteit"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "Geïnstalleerd: {1}. Het gedownloade PKG staat nog op de USB-schijf en is niet meer nodig."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "Naam"
+msgid "Most popular"
+msgstr "Populairst"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "Hoogste score critici"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "Hoogste score spelers"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "Nieuwste"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "Oudste"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "Naam A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "Naam Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "Grootste"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "Kleinste"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "Regio"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "Releasejaar"
+msgid "Sort by"
+msgstr "Sortering"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2070,7 +2152,7 @@ msgstr "Geen"
 msgid "On"
 msgstr "Aan"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "Regio's"
 
@@ -2087,12 +2169,20 @@ msgid "No lists with a web address to refresh."
 msgstr "Geen lijsten met een webadres om te vernieuwen."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "Homebrew-categorie"
+msgid "Has a score"
+msgstr "Met score"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "Gekozen"
+msgid "No demos"
+msgstr "Zonder demo's"
+
+#: source/ui/screens/options.cpp
+msgid "Installed only"
+msgstr "Alleen geïnstalleerd"
+
+#: source/ui/screens/options.cpp
+msgid "Any"
+msgstr "Alle"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2102,78 +2192,33 @@ msgstr "Homebrew-categorieën"
 msgid "Choose the type of homebrew to browse."
 msgstr "Kies het soort homebrew dat u wilt bekijken."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "Lijsten vernieuwen"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "Vernieuwen…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Lijsten vernieuwen…"
-
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Alleen geïnstalleerd"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
+msgid "Sort"
 msgstr "Sortering"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "Volgorde"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "Oplopend"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "Aflopend"
+#: source/ui/screens/options.cpp
+msgid "Filter"
+msgstr "Filter"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "{1} tonen"
+msgid "Homebrew category"
+msgstr "Homebrew-categorie"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "Alle"
+msgid "Score"
+msgstr "Score"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "Min. score critici"
+msgid "Hide demos"
+msgstr "Demo's verbergen"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "Min. score spelers"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "Alleen met scores"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "Verborgen"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "Getoond"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "Scores op hoezen"
+msgid "Clear filters"
+msgstr "Filters wissen"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "Sorteer & filter"
-
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "Download-, installatie- en systeemopties staan op het tabblad Instellingen."
 
 #: source/ui/screens/options.cpp
 #, c-format
@@ -2251,6 +2296,14 @@ msgstr "Webbron"
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
 msgstr "Ingebouwde homebrew-catalogus gebruiken"
+
+#: source/ui/screens/settings.cpp
+msgid "Reload content lists"
+msgstr "Inhoudslijsten herladen"
+
+#: source/ui/screens/settings.cpp
+msgid "Reloading…"
+msgstr "Herladen…"
 
 #: source/ui/screens/settings.cpp
 msgid "Content sources"
@@ -2342,8 +2395,20 @@ msgid "Settings"
 msgstr "Instellingen"
 
 #: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "Algemeen"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Starten op"
+
+#: source/ui/screens/settings.cpp
 msgid "Download folder"
 msgstr "Downloadmap"
+
+#: source/ui/screens/settings.cpp
+msgid "Ask to delete USB copy after install"
+msgstr "Vragen om USB-kopie te verwijderen na installatie"
 
 #: source/ui/screens/settings.cpp
 msgid "Connections per download"
@@ -2362,24 +2427,28 @@ msgid "Populate via web"
 msgstr "Vullen via web"
 
 #: source/ui/screens/settings.cpp
-msgid "Reload content lists"
-msgstr "Inhoudslijsten herladen"
+msgid "Update lists now"
+msgstr "Lijsten nu bijwerken"
 
 #: source/ui/screens/settings.cpp
-msgid "Reloading…"
-msgstr "Herladen…"
+msgid "Refreshing…"
+msgstr "Vernieuwen…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "Wijzigingen ophalen"
+msgid "Refreshing the lists…"
+msgstr "Lijsten vernieuwen…"
 
 #: source/ui/screens/settings.cpp
 msgid "Update lists at start"
 msgstr "Lijsten bijwerken bij start"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "Weergave"
+msgid "Cache covers automatically"
+msgstr "Hoezen automatisch cachen"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "Uiterlijk en geluid"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2399,8 +2468,8 @@ msgid "{1} a row"
 msgstr "{1} per rij"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Hoezen automatisch cachen"
+msgid "Scores on covers"
+msgstr "Scores op hoezen"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2419,10 +2488,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Start PKG Manager opnieuw om de nieuwe resolutie te gebruiken."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "Geluid"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Geluidseffecten"
 
@@ -2431,24 +2496,20 @@ msgid "Music volume"
 msgstr "Muziekvolume"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "Standaard"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "Starten op"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "Systeem"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "Debuglogboek"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "Software-update"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Debuglogboek"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2471,20 +2532,6 @@ msgstr "{1} beschikbaar"
 #: source/ui/screens/settings.cpp
 msgid "Failed: select to try again"
 msgstr "Mislukt: kies om te herhalen"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "PKG Manager {1} downloaden?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "Niet nu"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "Het wordt opgeslagen in {1} en gecontroleerd. Sluit daarna PKG Manager en installeer het vanuit {2}. PKG Manager installeert zijn eigen updates niet."
 
 #: source/ui/screens/settings.cpp
 msgid "Stop the download?"
@@ -2563,10 +2610,6 @@ msgstr "Afsluiten"
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
 msgstr "Zoeken"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "Wachtrij"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2704,36 +2747,6 @@ msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "{1} willekeurige titel"
 msgstr[1] "{1} willekeurige titels"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "Gesorteerd op {1}"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "naam"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "titel-ID"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "score critici"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "score spelers"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "releasejaar"
-
-#: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "Gesorteerd op {1}, omgekeerd"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

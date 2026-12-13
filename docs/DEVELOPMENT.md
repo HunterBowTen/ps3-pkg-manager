@@ -8,7 +8,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 ## Features
 
 - **Catalogue tabs:** PS3, PS2, PS1, PSP, DLC, Themes, Avatars and Demos, then Downloads and Settings. The games list is split by platform, and each title is shown in its own platform's case. A tab only appears when its content list has entries.
-- **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter** (Triangle); the choice is saved at once and kept.
+- **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter > Regions** (Triangle); the choice is saved at once and kept.
 - **Most popular first:** game tabs are sorted by popularity until you pick another sort in **Sort & filter**; tabs without scores (add-ons, themes, homebrew) stay A-Z.
 - **PKGi lists work as they are:** on first launch PKG Manager imports PKGi-PS3's databases and list addresses. PKGi itself is not changed.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
@@ -143,7 +143,7 @@ Only `http://` and `https://` addresses are taken; categories left out keep the 
    | `pkgi_themes.txt` | Themes |
    | `pkgi_avatars.txt` | Avatars |
 
-3. In PKG Manager, choose **Settings > Reload content lists**.
+3. In PKG Manager, choose **Settings > Content sources > Reload content lists**.
 
 A tab only appears once its list has entries.
 
@@ -201,7 +201,7 @@ To add or correct a title's details without editing its list, create `metadata.j
 
 ### Servers that need a cookie or token
 
-If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Reload content lists**:
+If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Content sources > Reload content lists**:
 
 ```json
 "PREFERENCES": {
@@ -238,10 +238,12 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | | Start | Title options: find game info, delete the installed title, delete the downloaded PKG or the one waiting in the XMB |
 | | Up / Down | Scroll the details |
 | Downloads | Cross | Pause or resume the selected download; Send to XMB a finished one |
+| | Start | Install all: send every finished download to the installer (shown when two or more are ready) |
 | | Square | Stop (the partial file is kept), or delete the file |
 | | Triangle | Clear finished entries (their PKGs are kept) |
 | | L2 / R2 | Move the selected waiting download up / down the queue. Moved above the running one, it starts in its place after a second; the other goes back to the queue and continues later |
 | | Select | Back to the top |
+| Installed | Cross | Launch the selected title (PSN-style titles; others are started from the XMB) |
 | About | Left / Right (or L1 / R1) | Previous / next page |
 | | Up / Down | Scroll the page |
 
@@ -250,13 +252,15 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | Setting | What it does |
 | --- | --- |
 | Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder). If several drives are connected, you choose one. |
+| Ask to delete USB copy after install | Off by default. After a title downloaded to a USB drive is installed, asks once whether to delete its PKG from the drive. |
 | Connections per download | 1–8 parallel connections (default 4). |
-| Content sources | The content-list URL for each category. Leave a URL empty to use local files. |
+| Content sources | The content-list URL for each category. Leave a URL empty to use local files. **Reload content lists** there reads all lists again. |
 | Populate via web | Use the web URLs instead of local files. |
-| Reload content lists | Reloads all lists. |
+| Update lists now | Downloads the lists' changes. |
 | Cache images & info | Downloads the details, covers and thumbnails of every tab or one tab in the background, with progress bars; select it again to stop. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
+| Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |
 | Debug logging | Writes more detail to the log file (always on in pre-release builds). |
 | Software update | Checks for a newer PKG Manager and downloads it. See [Updating PKG Manager](#updating-pkg-manager). |
 | About PKG Manager | Pages (Left / Right): about the app, the update log, credits. |
