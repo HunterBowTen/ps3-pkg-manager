@@ -86,9 +86,9 @@ public:
             gfx::draw_text(c, Face::Sans, m.body_px, (c.width() - gfx::text_width(Face::Sans, m.body_px, text)) / 2, c.height() / 2, text, t.muted);
         }
         c.fill_vgradient({0, 0, c.width(), 170}, gfx::with_alpha(gfx::rgb(0x000000), 190), gfx::with_alpha(gfx::rgb(0x000000), 0));
-        const int name_y = m.header_cy - 13;
-        draw_ticker(c, Face::SansBold, 36, m.margin_x, name_y, m.content_w - std::min(560, m.content_w / 2), name_,
-                    gfx::rgb(0xFFFFFF), true);
+        const int name_y = m.header_cy - 13, span = m.right - m.edge_x;
+        draw_ticker(c, Face::SansBold, 36, m.edge_x, name_y, span - std::min(560, span / 2), name_, gfx::rgb(0xFFFFFF),
+                    true);
         if (n > 0) {
             const std::string& where = pictures_[index_].label;
             gfx::draw_text(c, Face::Sans, m.body_px, m.right - gfx::text_width(Face::Sans, m.body_px, where), name_y + 4,

@@ -124,6 +124,7 @@ const char* category_name(Category c) {
 }
 
 const char* category_file(Category c) { return kCategories[(int)c].file; }
+const char* category_key(Category c) { return kCategories[(int)c].key; }
 const char* category_pkgi_file(Category c) { return kCategories[(int)c].pkgi; }
 
 static const std::vector<std::string> kHomebrewGroups{N_("All"), N_("Utilities"), N_("Media"), N_("Emulators"), N_("Games"), N_("Other")};

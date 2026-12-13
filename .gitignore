@@ -29,6 +29,7 @@ PKGMANAGER-releases.json
 CLAUDE.md
 *.bmp
 shots/
+/source/ui/glyphs/
 
 .vscode/
 .idea/

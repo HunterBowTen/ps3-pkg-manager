@@ -20,12 +20,15 @@ struct Metrics {
 
     int head_px = 34, body_px = 28, small_px = 23;
 
+    int edge_x = 0;
     int margin_x = 0;
     int right = 0;
     int content_w = 0;
     int header_h = 0;
     int header_cy = 0;
-    int tabs_max_w = 0;
+    int rail_cx = 0;
+    int rail_w = 0;
+    int rail_bottom = 0;
     int content_top = 0;
     int footer_top = 0;
     int footer_cy = 0;

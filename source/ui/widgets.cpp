@@ -1,17 +1,21 @@
 #include "ui/widgets.h"
 
 #include <math.h>
+#include <string.h>
 #include <time.h>
 
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <string_view>
 
+#include "core/redraw.h"
 #include "core/worker.h"
 #include "gfx/cover_preview.h"
 #include "gfx/draw_stats.h"
 #include "gfx/image_cache.h"
 #include "ui/stub_glyphs.h"
+#include "ui/tab_glyphs.h"
 #include "pal/services.h"
 #include "ui/app.h"
 #include "ui/i18n.h"
@@ -99,101 +103,225 @@ static void draw_download_icon(Canvas& c, int x, int cy, int size, Color col) {
     c.line(x + size * 0.12f, cy + size * 0.4f, x + size * 0.88f, cy + size * 0.4f, th, col);
 }
 
+static int glyph_width(uint32_t button, int size) {
+    const char* label = button == kStart ? g_input->labels().start : button == kSelect ? g_input->labels().select
+                      : (button == kL1 || button == kR1 || button == kL2 || button == kR2 || button == kR3) ? "L1"
+                      : nullptr;
+    return label ? gfx::text_width(Face::SansBold, size * 52 / 100, label) + size * 2 / 3 : size;
+}
+
+namespace {
+uint32_t fnv1a(std::string_view s) {
+    uint32_t h = 2166136261u;
+    for (char ch : s) h = (h ^ (uint8_t)ch) * 16777619u;
+    return h;
+}
+
+struct RailMask {
+    std::vector<uint8_t> alpha;
+    int w = 0, h = 0;
+    uint64_t key = 0;
+};
+constexpr float kWideGlyph = 1.7f;
+std::map<std::string, gfx::Image> g_rail_ink;
+std::map<uint64_t, RailMask> g_rail_masks;
+int g_rail_px = 0;
+
+const gfx::Image& rail_ink(const char* icon) {
+    auto [it, fresh] = g_rail_ink.try_emplace(icon);
+    gfx::Image png;
+    if (!fresh || !gfx::decode_image(tab_glyph_png(icon), png)) return it->second;
+    int x0 = png.w, y0 = png.h, x1 = -1, y1 = -1;
+    for (int y = 0; y < png.h; ++y)
+        for (int x = 0; x < png.w; ++x)
+            if ((png.px[(size_t)y * png.w + x] >> 24) > 8) {
+                x0 = std::min(x0, x);
+                x1 = std::max(x1, x);
+                y0 = std::min(y0, y);
+                y1 = std::max(y1, y);
+            }
+    if (x1 < x0) return it->second;
+    gfx::Image& ink = it->second;
+    ink.w = x1 - x0 + 1;
+    ink.h = y1 - y0 + 1;
+    ink.opaque = false;
+    ink.px.resize((size_t)ink.w * ink.h);
+    for (int y = 0; y < ink.h; ++y)
+        std::copy_n(png.px.data() + (size_t)(y0 + y) * png.w + x0, ink.w, ink.px.data() + (size_t)y * ink.w);
+    return ink;
+}
+
+const RailMask* rail_mask(const char* icon, int px) {
+    if (px <= 0) return nullptr;
+    if (px != g_rail_px) {
+        g_rail_masks.clear();
+        g_rail_px = px;
+    }
+    const uint32_t hash = fnv1a(icon);
+    auto [it, fresh] = g_rail_masks.try_emplace(hash);
+    RailMask& mask = it->second;
+    if (fresh) {
+        mask.key = (0xFDull << 56) | ((uint64_t)(px & 0xFFFF) << 32) | hash;
+        const gfx::Image& ink = rail_ink(icon);
+        const int box = px * 5 / 6;
+        const gfx::Image scaled = gfx::fit_image(ink, (int)lroundf(box * kWideGlyph), box);
+        mask.w = scaled.w;
+        mask.h = scaled.h;
+        mask.alpha.resize(scaled.px.size());
+        for (size_t i = 0; i < scaled.px.size(); ++i) mask.alpha[i] = (uint8_t)(scaled.px[i] >> 24);
+    }
+    return mask.alpha.empty() ? nullptr : &mask;
+}
+
+void draw_tab_glyph(Canvas& c, const char* icon, int cx, int cy, int size, Color color) {
+    const RailMask* mask = rail_mask(icon, c.px(size));
+    if (!mask) return;
+    c.blend_mask(c.px(cx) - mask->w / 2, c.px(cy) - mask->h / 2, mask->alpha.data(), mask->w, mask->h, mask->w, color,
+                 mask->key);
+}
+
+constexpr float kRailTauMs = 60.f;
+
+struct RailState {
+    std::vector<const char*> icons;
+    std::vector<float> open;
+    int active = -2;
+    uint64_t last_ms = 0;
+};
+RailState g_rail;
+
+void ease_rail(const std::vector<TabInfo>& tabs, int active) {
+    const uint64_t now = g_clock->now_ms();
+    const int n = (int)tabs.size();
+    const bool same = g_rail.icons.size() == tabs.size() &&
+                      std::equal(tabs.begin(), tabs.end(), g_rail.icons.begin(),
+                                 [](const TabInfo& tab, const char* icon) { return !strcmp(tab.icon, icon); });
+    if (!same) {
+        g_rail.icons.clear();
+        for (const TabInfo& tab : tabs) g_rail.icons.push_back(tab.icon);
+        g_rail.open.assign(n, 0.f);
+        if (active >= 0) g_rail.open[active] = 1.f;
+        g_rail.active = active;
+        g_rail.last_ms = now;
+        return;
+    }
+    if (active != g_rail.active) {
+        g_rail.active = active;
+        g_rail.last_ms = now;
+    }
+    const float k = 1.f - expf(-(float)std::min<uint64_t>(now - g_rail.last_ms, 1000) / kRailTauMs);
+    g_rail.last_ms = now;
+    bool moving = false;
+    for (int i = 0; i < n; ++i) {
+        const float target = i == active ? 1.f : 0.f;
+        float& o = g_rail.open[i];
+        o += (target - o) * k;
+        if (fabsf(target - o) < 0.01f) o = target;
+        else moving = true;
+    }
+    if (moving) {
+        note_motion();
+        lib::request_redraw();
+    }
+}
+
+struct RailLook {
+    int label_px, label_gap, label_drop, divider, min_pitch, max_pitch, min_glyph, max_glyph;
+    int pill_inset, pill_pad, pill_radius, hint_size, hint_gap;
+};
+constexpr RailLook kRailTv{21, 6, 5, 18, 52, 92, 34, 44, 16, 4, 16, 26, 22};
+constexpr RailLook kRailCompact{17, 4, 3, 12, 44, 64, 26, 34, 12, 3, 12, 22, 18};
+
+void draw_rail(Canvas& c, const Context& ctx, int active) {
+    const Theme& t = theme();
+    const Metrics& m = ctx.metrics;
+    const RailLook& look = m.layout == pal::Layout::Compact ? kRailCompact : kRailTv;
+    const std::vector<TabInfo> tabs = tab_list(ctx);
+    const int n = (int)tabs.size();
+    if (active >= n) active = -1;
+    ease_rail(tabs, active);
+    const std::vector<float>& open = g_rail.open;
+
+    const int label_h = gfx::font_metrics(Face::SansSemiBold, look.label_px).line_height + look.label_gap;
+    const int stores = (int)std::count_if(tabs.begin(), tabs.end(), [](const TabInfo& tab) { return tab.store; });
+    const int avail = m.rail_bottom - m.content_top;
+    const int pitch = std::max(look.min_pitch, std::min(look.max_pitch, (avail - label_h - look.divider) / n));
+    const int glyph = std::max(look.min_glyph, std::min(look.max_glyph, pitch * 64 / 100));
+
+    std::vector<float> top(n), height(n);
+    float y = 0, weight = 0, pill_y = 0, pill_h = 0;
+    for (int i = 0; i < n; ++i) {
+        if (i == stores) y += look.divider;
+        top[i] = y;
+        height[i] = pitch + open[i] * label_h;
+        y += height[i];
+        weight += open[i];
+        pill_y += open[i] * top[i];
+        pill_h += open[i] * height[i];
+    }
+    const float total = y;
+    const bool lit = weight > 0.01f;
+    if (lit) {
+        pill_y /= weight;
+        pill_h /= weight;
+    }
+    int offset = 0;
+    if (total > avail) {
+        const float centre = lit ? pill_y + pill_h / 2 : 0.f;
+        offset = (int)std::max(0.f, std::min(total - avail, centre - avail / 2.f));
+    }
+
+    const int left = m.rail_cx - m.rail_w / 2, list_top = m.content_top - offset;
+    const Rect clip{0, m.content_top, m.margin_x - 8, avail};
+    const Color on = style().cta, off = t.muted;
+    c.push_clip(clip);
+    if (lit) {
+        const int pw = m.rail_w - look.pill_inset;
+        const int py = list_top + (int)lroundf(pill_y) + look.pill_pad, ph = (int)lroundf(pill_h) - 2 * look.pill_pad;
+        c.fill_rounded({m.rail_cx - pw / 2, py, pw, ph}, look.pill_radius,
+                       gfx::with_alpha(t.text, (int)(22 * std::min(1.f, weight))));
+    }
+    const int dy = list_top + (int)lroundf(top[stores]) - look.divider / 2 - 1;
+    c.fill({m.rail_cx - 18, dy, 36, 2}, gfx::with_alpha(t.text, 40));
+    for (int i = 0; i < n; ++i) {
+        const int y0 = list_top + (int)lroundf(top[i]), y1 = list_top + (int)lroundf(top[i] + height[i]);
+        const Rect hit = Rect{left, y0, m.rail_w, y1 - y0}.intersect(clip);
+        if (!hit.empty()) ctx.app.add_target(hit, i);
+        if (y1 < clip.y || y0 > clip.bottom()) continue;
+        const int gy = y0 + pitch / 2;
+        draw_tab_glyph(c, tabs[i].icon, m.rail_cx, gy, glyph, gfx::mix(off, on, (int)(open[i] * 255)));
+        if (open[i] <= 0.02f) continue;
+        std::string label = T(tabs[i].name);
+        int px = look.label_px;
+        const int room = m.rail_w - 12;
+        while (px > 14 && gfx::text_width(Face::SansSemiBold, px, label) > room) --px;
+        label = gfx::ellipsize(Face::SansSemiBold, px, label, room);
+        const int lw = gfx::text_width(Face::SansSemiBold, px, label);
+        const int ly = gy + glyph / 2 + look.label_drop + (look.label_px - px) / 2;
+        gfx::draw_text(c, Face::SansSemiBold, px, m.rail_cx - lw / 2, ly, label,
+                       gfx::with_alpha(on, (int)(open[i] * 255)));
+    }
+    c.pop_clip();
+
+    const int hx = m.rail_cx - glyph_width(kL1, look.hint_size) / 2;
+    draw_button_glyph(c, kL1, hx, m.content_top - look.hint_gap, look.hint_size);
+    const int end = m.content_top + (int)std::min<float>(avail, total - offset);
+    draw_button_glyph(c, kR1, hx, end + look.hint_gap, look.hint_size);
+}
+}
+
 void draw_header(Canvas& c, const Context& ctx, int active) {
     const Theme& t = theme();
     const Metrics& m = ctx.metrics;
     const int cy = m.header_cy;
     c.fill_vgradient({0, 0, c.width(), m.header_h + 10}, gfx::with_alpha(t.bg, 235), gfx::with_alpha(t.bg, 0));
-    std::vector<std::string> tabs = tab_names(ctx);
-    for (std::string& name : tabs) name = T(name);
-    const bool pills = style().classic;
-    int px = pills ? 25 : 28, pad = pills ? 18 : 0;
-    const int gap = pills ? 6 : 40;
-    int word_gap = gap;
-    auto measure = [&] {
-        const int between = pills ? gap : word_gap;
-        int total = 0;
-        for (const auto& name : tabs) total += gfx::text_width(Face::SansSemiBold, px, name) + 2 * pad + between;
-        return total - between;
-    };
-    int total = measure();
-    while (total > m.tabs_max_w && px > 22) {
-        --px;
-        if (pills) pad = std::max(10, pad - 1);
-        total = measure();
-    }
-    if (!pills)
-        while (total > m.tabs_max_w && word_gap > 20) {
-            word_gap -= 2;
-            total = measure();
-        }
-    const int step_gap = pills ? gap : word_gap;
-    const std::string clock = clock_text();
-    const int cw = gfx::text_width(Face::SansSemiBold, 28, clock);
-    const int glyphs_l = pills ? 54 : 70, glyphs_r = pills ? 54 : 66;
-    int x = (c.width() - total) / 2 + 40;
-    bool with_name = true;
-    gfx::Rect slide;
-    const int name_right = m.margin_x + 66 + gfx::text_width(Face::SansBold, 40, "PKG Manager") + 24;
-    const int right = m.right - cw - 70 - glyphs_r;
-    if (x - glyphs_l < name_right || x + total > right) {
-        int left = name_right + glyphs_l;
-        if (total > right - left) {
-            with_name = false;
-            left = m.margin_x + 66 + glyphs_l;
-        }
-        while (total > right - left && px > 16) {
-            --px;
-            if (pills) pad = std::max(6, pad - 1);
-            total = measure();
-        }
-        x = left + std::max(0, (right - left - total) / 2);
-        if (total > right - left) {
-            int before = 0, active_w = 0;
-            for (int i = 0; i < (int)tabs.size() && i <= active; ++i) {
-                const int w = gfx::text_width(Face::SansSemiBold, px, tabs[i]) + 2 * pad;
-                if (i == active) active_w = w;
-                else before += w + step_gap;
-            }
-            const int room = right - left;
-            const int shift = std::max(0, std::min(total - room, before + active_w / 2 - room / 2));
-            x = left - shift;
-            slide = {left, 0, room, m.header_h};
-        }
-    }
-    draw_logo(c, m.margin_x, cy - 25, 50);
-    if (with_name) {
-        const int name_w = gfx::draw_text(c, Face::SansBold, 40, m.margin_x + 66, cy - 27, "PKG ", t.text);
-        gfx::draw_text(c, Face::SansBold, 40, m.margin_x + 66 + name_w, cy - 27, "Manager", t.accent);
-    }
+    draw_rail(c, ctx, active >= 0 ? active : ctx.app.root_tab());
 
-    const int first_x = slide.empty() ? x : slide.x;
-    const int h = 46, y = cy - h / 2;
-    if (!slide.empty()) c.push_clip(slide);
-    for (int i = 0; i < (int)tabs.size(); ++i) {
-        const int w = gfx::text_width(Face::SansSemiBold, px, tabs[i]) + 2 * pad;
-        const bool on = active == i;
-        const int ty = y + (h - gfx::font_metrics(Face::SansSemiBold, px).line_height) / 2;
-        const gfx::Rect tab{x, y, w, h};
-        const gfx::Rect shown = slide.empty() ? tab : tab.intersect(slide);
-        if (!shown.empty()) ctx.app.add_target(shown, i);
-        if (pills) {
-            if (on) c.fill_rounded({x, y, w, h}, h / 2, t.accent);
-            gfx::draw_text(c, Face::SansSemiBold, px, x + pad, ty, tabs[i], on ? t.accent_text : t.muted);
-        } else {
-            gfx::draw_text(c, Face::SansSemiBold, px, x, ty, tabs[i], on ? t.text : t.faint);
-            if (on) c.fill_rounded({x, y + h + 2, w, 4}, 2, t.focus);
-        }
-        x += w + step_gap;
-    }
-    if (!slide.empty()) {
-        c.pop_clip();
-        x = slide.right() + step_gap;
-    }
-    if (tabs.size() > 1) {
-        draw_button_glyph(c, kL1, first_x - (pills ? 54 : 70), y + h / 2, 30);
-        draw_button_glyph(c, kR1, x - step_gap + (pills ? 14 : 26), y + h / 2, 30);
-    }
+    constexpr int logo = 50;
+    draw_logo(c, m.rail_cx - logo / 2, cy - logo / 2, logo);
+    const int name_x = m.rail_cx + logo / 2 + 16;
+    const int name_w = gfx::draw_text(c, Face::SansBold, 40, name_x, cy - 27, "PKG ", t.text);
+    gfx::draw_text(c, Face::SansBold, 40, name_x + name_w, cy - 27, "Manager", t.accent);
 
     const auto cache = ctx.store.prefetch().progress();
     if (cache.running && cache.total > 0) {
@@ -202,6 +330,8 @@ void draw_header(Canvas& c, const Context& ctx, int active) {
         c.fill({0, bar_y, (int)((uint64_t)c.width() * std::min(cache.done, cache.total) / cache.total), 4}, t.accent);
     }
 
+    const std::string clock = clock_text();
+    const int cw = gfx::text_width(Face::SansSemiBold, 28, clock);
     int rx = m.right - cw;
     gfx::draw_text(c, Face::SansSemiBold, 28, rx, cy - gfx::font_metrics(Face::SansSemiBold, 28).line_height / 2, clock,
                    t.text);
@@ -281,13 +411,6 @@ int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
             return size;
         }
     }
-}
-
-static int glyph_width(uint32_t button, int size) {
-    const char* label = button == kStart ? g_input->labels().start : button == kSelect ? g_input->labels().select
-                      : (button == kL1 || button == kR1 || button == kL2 || button == kR2 || button == kR3) ? "L1"
-                      : nullptr;
-    return label ? gfx::text_width(Face::SansBold, size * 52 / 100, label) + size * 2 / 3 : size;
 }
 
 void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app) {
@@ -569,8 +692,7 @@ namespace {
 void draw_generated_cover(Canvas& c, const Rect& window, const std::string& title, const BoxStyle* platform,
                           bool with_title) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
-    uint32_t hash = 2166136261u;
-    for (char ch : title) hash = (hash ^ (uint8_t)ch) * 16777619u;
+    const uint32_t hash = fnv1a(title);
     static const Color palette[] = {gfx::rgb(0x2B3138), gfx::rgb(0x3A3128), gfx::rgb(0x223833), gfx::rgb(0x40302A),
                                     gfx::rgb(0x263440), gfx::rgb(0x33362A), gfx::rgb(0x3D2C30), gfx::rgb(0x2A3A3E)};
     const CoverStub stub = platform ? cover_stub(*platform)
@@ -588,8 +710,7 @@ void draw_generated_cover(Canvas& c, const Rect& window, const std::string& titl
 void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, const std::string& category,
                         bool with_title) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
-    uint32_t hash = 2166136261u;
-    for (char ch : title) hash = (hash ^ (uint8_t)ch) * 16777619u;
+    const uint32_t hash = fnv1a(title);
     if (c.gpu()) c.flush();
     c.fill_vgradient(r, gfx::rgb(0x1B3A60), gfx::rgb(0x0E1F36));
     const float phase = (float)(hash % 628) / 100.f;

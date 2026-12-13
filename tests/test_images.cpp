@@ -1,8 +1,10 @@
 #include <stdlib.h>
 
 #include "gfx/image.h"
+#include "store/catalog.h"
 #include "test.h"
 #include "ui/stub_glyphs.h"
+#include "ui/tab_glyphs.h"
 
 TEST(opaque_scaling_matches_the_general_path) {
     gfx::Image src;
@@ -69,4 +71,19 @@ TEST(homebrew_stub_glyphs_decode_with_transparency) {
         CHECK(lit > 300 && lit < 96 * 96 / 2);
     }
     CHECK(ui::homebrew_glyph("Games") != ui::homebrew_glyph("Media"));
+}
+
+TEST(every_tab_has_its_own_glyph_with_transparency) {
+    std::vector<std::string> names{"store", "downloads", "settings"};
+    for (int c = 0; c < (int)store::Category::Count; ++c) names.push_back(store::category_key((store::Category)c));
+    for (const std::string& name : names) {
+        gfx::Image glyph;
+        CHECK(gfx::decode_image(ui::tab_glyph_png(name), glyph));
+        CHECK(glyph.w == 96 && glyph.h == 96 && !glyph.opaque);
+        size_t lit = 0;
+        for (uint32_t p : glyph.px) lit += (p >> 24) > 128;
+        CHECK(lit > 200 && lit < 96 * 96 / 2);
+        if (name != "store") CHECK(ui::tab_glyph_png(name) != ui::tab_glyph_png("store"));
+    }
+    CHECK(ui::tab_glyph_png("unknown") == ui::tab_glyph_png("store"));
 }

@@ -17,6 +17,7 @@ enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew,
 
 const char* category_name(Category c);
 const char* category_file(Category c);
+const char* category_key(Category c);
 const char* category_pkgi_file(Category c);
 
 struct ItemDetails {

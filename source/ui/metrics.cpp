@@ -26,14 +26,17 @@ Metrics make_metrics(const Profile& p) {
     m.h = p.height;
     m.safe = p.safe;
     const bool compact = p.layout == pal::Layout::Compact;
-    m.margin_x = compact ? 48 : 96;
-    m.right = m.w - m.margin_x;
-    m.content_w = m.w - 2 * m.margin_x;
+    m.edge_x = compact ? 48 : 96;
+    m.rail_cx = compact ? 80 : 120;
+    m.rail_w = compact ? 112 : 144;
+    m.margin_x = m.rail_cx + m.rail_w / 2 + (compact ? 24 : 40);
+    m.right = m.w - m.edge_x;
+    m.content_w = m.right - m.margin_x;
     m.header_h = compact ? 100 : 132;
     m.header_cy = compact ? 50 : 69;
-    m.tabs_max_w = compact ? 640 : 1150;
     m.content_top = compact ? 108 : 150;
     m.footer_top = compact ? 640 : 996;
+    m.rail_bottom = m.footer_top - (compact ? 36 : 46);
     m.footer_cy = m.footer_top + 40;
     m.toast_max_w = compact ? 1060 : 1500;
 

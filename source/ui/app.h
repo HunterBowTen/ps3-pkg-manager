@@ -95,6 +95,12 @@ private:
 
 std::string screen_name(const Screen& s);
 
+struct TabInfo {
+    const char* name;
+    const char* icon;
+    bool store;
+};
+std::vector<TabInfo> tab_list(const Context& ctx);
 std::vector<std::string> tab_names(const Context& ctx);
 std::unique_ptr<Screen> make_tab_screen(const Context& ctx, int tab);
 
