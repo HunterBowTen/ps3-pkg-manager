@@ -415,23 +415,30 @@ int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
     }
 }
 
-void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app) {
+void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app, const FooterNote& note) {
     const Theme& t = theme();
     c.fill_vgradient({0, m.footer_top - 30, c.width(), c.height() - m.footer_top + 30}, gfx::with_alpha(t.bg, 0),
                      gfx::with_alpha(t.bg, 235));
     const int px = 25, size = 38, cy = m.footer_cy;
     constexpr int kMaxHints = 10;
     std::string labels[kMaxHints];
-    int label_w[kMaxHints], glyph_w[kMaxHints];
+    int label_w[kMaxHints], glyph_w[kMaxHints], shown[kMaxHints];
     int n = std::min((int)hints.size(), kMaxHints), gap = 44, total = 0;
+    const auto face = [&](int i) { return hints[i].primary ? Face::SansSemiBold : Face::Sans; };
     for (int i = 0; i < n; ++i) {
         labels[i] = T(hints[i].label);
-        label_w[i] = gfx::text_width(Face::Sans, px, labels[i]);
+        label_w[i] = gfx::text_width(face(i), px, labels[i]);
         glyph_w[i] = glyph_width(hints[i].button, size);
+        shown[i] = i;
     }
     const auto measure = [&] {
         total = 0;
-        for (int i = 0; i < n; ++i) total += label_w[i] + glyph_w[i] + 12 + (i ? gap : 0);
+        bool split = false;
+        for (int k = 0; k < n; ++k) {
+            total += label_w[shown[k]] + glyph_w[shown[k]] + 12 + (k ? gap : 0);
+            split = split || hints[shown[k]].subject;
+        }
+        if (split) total += gap;
     };
     measure();
     while (total > m.content_w && gap > 20) {
@@ -439,20 +446,43 @@ void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, Ap
         measure();
     }
     while (total > m.content_w && n > 1) {
+        int drop = n - 1;
+        for (int k = n - 1; k >= 0; --k)
+            if (!hints[shown[k]].primary) {
+                drop = k;
+                break;
+            }
+        for (int k = drop; k + 1 < n; ++k) shown[k] = shown[k + 1];
         --n;
         measure();
     }
     const bool targets = app && (app->profile().pointer || app->profile().touch);
-    int x = m.right;
-    for (int i = 0; i < n; ++i) {
-        const int end = x;
-        x -= label_w[i];
-        gfx::draw_text(c, Face::Sans, px, x, cy - gfx::font_metrics(Face::Sans, px).line_height / 2, labels[i], t.muted);
-        x -= glyph_w[i] + 12;
+    const int text_y = cy - gfx::font_metrics(Face::Sans, px).line_height / 2;
+    const auto draw = [&](int i, int x) {
         draw_button_glyph(c, hints[i].button, x, cy, size);
-        if (targets) app->add_hint_target({x - gap / 2, cy - 30, end - x + gap, 60}, hints[i].button);
-        x -= gap;
+        gfx::draw_text(c, face(i), px, x + glyph_w[i] + 12, text_y, labels[i], hints[i].primary ? t.text : t.muted);
+        const int w = glyph_w[i] + 12 + label_w[i];
+        if (targets) app->add_hint_target({x - gap / 2, cy - 30, w + gap, 60}, hints[i].button);
+        return w;
+    };
+    int right = m.right, left = m.margin_x;
+    for (int k = 0; k < n; ++k) {
+        const int i = shown[k];
+        if (hints[i].subject) {
+            left += draw(i, left) + gap;
+        } else {
+            right -= glyph_w[i] + 12 + label_w[i];
+            draw(i, right);
+            right -= gap;
+        }
     }
+    if (note.text.empty()) return;
+    const int nw = gfx::text_width(Face::Sans, px, note.text);
+    const int from = left == m.margin_x ? left : left - gap + 28, to = right + gap - 28;
+    int nx = (m.margin_x + m.right - nw) / 2;
+    if (nx < from || nx + nw > to) nx = (from + to - nw) / 2;
+    if (nx < from) return;
+    gfx::draw_text(c, Face::Sans, px, nx, text_y, note.text, note.warn ? t.error : t.muted);
 }
 
 namespace {

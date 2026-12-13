@@ -18,7 +18,8 @@ void bind_widgets(pal::Clock& clock, pal::System& system, pal::Input& input);
 void draw_background(gfx::Canvas& c);
 gfx::Color background_at(int y, int height);
 void draw_header(gfx::Canvas& c, const Context& ctx, int active);
-void draw_footer(gfx::Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app = nullptr);
+void draw_footer(gfx::Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app = nullptr,
+                 const FooterNote& note = {});
 int draw_button_glyph(gfx::Canvas& c, uint32_t button, int x, int cy, int size);
 void draw_spinner(gfx::Canvas& c, int cx, int cy, int radius);
 void draw_loading(gfx::Canvas& c, const Metrics& m, const gfx::Rect& area, const std::string& label);

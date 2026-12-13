@@ -123,6 +123,7 @@ public:
 
     bool own_background() const override { return true; }
     std::vector<Hint> hints() const override { return {{kCircle, N_("Back")}, {kUp | kDown, N_("Scroll")}, {kStart, N_("Options")}, {kCross, N_("Select")}}; }
+    FooterNote footer_note() const override { return free_space_note(ctx, &item_); }
     std::string subject() const override { return item_.name; }
 
     bool point_at(int id) override {

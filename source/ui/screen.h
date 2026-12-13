@@ -10,9 +10,16 @@ namespace ui {
 
 struct Context;
 
+struct FooterNote {
+    std::string text;
+    bool warn = false;
+};
+
 struct Hint {
     uint32_t button;
     std::string label;
+    bool subject = false;
+    bool primary = false;
 };
 
 class Screen {
@@ -31,6 +38,7 @@ public:
     virtual bool keep_on_root_change() const { return false; }
     virtual int tab() const { return -1; }
     virtual std::vector<Hint> hints() const { return {}; }
+    virtual FooterNote footer_note() const { return {}; }
     virtual bool point_at(int id) {
         (void)id;
         return false;

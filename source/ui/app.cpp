@@ -296,7 +296,7 @@ void App::draw_frame(gfx::Canvas& c) {
         gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecChrome);
         target_layer_ = kHeaderLayer;
         draw_header(c, ctx_, base->tab());
-        if (first == stack_.size() - 1) draw_footer(c, m, base->hints(), this);
+        if (first == stack_.size() - 1) draw_footer(c, m, base->hints(), this, base->footer_note());
     }
     for (size_t i = first + 1; i < stack_.size(); ++i) {
         target_layer_ = (int)i;

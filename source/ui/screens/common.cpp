@@ -49,7 +49,42 @@ uint32_t g_lucky = 0;
 
 namespace {
 
+std::string download_folder(const Context& ctx) {
+    const auto& cfg = ctx.store.catalog()->config();
+    if (!cfg.download_path.empty()) return cfg.download_path;
+    return cfg.download_to_usb ? std::string() : store::console_download_path();
+}
+
+bool download_free_space(const Context& ctx, uint64_t& bytes) {
+    static std::string dir;
+    static uint64_t at = 0, value = 0;
+    static bool asked = false, known = false;
+    const std::string now_dir = download_folder(ctx);
+    const uint64_t now = ctx.clock().now_ms();
+    if (!asked || now_dir != dir || now - at >= 3000) {
+        asked = true;
+        dir = now_dir;
+        at = now;
+        known = !dir.empty() && lib::free_space(dir, value);
+    }
+    bytes = value;
+    return known;
+}
+
 void queue_item(const Context& ctx, const Item& item) {
+    uint64_t free_bytes = 0;
+    const std::string dir = download_folder(ctx);
+    if (item.size && !dir.empty() && lib::free_space(dir, free_bytes)) {
+        const std::string path = store::package_path(item);
+        const uint64_t saved = path.empty() ? 0 : lib::http_partial_bytes(path);
+        const uint64_t need = item.size > saved ? item.size - saved : 0;
+        if (free_bytes < need + store::kStorageReserve) {
+            open_menu(ctx, item.name, {{N_("Close"), nullptr, [] {}, nullptr}},
+                      Tf("Not enough free space for {1}: it needs {2}, {3} is free.",
+                         {item.name, lib::format_bytes(need), lib::format_bytes(free_bytes)}));
+            return;
+        }
+    }
     const bool waits = ctx.store.downloads().active() > 0;
     if (!ctx.store.downloads().add(item)) {
         ctx.app.toast(Tf("Could not queue {1}. Check its download destination.", {item.name}));
@@ -69,6 +104,16 @@ void get_item_unchecked(const Context& ctx, const Item& item) {
     queue();
 }
 
+}
+
+FooterNote free_space_note(const Context& ctx, const Item* item) {
+    uint64_t free_bytes = 0;
+    if (!download_free_space(ctx, free_bytes)) return {};
+    FooterNote note;
+    note.text = Tf("{1} free", {lib::format_bytes(free_bytes)});
+    note.warn = item && item->size && free_bytes < item->size + store::kStorageReserve && !store::is_installed(*item) &&
+                file_state(ctx, *item) != store::Downloads::FileState::Complete;
+    return note;
 }
 
 void get_item_direct(const Context& ctx, const Item& item) {

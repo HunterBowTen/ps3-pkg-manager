@@ -97,6 +97,7 @@ struct StatusInfo {
 
 std::string item_install_path(const Item& item, const std::vector<store::Job>& jobs);
 store::Downloads::FileState file_state(const Context& ctx, const Item& item);
+FooterNote free_space_note(const Context& ctx, const Item* item);
 void forget_file_states();
 StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<store::Job>& jobs);
 const char* status_label(Status s);
