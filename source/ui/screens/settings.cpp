@@ -65,6 +65,8 @@ void open_content_sources(const Context& ctx) {
                          cat->save_config();
                          reload_catalog(ctx);
                      }, nullptr});
+    items.push_back({N_("Reload content lists"), [cat] { return titles_text(cat->total()); },
+                     [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr});
     open_menu(ctx, N_("Content sources"), std::move(items),
               N_("Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from "
                  "their authors' own GitHub releases, checked against SHA-256 checksums."));
@@ -242,6 +244,9 @@ public:
 
     std::vector<Hint> hints() const override {
         if (in_list_) return {{kCircle, N_("Back")}, {kCross, N_("Select")}};
+        const bool row = index_ >= 0 && index_ < (int)rows_.size();
+        if (row && rows_[index_].adjust && !rows_[index_].activate)
+            return {{kCircle, N_("Sections")}, {kLeft | kRight, N_("Change")}};
         return {{kCircle, N_("Sections")}, {kCross, N_("Select")}};
     }
 
@@ -305,9 +310,10 @@ public:
             const int ty = row.y + (row.h - line) / 2;
             const int lw = gfx::text_width(Face::SansSemiBold, body, label);
             gfx::draw_text(c, Face::SansSemiBold, body, row.x + 30, ty, label, ink);
-            if (!r.value.empty()) {
-                std::string v = T(r.value);
+            if (!r.value.empty() || (r.activate && !r.adjust)) {
+                std::string v = r.value.empty() ? std::string() : std::string(T(r.value));
                 if (r.adjust) v = "\xE2\x80\xB9  " + v + "  \xE2\x80\xBA";
+                else if (r.activate) v += v.empty() ? "\xE2\x80\xBA" : "  \xE2\x80\xBA";
                 const int avail = row.w - 60 - lw - 40;
                 v = gfx::ellipsize(Face::SansSemiBold, body, v, avail);
                 const int vw = gfx::text_width(Face::SansSemiBold, body, v);
@@ -358,7 +364,36 @@ private:
         rows_.clear();
         auto onoff = [](bool b) { return std::string(b ? N_("On") : N_("Off")); };
 
-        rows_.push_back({N_("Downloads"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("General"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("Language"), language_name(cfg.language), [&ctx = ctx] { open_language_menu(ctx); },
+                         [cat, &ctx = ctx](int step) {
+                             size_t count = 0;
+                             const lib::Language* all = lib::languages(count);
+                             size_t i = 0;
+                             for (size_t k = 0; k < count; ++k)
+                                 if (cat->config().language == all[k].code) i = k;
+                             cat->config().language = all[(i + count + (size_t)step) % count].code;
+                             apply_appearance(ctx, cat->config());
+                             cat->save_config();
+                         },
+                         false});
+        {
+            const auto names = tab_names(ctx);
+            std::string shown = names.empty() ? std::string() : names[0];
+            for (const auto& n : names)
+                if (n == cfg.start_tab) shown = n;
+            rows_.push_back({N_("Start on"), shown, nullptr,
+                             [cat, names](int step) {
+                                 if (names.empty()) return;
+                                 int i = 0;
+                                 for (int k = 0; k < (int)names.size(); ++k)
+                                     if (names[k] == cat->config().start_tab) i = k;
+                                 i = (i + step + (int)names.size()) % (int)names.size();
+                                 cat->config().start_tab = i == 0 ? std::string() : names[i];
+                                 cat->save_config();
+                             },
+                             false});
+        }
         if (ctx.content.caps().usb_destination) {
             std::string where = N_("Console");
             if (cfg.download_to_usb) {
@@ -388,9 +423,7 @@ private:
                              cat->save_config();
                          },
                          false});
-        rows_.push_back({N_("Reload content lists"), titles_text(cat->total()),
-                         [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr, false});
-        rows_.push_back({N_("Refresh lists"), g_refreshing ? N_("Refreshing\xE2\x80\xA6") : N_("Download changes"),
+        rows_.push_back({N_("Update lists now"), g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "",
                          [&ctx = ctx] { reload_catalog(ctx, true); ctx.app.toast(N_("Refreshing the lists\xE2\x80\xA6")); }, nullptr, false});
         rows_.push_back({N_("Update lists at start"), onoff(cfg.auto_refresh_lists), nullptr,
                          [cat](int) {
@@ -403,8 +436,15 @@ private:
             const float done = cache.running && cache.total ? (float)cache.done / (float)cache.total : -1.f;
             rows_.push_back({N_("Cache images & info"), cache_value(ctx), [&ctx = ctx] { open_cache_menu(ctx); }, nullptr, false, done});
         }
+        rows_.push_back({N_("Cache covers automatically"), onoff(cfg.auto_cache_covers), nullptr,
+                         [cat, &ctx = ctx](int) {
+                             cat->config().auto_cache_covers = !cat->config().auto_cache_covers;
+                             ctx.store.cover_warmer().set_enabled(cat->config().auto_cache_covers);
+                             cat->save_config();
+                         },
+                         false});
 
-        rows_.push_back({N_("Appearance"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("Look & sound"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Theme"), theme_label(theme_from_name(cfg.theme)), nullptr,
                          [cat, &ctx = ctx](int step) {
                              const ThemeId next = next_theme(theme_from_name(cat->config().theme), step);
@@ -437,14 +477,12 @@ private:
                          },
                          false});
 
-        rows_.push_back({N_("Cache covers automatically"), onoff(cfg.auto_cache_covers), nullptr,
-                         [cat, &ctx = ctx](int) {
-                             cat->config().auto_cache_covers = !cat->config().auto_cache_covers;
-                             ctx.store.cover_warmer().set_enabled(cat->config().auto_cache_covers);
+        rows_.push_back({N_("Scores on covers"), onoff(cfg.score_chips), nullptr,
+                         [cat](int) {
+                             cat->config().score_chips = !cat->config().score_chips;
                              cat->save_config();
                          },
                          false});
-
         if (ctx.display().offers_resolution_choice()) {
             static int full = -1;
             if (full < 0) full = ctx.display().full_resolution() ? 1 : 0;
@@ -456,7 +494,6 @@ private:
                              },
                              false});
         }
-        rows_.push_back({N_("Sound"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Sound effects"), onoff(cfg.sound_effects), nullptr,
                          [cat](int) {
                              cat->config().sound_effects = !cat->config().sound_effects;
@@ -493,7 +530,6 @@ private:
                              cat->save_config();
                          },
                          false});
-        rows_.push_back({N_("System"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Debug logging"), onoff(cfg.debug_log), nullptr,
                          [cat](int) {
                              cat->config().debug_log = !cat->config().debug_log;
@@ -501,9 +537,6 @@ private:
                              cat->save_config();
                          },
                          false});
-        if (ctx.content.caps().self_update)
-            rows_.push_back({N_("Software update"), update_value(ctx), [&ctx = ctx] { update_action(ctx); }, nullptr, false});
-        rows_.push_back({"About PKG Manager", "", [&ctx = ctx] { open_about(ctx); }, nullptr, false});
         heads_.clear();
         for (int i = 0; i < (int)rows_.size(); ++i)
             if (rows_[i].heading) heads_.push_back(i);
@@ -533,11 +566,7 @@ private:
         const std::string installer = ctx.content.strings().update_installer;
         switch (ctx.store.updater().state()) {
             case S::Available:
-                open_menu(ctx, Tf("Download PKG Manager {1}?", {ctx.store.updater().available_version()}),
-                          {{N_("Download"), nullptr, [&ctx = ctx] { ctx.store.updater().download(); }, nullptr},
-                           {N_("Not now"), nullptr, [] {}, nullptr}},
-                          Tf("It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not "
-                             "install its own updates.", {where, installer}));
+                offer_update(ctx);
                 return;
             case S::Downloading:
                 open_menu(ctx, N_("Stop the download?"),

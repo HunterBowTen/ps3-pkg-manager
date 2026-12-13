@@ -164,6 +164,8 @@ void check_screens(ui::App& app, store::Store& store, const char* profile_name, 
         check_frame(app, where + "settings, rows");
     }
     CHECK(check_frame(app, where + "settings, bottom") > 3);
+    tap(app, pal::buttons::kUp);
+    tap(app, pal::buttons::kUp);
     tap(app, pal::buttons::kCross);
     CHECK(app.top() && ui::screen_name(*app.top()) == "AboutScreen");
     check_frame(app, where + "about");
