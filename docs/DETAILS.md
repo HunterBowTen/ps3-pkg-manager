@@ -60,10 +60,6 @@ On Cobra firmware, opening a RIF's normal path (`/dev_hdd0/home/<user>/exdata/<c
 
 A PKG downloaded to a USB drive stays on the drive after its title is installed. With **Settings > General > Ask to delete USB copy after install** on, PKG Manager remembers each USB package it sends to install (in `usb-copies.json`). When it next sees the title installed, also after a restart, it asks once whether to delete the PKG from the drive. Cancel keeps the file. Titles that were already installed, and content whose installation cannot be detected (DLC, themes, avatars), are never asked about.
 
-## Installed tab
-
-The **Installed** tab lists every title folder in `/dev_hdd0/game/`, whether or not it is in a content list: its name and version from the folder's `PARAM.SFO`, its `ICON0.PNG`, and its size on disk. Sizes are added up in the background, one title at a time, and kept until the installed titles change. Cross launches a title that can be launched (see below). Nothing is deleted from this tab.
-
 ## Launching
 
 Installed PSN titles (title IDs starting `NP`) can be started from their page: PKG Manager saves the download queue, closes and runs the title's `USRDIR/EBOOT.BIN`. Disc games' folders hold only their updates, so they are started from the XMB with the disc.
@@ -100,7 +96,7 @@ A list title without a cover gets one from, in turn: [GameTDB](https://www.gamet
 
 **Settings > Cache images & info** fetches, for every tab or one chosen tab, each title's details, cover and screenshot thumbnails in the background, five titles at a time, while PKG Manager is open. Its threads wait while the pad is in use (until 1.5 s after the last press) and while less than 32 MB of memory is free, so browsing stays smooth. Its store lookup is the quick one (content ID, then title ID in the title's own store); a title not found that way is marked `quick_checked` and gets the full lookup when its page is opened. Thumbnails of the packages' XMB backgrounds are off by default (the menu's **XMB background thumbnails**): each needs a 1-2 MB download and a 1920 x 1080 PNG decode, so pages make their own when opened. Full-screen pictures are not fetched (about 200 KB each; the gallery fetches them when opened). Measured on the console with three threads: 1.5 s a title; with five, roughly 4-5 hours and about 250 MB for 17,500 titles (longer while you browse, more with backgrounds); the dialog shows the estimate and the free space first. While it runs, a thin bar along the bottom of the header fills from every tab, and the Settings row shows a bar, the count and the time left. Titles already cached cost no requests, so a stopped run continues where it was. Titles are copied from the catalogue 50 at a time and details written in batches of 25, so the run holds little memory. It stops when less than 1 GB is free, and waits when the PlayStation Store asks it to slow down. The Settings row shows its progress and the time left; selecting it again stops it.
 
-The details page shows only what is known. Up to six pictures appear under the facts; **Pictures** shows them all full screen (Left/Right or L1/R1 to browse).
+The details page shows only what is known. Key facts (release date, genre, players, age rating, required firmware, version) sit under the cover; the rest is split into **About** and **Package**. Up to four pictures appear in a row under the description: Down moves onto the row and Cross opens the chosen one full screen, and **Pictures** shows them all (Left/Right or L1/R1 to browse). A description longer than five lines ends in a **More** button.
 
 ## About and the update log
 
