@@ -31,6 +31,7 @@ public:
     std::vector<Hint> hints() const override {
         if (rows_.empty()) return {{kCircle, N_("Back")}};
         std::vector<Hint> h = {{kCircle, N_("Back")}, {kSelect, N_("Top")}, {kTriangle, N_("Clear finished")}};
+        if (ready_ > 1) h.push_back({kStart, N_("Install all")});
         const Row r = rows_[nav_.index];
         if (r.waiting_xmb) {
             h.push_back({kCross, N_("How to install")});
@@ -84,6 +85,10 @@ public:
         if (ctx.clock().now_ms() - scanned_at_ > 1500 || scanned_revision_ != ctx.store.downloads().revision()) scan();
         if (in.press(kSelect)) { nav_.index = nav_.top = 0; return; }
         if (rows_.empty()) return;
+        if (in.press(kStart) && ready_ > 1) {
+            install_all();
+            return;
+        }
         nav_.update(in, (int)rows_.size(), ctx.metrics.download_rows, false);
         const Row r = rows_[nav_.index];
         if (r.waiting_xmb) {
@@ -305,6 +310,44 @@ public:
     }
 
 private:
+    bool ready(const Row& r) const {
+        if (!ctx.content.caps().installs || r.waiting_xmb || r.path.empty()) return false;
+        if (r.file != store::Downloads::FileState::Complete) return false;
+        if (r.from_job && (r.job.state != store::JobState::Done ||
+                           r.job.install_state == store::DownloadInstallState::Installed))
+            return false;
+        if (store::installation_uses_file(r.path)) return false;
+        if (store::installation_progress(r.path).state == store::InstallTaskState::Complete) return false;
+        if (ctx.content.caps().copy_from_ext_drives && lib::usb_ext::handles(r.path)) return false;
+        return !store::is_installed(r.item);
+    }
+
+    void install_all() {
+        int sent = 0;
+        std::string failed;
+        Item last;
+        for (const Row& r : rows_) {
+            if (!ready(r)) continue;
+            const auto result = store::install_local(r.path, r.item);
+            if (result.ok) {
+                ++sent;
+                last = r.item;
+            } else if (failed.empty()) {
+                failed = result.message;
+            }
+        }
+        forget_file_states();
+        scan();
+        if (!sent) {
+            ctx.app.toast(failed);
+            return;
+        }
+        std::string told = Tf("Packages sent to the installer: {1}", {std::to_string(sent)});
+        if (!failed.empty()) told += "\n" + failed;
+        if (ctx.content.caps().pending_tasks) show_install_help(ctx, last, told);
+        else ctx.app.toast(told);
+    }
+
     static std::string row_key(const Row& row) {
         std::string path = row.from_job ? row.job.path : row.path;
         if (lib::ends_with(path, ".part")) path.resize(path.size() - strlen(".part"));
@@ -503,6 +546,8 @@ private:
         nav_.top = std::max(0, old_top + nav_.index - old_index);
         nav_.clamp((int)rows_.size(), ctx.metrics.download_rows);
         scanned_revision_ = d.revision;
+        ready_ = 0;
+        for (const Row& r : rows_) ready_ += ready(r) ? 1 : 0;
     }
 
     int tab_;
@@ -510,6 +555,7 @@ private:
     ListNav nav_;
     uint64_t scanned_at_ = 0;
     uint64_t scanned_revision_ = 0;
+    int ready_ = 0;
     std::map<std::string, uint64_t> sizes_;
     std::string space_text_;
     bool scanning_ = false, rescan_ = false;

@@ -115,6 +115,7 @@ void open_install_recovery(const Context& ctx, const std::string& path, const st
 std::unique_ptr<Screen> make_store_screen(const Context& ctx, int tab, Category category);
 std::unique_ptr<Screen> make_downloads_screen(const Context& ctx, int tab);
 std::unique_ptr<Screen> make_settings_screen(const Context& ctx, int tab);
+std::unique_ptr<Screen> make_installed_screen(const Context& ctx, int tab);
 std::unique_ptr<Screen> make_about_screen(const Context& ctx);
 
 }
