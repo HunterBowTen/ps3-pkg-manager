@@ -275,7 +275,10 @@ public:
             const int total_rows = ((int)order_.size() + n_cols - 1) / n_cols;
             std::vector<int> rows_wanted;
             if (!passing) {
-                const int budget = preload_covers(cover_w, cover_h);
+                ahead_rows_ = std::min(ahead_rows_ + 1, 1000);
+                const int most = preload_covers(cover_w, cover_h);
+                const int budget = std::min(most, ahead_rows_ * n_cols);
+                if (budget < most && (last_row + ahead_rows_ < total_rows || first_row - ahead_rows_ > 0)) lib::request_redraw();
                 int ahead = 0, behind = 0, covers = 0;
                 for (int k = 0; covers < budget; ++k) {
                     const int next_ahead = moved_down_ ? last_row + ahead + 1 : first_row - ahead - 1;
@@ -312,6 +315,24 @@ public:
         for (int i = first; i < last; ++i) {
             const Rect whole = rect_of(i), cell = whole.intersect(grid_clip);
             if (!cell.empty()) ctx.app.add_target(cell, i, cell.h != whole.h);
+        }
+        if (!covers_timed_ && lib::log_debug() && last > first) {
+            int waiting = 0, with_art = 0;
+            for (int i = first; i < last; ++i) {
+                const std::string& art = cover_of(items[order_[i]]);
+                if (art.empty()) continue;
+                ++with_art;
+                if (gfx::image_state(art) == gfx::ImageState::Loading) ++waiting;
+            }
+            if (!covers_seen_) {
+                covers_seen_ = true;
+                covers_waited_ = waiting;
+            }
+            if (waiting == 0) {
+                covers_timed_ = true;
+                LOGD("grid: %s covers on screen %llu ms after opening (%d of %d had to load)",
+                     store::category_name(category_), (unsigned long long)(now - built_at_), covers_waited_, with_art);
+            }
         }
         gfx::draw_stats::SectionScope timed_tiles(gfx::draw_stats::kSecTiles);
         for (int i = first; i < last; ++i) {
@@ -454,6 +475,7 @@ private:
         const auto cat = ctx.store.catalog();
         const auto& items = cat->items(category_);
         built_lucky_ = g_lucky;
+        ahead_rows_ = 0;
         nav_.index = 0;
         for (int i = 0; i < (int)order_.size(); ++i)
             if (!keep.empty() && items[order_[i]].url == keep) nav_.index = i;
@@ -864,6 +886,7 @@ private:
     Category category_;
     std::vector<int> order_;
     std::shared_ptr<const std::vector<int>> order_shared_;
+    int ahead_rows_ = 0;
     GridNav nav_;
     float scroll_ = 0, scroll_target_ = 0;
     uint64_t last_draw_ms_ = 0, target_since_ = 0;
@@ -884,6 +907,8 @@ private:
     std::shared_ptr<store::Catalog> covers_catalog_;
     Backdrop backdrop_;
     uint64_t built_at_ = 0;
+    bool covers_timed_ = false, covers_seen_ = false;
+    int covers_waited_ = 0;
     std::string built_key_;
     std::vector<std::string> filter_labels_;
     std::string built_score_key_;

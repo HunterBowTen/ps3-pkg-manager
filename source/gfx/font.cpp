@@ -200,14 +200,16 @@ bool has_glyph(uint32_t cp) {
 }
 
 void fonts_preload_system() {
-    if (g_system_font_dir.empty()) return;
-    for (int i : {(int)kSystemJapanese, (int)kSystemChinese}) {
+    for (int i : {(int)kJapanese, (int)kKorean, (int)kChineseSimplified, (int)kChineseTraditional, (int)kSystemJapanese,
+                  (int)kSystemChinese}) {
+        const std::string& dir = g_cjk[i].system ? g_system_font_dir : g_font_dir;
+        if (dir.empty()) continue;
         g_lock.lock();
         const bool wanted = !g_cjk[i].tried;
         g_lock.unlock();
         if (!wanted) continue;
         std::string data;
-        const bool read = lib::read_file(lib::join_path(g_system_font_dir, g_cjk[i].file), data);
+        const bool read = lib::read_file(lib::join_path(dir, g_cjk[i].file), data);
         g_lock.lock();
         Fallback& f = g_cjk[i];
         if (!f.tried) {

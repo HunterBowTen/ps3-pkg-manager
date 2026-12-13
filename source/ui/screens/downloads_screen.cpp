@@ -451,7 +451,7 @@ private:
     void index_catalog() {
         const auto cat = ctx.store.catalog();
         const std::string folder = cat ? cat->config().download_path : std::string();
-        if (cat == indexed_ && folder == indexed_folder_) return;
+        if (cat && cat == indexed_.lock() && folder == indexed_folder_) return;
         indexed_ = cat;
         indexed_folder_ = folder;
         by_path_.clear();
@@ -565,9 +565,9 @@ private:
     std::map<std::string, uint64_t> sizes_;
     std::string space_text_;
     bool scanning_ = false, rescan_ = false;
-    std::shared_ptr<store::Catalog> indexed_;
-    std::string indexed_folder_;
-    std::map<std::string, const Item*> by_path_, by_content_;
+    static inline std::weak_ptr<store::Catalog> indexed_;
+    static inline std::string indexed_folder_;
+    static inline std::map<std::string, const Item*> by_path_, by_content_;
 };
 
 }

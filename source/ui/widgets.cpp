@@ -690,6 +690,7 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
         ask_h = bh - 2 * af - aband;
     }
     const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Cover);
+    if (img) img->texture_only = true;
     if (img && (ask_w != window.w || ask_h != window.h)) {
         const float k = (float)window.w / ask_w;
         const int dw = (int)lroundf(img->lw() * k), dh = (int)lroundf(img->lh() * (float)window.h / ask_h);
@@ -779,6 +780,8 @@ void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, cons
 
 namespace {
 Color edge_colour(const gfx::Image& img, bool sides) {
+    const int slot = sides ? 1 : 0;
+    if (img.edge_known & (1 << slot)) return img.edge[slot];
     if (img.px.empty()) return gfx::rgb(0x050505);
     uint64_t sum[3] = {0, 0, 0}, n = 0;
     auto add = [&](uint32_t p) {
@@ -798,7 +801,9 @@ Color edge_colour(const gfx::Image& img, bool sides) {
             add(img.px[(size_t)(img.h - 1) * img.w + x]);
         }
     if (!n) return gfx::rgb(0x050505);
-    return gfx::rgb((uint32_t)((sum[0] / n) << 16 | (sum[1] / n) << 8 | (sum[2] / n)));
+    img.edge[slot] = gfx::rgb((uint32_t)((sum[0] / n) << 16 | (sum[1] / n) << 8 | (sum[2] / n)));
+    img.edge_known |= (uint8_t)(1 << slot);
+    return img.edge[slot];
 }
 }
 
@@ -809,6 +814,7 @@ void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::str
     const int ask_w = art_w > 0 ? art_w : r.w;
     const int ask_h = std::max(1, (int)lround((double)ask_w * r.h / std::max(1, r.w)));
     const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Smart);
+    if (img) img->texture_only = true;
     if (!img && homebrew_category && !gfx::preview_get(art)) {
         draw_homebrew_stub(c, r, title, *homebrew_category, shade == 0 && !g_covers_passing);
         if (over_picture) return;

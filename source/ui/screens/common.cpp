@@ -58,14 +58,27 @@ std::string download_folder(const Context& ctx) {
 bool download_free_space(const Context& ctx, uint64_t& bytes) {
     static std::string dir;
     static uint64_t at = 0, value = 0;
-    static bool asked = false, known = false;
+    static bool asked = false, known = false, asking = false;
     const std::string now_dir = download_folder(ctx);
     const uint64_t now = ctx.clock().now_ms();
-    if (!asked || now_dir != dir || now - at >= 3000) {
-        asked = true;
+    if (now_dir != dir) {
         dir = now_dir;
+        known = asked = false;
+    }
+    if (!asking && !dir.empty() && (!asked || now - at >= 3000)) {
+        asked = asking = true;
         at = now;
-        known = !dir.empty() && lib::free_space(dir, value);
+        lib::run_async([asked_dir = dir] {
+            uint64_t free_bytes = 0;
+            const bool ok = lib::free_space(asked_dir, free_bytes);
+            lib::post([asked_dir, free_bytes, ok] {
+                asking = false;
+                if (asked_dir != dir) return;
+                if (known != ok || value != free_bytes) lib::request_redraw();
+                known = ok;
+                value = free_bytes;
+            });
+        });
     }
     bytes = value;
     return known;
