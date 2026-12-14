@@ -12,9 +12,9 @@ It is written from scratch in C++. The PS3's RSX graphics chip draws every frame
 
 You add your own content lists, for example homebrew apps, your own package backups, themes or demos, and PKG Manager turns them into a store you can browse: covers, details, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
 
-![PKG Manager: the PS3 tab with covers](docs/screenshots/store-grid.png)
+![PKG Manager 2.0: the built-in homebrew catalog, here its emulators](docs/screenshots/homebrew-catalog.png)
 
-**[Watch PKG Manager in one minute on YouTube](https://youtu.be/UHViSKpCRJs)**
+**[Watch the PKG Manager 2.0 tour on YouTube](https://youtu.be/VIXc48DAbrs)**
 
 > [!IMPORTANT]
 > **PKG Manager comes with no content.** Its only built-in list address is the [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) on the Homebrew tab: free homebrew apps from their authors' own releases. Every other tab shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
@@ -23,6 +23,7 @@ You add your own content lists, for example homebrew apps, your own package back
 
 ## Features
 
+* **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own releases and refreshed every 6 hours. Packages with a SHA-256 checksum (most of them) are checked against it, and installed apps show **Update available** when a newer version is out. A Homebrew list you already had, by web address or as a local file, is kept.
 * **A smooth, modern interface:** a store-style grid with covers, a details page for every title and smooth animations, drawn by the RSX at 720p or 1080p.
 * **Easy to use:** browse, press <kbd>START</kbd> to queue a title, and the PS3 installs it from the XMB when it is done.
 * **A tab for each package type:** apps and games, themes, avatars, demos and more.
@@ -37,7 +38,6 @@ You add your own content lists, for example homebrew apps, your own package back
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
 * **Plenty of settings:** download destination, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, the XMB icon, resolution, language and more.
-* **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own releases and refreshed every 6 hours. Packages with a SHA-256 checksum (most of them) are checked against it, and installed apps show **Update available** when a newer version is out. A Homebrew list you already had, by web address or as a local file, is kept.
 * **Update check:** a few seconds after it starts, PKG Manager checks for a new version and offers to download it for you to install from the XMB. **Settings > System > Software update** checks again any time.
 
 ### Notes:
@@ -163,6 +163,14 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
 
 <table>
   <tr>
+    <td><img src="docs/screenshots/homebrew-update.png" alt="A homebrew app's page with Update available"></td>
+    <td><img src="docs/screenshots/homebrew-categories.png" alt="Homebrew categories"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-ember.png" alt="The Homebrew tab in the Ember theme"></td>
+    <td><img src="docs/screenshots/downloads-install-all.png" alt="Finished downloads, ready to install all at once"></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/game-details.png" alt="A title's page"></td>
     <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter"></td>
   </tr>
@@ -176,7 +184,7 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
   </tr>
 </table>
 
-All titles, covers and details in these screenshots are placeholders.
+The homebrew shown is the real catalog. The other titles, their covers and details are placeholders.
 
 ## Q&A
 

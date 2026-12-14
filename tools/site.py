@@ -17,20 +17,66 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or "HunterBowTen/ps3-pkg-manager"
 TITLE = "PKG Manager for PS3"
 PAGE_TITLE = "PKG Manager for PS3: homebrew package manager and PKG installer"
 SECTIONS = ("Features", "Runs everywhere: PS3 and RPCS3", "Install", "Add your lists")
+NEW_VERSION = "2.0"
+NEW_NAME = "Homebrew edition"
+NEW_LEAD = ("A major update. The Homebrew tab now comes with a catalog of its own, the homebrew you have gets "
+            "updates, and downloads are checked against their SHA-256 checksum when there is one.")
+HERO_SHOT = ("docs/screenshots/homebrew-catalog.png",
+             "PKG Manager 2.0: the Homebrew tab's Emulators, with ScummVM, Cell64, PPSSPP, pSNES and more")
+HIGHLIGHTS = (
+    ("docs/screenshots/theme-ember.png", "A homebrew catalog, built in",
+     "The Homebrew tab starts with free homebrew apps, emulators and games, taken from their authors' own "
+     "releases and refreshed every 6 hours. No list to find, no address to type.",
+     "The Homebrew tab in the Ember theme: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN and Movian"),
+    ("docs/screenshots/homebrew-update.png", "Updates for your homebrew",
+     "Installed apps show Update available when a newer version is out. Their page shows the version you "
+     "have and offers Download update.",
+     "Apollo Save Tool's page: Update available, version 2.4.0 against the installed 02.10"),
+    ("docs/screenshots/homebrew-categories.png", "Browse by category",
+     "Utilities, media, emulators, games and more, from Sort & filter. In RPCS3, apps that need a real "
+     "console are marked Real PS3.",
+     "Homebrew categories: All, Utilities, Media, Emulators, Games and Other, with how many apps each has"),
+    ("docs/screenshots/downloads-install-all.png", "Checked downloads, installed in one go",
+     "When a list gives a SHA-256 checksum, as most of the catalog does, the download is checked against it "
+     "and deleted if it does not match. START installs every finished download at once.",
+     "The Downloads tab: Apollo Save Tool and ezRemote Client ready to install, with Install all on START"),
+    ("docs/screenshots/settings.png", "A new look, simpler settings",
+     "The tabs are a column of icons, homebrew without a cover gets an icon for its kind of app, and Settings "
+     "has four sections. On the XMB, PKG Manager has a new icon, background and music preview, and you pick "
+     "the icon: Gamepad box, Gear or Box.",
+     "Settings in four sections: General, Content, Look & sound and System"),
+)
+MORE_NEW = (
+    ("Sort & filter:", "one Sort by list, an Install status filter and Clear filters."),
+    ("Search:", "on □, with I'm feeling lucky beside the search field."),
+    ("Free space:", "on the store and title pages, in red when a title does not fit."),
+    ("USB drives:", "choose the console or a USB drive with ← and →, and delete a PKG once it "
+                    "is installed."),
+    ("Diagnostics:", "CPU and RSX temperature, frame rate, fan speed and download speed on screen."),
+    ("Title pages:", "key facts under the cover, pictures in a row, and how many critics and players rated a game."),
+    ("Update check:", "PKG Manager offers its own new versions shortly after it starts."),
+    ("Faster:", "reopening a tab is instant, and Japanese, Chinese and Korean text no longer stalls."),
+)
 SCREENSHOTS = (
     ("docs/screenshots/store-grid.png",
-     "A store tab: PS3 games with their covers"),
+     "Every other tab shows the lists you add, with covers (made-up titles here)"),
     ("docs/screenshots/game-details.png",
-     "A game's page: its overview, size, release date, publisher and genre"),
+     "A title's page: overview, publisher, release date, genre and players"),
+    ("docs/screenshots/sort-filter.png",
+     "Sort & filter: one Sort by list, and filters for region, genre, score and install status"),
     ("docs/screenshots/downloads.png",
-     "The Downloads tab: a download in progress and the queue, with the destination and its free space"),
-    ("docs/screenshots/settings.png",
-     "Settings: theme, colours, grid size and cover caching"),
+     "Downloads: 4 connections per file, and a queue you can reorder"),
+    ("docs/screenshots/theme-tide.png",
+     "The Tide theme, one of 7"),
+    ("docs/screenshots/sound.png",
+     "Look & sound: theme, colours, grid size, music and sound effects"),
 )
-VIDEO_URL = "https://youtu.be/UHViSKpCRJs"
-VIDEO_LABEL = "Watch PKG Manager in one minute on YouTube"
+VIDEO_URL = "https://youtu.be/VIXc48DAbrs"
+VIDEO_LABEL = "Watch the PKG Manager 2.0 tour on YouTube"
+VIDEO_POSTER = "site/video-poster.jpg"
 ICON = "assets/ps3/ICON0.PNG"
-COPIED = (ICON,) + tuple(path for path, _ in SCREENSHOTS)
+COPIED = ((ICON, VIDEO_POSTER, HERO_SHOT[0]) + tuple(path for path, *_ in HIGHLIGHTS)
+          + tuple(path for path, _ in SCREENSHOTS))
 
 
 class Error(Exception):
@@ -113,18 +159,6 @@ def sitemap(url, release):
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f"<url><loc>{esc(url)}</loc>{lastmod}</url>\n"
             "</urlset>\n")
-
-
-def readme_alts(markdown):
-    alts = {}
-    for tag in re.findall(r"<img\b[^>]*>", markdown):
-        src = re.search(r'\bsrc="([^"]*)"', tag)
-        alt = re.search(r'\balt="([^"]*)"', tag)
-        if src and alt:
-            alts[src.group(1)] = html.unescape(alt.group(1))
-    for alt, src in re.findall(r"!\[([^\]]*)\]\(([^)\s]+)", markdown):
-        alts.setdefault(src, alt)
-    return alts
 
 
 def slug(text):
@@ -263,35 +297,87 @@ def download_block(info, repo):
             f"  {needs}\n  {links}\n</div>")
 
 
+def release_name(notes_html):
+    m = re.match(r'\s*(?:<div class="markdown-heading"[^>]*>\s*)?<h2\b[^>]*>(.*?)</h2>(?:\s*<a\b[^>]*>.*?</a>)?'
+                 r'(?:\s*</div>)?', notes_html or "", re.S)
+    if not m:
+        return "", notes_html or ""
+    name = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+    return name, (notes_html or "")[m.end():]
+
+
 def whats_new_block(info, notes_html, repo, copies=None):
     if info is None:
         return ""
+    name, notes_html = release_name(notes_html)
     body = strip_section(prepare_fragment(notes_html or "", repo, ids=False, copies=copies), "Install")
     if not body:
         body = "<p>No notes for this version.</p>"
+    title = f"What's new in {esc(info['tag'])}" + (f": {esc(name)}" if name else "")
     more = f'<p class="more"><a href="{esc(info["url"])}">This release on GitHub</a></p>' if info["url"] else ""
     return ('<section id="whats-new" class="card">\n'
-            f'<h2>What\'s new in {esc(info["tag"])}</h2>\n'
-            f'<div class="markdown-body">\n{body}\n</div>\n{more}\n</section>')
+            f'<h2>{title}</h2>\n'
+            '<details>\n<summary>Every change in this version</summary>\n'
+            f'<div class="markdown-body">\n{body}\n</div>\n</details>\n{more}\n</section>')
+
+
+def cta_block(info, repo):
+    releases = f"{repo_url(repo)}/releases"
+    if info is None:
+        target, label = releases, "See the releases"
+    else:
+        target = info["asset_url"] or info["url"] or releases
+        label = f"Download {info['version']}"
+    return ('<p class="cta">'
+            f'<a class="button" href="{esc(target)}">{esc(label)}</a>'
+            '<a class="button ghost" href="#video">Watch the tour</a></p>\n'
+            '<p class="fine">Free and open source. For a PS3 with HEN or CFW, and the RPCS3 emulator.</p>')
+
+
+def hero_shot_block():
+    name = os.path.basename(HERO_SHOT[0])
+    return (f'<a class="hero-shot" href="img/{esc(name)}"><img src="img/{esc(name)}" alt="{esc(HERO_SHOT[1])}" '
+            'width="1280" height="720"></a>')
+
+
+def badge_block():
+    return (f'<a class="badge" href="#new"><span>New</span> Version {esc(NEW_VERSION)}: '
+            f'{esc(NEW_NAME)}</a>')
+
+
+def highlights_block(info):
+    rows = []
+    for path, title, text, alt in HIGHLIGHTS:
+        name = os.path.basename(path)
+        rows.append('<article class="feature">\n'
+                    f'<a href="img/{esc(name)}"><img src="img/{esc(name)}" alt="{esc(alt)}" width="1280" '
+                    'height="720" loading="lazy"></a>\n'
+                    f'<div>\n<h3>{esc(title)}</h3>\n<p>{esc(text)}</p>\n</div>\n</article>')
+    more = "\n".join(f"<li><strong>{esc(t)}</strong> {esc(d)}</li>" for t, d in MORE_NEW)
+    notes = "#whats-new" if info else ""
+    link = f'<p class="more"><a href="{notes}">Every change in this release</a></p>\n' if notes else ""
+    return (f'<section id="new">\n<h2>New in {esc(NEW_VERSION)}: {esc(NEW_NAME)}</h2>\n'
+            f'<p class="lead">{esc(NEW_LEAD)}</p>\n' + "\n".join(rows) +
+            f'\n<h3 class="more-title">And more</h3>\n<ul class="more-new">\n{more}\n</ul>\n{link}</section>')
 
 
 def video_block():
-    poster = os.path.basename(SCREENSHOTS[0][0])
+    poster = os.path.basename(VIDEO_POSTER)
     return ('<section id="video">\n<h2>Video</h2>\n'
             f'<a class="video" href="{esc(VIDEO_URL)}">'
-            f'<img src="img/{esc(poster)}" alt="{esc(VIDEO_LABEL)}" width="960" height="540">'
+            f'<img src="img/{esc(poster)}" alt="{esc(VIDEO_LABEL)}" width="1280" height="720" loading="lazy">'
             '<span class="play" aria-hidden="true"></span></a>\n'
             f'<p class="more"><a href="{esc(VIDEO_URL)}">{esc(VIDEO_LABEL)}</a></p>\n</section>')
 
 
-def screenshots_block(alts):
+def screenshots_block():
     items = []
     for path, caption in SCREENSHOTS:
-        alt = alts.get(path) or caption
         name = os.path.basename(path)
-        items.append(f'<figure><a href="img/{esc(name)}"><img src="img/{esc(name)}" alt="{esc(alt)}" '
-                     f'width="960" height="540" loading="lazy"></a><figcaption>{esc(alt)}</figcaption></figure>')
-    return '<section id="screenshots">\n<h2>Screenshots</h2>\n<div class="shots">\n' + "\n".join(items) + "\n</div>\n</section>"
+        items.append(f'<figure><a href="img/{esc(name)}"><img src="img/{esc(name)}" alt="{esc(caption)}" '
+                     f'width="1280" height="720" loading="lazy"></a><figcaption>{esc(caption)}</figcaption></figure>')
+    return ('<section id="screenshots">\n<h2>Screenshots</h2>\n<div class="shots">\n' + "\n".join(items)
+            + "\n</div>\n</section>")
 
 
 def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
@@ -312,13 +398,17 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
         page_title=esc(PAGE_TITLE),
         description=esc(description),
         site_url=esc(url),
-        og_image=esc(url + "img/store-grid.png"),
+        og_image=esc(url + "img/" + os.path.basename(HERO_SHOT[0])),
         repo_url=esc(repo_url(repo)),
         license_url=esc(f"{repo_url(repo)}/blob/main/LICENSE"),
+        badge=badge_block(),
+        cta=cta_block(info, repo),
+        hero_shot=hero_shot_block(),
+        highlights=highlights_block(info),
         download=download_block(info, repo),
         video=video_block(),
         whats_new=whats_new_block(info, notes_html, repo, copies),
-        screenshots=screenshots_block(readme_alts(readme_md)),
+        screenshots=screenshots_block(),
         readme=body,
     )
 
