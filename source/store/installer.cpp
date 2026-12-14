@@ -33,6 +33,7 @@ namespace {
 std::set<std::string> g_apps, g_patches, g_addcont;
 bool g_scanned = false;
 uint32_t g_installed_generation = 0;
+uint32_t g_scans = 0;
 uint64_t g_scanned_at = 0;
 
 }
@@ -50,6 +51,7 @@ void apply_installed(InstalledSets& found) {
     if (!g_scanned) LOG("installed: %zu apps, %zu updates, %zu add-on folders", g_apps.size(), g_patches.size(),
                         g_addcont.size());
     g_scanned = true;
+    ++g_scans;
     if (changed) {
         ++g_installed_generation;
         lib::request_redraw();
@@ -87,7 +89,11 @@ bool is_installed(const Item& item) {
         case Category::DLC: return g_addcont.count(item.title_id) > 0;
         case Category::Themes:
         case Category::Avatars: return false;
-        default: return g_apps.count(item.title_id) > 0;
+        default:
+            if (!g_apps.count(item.title_id)) return false;
+            if (!item.details().shared_title_id) return true;
+            return !item.details().package_version.empty() &&
+                   compare_app_versions(item.details().package_version, installed_package_version(item)) == 0;
     }
 }
 
@@ -236,9 +242,9 @@ std::string installed_version(const std::string& title_id) {
 std::string installed_package_version(const Item& item) {
     static uint32_t cached_generation = 0;
     static std::map<std::string, std::string> versions;
-    if (cached_generation != g_installed_generation || versions.size() > 4096) {
+    if (cached_generation != g_scans || versions.size() > 4096) {
         versions.clear();
-        cached_generation = g_installed_generation;
+        cached_generation = g_scans;
     }
     auto found = versions.find(item.title_id);
     if (found == versions.end()) found = versions.emplace(item.title_id, installed_version(item.title_id)).first;
@@ -248,7 +254,7 @@ std::string installed_package_version(const Item& item) {
 bool update_available(const Item& item) {
     const std::string& offered = item.details().package_version;
     if (offered.empty() || (item.category != Category::Homebrew && item.category != Category::Emulators) ||
-        !is_installed(item))
+        item.details().shared_title_id || !is_installed(item))
         return false;
     return compare_app_versions(offered, installed_package_version(item)) == 1;
 }
@@ -322,11 +328,12 @@ InstallResult install_local(const std::string& file, const Item& item) {
         return {false, T("This download is incomplete or is not a package. Delete its download files and download it again.")};
     const std::string baseline = installed_version(item.title_id);
     auto result = content::backend().install_local(file, item);
-    downloads().set_install_status(file, result.ok ?
+    downloads().set_install_status(file, result.ok || result.by_hand ?
         (result.task_id >= 0 ? DownloadInstallState::Installing : DownloadInstallState::None) : DownloadInstallState::Failed,
         result.message);
     if (result.task_id < 0) {
-        if (!result.ok) update_install_progress(file, {InstallTaskState::Failed, result.message});
+        if (result.by_hand) update_install_progress(file, {});
+        else if (!result.ok) update_install_progress(file, {InstallTaskState::Failed, result.message});
         return result;
     }
     std::string sfo;

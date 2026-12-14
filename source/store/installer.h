@@ -11,6 +11,7 @@ struct InstallResult {
     std::string message;
     int32_t task_id = -1;
     std::string note;
+    bool by_hand = false;
 };
 enum class InstallTaskState { Pending, Complete, Failed, Unknown };
 enum class InstallAttention { None, VerificationStalled, ReleaseStalled, FailedTaskHeld };

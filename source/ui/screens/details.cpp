@@ -783,6 +783,18 @@ private:
                 return out;
             }
         }
+        const auto add_launch = [&ctx = ctx](std::vector<Action>& actions, const Item& item) {
+            if (!ctx.content.launchable(item)) return;
+            actions.push_back({N_("Launch"), [item, &ctx = ctx] {
+                                   const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
+                                   if (ctx.store.downloads().active() > 0)
+                                       confirm(ctx, Tf("Launch {1}?", {item.name}),
+                                               N_("The console closes PKG Manager to run it. The queue is saved: the running "
+                                               "download comes back paused, ready to resume, the next time PKG Manager is opened."),
+                                               N_("Launch"), start);
+                                   else start();
+                               }});
+        };
         if (s.status == Status::Downloading || s.status == Status::Queued) {
             out.push_back({N_("Pause"), [item, &ctx = ctx] {
                                ctx.store.downloads().pause(item.url);
@@ -803,6 +815,7 @@ private:
                            }});
         } else if (s.status == Status::Downloaded) {
             out.push_back({install_label(ctx), [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
+            if (store::is_installed(item)) add_launch(out, item);
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {
             out.push_back({N_("How to install"), [item, &ctx = ctx] {
                                show_install_help(ctx, item);
@@ -817,17 +830,7 @@ private:
         } else {
             const bool partial = s.status == Status::Partial;
             const bool installed = s.status == Status::Installed || s.status == Status::UpdateAvailable;
-            const bool startable = installed && ctx.content.launchable(item);
-            if (startable)
-                out.push_back({N_("Launch"), [item, &ctx = ctx] {
-                                   const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
-                                   if (ctx.store.downloads().active() > 0)
-                                       confirm(ctx, Tf("Launch {1}?", {item.name}),
-                                               N_("The console closes PKG Manager to run it. The queue is saved: the running "
-                                               "download comes back paused, ready to resume, the next time PKG Manager is opened."),
-                                               N_("Launch"), start);
-                                   else start();
-                               }});
+            if (installed) add_launch(out, item);
             if (s.status != Status::Installed) {
                 out.push_back({partial ? N_("Continue download")
                                : s.status == Status::UpdateAvailable ? N_("Download update") : N_("Download"),

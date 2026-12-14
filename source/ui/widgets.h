@@ -49,7 +49,7 @@ void draw_cover(gfx::Canvas& c, const gfx::Rect& r, const std::string& art, cons
                 const std::string* homebrew_category = nullptr);
 void set_covers_passing(bool on);
 bool covers_passing();
-const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit);
+const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit, bool texture_only = false);
 void draw_focus_ring(gfx::Canvas& c, const gfx::Rect& r, int radius);
 struct MetaPart {
     std::string text;

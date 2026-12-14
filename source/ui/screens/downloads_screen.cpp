@@ -55,7 +55,7 @@ public:
         const bool installed = install.state == store::InstallTaskState::Complete ||
                                (r.from_job && r.job.install_state == store::DownloadInstallState::Installed);
         if (r.file == store::Downloads::FileState::Complete)
-            h.push_back({kCross, install_label(ctx, installed)});
+            h.push_back({kCross, !installed && ctx.content.on_fat32_drive(package) ? N_("How to install") : install_label(ctx, installed)});
         else if (r.file == store::Downloads::FileState::Partial && !r.item.url.empty()) h.push_back({kCross, N_("Continue")});
         else if (r.from_job && (r.job.state == store::JobState::Failed || r.job.state == store::JobState::Cancelled) &&
                  !r.item.url.empty()) h.push_back({kCross, N_("Retry")});
@@ -319,7 +319,8 @@ private:
         if (store::installation_uses_file(r.path)) return false;
         if (store::installation_progress(r.path).state == store::InstallTaskState::Complete) return false;
         if (ctx.content.caps().copy_from_ext_drives && lib::usb_ext::handles(r.path)) return false;
-        return !store::is_installed(r.item);
+        if (ctx.content.on_fat32_drive(r.path)) return false;
+        return !store::is_installed(r.item) || store::update_available(r.item);
     }
 
     void install_all() {

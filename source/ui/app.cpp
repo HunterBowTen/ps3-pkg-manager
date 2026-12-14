@@ -537,19 +537,21 @@ void App::run() {
         if (const std::string queued = ctx_.store.updater().queue_for_xmb(); !queued.empty()) toast(queued);
         download_sounds(ctx_.store.downloads());
         static bool update_offered = false;
-        if (!update_offered && stack_.size() == 1 && ctx_.store.updater().state() == store::updater::State::Available) {
+        if (!update_offered && stack_.size() == 1 && pending_push_.empty() &&
+            ctx_.store.updater().state() == store::updater::State::Available) {
             update_offered = true;
             offer_update(ctx_);
         }
         static uint32_t usb_asked = ~0u;
-        if (stack_.size() == 1 && usb_asked != store::installed_generation() && ctx_.store.catalog() &&
-            ctx_.store.catalog()->loaded()) {
+        if (stack_.size() == 1 && pending_push_.empty() && usb_asked != store::installed_generation() &&
+            ctx_.store.catalog() && ctx_.store.catalog()->loaded()) {
             usb_asked = store::installed_generation();
             offer_usb_cleanup(ctx_);
         }
         lap(kWork);
 
-        handle(in);
+        if (pending_push_.empty()) handle(in);
+        else apply_pending();
         bool pointed = false;
         for (pal::PointerEvent e; ctx_.services.input->next_pointer(e);) {
             pointer(e);

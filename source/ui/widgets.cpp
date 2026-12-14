@@ -465,11 +465,13 @@ void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, Ap
         if (split) total += gap;
     };
     measure();
-    while (total > m.content_w && gap > 20) {
+    const int note_w = note.text.empty() ? 0 : gfx::text_width(Face::Sans, px, note.text);
+    const int reserve = note.warn && note_w ? note_w + 2 * 28 : 0;
+    while (total + reserve > m.content_w && gap > 20) {
         gap -= 4;
         measure();
     }
-    while (total > m.content_w && n > 1) {
+    while (total + reserve > m.content_w && n > 1) {
         int drop = n - 1;
         for (int k = n - 1; k >= 0; --k)
             if (!hints[shown[k]].primary) {
@@ -501,11 +503,12 @@ void draw_footer(Canvas& c, const Metrics& m, const std::vector<Hint>& hints, Ap
         }
     }
     if (note.text.empty()) return;
-    const int nw = gfx::text_width(Face::Sans, px, note.text);
+    const int nw = note_w;
     const int from = left == m.margin_x ? left : left - gap + 28, to = right + gap - 28;
     int nx = (m.margin_x + m.right - nw) / 2;
     if (nx < from || nx + nw > to) nx = (from + to - nw) / 2;
-    if (nx < from) return;
+    if (nx < from && !note.warn) return;
+    if (nx < from) nx = from;
     gfx::draw_text(c, Face::Sans, px, nx, text_y, note.text, note.warn ? t.error : t.muted);
 }
 
@@ -516,9 +519,10 @@ bool g_covers_passing = false;
 void set_covers_passing(bool on) { g_covers_passing = on; }
 bool covers_passing() { return g_covers_passing; }
 
-const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit) {
+const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit, bool texture_only) {
     if (art.empty()) return nullptr;
-    return g_covers_passing ? gfx::image_peek(art, w, h, fit) : gfx::image_get(art, w, h, fit);
+    if (g_covers_passing) return gfx::image_peek(art, w, h, fit);
+    return texture_only ? gfx::image_get_texture(art, w, h, fit) : gfx::image_get(art, w, h, fit);
 }
 
 void draw_spinner(Canvas& c, int cx, int cy, int radius) {
@@ -713,8 +717,7 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
         ask_w = art_box_w - 2 * af;
         ask_h = bh - 2 * af - aband;
     }
-    const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Cover);
-    if (img) img->texture_only = true;
+    const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Cover, true);
     if (img && (ask_w != window.w || ask_h != window.h)) {
         const float k = (float)window.w / ask_w;
         const int dw = (int)lroundf(img->lw() * k), dh = (int)lroundf(img->lh() * (float)window.h / ask_h);
@@ -764,6 +767,8 @@ void draw_generated_cover(Canvas& c, const Rect& window, const std::string& titl
         gfx::draw_wrapped(c, Face::SansBold, px, window.x + pad, window.y + window.h / 6, window.w - 2 * pad, title,
                           stub.text, 4);
 }
+constexpr int kStubWavesMinWidth = 120;
+
 void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, const std::string& category,
                         bool with_title) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
@@ -772,7 +777,8 @@ void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, cons
     c.fill_vgradient(r, gfx::rgb(0x1B3A60), gfx::rgb(0x0E1F36));
     const float phase = (float)(hash % 628) / 100.f;
     const int step = std::max(2, r.w / 80), thick = std::max(1, r.w / 110);
-    for (int wave = 0; wave < 2; ++wave) {
+    const bool waves = !g_covers_passing && r.w >= kStubWavesMinWidth;
+    for (int wave = 0; waves && wave < 2; ++wave) {
         const float base = r.h * (wave ? 0.74f : 0.64f), amp = r.h * (wave ? 0.06f : 0.08f);
         const Color col = gfx::with_alpha(gfx::rgb(0xFFFFFF), wave ? 30 : 48);
         for (int x = 0; x < r.w; x += step) {
@@ -788,11 +794,7 @@ void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, cons
     const int side = r.w * 34 / 100;
     const int block = side + (lines.empty() ? 0 : r.h / 16 + (int)lines.size() * line_h);
     int y = r.y + (r.h - block) / 2;
-    if (const gfx::Image* glyph = ui::homebrew_glyph(category)) {
-        if (c.gpu()) c.flush();
-        c.draw_image_in(*glyph, {r.x + (r.w - side) / 2, y, side, side});
-        if (c.gpu()) c.flush();
-    }
+    if (const gfx::Image* glyph = ui::homebrew_glyph(category)) c.draw_image_in(*glyph, {r.x + (r.w - side) / 2, y, side, side});
     y += side + r.h / 16;
     for (const std::string& line : lines) {
         gfx::draw_text(c, Face::SansSemiBold, px, r.x + (r.w - gfx::text_width(Face::SansSemiBold, px, line)) / 2, y,
@@ -837,8 +839,7 @@ void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::str
     const Style& st = style();
     const int ask_w = art_w > 0 ? art_w : r.w;
     const int ask_h = std::max(1, (int)lround((double)ask_w * r.h / std::max(1, r.w)));
-    const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Smart);
-    if (img) img->texture_only = true;
+    const gfx::Image* img = cover_image(art, ask_w, ask_h, gfx::Fit::Smart, true);
     if (!img && homebrew_category && !gfx::preview_get(art)) {
         draw_homebrew_stub(c, r, title, *homebrew_category, shade == 0 && !g_covers_passing);
         if (over_picture) return;

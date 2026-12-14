@@ -140,7 +140,7 @@ const gfx::Image* small_cover(const std::string& art) {
     const float density = gfx::render_scale();
     const int w = std::max(1, (int)lroundf(backdrop::kSmallW * density));
     const int h = std::max(1, (int)lroundf(backdrop::kSmallH * density));
-    return img && img->w == w && img->h == h ? img : nullptr;
+    return img && img->w == w && img->h == h && !img->px.empty() ? img : nullptr;
 }
 
 void count_made(uint64_t& n, uint64_t& us, uint64_t& max, uint64_t took, const char* where, const gfx::Image& made) {
@@ -173,10 +173,14 @@ void Backdrop::draw_on_gpu(const Context& ctx, Canvas& c, const std::string& art
     const bool restyled = s.tint_h != ph || s.tint_top != t.bg_top || s.tint_bottom != t.bg;
     if (restyled) s.source.clear();
     if (art != s.source) {
-        if (const gfx::Image* small = small_cover(art)) {
+        const gfx::Image* small = small_cover(art);
+        gfx::Image made;
+        if (small) {
             const uint64_t started = ctx.clock().now_us();
-            gfx::Image made = backdrop::tint(*small, t.bg_top, t.bg, ph);
+            made = backdrop::tint(*small, t.bg_top, t.bg, ph);
             count_made(s.made_n, s.made_us, s.made_max, ctx.clock().now_us() - started, "the UI thread", made);
+        }
+        if (!made.empty()) {
             s.fading = !restyled && s.shown != Shown::Nothing;
             s.from_plain = s.shown == Shown::Plain || s.picture.empty();
             s.previous = s.fading && !s.from_plain ? std::move(s.picture) : gfx::Image();

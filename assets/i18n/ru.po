@@ -1753,6 +1753,19 @@ msgstr "Установка..."
 msgid "Resolve installation"
 msgstr "Исправить установку"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Запустить"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Запустить {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Для запуска консоль закроет PKG Manager. Очередь сохранится: при следующем запуске PKG Manager текущая загрузка будет на паузе и готова к продолжению."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Пауза"
@@ -1770,11 +1783,11 @@ msgstr "Стоп"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Остановлено. Файл сохранен, чтобы продолжить позже."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Продолжить"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Продолжение: {1}"
@@ -1792,24 +1805,11 @@ msgstr "Где это?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} уже в загрузках XMB. Перезапустите PS3, чтобы загрузка началась; после загрузки пакет появится для установки в {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Запустить"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Запустить {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Для запуска консоль закроет PKG Manager. Очередь сохранится: при следующем запуске PKG Manager текущая загрузка будет на паузе и готова к продолжению."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Продолжить загрузку"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Загрузить обновление"
 
@@ -2345,8 +2345,8 @@ msgid "Content sources"
 msgstr "Источники контента"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Используйте собственные списки контента. Вкладка Homebrew начинается со встроенного каталога homebrew: приложения из релизов их авторов на GitHub, проверенные по контрольным суммам SHA-256."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Используйте собственные списки контента. Вкладка Homebrew начинается со встроенного каталога homebrew: приложения из релизов их авторов, проверенные по контрольной сумме SHA-256, если она есть."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

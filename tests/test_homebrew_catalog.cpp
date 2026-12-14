@@ -1,6 +1,9 @@
 #include <string>
 #include <vector>
 
+#include "core/fs.h"
+#include "pal/services.h"
+#include "platform/services.h"
 #include "store/catalog.h"
 #include "store/endpoints.h"
 #include "test.h"
@@ -71,6 +74,63 @@ TEST(built_in_homebrew_catalog_is_offered_once) {
     store::Config offline;
     offline.content_urls[(int)store::Category::Games] = "https://example.org/games.json";
     CHECK(store::offer_homebrew_catalog(offline));
+}
+
+namespace {
+
+class DataAt final : public pal::Storage {
+public:
+    DataAt(pal::Storage& real, std::string root) : real_(real), root_(std::move(root)) {}
+    std::string data_root() override { return root_; }
+    std::string assets_root() override { return real_.assets_root(); }
+    std::vector<std::string> removable_roots() override { return {}; }
+
+private:
+    pal::Storage& real_;
+    std::string root_;
+};
+
+}
+
+TEST(built_in_homebrew_catalog_leaves_a_local_homebrew_list_alone) {
+    const std::string root = lib::join_path(test::temp_dir(), "homebrew-own-list");
+    const std::string dir = lib::join_path(root, "ContentJSONs");
+    CHECK(lib::make_dirs(dir));
+    CHECK(lib::write_file_atomic(lib::join_path(dir, "HOMEBREW.json"), "{\"DATA\": {}}"));
+    pal::Services services = platform::services();
+    DataAt storage(*services.storage, root);
+    services.storage = &storage;
+    pal::install(services);
+    store::Config local;
+    const bool offered = store::offer_homebrew_catalog(local);
+    pal::install(platform::services());
+    CHECK(!offered);
+    CHECK(local.content_urls[(int)store::Category::Homebrew].empty());
+}
+
+TEST(homebrew_titles_sharing_a_title_id_are_marked) {
+    const std::string root = lib::join_path(test::temp_dir(), "homebrew-shared-ids");
+    const std::string dir = lib::join_path(root, "ContentJSONs");
+    CHECK(lib::make_dirs(dir));
+    CHECK(lib::write_file_atomic(lib::join_path(dir, "HOMEBREW.json"), R"({"DATA": {
+      "https://x/a.pkg": {"title_id": "MNLT00001", "name": "Moonlight", "size": 1, "app_ver": "01.00"},
+      "https://x/b.pkg": {"title_id": "MNLT00001", "name": "Moonlight fork", "size": 1, "app_ver": "02.00"},
+      "https://x/c.pkg": {"title_id": "SOLO00001", "name": "Solo", "size": 1, "app_ver": "01.00"}
+    }})"));
+    pal::Services services = platform::services();
+    DataAt storage(*services.storage, root);
+    services.storage = &storage;
+    pal::install(services);
+    store::Catalog catalog;
+    catalog.load();
+    pal::install(platform::services());
+    int shared = 0, solo = 0;
+    for (const auto& it : catalog.items(store::Category::Homebrew)) {
+        if (it.title_id == "MNLT00001") shared += it.details().shared_title_id ? 1 : 0;
+        if (it.title_id == "SOLO00001") solo += it.details().shared_title_id ? 1 : 0;
+    }
+    CHECK(shared == 2);
+    CHECK(solo == 0);
 }
 
 TEST(homebrew_store_ranks_order_popularity) {

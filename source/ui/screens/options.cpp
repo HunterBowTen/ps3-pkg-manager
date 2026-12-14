@@ -3,6 +3,7 @@
 
 #include "core/i18n.h"
 #include "core/log.h"
+#include "gfx/font.h"
 #include "pal/services.h"
 
 namespace ui {
@@ -136,6 +137,7 @@ void open_language_menu(const Context& ctx) {
                              cat->config().language = code;
                              apply_appearance(ctx, cat->config());
                              cat->save_config();
+                             lib::run_async([code] { gfx::fonts_preload_system(code); }, 0);
                          },
                          nullptr});
     }

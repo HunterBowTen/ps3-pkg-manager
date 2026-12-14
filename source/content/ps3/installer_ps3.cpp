@@ -68,6 +68,7 @@ InstallResult platform_install_local(const std::string& file, const Item& item) 
     if (!licence.ok) { r.message = licence.message; return r; }
     if (!lib::starts_with(file, "/dev_hdd0/")) {
         r.message = Tf("{1} is on a USB drive: install it from Package Manager > Install Package Files.", {item.name});
+        r.by_hand = true;
         return r;
     }
     std::string icon;
@@ -229,8 +230,12 @@ InstallResult launch_title(const Item& item) {
     }
     static uint8_t np_pool[128 * 1024];
     const int module = sysModuleLoad(SYSMODULE_SYSUTIL_NP);
-    const int np = sceNpInit(sizeof(np_pool), np_pool);
-    const int licensed = sceNpDrmIsAvailable2(nullptr, eboot.c_str());
+    int np = -1, licensed = -1;
+    if (module == 0) {
+        np = sceNpInit(sizeof(np_pool), np_pool);
+        if (np == 0 || np == (int)SCE_NP_ERROR_ALREADY_INITIALIZED)
+            licensed = sceNpDrmIsAvailable2(nullptr, eboot.c_str());
+    }
     LOG("launch: %s (%s); NP module 0x%x, init 0x%x, licence check 0x%x", item.title_id.c_str(), eboot.c_str(),
         (unsigned)module, (unsigned)np, (unsigned)licensed);
     downloads().stop();

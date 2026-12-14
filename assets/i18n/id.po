@@ -1747,6 +1747,19 @@ msgstr "Menginstal..."
 msgid "Resolve installation"
 msgstr "Selesaikan instalasi"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Jalankan"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Jalankan {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Jeda"
@@ -1764,11 +1777,11 @@ msgstr "Hentikan"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Dihentikan. File disimpan untuk dilanjutkan nanti."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Lanjutkan"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Melanjutkan {1}"
@@ -1786,24 +1799,11 @@ msgstr "Di mana?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} ada di unduhan XMB. Mulai ulang PS3 untuk memulainya; setelah terunduh, item ini muncul di {2} untuk diinstal."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Jalankan"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Jalankan {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Lanjutkan unduhan"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Unduh pembaruan"
 
@@ -2339,8 +2339,8 @@ msgid "Content sources"
 msgstr "Sumber konten"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Gunakan daftar konten Anda sendiri. Tab Homebrew dimulai dengan katalog homebrew bawaan: aplikasi dari rilis GitHub milik pembuatnya sendiri, diperiksa dengan checksum SHA-256."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Gunakan daftar konten Anda sendiri. Tab Homebrew dimulai dengan katalog homebrew bawaan: aplikasi dari rilis milik pembuatnya sendiri, diperiksa dengan checksum SHA-256 jika ada."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

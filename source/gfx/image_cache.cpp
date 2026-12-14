@@ -65,7 +65,8 @@ struct Entry {
     }
     size_t lent() const {
         size_t n = 0;
-        for (const auto& entry : sized) n += entry.second.lent_bytes;
+        for (const auto& entry : sized)
+            if (entry.second.lent_bytes && image_texture_alive(entry.second)) n += entry.second.lent_bytes;
         return n;
     }
 };
@@ -129,7 +130,6 @@ std::string source_kind(const std::string& source) {
 }
 
 constexpr uint64_t kSpareAfter = 2000;
-constexpr size_t kLentBudget = 48u * 1024 * 1024;
 
 void recount() {
     g_bytes = 0;
@@ -140,7 +140,7 @@ void evict() {
     size_t lent = 0;
     for (const auto& entry : g_entries) lent += entry.second.lent();
     for (size_t turns = g_entries.size(); turns > 0; --turns) {
-        if (!((g_bytes > budget() || lent > kLentBudget || g_entries.size() > max_entries()) && g_entries.size() > 1)) break;
+        if (!((g_bytes + lent > budget() || g_entries.size() > max_entries()) && g_entries.size() > 1)) break;
         auto oldest = g_entries.end();
         bool oldest_spare = false;
         for (auto it = g_entries.begin(); it != g_entries.end(); ++it) {
@@ -472,7 +472,7 @@ void pump() {
                         if (!ok) ++st.failed;
                         if (ok && asked) st.ready.add(pal::clock().now_us() - asked);
                     }
-                    if (!ok) note_missing(source, 60 * 1000);
+                    if (got && !ok) note_missing(source, 60 * 1000);
                     auto found = g_entries.find(source);
                     if (found != g_entries.end()) {
                         finish_load(found->second, ok, image);
@@ -554,7 +554,15 @@ const Image* lend(Image& img) {
     return &img;
 }
 
-const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio) {
+enum class Use { Prefetch, Pixels, Texture };
+
+const Image* hand_out(Image& img, Use use) {
+    if (use == Use::Texture) img.texture_only = true;
+    else if (use == Use::Pixels) img.pixels_wanted = true;
+    return lend(img);
+}
+
+const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio, Use use) {
     if (source.empty() || lw <= 0 || lh <= 0) return nullptr;
     Entry& e = entry(source, prio);
     if (!g_hold) e.shown = true;
@@ -566,7 +574,7 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
         auto kept = e.sized.find(size_key);
         if (kept != e.sized.end()) {
             count_lookup(g_lookups_exact);
-            return lend(kept->second);
+            return hand_out(kept->second, use);
         }
         if (!e.original && e.sized_asked.insert(size_key).second) {
             std::string path = sized_path(e.sized_base, w, h, fit);
@@ -604,7 +612,7 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
     auto found = e.sized.find(k);
     if (found != e.sized.end()) {
         count_lookup(g_lookups_exact);
-        return lend(found->second);
+        return hand_out(found->second, use);
     }
     if (e.scaling.insert(k).second) {
         const std::shared_ptr<Image> original = e.original;
@@ -672,14 +680,19 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
 
 const Image* image_get(const std::string& source, int lw, int lh, Fit fit) {
     draw_stats::Scope timed(draw_stats::kLookups);
-    return lookup(source, lw, lh, fit, 0);
+    return lookup(source, lw, lh, fit, 0, Use::Pixels);
+}
+
+const Image* image_get_texture(const std::string& source, int lw, int lh, Fit fit) {
+    draw_stats::Scope timed(draw_stats::kLookups);
+    return lookup(source, lw, lh, fit, 0, Use::Texture);
 }
 
 void image_prefetch(const std::string& source, int lw, int lh, Fit fit, int distance) {
     draw_stats::Scope timed(draw_stats::kLookups);
     g_counting = false;
     g_hold = true;
-    lookup(source, lw, lh, fit, std::max(1, distance));
+    lookup(source, lw, lh, fit, std::max(1, distance), Use::Prefetch);
     g_counting = true;
     g_hold = false;
 }

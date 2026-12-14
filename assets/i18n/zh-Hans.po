@@ -1747,6 +1747,19 @@ msgstr "正在安装…"
 msgid "Resolve installation"
 msgstr "解决安装问题"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "启动"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "启动 {1}？"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "主机将关闭 PKG Manager 来启动它。队列会被保存：下次打开 PKG Manager 时，正在进行的下载将处于暂停状态，可随时恢复。"
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "暂停"
@@ -1764,11 +1777,11 @@ msgstr "停止"
 msgid "Stopped. The file is kept to continue later."
 msgstr "已停止。文件已保留，可稍后继续。"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "恢复"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "正在恢复 {1}"
@@ -1786,24 +1799,11 @@ msgstr "在哪里？"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} 在 XMB 的下载列表中。请重启 PS3 以开始下载；下载完成后，可在 {2} 中安装。"
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "启动"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "启动 {1}？"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "主机将关闭 PKG Manager 来启动它。队列会被保存：下次打开 PKG Manager 时，正在进行的下载将处于暂停状态，可随时恢复。"
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "继续下载"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "下载更新"
 
@@ -2339,8 +2339,8 @@ msgid "Content sources"
 msgstr "内容来源"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "使用自己的内容列表。Homebrew 标签页默认使用内置自制软件目录：来自开发者自己 GitHub 发布版本的应用，并通过 SHA-256 校验和验证。"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "使用自己的内容列表。Homebrew 标签页默认使用内置自制软件目录：来自开发者自己发布版本的应用，如有 SHA-256 校验和，会用它验证。"
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

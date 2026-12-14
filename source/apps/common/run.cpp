@@ -79,11 +79,11 @@ void run(const pal::Services& services, content::Backend& backend, const Options
     lib::audio::start(services.audio);
     startup::enter(Step::Store);
     lib::workers_start(12);
-    lib::run_async([] { gfx::fonts_preload_system(); }, 0);
     store.open();
     ui::App app(services, backend, store);
     startup::enter(Step::Catalog);
     ui::apply_saved_settings(app.context());
+    lib::run_async([language = lib::language()] { gfx::fonts_preload_system(language); }, 0);
     ui::reload_catalog(app.context());
     if (options.check_for_update) store.updater().check(10000);
     if (stopped_at != Step::kCount)

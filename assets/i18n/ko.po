@@ -1747,6 +1747,19 @@ msgstr "설치 중..."
 msgid "Resolve installation"
 msgstr "설치 문제 해결"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "실행"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1}을(를) 실행하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "일시 정지"
@@ -1764,11 +1777,11 @@ msgstr "중지"
 msgid "Stopped. The file is kept to continue later."
 msgstr "중지되었습니다. 나중에 계속할 수 있도록 파일을 유지합니다."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "재개"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "{1} 재개 중"
@@ -1786,24 +1799,11 @@ msgstr "어디에 있나요?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}은(는) XMB의 다운로드에 있습니다. 시작하려면 PS3를 다시 시작하십시오. 다운로드가 끝나면 {2}에서 설치할 수 있습니다."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "실행"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "{1}을(를) 실행하시겠습니까?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "다운로드 계속"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "업데이트 다운로드"
 
@@ -2339,8 +2339,8 @@ msgid "Content sources"
 msgstr "콘텐츠 소스"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "직접 준비한 콘텐츠 목록을 사용합니다. Homebrew 탭은 내장 홈브루 카탈로그로 시작합니다. 제작자 본인의 GitHub 릴리스에서 가져온 앱이며 SHA-256 체크섬으로 검증됩니다."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "직접 준비한 콘텐츠 목록을 사용합니다. Homebrew 탭은 내장 홈브루 카탈로그로 시작합니다. 제작자 본인의 릴리스에서 가져온 앱이며, SHA-256 체크섬이 있으면 그것으로 검증됩니다."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

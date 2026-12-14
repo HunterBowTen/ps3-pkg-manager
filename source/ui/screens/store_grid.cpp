@@ -55,16 +55,18 @@ public:
 
     std::vector<Hint> hints() const override {
         std::vector<Hint> h = {{kCircle, clear_label()}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
-        if (order_.empty()) return h;
+        if (!has_current()) return h;
         h.push_back({kCross, N_("Open"), true, true});
         const Status s = full_status(ctx, current(), ctx.store.downloads().snapshot()).status;
         if (s == Status::Downloaded) h.push_back({kStart, install_label(ctx), true});
         else if (s == Status::Partial) h.push_back({kStart, N_("Continue download"), true});
         else if (s == Status::None) h.push_back({kStart, N_("Download"), true});
+        else if (s == Status::UpdateAvailable) h.push_back({kStart, N_("Download update"), true});
+        else if (s == Status::Paused) h.push_back({kStart, N_("Resume"), true});
         return h;
     }
 
-    FooterNote footer_note() const override { return free_space_note(ctx, order_.empty() ? nullptr : &current()); }
+    FooterNote footer_note() const override { return free_space_note(ctx, has_current() ? &current() : nullptr); }
 
     void resumed() override {
         forget_file_states();
@@ -73,6 +75,7 @@ public:
     }
 
     void update(const Input& in) override {
+        if (stale()) rebuild();
         if (in.press(kCircle) && narrowed()) {
             sound(Sfx::Back);
             clear_search();
@@ -147,27 +150,33 @@ public:
         }
         if (order_.empty()) return;
         nav_.update(in, (int)order_.size(), cols(), rows());
+        remember_selection();
         if (in.press(kCross)) ctx.app.push(make_details_screen(ctx, current()));
         else if (in.press(kStart)) {
             const Item& it = current();
             const Status s = full_status(ctx, it, ctx.store.downloads().snapshot()).status;
             if (s == Status::Downloaded) run_install(ctx, store::package_path(it), it);
-            else if (s == Status::None || s == Status::Partial) get_item_direct(ctx, it);
-            else if (s == Status::Installed || s == Status::UpdateAvailable)
+            else if (s == Status::None || s == Status::Partial || s == Status::UpdateAvailable) get_item_direct(ctx, it);
+            else if (s == Status::Paused) {
+                std::string problem;
+                ctx.app.toast(ctx.store.downloads().resume(it.url, &problem) ? Tf("Resuming {1}", {it.name}) : T(problem));
+            } else if (s == Status::Installed)
                 ctx.app.toast(Tf("{1} is already installed.", {it.name}));
         }
     }
 
-    std::string subject() const override { return order_.empty() ? "" : current().name; }
+    std::string subject() const override { return has_current() ? current().name : ""; }
 
     bool point_at(int id) override {
         if (id < 0 || id >= (int)order_.size()) return false;
         nav_.index = id;
         nav_.clamp((int)order_.size(), cols(), rows());
+        remember_selection();
         return true;
     }
 
     void draw(Canvas& c) override {
+        if (stale()) rebuild();
         const Theme& t = theme();
         forget_stale_covers();
         const uint64_t drawn_at = ctx.clock().now_ms();
@@ -449,6 +458,19 @@ private:
 
     const Item& current() const { return ctx.store.catalog()->items(category_)[order_[nav_.index]]; }
 
+    bool stale() const { return ctx.store.catalog()->generation() != built_generation_; }
+
+    bool has_current() const {
+        if (order_.empty() || stale() || nav_.index < 0 || nav_.index >= (int)order_.size()) return false;
+        return order_[nav_.index] >= 0 && (size_t)order_[nav_.index] < ctx.store.catalog()->items(category_).size();
+    }
+
+    void remember_selection() {
+        if (nav_.index == selected_index_) return;
+        selected_index_ = nav_.index;
+        selected_url_ = has_current() ? current().url : "";
+    }
+
     float zoom_of(int i, uint64_t now) const {
         const float t = std::min(1.f, (float)(now - zoom_since_) / kZoomMs);
         const float e = 1.f - (1.f - t) * (1.f - t) * (1.f - t);
@@ -512,6 +534,8 @@ private:
             if (!keep.empty() && items[order_[i]].url == keep) nav_.index = i;
         nav_.top_row = std::max(0, nav_.index / cols() - 1);
         nav_.clamp((int)order_.size(), cols(), rows());
+        selected_index_ = -1;
+        remember_selection();
         built_at_ = ctx.clock().now_ms();
         built_key_ = order_key();
         filter_labels_ = active_filter_labels(cat->config(), category_);
@@ -519,7 +543,8 @@ private:
 
     void rebuild_order() {
         const auto cat = ctx.store.catalog();
-        std::string keep = order_.empty() || nav_.index >= (int)order_.size() ? "" : current().url;
+        std::string keep = has_current() ? current().url : selected_url_;
+        built_generation_ = cat->generation();
         order_.clear();
         order_shared_.reset();
         if (!cat->loaded()) return;
@@ -649,7 +674,7 @@ private:
     std::string order_key() const {
         const auto cat = ctx.store.catalog();
         const auto& cfg = cat->config();
-        std::string key = std::to_string((uintptr_t)cat.get()) + "|" + (cat->loaded() ? "1" : "0") + "|" +
+        std::string key = std::to_string(cat->generation()) + "|" + (cat->loaded() ? "1" : "0") + "|" +
                           std::to_string(cat->items(category_).size()) + "|" + g_search + "|" + cfg.sort + "|" +
                           (cfg.ascending ? "a" : "d") + "|" + cfg.homebrew_category + "|";
         for (const auto& r : cfg.regions) key += r + ",";
@@ -949,6 +974,9 @@ private:
     std::vector<std::string> filter_labels_;
     std::string built_score_key_;
     uint32_t built_lucky_ = 0;
+    uint64_t built_generation_ = 0;
+    int selected_index_ = -1;
+    std::string selected_url_;
 };
 
 }

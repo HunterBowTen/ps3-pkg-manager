@@ -199,9 +199,12 @@ bool has_glyph(uint32_t cp) {
     return font && index != 0;
 }
 
-void fonts_preload_system() {
-    for (int i : {(int)kJapanese, (int)kKorean, (int)kChineseSimplified, (int)kChineseTraditional, (int)kSystemJapanese,
-                  (int)kSystemChinese}) {
+void fonts_preload_system(const std::string& language) {
+    std::vector<int> wanted = {kJapanese, kKorean, kChineseSimplified, kChineseTraditional};
+    if (language == "ja") wanted.push_back(kSystemJapanese);
+    else if (language == "ko") wanted.push_back(kSystemKorean);
+    else if (language == "zh-Hans" || language == "zh-Hant") wanted.push_back(kSystemChinese);
+    for (int i : wanted) {
         const std::string& dir = g_cjk[i].system ? g_system_font_dir : g_font_dir;
         if (dir.empty()) continue;
         g_lock.lock();

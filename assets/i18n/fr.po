@@ -1750,6 +1750,19 @@ msgstr "Installation..."
 msgid "Resolve installation"
 msgstr "Résoudre l'installation"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Lancer"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Lancer {1} ?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "La console ferme PKG Manager pour le lancer. La file est enregistrée : le téléchargement en cours reviendra en pause, prêt à reprendre, à la prochaine ouverture de PKG Manager."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Pause"
@@ -1767,11 +1780,11 @@ msgstr "Arrêter"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Arrêté. Le fichier est conservé pour reprendre plus tard."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Reprendre"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Reprise de {1}"
@@ -1789,24 +1802,11 @@ msgstr "Où est-il ?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} est dans les téléchargements du XMB. Redémarrez la PS3 pour le lancer ; une fois téléchargé, il pourra être installé depuis {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Lancer"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Lancer {1} ?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "La console ferme PKG Manager pour le lancer. La file est enregistrée : le téléchargement en cours reviendra en pause, prêt à reprendre, à la prochaine ouverture de PKG Manager."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Poursuivre"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Télécharger la mise à jour"
 
@@ -2342,8 +2342,8 @@ msgid "Content sources"
 msgstr "Sources de contenu"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Utilisez vos propres listes de contenu. L'onglet Homebrew commence par le catalogue homebrew intégré : des applications issues des versions GitHub de leurs auteurs, vérifiées par des sommes de contrôle SHA-256."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Utilisez vos propres listes de contenu. L'onglet Homebrew commence par le catalogue homebrew intégré : des applications issues des versions de leurs auteurs, vérifiées par une somme de contrôle SHA-256 quand il y en a une."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

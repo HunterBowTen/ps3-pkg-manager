@@ -1750,6 +1750,19 @@ msgstr "Installazione..."
 msgid "Resolve installation"
 msgstr "Risolvi installazione"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Avvia"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Avviare {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "La console chiude PKG Manager per avviarlo. La coda viene salvata: il download in corso tornerà in pausa, pronto a riprendere, alla prossima apertura di PKG Manager."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Pausa"
@@ -1767,11 +1780,11 @@ msgstr "Stop"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Interrotto. Il file viene mantenuto per riprendere più tardi."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Riprendi"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Ripresa di {1}"
@@ -1789,24 +1802,11 @@ msgstr "Dov'è?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} è tra i download dell'XMB. Riavviare la PS3 per avviare il download; una volta scaricato, sarà pronto da installare in {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Avvia"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Avviare {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "La console chiude PKG Manager per avviarlo. La coda viene salvata: il download in corso tornerà in pausa, pronto a riprendere, alla prossima apertura di PKG Manager."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Continua download"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Scarica aggiornamento"
 
@@ -2342,8 +2342,8 @@ msgid "Content sources"
 msgstr "Fonti di contenuti"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Usare le proprie liste di contenuti. La scheda Homebrew parte dal catalogo homebrew integrato: app dalle release GitHub dei loro autori, verificate con checksum SHA-256."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Usare le proprie liste di contenuti. La scheda Homebrew parte dal catalogo homebrew integrato: app dalle release dei loro autori, verificate con un checksum SHA-256 quando c'è."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

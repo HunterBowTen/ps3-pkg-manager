@@ -350,6 +350,12 @@ bool offer_homebrew_catalog(Config& config) {
     config.homebrew_catalog_offered = true;
     std::string& url = config.content_urls[(int)Category::Homebrew];
     if (!url.empty()) return false;
+    const std::string own = lib::join_path(lib::join_path(pal::storage().data_root(), "ContentJSONs"),
+                                           category_file(Category::Homebrew));
+    if (lib::file_exists(own)) {
+        LOG("catalog: keeping the Homebrew tab's own list %s (the built-in catalog stays off)", own.c_str());
+        return false;
+    }
     url = endpoints::kHomebrewCatalog;
     return true;
 }

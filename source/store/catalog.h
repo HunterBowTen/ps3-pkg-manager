@@ -32,6 +32,7 @@ struct ItemDetails {
     std::string sha256;
     std::string package_version;
     bool console_only = false;
+    bool shared_title_id = false;
     int new_rank = 0, month_rank = 0;
     uint32_t downloads = 0;
     std::vector<int> versions;
@@ -128,6 +129,8 @@ bool resolve_download_destination(Config& config, const std::vector<std::string>
 
 class Catalog {
 public:
+    Catalog();
+    uint64_t generation() const { return generation_; }
     void load(bool refresh = false);
     void read_settings() { load_config(); }
     bool loaded() const { return loaded_; }
@@ -147,8 +150,10 @@ public:
 private:
     void load_config();
     void resolve_latest_releases();
+    void mark_shared_title_ids();
     void load_category(Category c);
 
+    uint64_t generation_ = 0;
     bool loaded_ = false;
     bool refresh_ = false;
     std::vector<std::string> refresh_notes_, refresh_changes_;

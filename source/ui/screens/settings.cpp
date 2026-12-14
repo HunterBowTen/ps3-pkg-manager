@@ -67,7 +67,7 @@ void open_content_sources(const Context& ctx) {
                      [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr});
     open_menu(ctx, N_("Content sources"), std::move(items),
               N_("Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from "
-                 "their authors' own GitHub releases, checked against SHA-256 checksums."));
+                 "their authors' own releases, checked against a SHA-256 checksum when there is one."));
 }
 
 namespace {
@@ -123,6 +123,7 @@ public:
     }
 
     void update(const Input& in) override {
+        if (right_latched_ && !in.down(kRight)) right_latched_ = false;
         if (in.press(kCircle)) {
             if (!in_list_) {
                 in_list_ = true;
@@ -146,6 +147,7 @@ public:
             }
             if ((in.press(kCross) || in.repeat(kRight)) && section_end(section_) > section_begin(section_)) {
                 in_list_ = false;
+                right_latched_ = in.repeat(kRight) || in.down(kRight);
                 sound(Sfx::Select);
             }
             return;
@@ -160,8 +162,9 @@ public:
         }
         Row& r = rows_[index_];
         if (in.press(kCross) && r.activate) r.activate();
-        if (r.adjust && (in.repeat(kLeft) || in.repeat(kRight))) {
-            r.adjust(in.repeat(kRight) ? 1 : -1);
+        const bool right = in.repeat(kRight) && !right_latched_;
+        if (r.adjust && (in.repeat(kLeft) || right)) {
+            r.adjust(right ? 1 : -1);
             sound(Sfx::Adjust);
             build();
         } else if (in.press(kLeft)) {
@@ -267,6 +270,7 @@ private:
     std::vector<int> heads_;
     int section_ = 0, offset_ = 0;
     bool in_list_ = true;
+    bool right_latched_ = false;
     int section_begin(int k) const { return k < (int)heads_.size() ? heads_[k] + 1 : 0; }
     int section_end(int k) const {
         return k + 1 < (int)heads_.size() ? heads_[k + 1] : k < (int)heads_.size() ? (int)rows_.size() : 0;

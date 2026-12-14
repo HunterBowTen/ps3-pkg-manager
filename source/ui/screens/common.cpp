@@ -124,8 +124,18 @@ FooterNote free_space_note(const Context& ctx, const Item* item) {
     if (!download_free_space(ctx, free_bytes)) return {};
     FooterNote note;
     note.text = Tf("{1} free", {lib::format_bytes(free_bytes)});
-    note.warn = item && item->size && free_bytes < item->size + store::kStorageReserve && !store::is_installed(*item) &&
-                file_state(ctx, *item) != store::Downloads::FileState::Complete;
+    if (!item || !item->size) return note;
+    if (store::is_installed(*item) && !store::update_available(*item)) return note;
+    if (file_state(ctx, *item) == store::Downloads::FileState::Complete) return note;
+    uint64_t need = item->size;
+    if (ctx.store.downloads().contains(item->url))
+        for (const auto& job : ctx.store.downloads().snapshot())
+            if (job.item.url == item->url) {
+                const uint64_t total = job.total ? job.total : item->size;
+                need = total > job.done ? total - job.done : 0;
+                break;
+            }
+    note.warn = free_bytes < need + store::kStorageReserve;
     return note;
 }
 
@@ -245,7 +255,8 @@ void forget_file_states() {
 StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<store::Job>& jobs) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecStatus);
     StatusInfo s = status_of(item, jobs);
-    if (s.status != Status::None) return s;
+    const bool update = s.status == Status::UpdateAvailable;
+    if (s.status != Status::None && !update) return s;
     content::Backend& backend = ctx.content;
     if (backend.waiting_install(item)) {
         s.status = Status::InXmb;
@@ -257,7 +268,7 @@ StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<s
     }
     const auto f = file_state(ctx, item);
     if (f == store::Downloads::FileState::Complete) s.status = Status::Downloaded;
-    else if (f == store::Downloads::FileState::Partial) s.status = Status::Partial;
+    else if (f == store::Downloads::FileState::Partial && !update) s.status = Status::Partial;
     return s;
 }
 

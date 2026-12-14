@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include <algorithm>
+#include <atomic>
 #include <functional>
 #include <unordered_map>
 
@@ -323,6 +324,11 @@ bool region_shown(const Config& config, const std::string& region) {
     return true;
 }
 
+Catalog::Catalog() {
+    static std::atomic<uint64_t> next{0};
+    generation_ = ++next;
+}
+
 void Catalog::load(bool refresh) {
     refresh_ = refresh;
     load_config();
@@ -361,6 +367,7 @@ void Catalog::load(bool refresh) {
         LOG("catalog: %zu duplicate listings shown as versions of another", hidden);
     }
     if (content::backend().caps().github_releases) resolve_latest_releases();
+    mark_shared_title_ids();
     {
         const uint64_t ratings_started = pal::clock().now_ms();
         const std::vector<RatingRow> rows = load_ratings_file();

@@ -1750,6 +1750,19 @@ msgstr "Ini-install..."
 msgid "Resolve installation"
 msgstr "Ayusin ang install"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "I-launch"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "I-launch ang {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "I-pause"
@@ -1767,11 +1780,11 @@ msgstr "Ihinto"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Huminto. Itinabi ang file para maituloy mamaya."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "I-resume"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Itinutuloy ang {1}"
@@ -1789,24 +1802,11 @@ msgstr "Nasaan ito?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "Nasa mga download ng XMB ang {1}. I-restart ang PS3 para magsimula ito; kapag na-download na, makikita ito para i-install sa {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "I-launch"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "I-launch ang {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Ituloy ang download"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "I-download ang update"
 
@@ -2342,8 +2342,8 @@ msgid "Content sources"
 msgstr "Mga content source"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Gamitin ang sarili mong mga content list. Nagsisimula ang Homebrew tab sa built-in na homebrew catalogue: mga app mula sa sariling GitHub release ng mga author, sinuri gamit ang SHA-256 checksum."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Gamitin ang sarili mong mga content list. Nagsisimula ang Homebrew tab sa built-in na homebrew catalogue: mga app mula sa sariling release ng mga author, sinuri gamit ang SHA-256 checksum kapag mayroon."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

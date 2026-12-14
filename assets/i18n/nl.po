@@ -1750,6 +1750,19 @@ msgstr "Installeren..."
 msgid "Resolve installation"
 msgstr "Installatie oplossen"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Starten"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1} starten?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "De console sluit PKG Manager om het te starten. De wachtrij wordt bewaard: de lopende download komt gepauzeerd terug, klaar om te hervatten, wanneer PKG Manager weer wordt geopend."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Pauzeren"
@@ -1767,11 +1780,11 @@ msgstr "Stop"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Gestopt. Het bestand blijft bewaard, zodat u later verder kunt gaan."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Hervatten"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "{1} wordt hervat"
@@ -1789,24 +1802,11 @@ msgstr "Waar staat het?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} staat in de downloads van de XMB. Start de PS3 opnieuw om de download te starten; daarna staat het klaar voor installatie in {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Starten"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "{1} starten?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "De console sluit PKG Manager om het te starten. De wachtrij wordt bewaard: de lopende download komt gepauzeerd terug, klaar om te hervatten, wanneer PKG Manager weer wordt geopend."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Download hervatten"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Update downloaden"
 
@@ -2342,8 +2342,8 @@ msgid "Content sources"
 msgstr "Inhoudsbronnen"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Gebruik uw eigen inhoudslijsten. Het tabblad Homebrew begint met de ingebouwde homebrew-catalogus: apps uit de eigen GitHub-releases van hun makers, gecontroleerd met SHA-256-checksums."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Gebruik uw eigen inhoudslijsten. Het tabblad Homebrew begint met de ingebouwde homebrew-catalogus: apps uit de eigen releases van hun makers, gecontroleerd met een SHA-256-checksum als die er is."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

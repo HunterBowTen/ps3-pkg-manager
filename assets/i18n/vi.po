@@ -1747,6 +1747,19 @@ msgstr "Đang cài..."
 msgid "Resolve installation"
 msgstr "Xử lý cài đặt"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Chạy"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Chạy {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Máy sẽ đóng PKG Manager để chạy mục này. Hàng chờ được lưu: lượt tải đang chạy sẽ trở lại ở trạng thái tạm dừng, sẵn sàng tiếp tục, vào lần mở PKG Manager sau."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Tạm dừng"
@@ -1764,11 +1777,11 @@ msgstr "Dừng"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Đã dừng. Tệp được giữ để tải tiếp sau."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Tiếp tục"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Đang tải tiếp {1}"
@@ -1786,24 +1799,11 @@ msgstr "Nằm ở đâu?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} đang ở mục tải xuống của XMB. Hãy khởi động lại PS3 để bắt đầu tải; tải xong, gói sẽ hiện để cài trong {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Chạy"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Chạy {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Máy sẽ đóng PKG Manager để chạy mục này. Hàng chờ được lưu: lượt tải đang chạy sẽ trở lại ở trạng thái tạm dừng, sẵn sàng tiếp tục, vào lần mở PKG Manager sau."
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Tải tiếp"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "Tải bản cập nhật"
 
@@ -2339,8 +2339,8 @@ msgid "Content sources"
 msgstr "Nguồn nội dung"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "Dùng danh sách nội dung của riêng bạn. Tab Homebrew bắt đầu với danh mục homebrew tích hợp: ứng dụng từ bản phát hành GitHub của chính tác giả, được kiểm tra bằng checksum SHA-256."
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Dùng danh sách nội dung của riêng bạn. Tab Homebrew bắt đầu với danh mục homebrew tích hợp: ứng dụng từ bản phát hành của chính tác giả, được kiểm tra bằng checksum SHA-256 nếu có."
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

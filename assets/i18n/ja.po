@@ -1747,6 +1747,19 @@ msgstr "インストール中…"
 msgid "Resolve installation"
 msgstr "インストールを解決"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "起動"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1}を起動しますか？"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "起動するため、PKG Managerは終了します。キューは保存され、実行中のダウンロードは次回PKG Managerを開いたときに一時停止状態で戻り、再開できます。"
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "一時停止"
@@ -1764,11 +1777,11 @@ msgstr "停止"
 msgid "Stopped. The file is kept to continue later."
 msgstr "停止しました。ファイルは後で続行できるよう保持されています。"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "再開"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "{1}を再開中"
@@ -1786,24 +1799,11 @@ msgstr "保存場所"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}はXMBのダウンロードにあります。開始するにはPS3を再起動してください。ダウンロード後は{2}にインストール対象として表示されます。"
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "起動"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "{1}を起動しますか？"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "起動するため、PKG Managerは終了します。キューは保存され、実行中のダウンロードは次回PKG Managerを開いたときに一時停止状態で戻り、再開できます。"
-
 #: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "ダウンロードを続行"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Download update"
 msgstr "アップデートをダウンロード"
 
@@ -2339,8 +2339,8 @@ msgid "Content sources"
 msgstr "コンテンツソース"
 
 #: source/ui/screens/settings.cpp
-msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own GitHub releases, checked against SHA-256 checksums."
-msgstr "自分のコンテンツリストを使用します。Homebrewタブは内蔵の自作ソフトカタログから始まります。作者自身のGitHubリリースのアプリで、SHA-256チェックサムで検証されます。"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "自分のコンテンツリストを使用します。Homebrewタブは内蔵の自作ソフトカタログから始まります。作者自身のリリースのアプリで、SHA-256チェックサムがある場合はそれで検証されます。"
 
 #: source/ui/screens/settings.cpp
 msgid "Sections"

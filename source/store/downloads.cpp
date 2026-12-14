@@ -118,6 +118,11 @@ bool checksum_matches(const Item& item, const std::string& path) {
     const std::string& expected = item.details().sha256;
     if (expected.empty()) return true;
     const std::string actual = lib::sha256_file(path);
+    if (actual.empty()) {
+        LOG("downloads: %s: could not read %s to check its SHA-256; keeping it unchecked", item.title_id.c_str(),
+            path.c_str());
+        return true;
+    }
     if (lib::iequals(actual, expected)) return true;
     LOG("downloads: %s: SHA-256 %s, the list says %s", item.title_id.c_str(), actual.c_str(), expected.c_str());
     return false;
@@ -807,6 +812,8 @@ bool Downloads::add(const Item& item) {
                 changed();
                 return false;
             }
+            if (existing->item.details().sha256 != item.details().sha256)
+                existing->item.edit_details().sha256 = item.details().sha256;
             existing->state = JobState::Queued;
             existing->message.clear();
             existing->retries = 0;

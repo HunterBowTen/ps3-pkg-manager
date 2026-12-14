@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -263,11 +264,28 @@ void Catalog::resolve_latest_releases() {
             const std::string url = entry["urls"][d.github_asset].str();
             if (url.empty()) continue;
             it.url = proper_url(url);
+            d.sha256.clear();
             const std::string v = entry["version"].str();
             if (!v.empty()) it.version = v;
             const uint64_t size = (uint64_t)entry["assets"][d.github_asset].integer(0);
             if (size > 0) it.size = size;
         }
+}
+
+void Catalog::mark_shared_title_ids() {
+    std::map<std::string, int> uses;
+    for (Category c : {Category::Homebrew, Category::Emulators})
+        for (const Item& it : items_[(int)c])
+            if (!it.title_id.empty()) ++uses[it.title_id];
+    size_t shared = 0;
+    for (Category c : {Category::Homebrew, Category::Emulators})
+        for (Item& it : items_[(int)c]) {
+            const auto found = uses.find(it.title_id);
+            if (found == uses.end() || found->second < 2) continue;
+            it.edit_details().shared_title_id = true;
+            ++shared;
+        }
+    if (shared) LOG("catalog: %zu homebrew titles share a title ID with another", shared);
 }
 
 }
