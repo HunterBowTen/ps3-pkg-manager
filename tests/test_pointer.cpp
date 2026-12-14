@@ -138,7 +138,7 @@ void check_pointer(ui::App& app, store::Store& store) {
     draw(app);
     const ui::Metrics& m = app.metrics();
     click(app, 4, 4);
-    click(app, m.margin_x + 4, m.footer_cy);
+    click(app, m.w / 2, m.footer_cy);
     send(app, Kind::Move, 4, m.h - 4);
     CHECK(top_name(app) == "StoreScreen" && subject(app) == game(0));
     const Target* a = find(app, 0, 1);
@@ -185,12 +185,12 @@ void check_pointer(ui::App& app, store::Store& store) {
     for (const Target& t : app.targets()) {
         if (t.layer != 0 || t.id < 1000) continue;
         send(app, Kind::Move, cx(t), cy(t));
-        if (subject(app) == "Appearance") {
+        if (subject(app) == "Look & sound") {
             click(app, cx(t), cy(t));
             break;
         }
     }
-    CHECK(subject(app) != "Appearance");
+    CHECK(subject(app) != "Look & sound");
     auto& cfg = store.catalog()->config();
     const Target* grid_row = nullptr;
     for (int scrolled = 0; scrolled < 20 && !grid_row; ++scrolled) {

@@ -12,37 +12,37 @@ It is written from scratch in C++. The PS3's RSX graphics chip draws every frame
 
 You add your own content lists, for example homebrew apps, your own package backups, themes or demos, and PKG Manager turns them into a store you can browse: covers, details, search, sorting and filters. Downloads are fast and can be resumed, and finished packages go to the PS3's own installer.
 
-![PKG Manager: the PS3 tab with covers](docs/screenshots/store-grid.png)
+![PKG Manager 2.0: the built-in homebrew catalog, here its emulators](docs/screenshots/homebrew-catalog.png)
 
-**[Watch PKG Manager in one minute on YouTube](https://youtu.be/UHViSKpCRJs)**
+**[Watch the PKG Manager 2.0 tour on YouTube](https://youtu.be/VIXc48DAbrs)**
 
 > [!IMPORTANT]
-> **PKG Manager comes with no content and no list addresses.** It shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
+> **PKG Manager comes with no content.** Its only built-in list address is the [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) on the Homebrew tab: free homebrew apps from their authors' own releases. Every other tab shows only the lists you add yourself, and you are responsible for having the right to download and install what they point to.
 
 **Comments, ideas, suggestions?** You can contact [me](https://github.com/HunterBowTen) on GitHub.
 
 ## Features
 
+* **Built-in homebrew catalog:** the Homebrew tab starts with apps taken from their authors' own releases and refreshed every 6 hours. Packages with a SHA-256 checksum (most of them) are checked against it, and installed apps show **Update available** when a newer version is out. A Homebrew list you already had, by web address or as a local file, is kept.
 * **A smooth, modern interface:** a store-style grid with covers, a details page for every title and smooth animations, drawn by the RSX at 720p or 1080p.
 * **Easy to use:** browse, press <kbd>START</kbd> to queue a title, and the PS3 installs it from the XMB when it is done.
 * **A tab for each package type:** apps and games, themes, avatars, demos and more.
-* **Sorting and filtering:** sort by popularity, name, size or release year; show one region or several; show only installed titles.
+* **Sorting and filtering:** sort by popularity, score, name, size or release year; filter by region, genre, score and install status (installed or not installed), and clear every filter at once. The filters that are on show next to the title count.
 * **Search** by name with the on-screen keyboard.
-* **I'm feeling lucky:** 10 random titles from the tab you are on.
+* **I'm feeling lucky:** 10 random titles from the tab you are on, from the button beside the search field.
 * **Game details:** overview, publisher, release date, genre, players and age rating, screenshots and the game's own XMB background, cached for offline use.
-* **Fast, resumable downloads:** up to 8 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
+* **Fast, resumable downloads:** 4 connections per file, and a queue you can reorder that is kept across restarts. Free space is checked before each download.
 * **Background downloads** through the PS3's own Download Manager, so a download continues after you close the app.
 * **Any drive:** the internal hard disk or a USB drive formatted FAT32, exFAT or NTFS.
 * **Music and sound effects:** 8 background music tracks to choose from, a volume setting, and sounds for moving, selecting and finished downloads.
 * **Themes:** 7 themes, starting on Wave in Blue, most with extra colour sets.
 * **19 languages:** English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino and Bahasa Indonesia. The app starts in your console's language when it is one of these.
-* **Plenty of settings:** download destination, connections, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort order and regions, resolution, language and more.
-* **Update check:** **Settings > Software update** tells you when a new version is out and downloads it for you to install from the XMB.
+* **Plenty of settings:** download destination, content sources, theme, colours, grid size, music, sound effects, the tab to start on, default sort and regions, scores on covers, the XMB icon, resolution, language and more.
+* **Update check:** a few seconds after it starts, PKG Manager checks for a new version and offers to download it for you to install from the XMB. **Settings > System > Software update** checks again any time.
 
 ### Notes:
 
 * **Long names** scroll sideways on the selected title instead of being cut off.
-* **Cache images & info** in Settings can fetch covers and details in the background, so pages open without waiting.
 
 ## Runs everywhere: PS3 and RPCS3
 
@@ -75,7 +75,7 @@ curl -LO https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest/downloa
 
 ### Changelog
 
-Each version's notes are on the [releases][app_downloads] page, and in the app under **Settings > About PKG Manager**.
+Each version's notes are on the [releases][app_downloads] page, and in the app under **Settings > System > About PKG Manager**.
 
 ## Install
 
@@ -89,9 +89,9 @@ PKG Manager is empty until you give it lists. Each tab (PS3, Themes and so on) h
 
 ### Ways to add your lists
 
-* **On the console:** **Settings > Content sources**, pick a tab and type its list's web address. Lists with an address are downloaded again each time the app starts, and the last copy is used offline.
-* **From a USB drive:** save a small `pkg-manager-sources.json` file with your list addresses on a USB drive, then choose **Settings > Content sources > Import from USB**.
-* **Local files:** copy list files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`, then choose **Settings > Reload content lists**.
+* **On the console:** **Settings > Content > Content sources**, pick a tab and type its list's web address. At start, PKG Manager checks lists with an address for changes (at most every 6 hours) and downloads the ones that changed; **Settings > Content > Update lists now** checks straight away. The last copy is used offline.
+* **From a USB drive:** save a small `pkg-manager-sources.json` file with your list addresses on a USB drive, then choose **Settings > Content > Content sources > Import from USB**.
+* **Local files:** copy list files over FTP to `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`, then choose **Settings > Content > Content sources > Reload content lists**.
 
 ### Optional extras
 
@@ -143,8 +143,8 @@ Every column and field is described in the [developer guide](docs/DEVELOPMENT.md
 | Everywhere | <kbd>L1</kbd> / <kbd>R1</kbd> | Previous / next tab |
 | Store | <kbd>✕</kbd> | Open the title |
 | | <kbd>START</kbd> | Add to the download queue |
-| | <kbd>□</kbd> | Search |
-| | <kbd>△</kbd> | Sort & filter, I'm feeling lucky |
+| | <kbd>□</kbd> | Search, I'm feeling lucky |
+| | <kbd>△</kbd> | Sort & filter |
 | | <kbd>○</kbd> | Quit |
 | Title page | <kbd>✕</kbd> | Download, download in background, launch |
 | | <kbd>START</kbd> | Title options |
@@ -163,8 +163,16 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
 
 <table>
   <tr>
+    <td><img src="docs/screenshots/homebrew-update.png" alt="A homebrew app's page with Update available"></td>
+    <td><img src="docs/screenshots/homebrew-categories.png" alt="Homebrew categories"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-ember.png" alt="The Homebrew tab in the Ember theme"></td>
+    <td><img src="docs/screenshots/downloads-install-all.png" alt="Finished downloads, ready to install all at once"></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/game-details.png" alt="A title's page"></td>
-    <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter with I'm feeling lucky"></td>
+    <td><img src="docs/screenshots/sort-filter.png" alt="Sort &amp; filter"></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/theme-tide.png" alt="The Tide theme"></td>
@@ -176,13 +184,13 @@ Finished packages are installed from the XMB: **Game > ★ Package Manager > ★
   </tr>
 </table>
 
-All titles, covers and details in these screenshots are placeholders.
+The homebrew shown is the real catalog. The other titles, their covers and details are placeholders.
 
 ## Q&A
 
 1. **Where do I get content lists?**
 
-   PKG Manager comes with none. Make your own in one of the [formats above](#list-formats), for example for your homebrew apps or your own package backups.
+   The Homebrew tab starts with the built-in [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog). For every other tab, make your own in one of the [formats above](#list-formats), for example for your own package backups.
 
 2. **A download says "Not enough free space". What now?**
 

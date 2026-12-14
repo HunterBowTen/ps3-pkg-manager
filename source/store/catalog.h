@@ -17,6 +17,7 @@ enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew,
 
 const char* category_name(Category c);
 const char* category_file(Category c);
+const char* category_key(Category c);
 const char* category_pkgi_file(Category c);
 
 struct ItemDetails {
@@ -28,8 +29,16 @@ struct ItemDetails {
     std::string homebrew_category = N_("Other");
     std::string github_repo;
     std::string github_asset;
+    std::string sha256;
+    std::string package_version;
+    bool console_only = false;
+    bool shared_title_id = false;
+    int new_rank = 0, month_rank = 0;
+    uint32_t downloads = 0;
     std::vector<int> versions;
 };
+
+uint64_t homebrew_popularity(const ItemDetails& d);
 
 class ItemDetailsBox {
 public:
@@ -75,14 +84,13 @@ std::string console_download_path();
 std::vector<std::string> connected_usb_drives();
 const std::vector<std::string>& homebrew_categories();
 
+enum class InstalledFilter { Any, Installed, NotInstalled };
+
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
-    bool populate_via_web = false;
-    bool auto_refresh_lists = true;
     int64_t lists_checked_at = 0;
     bool debug_log = false;
-    int connections = 4;
     std::string theme = "ps3";
     bool theme_chosen = false;
     std::map<std::string, int> palettes;
@@ -90,20 +98,22 @@ struct Config {
     std::string start_tab;
     std::string language = "en";
     std::string background = "plain";
-    bool auto_cache_covers = true;
+    std::string diagnostics = "off";
     bool sound_effects = true;
-    std::string music = "ambient";
-    int music_volume = 40;
+    std::string music = "chiptune";
+    int music_volume = 30;
+    std::string app_icon = "gamepad-box";
     std::string homebrew_category = N_("All");
     std::string sort = "name";
     bool ascending = true;
     ScoreFilter score_filter;
     bool score_chips = true;
-    bool only_installed = false;
+    InstalledFilter installed_filter = InstalledFilter::Any;
     std::vector<std::string> regions{N_("Asia"), N_("Europe"), N_("Japan"), N_("USA")};
     bool regions_chosen = false;
     bool sort_chosen = false;
     std::string content_urls[(int)Category::Count];
+    bool homebrew_catalog_offered = false;
     using HttpHeader = lib::ScopedHeader;
     std::vector<HttpHeader> http_headers;
 };
@@ -119,6 +129,8 @@ bool resolve_download_destination(Config& config, const std::vector<std::string>
 
 class Catalog {
 public:
+    Catalog();
+    uint64_t generation() const { return generation_; }
     void load(bool refresh = false);
     void read_settings() { load_config(); }
     bool loaded() const { return loaded_; }
@@ -138,8 +150,10 @@ public:
 private:
     void load_config();
     void resolve_latest_releases();
+    void mark_shared_title_ids();
     void load_category(Category c);
 
+    uint64_t generation_ = 0;
     bool loaded_ = false;
     bool refresh_ = false;
     std::vector<std::string> refresh_notes_, refresh_changes_;
@@ -154,6 +168,7 @@ void set_catalog(std::shared_ptr<Catalog> c);
 
 constexpr const char* kSourcesFile = "pkg-manager-sources.json";
 int import_content_urls(const std::string& text, Config& config, std::string& problem);
+bool offer_homebrew_catalog(Config& config);
 
 constexpr size_t kMaxListTitles = 100000;
 bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem);

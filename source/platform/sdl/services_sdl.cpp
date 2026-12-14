@@ -124,6 +124,17 @@ public:
     uint64_t free_bytes() override { return UINT64_MAX; }
 };
 
+class Sensors final : public pal::Sensors {
+public:
+    pal::Vitals read() override {
+        pal::Vitals v;
+        const char* fake = env("PKGM_SENSORS");
+        if (fake && sscanf(fake, "%d,%d,%d,%d", &v.cpu_c, &v.rsx_c, &v.fan_percent, &v.signal_percent) >= 1)
+            v.link = v.signal_percent >= 0 ? pal::Link::Wireless : pal::Link::Wired;
+        return v;
+    }
+};
+
 class DevHooks final : public pal::DevHooks {
 public:
     bool take_typed_text(std::string& out) override { return sdl::take_typed_text(out); }
@@ -138,6 +149,7 @@ System g_system;
 Storage g_storage;
 Threads g_threads;
 Memory g_memory;
+Sensors g_sensors;
 DevHooks g_dev;
 pal::Limits g_limits;
 
@@ -245,6 +257,7 @@ pal::Services services() {
     s.storage = &g_storage;
     s.threads = &g_threads;
     s.memory = &g_memory;
+    s.sensors = &g_sensors;
     s.display = &sdl_display();
     s.input = &sdl_input();
     s.dev = &g_dev;

@@ -42,11 +42,13 @@ class Release(Build):
         self.page = self.build(self.release, data("notes.html"))
 
     def test_files(self):
-        for name in ("index.html", "sitemap.xml", "style.css", ".nojekyll", "img/ICON0.PNG", "img/store-grid.png",
-                     "img/game-details.png", "img/downloads.png", "img/settings.png"):
+        for name in ("index.html", "sitemap.xml", "style.css", ".nojekyll", "img/ICON0.PNG", "img/video-poster.jpg",
+                     "img/homebrew-catalog.png", "img/homebrew-update.png", "img/homebrew-categories.png",
+                     "img/downloads-install-all.png", "img/theme-ember.png", "img/settings.png",
+                     "img/store-grid.png", "img/game-details.png", "img/downloads.png"):
             self.assertTrue(os.path.isfile(os.path.join(self.out, name)), name)
         total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(self.out) for f in fs)
-        self.assertLess(total, 1_000_000)
+        self.assertLess(total, 1_500_000)
 
     def test_download_button(self):
         self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/download/'
@@ -60,31 +62,33 @@ class Release(Build):
 
     def test_whats_new_without_install(self):
         news = self.page[self.page.index('id="whats-new"'):self.page.index('id="screenshots"')]
-        self.assertIn("What's new in v0.1.1", news)
+        self.assertIn("<h2>What's new in v0.1.1</h2>", news)
+        self.assertIn("<summary>Every change in this version</summary>", news)
         self.assertIn(">Misc</h3>", news)
         self.assertIn("nightly pre-release", news)
         self.assertNotIn(">Install</h3>", news)
         self.assertNotIn("RPCS3", news)
 
     def test_order(self):
-        marks = ['class="hero"', 'id="download"', 'id="video"', 'id="whats-new"', 'id="screenshots"',
+        marks = ['class="hero"', 'id="new"', 'id="video"', 'id="download"', 'id="whats-new"', 'id="screenshots"',
                  'id="features"', 'id="runs-everywhere-ps3-and-rpcs3"', 'id="install"', 'id="add-your-lists"', "<footer>"]
         positions = [self.page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
 
     def test_video_links_out_without_embedding(self):
         video = self.page[self.page.index('id="video"'):self.page.index('id="whats-new"')]
-        self.assertEqual(video.count('href="https://youtu.be/UHViSKpCRJs"'), 2)
-        self.assertIn('src="img/store-grid.png"', video)
+        self.assertEqual(video.count('href="https://youtu.be/VIXc48DAbrs"'), 2)
+        self.assertIn('src="img/video-poster.jpg"', video)
         self.assertNotIn("<iframe", self.page)
 
     def test_head(self):
         self.assertIn("<title>PKG Manager for PS3: homebrew package manager and PKG installer</title>", self.page)
         self.assertIn("<h1>PKG Manager for PS3</h1>", self.page)
+        self.assertIn('<a class="badge" href="#new"><span>New</span> Version 2.0: Homebrew edition</a>', self.page)
         self.assertIn('<meta name="google-site-verification" content="', self.page)
         self.assertIn('<meta name="description" content="A package manager for the PlayStation 3:', self.page)
         self.assertIn('<meta property="og:image" content="https://hunterbowten.github.io/ps3-pkg-manager/'
-                      'img/store-grid.png">', self.page)
+                      'img/homebrew-catalog.png">', self.page)
 
     def test_paths(self):
         self.assertNotIn('src="docs/', self.page)
@@ -105,13 +109,32 @@ class Release(Build):
 
     def test_screenshots(self):
         shots = self.page[self.page.index('id="screenshots"'):self.page.index('id="features"')]
-        self.assertEqual(len(re.findall(r"<img\b", shots)), 4)
-        self.assertIn('alt="PKG Manager Settings: download destination, connections, content sources and theme"', shots)
+        self.assertEqual(len(re.findall(r"<img\b", shots)), len(site.SCREENSHOTS))
+        self.assertIn('alt="Sort &amp; filter: one Sort by list, and filters for region, genre, score and install '
+                      'status"', shots)
         for tag in re.findall(r"<img\b[^>]*>", shots):
-            self.assertIn('width="960"', tag)
-            self.assertIn('height="540"', tag)
+            self.assertIn('width="1280"', tag)
+            self.assertIn('height="720"', tag)
             self.assertIn('loading="lazy"', tag)
         self.assertEqual(self.page.count('src="img/settings.png"'), 1)
+
+    def test_hero(self):
+        hero = self.page[self.page.index('class="hero"'):self.page.index('id="new"')]
+        self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/download/'
+                      'v0.1.1/PKGManager-0.1.1.pkg">Download 0.1.1</a>', hero)
+        self.assertIn('<a class="button ghost" href="#video">Watch the tour</a>', hero)
+        self.assertIn('src="img/homebrew-catalog.png"', hero)
+        self.assertNotIn("loading=", hero)
+
+    def test_highlights(self):
+        new = self.page[self.page.index('id="new"'):self.page.index('id="video"')]
+        self.assertIn("<h2>New in 2.0: Homebrew edition</h2>", new)
+        self.assertEqual(new.count('<article class="feature">'), len(site.HIGHLIGHTS))
+        self.assertEqual(new.count("<li><strong>"), len(site.MORE_NEW))
+        self.assertIn('<a href="#whats-new">Every change in this release</a>', new)
+        for path, *_ in site.HIGHLIGHTS:
+            self.assertTrue(os.path.isfile(os.path.join(site.ROOT, path)), path)
+            self.assertIn(f'src="img/{os.path.basename(path)}"', new)
 
     def test_anchors(self):
         self.assertIn('<h2 id="install" dir="auto">Install</h2>', self.page)
@@ -141,7 +164,10 @@ class NoRelease(Build):
         self.assertIn("No release yet", page)
         self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/releases"', page)
         self.assertNotIn('id="whats-new"', page)
-        self.assertNotIn('class="button" href', page)
+        self.assertNotIn('href="#whats-new"', page)
+        self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases">'
+                      'See the releases</a>', page)
+        self.assertNotIn("/releases/download/", page)
         self.assertIn('id="features"', page)
 
     def test_command_line(self):
@@ -184,6 +210,22 @@ class Escaping(Build):
         self.assertIn("v1.0.0&quot;&gt;&lt;script&gt;", page)
         self.assertIn("ab&lt;i&gt;cd", page)
         self.assertIn('href="https://example.com/a.pkg?x=1&amp;y=&quot;&gt;&lt;script&gt;', page)
+
+
+class ReleaseName(Build):
+    def test_name_moves_into_the_heading(self):
+        release = json.loads(data("release.json"))
+        notes = ('<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Homebrew edition'
+                 '</h2><a id="user-content-homebrew-edition" class="anchor" href="#homebrew-edition"><svg></svg></a>'
+                 '</div>\n' + data("notes.html"))
+        page = self.build(release, notes)
+        news = page[page.index('id="whats-new"'):page.index('id="screenshots"')]
+        self.assertIn("<h2>What's new in v0.1.1: Homebrew edition</h2>", news)
+        self.assertEqual(news.count("<h2"), 1)
+        self.assertIn(">Misc</h3>", news)
+
+    def test_without_a_name(self):
+        self.assertEqual(site.release_name("<h3>Misc</h3>"), ("", "<h3>Misc</h3>"))
 
 
 class Units(unittest.TestCase):

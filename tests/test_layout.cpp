@@ -164,6 +164,8 @@ void check_screens(ui::App& app, store::Store& store, const char* profile_name, 
         check_frame(app, where + "settings, rows");
     }
     CHECK(check_frame(app, where + "settings, bottom") > 3);
+    tap(app, pal::buttons::kUp);
+    tap(app, pal::buttons::kUp);
     tap(app, pal::buttons::kCross);
     CHECK(app.top() && ui::screen_name(*app.top()) == "AboutScreen");
     check_frame(app, where + "about");
@@ -238,12 +240,15 @@ TEST(layout_metrics_tv_and_compact) {
     pal::ScreenKind tv_screen;
     const ui::Metrics tv = ui::make_metrics(ui::profile_for(tv_screen));
     CHECK(tv.w == 1920 && tv.h == 1080);
-    CHECK(tv.margin_x == 96 && tv.right == 1824 && tv.content_w == 1728);
+    CHECK(tv.edge_x == 96 && tv.right == 1824 && tv.right - tv.edge_x == 1728);
+    CHECK(tv.margin_x == 232 && tv.content_w == 1592 && tv.rail_cx - tv.rail_w / 2 >= tv.safe.x);
     CHECK(tv.header_h == 132 && tv.content_top == 150 && tv.footer_top == 996 && tv.grid_y == 214);
     CHECK(tv.download_rows == 5);
     CHECK(tv.kb(1240) == 1240 && tv.grid_columns(5) == 5);
-    const ui::GridFit fit = ui::fit_grid(tv.content_w, 5);
+    const ui::GridFit fit = ui::fit_grid(tv.right - tv.edge_x, 5);
     CHECK(fit.box_w == 304 && fit.col_pitch == 356 && fit.row_pitch == 396);
+    const ui::GridFit beside_rail = ui::fit_grid(tv.content_w, 5);
+    CHECK(beside_rail.box_w == 276 && beside_rail.row_pitch == 368);
 
     pal::ScreenKind compact_screen;
     compact_screen.layout = pal::Layout::Compact;

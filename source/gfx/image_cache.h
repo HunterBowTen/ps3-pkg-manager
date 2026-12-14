@@ -11,6 +11,7 @@ enum class Fit { Contain, Cover, Smart };
 enum class ImageState { Loading, Ready, Failed };
 
 const Image* image_get(const std::string& source, int w, int h, Fit fit = Fit::Contain);
+const Image* image_get_texture(const std::string& source, int w, int h, Fit fit = Fit::Contain);
 const Image* image_peek(const std::string& source, int w, int h, Fit fit = Fit::Contain);
 void image_prefetch(const std::string& source, int w, int h, Fit fit, int distance);
 constexpr int kMaxPrefetch = 160;

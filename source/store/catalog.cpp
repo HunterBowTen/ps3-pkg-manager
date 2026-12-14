@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include <algorithm>
+#include <atomic>
 #include <functional>
 #include <unordered_map>
 
@@ -67,6 +68,11 @@ std::string game_date(const std::string& value) {
     return s;
 }
 
+uint64_t homebrew_popularity(const ItemDetails& d) {
+    if (d.month_rank > 0) return (uint64_t(1) << 40) - (uint64_t)d.month_rank;
+    return d.downloads;
+}
+
 static const ItemDetails kNoDetails;
 
 const ItemDetails& Item::details() const { return details_.get() ? *details_.get() : kNoDetails; }
@@ -119,6 +125,7 @@ const char* category_name(Category c) {
 }
 
 const char* category_file(Category c) { return kCategories[(int)c].file; }
+const char* category_key(Category c) { return kCategories[(int)c].key; }
 const char* category_pkgi_file(Category c) { return kCategories[(int)c].pkgi; }
 
 static const std::vector<std::string> kHomebrewGroups{N_("All"), N_("Utilities"), N_("Media"), N_("Emulators"), N_("Games"), N_("Other")};
@@ -292,7 +299,7 @@ size_t item_heap_bytes(const Item& it) {
     for (const std::string* s : {&d.release_date, &d.description, &d.developer, &d.publisher, &d.genres, &d.players,
                                  &d.languages, &d.rating, &d.release_date_scope, &d.metadata_source,
                                  &d.latest_release_date, &d.rap_url, &d.homebrew_category, &d.github_repo,
-                                 &d.github_asset})
+                                 &d.github_asset, &d.sha256, &d.package_version})
         n += string_heap(*s, sso);
     for (const auto* list : {&d.screenshots, &d.artwork}) {
         n += heap_block(list->capacity() * sizeof(std::string));
@@ -315,6 +322,11 @@ bool region_shown(const Config& config, const std::string& region) {
     if (r == "JAP") return has("Japan");
     if (r == "ASIA") return has("Asia");
     return true;
+}
+
+Catalog::Catalog() {
+    static std::atomic<uint64_t> next{0};
+    generation_ = ++next;
 }
 
 void Catalog::load(bool refresh) {
@@ -355,6 +367,7 @@ void Catalog::load(bool refresh) {
         LOG("catalog: %zu duplicate listings shown as versions of another", hidden);
     }
     if (content::backend().caps().github_releases) resolve_latest_releases();
+    mark_shared_title_ids();
     {
         const uint64_t ratings_started = pal::clock().now_ms();
         const std::vector<RatingRow> rows = load_ratings_file();

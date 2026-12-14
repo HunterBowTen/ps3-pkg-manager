@@ -53,11 +53,20 @@ struct Image {
 
     bool empty() const { return px.empty(); }
     size_t bytes() const { return px.size() * 4; }
+    bool drawable() const { return !px.empty() || lent_bytes; }
+    mutable bool texture_only = false;
+    mutable bool pixels_wanted = false;
+    size_t lent_bytes = 0;
+    mutable uint32_t edge[2] = {0, 0};
+    mutable uint8_t edge_known = 0;
     mutable ImageTexture texture;
     mutable ImageSerial serial;
 };
 
 uint64_t image_serial(const Image& img);
+bool image_texture_alive(const Image& img);
+bool pictures_from_textures();
+void set_pictures_from_textures(bool on);
 
 bool decode_image(const std::string& data, Image& out, int max_w = 4096, int max_h = 4096);
 
@@ -74,6 +83,6 @@ Image cover_image(const Image& src, int w, int h);
 Image fit_image(const Image& src, int w, int h);
 constexpr double kSmartCrop = 1.22;
 Image smart_image(const Image& src, int w, int h);
-bool encode_jpeg(const Image& image, int quality, std::string& out);
+bool encode_jpeg(const Image& image, int quality, std::string& out, uint32_t matte = 0xFFFFFF);
 
 }

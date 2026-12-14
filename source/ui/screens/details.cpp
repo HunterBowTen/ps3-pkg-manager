@@ -31,6 +31,28 @@ std::string user_score_text(const Item& it) {
     return text;
 }
 
+std::vector<std::string> critic_notes(const Item& it) {
+    const store::Score& s = it.score;
+    std::vector<std::string> notes;
+    if (s.critic_n) notes.push_back(Tn(s.critic_n, "{1} critic", "{1} critics", {lib::format_count(s.critic_n)}));
+    if (s.flags & store::Score::kOtherPlatform) notes.push_back(T("another platform"));
+    if (s.flags & store::Score::kMustPlay) notes.push_back(T("must-play"));
+    return notes;
+}
+
+std::vector<std::string> user_notes(const Item& it) {
+    const store::Score& s = it.score;
+    std::vector<std::string> notes;
+    if (s.user_n) notes.push_back(Tn(s.user_n, "{1} rating", "{1} ratings", {lib::format_count(s.user_n)}));
+    return notes;
+}
+
+std::string bracketed(const std::vector<std::string>& notes) {
+    std::string text;
+    for (const std::string& note : notes) text += (text.empty() ? " (" : ", ") + note;
+    return text.empty() ? text : text + ")";
+}
+
 struct Picture { std::string ref, label; };
 std::vector<Picture> pictures_of(const Item& item) {
     std::vector<Picture> out;
@@ -86,9 +108,9 @@ public:
             gfx::draw_text(c, Face::Sans, m.body_px, (c.width() - gfx::text_width(Face::Sans, m.body_px, text)) / 2, c.height() / 2, text, t.muted);
         }
         c.fill_vgradient({0, 0, c.width(), 170}, gfx::with_alpha(gfx::rgb(0x000000), 190), gfx::with_alpha(gfx::rgb(0x000000), 0));
-        const int name_y = m.header_cy - 13;
-        draw_ticker(c, Face::SansBold, 36, m.margin_x, name_y, m.content_w - std::min(560, m.content_w / 2), name_,
-                    gfx::rgb(0xFFFFFF), true);
+        const int name_y = m.header_cy - 13, span = m.right - m.edge_x;
+        draw_ticker(c, Face::SansBold, 36, m.edge_x, name_y, span - std::min(560, span / 2), name_, gfx::rgb(0xFFFFFF),
+                    true);
         if (n > 0) {
             const std::string& where = pictures_[index_].label;
             gfx::draw_text(c, Face::Sans, m.body_px, m.right - gfx::text_width(Face::Sans, m.body_px, where), name_y + 4,
@@ -122,11 +144,27 @@ public:
     bool animating() const override { return metadata_busy_; }
 
     bool own_background() const override { return true; }
-    std::vector<Hint> hints() const override { return {{kCircle, N_("Back")}, {kUp | kDown, N_("Scroll")}, {kStart, N_("Options")}, {kCross, N_("Select")}}; }
+    std::vector<Hint> hints() const override {
+        std::vector<Hint> h = {{kCircle, N_("Back")}, {kUp | kDown, N_("Scroll")}};
+        if (has_options()) h.push_back({kStart, N_("Options")});
+        h.push_back({kCross, N_("Select")});
+        return h;
+    }
+    FooterNote footer_note() const override { return free_space_note(ctx, &item_); }
     std::string subject() const override { return item_.name; }
 
     bool point_at(int id) override {
+        if (id >= kThumbTarget && id < kThumbTarget + strip_count_) {
+            zone_ = kStrip;
+            strip_focus_ = id - kThumbTarget;
+            return true;
+        }
+        if (id == kTextTarget && long_text_) {
+            zone_ = kText;
+            return true;
+        }
         if (id < 0 || id >= (int)actions().size()) return false;
+        zone_ = kButtons;
         focus_ = id;
         return true;
     }
@@ -139,14 +177,41 @@ public:
         if (!metadata_started_ && info_loaded_) { metadata_started_ = true; auto_metadata(); }
         if (in.press(kStart)) { open_title_options(); return; }
         const auto actions = this->actions();
-        if (in.repeat(kUp)) scroll_ = std::max(0, scroll_ - 64);
-        if (in.repeat(kDown)) scroll_ = std::min(max_scroll_, scroll_ + 64);
-        const int was = focus_;
-        if (in.repeat(kLeft)) focus_ = std::max(0, focus_ - 1);
-        if (in.repeat(kRight)) focus_ = std::min((int)actions.size() - 1, focus_ + 1);
+        if (!has_zone(zone_)) zone_ = kButtons;
+        const int was_zone = zone_, was = focus_, was_thumb = strip_focus_;
+        if (in.repeat(kDown)) {
+            const int next = zone_after(zone_, 1);
+            if (zone_ != kButtons && span(zone_).bottom + 24 - scroll_ > view_h_) {
+                scroll_ = std::min(max_scroll_, scroll_ + 64);
+            } else if (next != zone_) {
+                zone_ = next;
+                scroll_ = std::max(scroll_, std::min(max_scroll_, std::max(0, span(next).bottom + 24 - view_h_)));
+            } else {
+                scroll_ = std::min(max_scroll_, scroll_ + 64);
+            }
+        }
+        if (in.repeat(kUp)) {
+            const int rest = std::max(0, span(zone_).top - 16);
+            if (zone_ == kButtons || scroll_ > rest) {
+                scroll_ = std::max(zone_ == kButtons ? 0 : rest, scroll_ - 64);
+            } else {
+                zone_ = zone_after(zone_, -1);
+                scroll_ = zone_ == kButtons ? 0 : std::min(scroll_, std::max(0, span(zone_).top - 16));
+            }
+        }
+        if (zone_ == kButtons) {
+            if (in.repeat(kLeft)) focus_ = std::max(0, focus_ - 1);
+            if (in.repeat(kRight)) focus_ = std::min((int)actions.size() - 1, focus_ + 1);
+        } else if (zone_ == kStrip) {
+            if (in.repeat(kLeft)) strip_focus_ = std::max(0, strip_focus_ - 1);
+            if (in.repeat(kRight)) strip_focus_ = std::min(strip_count_ - 1, strip_focus_ + 1);
+        }
         focus_ = std::min(focus_, (int)actions.size() - 1);
-        if (focus_ != was) sound(Sfx::Move);
-        if (in.press(kCross) && focus_ >= 0) actions[focus_].run();
+        if (focus_ != was || zone_ != was_zone || strip_focus_ != was_thumb) sound(Sfx::Move);
+        if (!in.press(kCross)) return;
+        if (zone_ == kText) expanded_ = !expanded_;
+        else if (zone_ == kStrip) ctx.app.push(std::make_unique<GalleryScreen>(ctx, item_, strip_focus_));
+        else if (focus_ >= 0) actions[focus_].run();
     }
 
     void draw(Canvas& c) override {
@@ -160,17 +225,21 @@ public:
 
         const Metrics& m = ctx.metrics;
         int x, y = m.details_top;
+        Rect cover;
         if (classic) {
             const int bw = m.details_box_w, bh = box_height(bw);
             const Rect box{m.margin_x + 30, m.details_top, bw, bh};
             draw_game_box(c, box, art, item_.name, box_style(ctx, item_), true, box_tag(item_));
             draw_badge(c, box.right() - 26, box.y + 26 + bw * 135 / 1000, 24, s.status);
+            cover = box;
             x = box.right() + m.details_gap + 16;
         } else {
             const int aspect = cover_aspect(item_.category), side = m.details_cover;
             const Rect box{m.margin_x, m.details_top, side * 1000 / std::max(1000, aspect), side * std::min(1000, aspect) / 1000};
-            draw_cover(c, box, art, item_.name, 0, 0, true);
+            draw_cover(c, box, art, item_.name, 0, 0, true, nullptr,
+                       item_.category == Category::Homebrew ? &item_.details().homebrew_category : nullptr);
             draw_badge(c, box.right() - 30, box.y + 30, 20, s.status);
+            cover = box;
             x = box.right() + m.details_gap;
         }
         const int w = m.right - x;
@@ -193,11 +262,16 @@ public:
                             {item_.size ? size_text(item_.size) : ""}});
             y += 40;
             y += gfx::draw_wrapped(c, Face::SansBold, 56, x, y, w, item_.name, t.text, 2) + 10;
-            std::string users;
-            if (has_scores(item_.category) && item_.score.critic && item_.score.user)
-                users = Tf("Users {1}", {std::to_string(item_.score.user)});
+            const store::Score& sc = item_.score;
+            std::string lead = score_short(item_), users;
+            if (has_scores(item_.category) && sc.critic) {
+                lead += bracketed(critic_notes(item_));
+                if (sc.user) users = Tf("Users {1}", {std::to_string(sc.user)}) + bracketed(user_notes(item_));
+            } else if (has_scores(item_.category) && sc.user) {
+                lead += bracketed(user_notes(item_));
+            }
             const int mw = draw_meta_line(c, Face::SansSemiBold, 24, x, y, w,
-                           {{score_short(item_), score_short_color(item_)}, {users},
+                           {{lead, score_short_color(item_)}, {users},
                             {s.status != Status::None ? status_label(s.status) : "", status_color(s.status)}});
             y += mw > 0 ? 58 : 18;
         }
@@ -205,7 +279,7 @@ public:
         const auto actions = this->actions();
         int bx = x;
         for (int i = 0; i < (int)actions.size(); ++i) {
-            const bool on = i == focus_;
+            const bool on = zone_ == kButtons && i == focus_;
             const bool gear = actions[i].label == "Options";
             const std::string label = T(actions[i].label);
             const int px = 27, bwid = gfx::text_width(Face::SansSemiBold, px, label) + 64 + (gear ? 36 : 0);
@@ -244,6 +318,12 @@ public:
         if (metadata_busy_) {
             gfx::draw_text(c, Face::Sans, m.small_px, x, y, T("Looking up game information..."), t.muted);
             y += 42;
+        }
+        if (needs_real_ps3(ctx, item_)) {
+            y += gfx::draw_wrapped(c, Face::Sans, m.small_px, x, y, w,
+                                   T("Needs a real PS3: it changes the console's system software or uses its hardware, "
+                                     "which RPCS3 does not emulate. You can still download it."),
+                                   t.warning, 3) + 14;
         }
         const std::string install_path = item_install_path(item_, jobs);
         const auto install = store::installation_progress(install_path);
@@ -287,14 +367,38 @@ public:
             y += 80;
         }
 
+        const Sheet info = sheet(classic);
+        std::vector<Row> about = info.about;
+        const int side_px = m.small_px, side_row = gfx::font_metrics(Face::Sans, side_px).line_height + 14;
+        const int side_top = cover.bottom() + 34;
+        if (cover.w >= 340 && side_top + (int)info.side.size() * side_row <= m.footer_top - 16) {
+            int sy = side_top;
+            for (const Row& r : info.side) {
+                const std::string label = T(r.label);
+                const int label_w = gfx::draw_text(c, Face::Sans, side_px, cover.x, sy, label, t.faint);
+                const std::string value = gfx::ellipsize(Face::SansSemiBold, side_px, r.value, cover.w - label_w - 24);
+                gfx::draw_text(c, Face::SansSemiBold, side_px, cover.right() - gfx::text_width(Face::SansSemiBold, side_px, value),
+                               sy, value, r.color ? r.color : t.text);
+                sy += side_row;
+            }
+        } else {
+            about.insert(about.begin(), info.side.begin(), info.side.end());
+        }
+
         const int facts_top = y;
-        c.push_clip({x, facts_top, w, m.footer_top - facts_top - 16});
+        const Rect view{x, facts_top, w, m.footer_top - facts_top - 16};
+        view_h_ = view.h;
+        auto in_view = [&](const Rect& r) { return r.bottom() > view.y && r.y < view.bottom(); };
+        c.push_clip({x - 12, view.y, w + 24, view.h});
         y -= scroll_;
         const store::ItemDetails& d = item_.details();
+        long_text_ = false;
         if (d.description.empty()) {
             y += gfx::draw_wrapped(c, Face::Sans, m.body_px, x, y, w, T("No overview supplied for this title."), t.muted, 2) + 24;
         } else {
-            int lines_left = 5;
+            long_text_ = description_lines(d.description, w) > kCollapsedLines;
+            const int text_top = y;
+            int lines_left = expanded_ ? 1000 : kCollapsedLines;
             const int line_h = std::max(1, gfx::font_metrics(Face::Sans, m.body_px).line_height);
             for (const std::string& paragraph : lib::split(d.description, '\n')) {
                 if (lines_left <= 0) break;
@@ -303,87 +407,183 @@ public:
                 lines_left -= used / line_h;
                 y += used;
             }
-            y += 24;
-        }
-        struct Row {
-            const char* label;
-            std::string value;
-        };
-        const std::string& src = d.metadata_source;
-        const std::string information = lib::starts_with(src, "https://store.playstation.com/") ? "PlayStation Store" :
-            lib::starts_with(src, "https://github.com/libretro-thumbnails/") ? T("Screenshots: libretro-thumbnails") : "";
-        const std::string firmware = item_.min_fw.empty() || item_.min_fw == "?.??" ? "" : item_.min_fw;
-        std::vector<Row> rows = {{N_("Title ID"), item_.title_id},
-                                 {N_("Size"), item_.size ? size_text(item_.size) : ""},
-                                 {N_("Version"), item_.version},
-                                 {N_("Required firmware"), firmware},
-                                 {N_("Critic score"), critic_score_text(item_)},
-                                 {N_("User score"), user_score_text(item_)},
-                                 {N_("Popularity"), has_scores(item_.category) && item_.score.pop
-                                                    ? std::to_string(item_.score.pop) + " / 100" : ""},
-                                 {N_("Release date"), d.release_date.empty() && has_scores(item_.category) &&
-                                                          item_.score.year ? std::to_string(item_.score.year)
-                                                                           : d.release_date},
-                                 {N_("Publisher"), d.publisher},
-                                 {N_("Developer"), d.developer},
-                                 {N_("Genre"), d.genres},
-                                 {N_("Players"), d.players},
-                                 {N_("Languages"), d.languages},
-                                 {N_("Age rating"), d.rating},
-                                 {N_("Information"), information},
-                                 {N_("Package"), store::package_path(item_)},
-                                 {N_("Source"), host_of(item_.url)}};
-        if (item_.category == Category::Homebrew) {
-            rows = {{N_("Category"), T(d.homebrew_category)},
-                    {"Credits", d.developer.empty() ? T("Not supplied") : d.developer},
-                    {N_("Version"), item_.version.empty() ? T("Unknown") : item_.version},
-                    {N_("Latest release"), d.latest_release_date.empty() ? T("Unknown") : d.latest_release_date},
-                    {N_("Required firmware"), item_.min_fw.empty() || item_.min_fw == "?.??" ? T("Unknown") : item_.min_fw},
-                    {N_("Title ID"), item_.title_id},
-                    {N_("Size"), size_text(item_.size)},
-                    {N_("Project"), d.metadata_source.empty() ? host_of(item_.url) : d.metadata_source},
-                    {N_("Package"), store::package_path(item_)}};
-        }
-        content::Backend& backend = ctx.content;
-        if (backend.caps().licenses && item_.category != Category::Homebrew && item_.category != Category::Emulators) {
-            const std::string value = lib::trim(item_.rap);
-            rows.insert(rows.begin() + 1, {N_("Licence"), T(backend.license_label(value))});
-        }
-        if ((item_.category == Category::Avatars || item_.category == Category::Themes)) {
-            const std::string art = backend.package_art_problem();
-            if (!art.empty()) rows.push_back({N_("Pictures"), T(art)});
-        }
-        int label_w = 290;
-        for (const Row& r : rows)
-            if (!r.value.empty()) label_w = std::max(label_w, gfx::text_width(Face::Sans, m.body_px, T(r.label)) + 30);
-        for (const Row& r : rows) {
-            if (r.value.empty()) continue;
-            gfx::draw_text(c, Face::Sans, m.body_px, x, y, T(r.label), t.faint);
-            draw_ticker(c, Face::Sans, m.body_px, x + label_w, y, w - label_w, r.value, t.text, true);
-            y += 46;
-        }
-        const auto pictures = pictures_of(item_);
-        if (!pictures.empty()) {
-            y += 20;
-            const int gap = 16, tw = store::kThumbWidth, th = store::kThumbHeight;
-            const int across = std::max(1, std::min(3, (w + gap) / (tw + gap)));
-            for (size_t i = 0; i < pictures.size() && i < 6; ++i) {
-                const Rect r{x + (int)(i % across) * (tw + gap), y + (int)(i / across) * (th + gap), tw, th};
-                c.fill_rounded(r, 12, gfx::with_alpha(t.surface_hi, 200));
-                if (r.bottom() < facts_top || r.y > m.footer_top) continue;
-                const gfx::Image* image = gfx::image_get(store::thumbnail_source(pictures[i].ref, tw, th), tw, th, gfx::Fit::Cover);
-                if (image) c.draw_image_rounded(*image, r.x, r.y, 12);
+            if (long_text_) {
+                const bool on = zone_ == kText;
+                const std::string more = T(expanded_ ? N_("Less") : N_("More"));
+                const int px = m.small_px, lh = gfx::font_metrics(Face::SansSemiBold, px).line_height;
+                const Rect pill{x, y + 10, gfx::text_width(Face::SansSemiBold, px, more) + 44, lh + 16};
+                c.fill_rounded(pill, pill.h / 2, on ? t.accent : gfx::with_alpha(t.text, 26));
+                gfx::draw_text(c, Face::SansSemiBold, px, pill.x + 22, pill.y + 8, more, on ? t.accent_text : t.text);
+                if (in_view(pill)) ctx.app.add_target(pill, kTextTarget);
+                y = pill.bottom();
             }
-            y += (int)((std::min<size_t>(pictures.size(), 6) + across - 1) / across) * (th + gap) + 20;
+            text_span_ = {text_top + scroll_ - facts_top, y + scroll_ - facts_top};
+            y += 28;
+        }
+
+        const auto pictures = pictures_of(item_);
+        strip_count_ = 0;
+        if (!pictures.empty()) {
+            const int gap = 16, across = w >= 1000 ? 4 : 3;
+            const int tw = (w - (across - 1) * gap) / across, th = tw * store::kThumbHeight / store::kThumbWidth;
+            strip_count_ = std::min((int)pictures.size(), across);
+            strip_focus_ = std::max(0, std::min(strip_focus_, strip_count_ - 1));
+            for (int i = 0; i < strip_count_; ++i) {
+                const Rect r{x + i * (tw + gap), y, tw, th};
+                c.fill_rounded(r, 12, gfx::with_alpha(t.surface_hi, 200));
+                if (!in_view(r)) continue;
+                const gfx::Image* image = gfx::image_get(
+                    store::thumbnail_source(pictures[i].ref, store::kThumbWidth, store::kThumbHeight), tw, th, gfx::Fit::Cover);
+                if (image) c.draw_image_rounded(*image, r.x, r.y, 12);
+                if (i == strip_count_ - 1 && (int)pictures.size() > strip_count_) {
+                    c.fill_rounded(r, 12, gfx::with_alpha(gfx::rgb(0x000000), 150));
+                    const std::string rest = "+" + std::to_string(pictures.size() - strip_count_);
+                    gfx::draw_text(c, Face::SansSemiBold, m.head_px, r.x + (r.w - gfx::text_width(Face::SansSemiBold, m.head_px, rest)) / 2,
+                                   r.y + (r.h - gfx::font_metrics(Face::SansSemiBold, m.head_px).line_height) / 2, rest,
+                                   gfx::rgb(0xFFFFFF));
+                }
+                if (zone_ == kStrip && i == strip_focus_) c.stroke_rounded({r.x - 4, r.y - 4, r.w + 8, r.h + 8}, 15, 3, t.focus);
+                ctx.app.add_target(r, kThumbTarget + i);
+            }
+            strip_span_ = {y + scroll_ - facts_top, y + th + scroll_ - facts_top};
+            y += th + 32;
+        }
+
+        auto group = [&](const char* title, const std::vector<Row>& rows, int gx, int gw, int top) {
+            if (rows.empty()) return 0;
+            int gy = top;
+            gfx::draw_text(c, Face::SansSemiBold, m.body_px, gx, gy, T(title), t.text);
+            gy += gfx::font_metrics(Face::SansSemiBold, m.body_px).line_height + 8;
+            c.fill({gx, gy, gw, 2}, gfx::with_alpha(t.text, 36));
+            gy += 14;
+            int label_w = 170;
+            for (const Row& r : rows) label_w = std::max(label_w, gfx::text_width(Face::Sans, m.body_px, T(r.label)) + 28);
+            label_w = std::min(label_w, gw / 2);
+            for (const Row& r : rows) {
+                gfx::draw_text(c, Face::Sans, m.body_px, gx, gy, gfx::ellipsize(Face::Sans, m.body_px, T(r.label), label_w - 12),
+                               t.faint);
+                draw_ticker(c, Face::Sans, m.body_px, gx + label_w, gy, gw - label_w, r.value, r.color ? r.color : t.text, true);
+                gy += 46;
+            }
+            return gy - top;
+        };
+        constexpr int between = 56;
+        if (!about.empty() && !info.package.empty() && w >= 900) {
+            const int gw = (w - between) / 2;
+            y += std::max(group(N_("About"), about, x, gw, y), group(N_("Package"), info.package, x + gw + between, gw, y));
+        } else {
+            y += group(N_("About"), about, x, w, y);
+            if (!about.empty() && !info.package.empty()) y += 24;
+            y += group(N_("Package"), info.package, x, w, y);
         }
         c.pop_clip();
         max_scroll_ = std::max(0, y + scroll_ - m.footer_top + 32);
         scroll_ = std::min(scroll_, max_scroll_);
+        if (max_scroll_ > 0)
+            draw_scrollbar(c, {m.right + 14, view.y, 6, view.h}, scroll_, view.h, view.h + max_scroll_);
     }
 
 private:
+    static constexpr int kButtons = 0, kText = 1, kStrip = 2;
+    static constexpr int kTextTarget = 1000, kThumbTarget = 2000;
+    static constexpr int kCollapsedLines = 5;
+    struct Span {
+        int top = 0, bottom = 0;
+    };
+    struct Row {
+        const char* label;
+        std::string value;
+        Color color = 0;
+    };
+    struct Sheet {
+        std::vector<Row> side, about, package;
+    };
+
+    Sheet sheet(bool classic) const {
+        const Theme& t = theme();
+        const store::ItemDetails& d = item_.details();
+        const std::string firmware = item_.min_fw.empty() || item_.min_fw == "?.??" ? "" : item_.min_fw;
+        const std::string size = classic && item_.size ? size_text(item_.size) : "";
+        Sheet s;
+        if (item_.category == Category::Homebrew) {
+            s.side = {{N_("Category"), T(d.homebrew_category)},
+                      {N_("Version"), item_.version.empty() ? T("Unknown") : item_.version},
+                      {N_("Installed version"), store::is_installed(item_) ? store::installed_package_version(item_) : ""},
+                      {N_("Latest release"), d.latest_release_date.empty() ? T("Unknown") : d.latest_release_date},
+                      {N_("Required firmware"), firmware.empty() ? T("Unknown") : firmware},
+                      {N_("Size"), size}};
+            s.about = {{"Credits", d.developer.empty() ? T("Not supplied") : d.developer},
+                       {N_("Project"), d.metadata_source.empty() ? host_of(item_.url) : d.metadata_source}};
+            s.package = {{N_("Title ID"), item_.title_id}, {N_("File"), store::package_path(item_)}};
+        } else {
+            const std::string& src = d.metadata_source;
+            const std::string information = lib::starts_with(src, "https://store.playstation.com/") ? "PlayStation Store" :
+                lib::starts_with(src, "https://github.com/libretro-thumbnails/") ? T("Screenshots: libretro-thumbnails") : "";
+            const bool scored = has_scores(item_.category);
+            s.side = {{N_("Release date"), d.release_date.empty() && scored && item_.score.year ? std::to_string(item_.score.year)
+                                                                                                 : d.release_date},
+                      {N_("Genre"), d.genres},
+                      {N_("Players"), d.players},
+                      {N_("Age rating"), d.rating},
+                      {N_("Required firmware"), firmware},
+                      {N_("Version"), item_.version},
+                      {N_("Size"), size}};
+            s.about = {{N_("Publisher"), d.publisher},
+                       {N_("Developer"), d.developer},
+                       {N_("Languages"), d.languages},
+                       {N_("Critic score"), classic ? critic_score_text(item_) : ""},
+                       {N_("User score"), classic ? user_score_text(item_) : ""},
+                       {N_("Popularity"), scored && item_.score.pop ? std::to_string(item_.score.pop) + " / 100" : ""},
+                       {N_("Information"), information}};
+            s.package = {{N_("Title ID"), item_.title_id}};
+            content::Backend& backend = ctx.content;
+            const std::string rap = lib::trim(item_.rap);
+            if (backend.caps().licenses && item_.category != Category::Emulators && !rap.empty()) {
+                const std::string label = backend.license_label(rap);
+                const bool fine = label == "Supplied by list" || label == "Not required by list";
+                s.package.push_back({N_("Licence"), T(label), fine ? 0 : t.warning});
+            }
+            s.package.push_back({N_("Source"), host_of(item_.url)});
+            s.package.push_back({N_("File"), store::package_path(item_)});
+            if (item_.category == Category::Avatars || item_.category == Category::Themes) {
+                const std::string art = backend.package_art_problem();
+                if (!art.empty()) s.package.push_back({N_("Pictures"), T(art), t.warning});
+            }
+        }
+        for (std::vector<Row>* rows : {&s.side, &s.about, &s.package})
+            rows->erase(std::remove_if(rows->begin(), rows->end(), [](const Row& r) { return r.value.empty(); }), rows->end());
+        return s;
+    }
+
+    int description_lines(const std::string& text, int w) {
+        if (lines_of_ != text.size() || lines_w_ != w) {
+            lines_of_ = text.size();
+            lines_w_ = w;
+            lines_ = 0;
+            for (const std::string& paragraph : lib::split(text, '\n'))
+                if (!lib::trim(paragraph).empty())
+                    lines_ += (int)gfx::wrap_text(Face::Sans, ctx.metrics.body_px, paragraph, w).size();
+        }
+        return lines_;
+    }
+
+    bool has_zone(int zone) const { return zone == kButtons || (zone == kText && long_text_) || (zone == kStrip && strip_count_ > 0); }
+    int zone_after(int zone, int step) const {
+        for (int z = zone + step; z >= kButtons && z <= kStrip; z += step)
+            if (has_zone(z)) return z;
+        return zone;
+    }
+    Span span(int zone) const { return zone == kText ? text_span_ : zone == kStrip ? strip_span_ : Span(); }
+
+    int zone_ = kButtons, strip_focus_ = 0, strip_count_ = 0, view_h_ = 0;
+    bool expanded_ = false, long_text_ = false;
+    Span text_span_, strip_span_;
+    size_t lines_of_ = 0;
+    int lines_w_ = 0, lines_ = 0;
     int scroll_ = 0, max_scroll_ = 0;
     lib::CancelToken metadata_token_ = lib::make_token();
+    mutable uint64_t options_checked_ = 0;
+    mutable bool has_options_ = false;
     bool metadata_busy_ = false;
     bool metadata_started_ = false;
     bool info_loaded_ = false;
@@ -399,7 +599,22 @@ private:
         open_menu(ctx, title, {{N_("OK"), nullptr, [] {}, nullptr}}, text);
     }
 
+    bool has_options() const {
+        const uint64_t now = ctx.clock().now_ms();
+        if (!options_checked_ || now - options_checked_ >= 1000) {
+            options_checked_ = now ? now : 1;
+            has_options_ = !const_cast<DetailsScreen*>(this)->title_options().empty();
+        }
+        return has_options_;
+    }
+
     void open_title_options() {
+        std::vector<MenuItem> options = title_options();
+        if (options.empty()) return;
+        open_menu(ctx, N_("Options"), std::move(options), item_.name);
+    }
+
+    std::vector<MenuItem> title_options() {
         const Item item = item_;
         std::vector<MenuItem> options;
         if (item.category != Category::Homebrew)
@@ -470,8 +685,7 @@ private:
             }, nullptr};
             remove.destructive = true; options.push_back(remove);
         }
-        if (options.empty()) options.push_back({N_("Close"), nullptr, [] {}, nullptr});
-        open_menu(ctx, N_("Options"), std::move(options), item.name);
+        return options;
     }
 
     static store::MetadataResult with_saved_metadata(const Item& item, store::MetadataResult found) {
@@ -560,15 +774,27 @@ private:
             const auto attention = store::installation_progress(install_path).attention;
             if (attention == store::InstallAttention::None) {
                 out.push_back({N_("Installing..."), [] {}});
-                out.push_back({N_("Options"), [this] { open_title_options(); }});
+                if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
                 return out;
             }
             out.push_back({N_("Resolve installation"), [install_path, item, &ctx = ctx] { open_install_recovery(ctx, install_path, item.name); }});
             if (attention != store::InstallAttention::ReleaseStalled) {
-                out.push_back({N_("Options"), [this] { open_title_options(); }});
+                if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
                 return out;
             }
         }
+        const auto add_launch = [&ctx = ctx](std::vector<Action>& actions, const Item& item) {
+            if (!ctx.content.launchable(item)) return;
+            actions.push_back({N_("Launch"), [item, &ctx = ctx] {
+                                   const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
+                                   if (ctx.store.downloads().active() > 0)
+                                       confirm(ctx, Tf("Launch {1}?", {item.name}),
+                                               N_("The console closes PKG Manager to run it. The queue is saved: the running "
+                                               "download comes back paused, ready to resume, the next time PKG Manager is opened."),
+                                               N_("Launch"), start);
+                                   else start();
+                               }});
+        };
         if (s.status == Status::Downloading || s.status == Status::Queued) {
             out.push_back({N_("Pause"), [item, &ctx = ctx] {
                                ctx.store.downloads().pause(item.url);
@@ -589,6 +815,7 @@ private:
                            }});
         } else if (s.status == Status::Downloaded) {
             out.push_back({install_label(ctx), [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
+            if (store::is_installed(item)) add_launch(out, item);
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {
             out.push_back({N_("How to install"), [item, &ctx = ctx] {
                                show_install_help(ctx, item);
@@ -602,19 +829,12 @@ private:
 
         } else {
             const bool partial = s.status == Status::Partial;
-            const bool startable = s.status == Status::Installed && ctx.content.launchable(item);
-            if (startable)
-                out.push_back({N_("Launch"), [item, &ctx = ctx] {
-                                   const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
-                                   if (ctx.store.downloads().active() > 0)
-                                       confirm(ctx, Tf("Launch {1}?", {item.name}),
-                                               N_("The console closes PKG Manager to run it. The queue is saved: the running "
-                                               "download comes back paused, ready to resume, the next time PKG Manager is opened."),
-                                               N_("Launch"), start);
-                                   else start();
-                               }});
+            const bool installed = s.status == Status::Installed || s.status == Status::UpdateAvailable;
+            if (installed) add_launch(out, item);
             if (s.status != Status::Installed) {
-                out.push_back({partial ? N_("Continue download") : N_("Download"), [item, &ctx = ctx] { get_item_direct(ctx, item); }});
+                out.push_back({partial ? N_("Continue download")
+                               : s.status == Status::UpdateAvailable ? N_("Download update") : N_("Download"),
+                               [item, &ctx = ctx] { get_item_direct(ctx, item); }});
                 if (!partial && ctx.content.caps().background_download &&
                     ctx.content.background_download_problem(item).empty())
                     out.push_back({background_busy_ ? N_("Adding...") : N_("Download in background"), [this, item, &ctx = ctx] {
@@ -670,7 +890,7 @@ private:
                                          N_("The same game, listed more than once. The first is shown in the store."));
                            }});
         }
-        out.push_back({N_("Options"), [this] { open_title_options(); }});
+        if (has_options()) out.push_back({N_("Options"), [this] { open_title_options(); }});
         if (item.category != Category::Updates && item.category != Category::DLC) {
             const std::vector<Item> extras = related(ctx, item);
             if (!extras.empty())

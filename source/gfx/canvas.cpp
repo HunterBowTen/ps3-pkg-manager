@@ -238,7 +238,7 @@ void Canvas::line(float x0, float y0, float x1, float y1, float thickness, Color
 }
 
 void Canvas::draw_image(const Image& img, int x, int y, int opacity) {
-    if (img.px.empty() || opacity <= 0) return;
+    if (!img.drawable() || opacity <= 0) return;
     Quad q;
     q.op = Op::Image;
     q.image = &img;
@@ -257,7 +257,7 @@ void Canvas::draw_image(const Image& img, int x, int y, int opacity) {
 }
 
 void Canvas::draw_image_in(const Image& img, const Rect& dst, int opacity) {
-    if (img.px.empty() || opacity <= 0) return;
+    if (!img.drawable() || opacity <= 0) return;
     Quad q;
     q.op = Op::Image;
     q.image = &img;
@@ -275,13 +275,23 @@ void Canvas::draw_image_in(const Image& img, const Rect& dst, int opacity) {
 }
 
 void Canvas::draw_image_rounded(const Image& img, int x, int y, int radius) {
-    if (img.px.empty()) return;
+    if (!img.drawable()) return;
+    const bool from_texture = gpu_ && gpu_->shape_program() && !gpu_->layers_only();
+    if (radius > 0 && (gpu_ ? !from_texture : !pictures_from_textures())) img.pixels_wanted = true;
+    if (img.px.empty() && !(from_texture && radius > 0)) {
+        draw_image(img, x, y);
+        return;
+    }
     Quad q;
     q.image = &img;
     const float k = s_ / img.density;
     if (fabsf(k - 1.f) < 0.01f) q.r = {px(x), px(y), img.w, img.h};
     else q.r = {px(x), px(y), std::max(1, (int)lroundf(img.w * k)), std::max(1, (int)lroundf(img.h * k))};
     radius = std::min(px(radius), std::min(q.r.w, q.r.h) / 2);
+    if (radius <= 0 && img.px.empty()) {
+        draw_image(img, x, y);
+        return;
+    }
     q.op = radius > 0 ? Op::ImageRounded : Op::Image;
     q.i[0] = radius > 0 ? radius : 255;
     add(q, q.r);

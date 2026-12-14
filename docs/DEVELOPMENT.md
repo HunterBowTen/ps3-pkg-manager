@@ -3,25 +3,24 @@
 The detailed reference for PKG Manager: every feature, licences, list formats, custom HTTP headers, files on the console, and building from source. The short page for users is the [README](../README.md); how downloads, installs, licences, game pages and connections work inside is in [DETAILS.md](DETAILS.md).
 
 > [!IMPORTANT]
-> PKG Manager ships with no content lists and no content-list addresses. Everything it shows comes from lists the user adds.
+> PKG Manager ships with no content lists. Its one built-in list address is the homebrew catalog (`kHomebrewCatalog` in `source/store/endpoints.h`), set once on the Homebrew tab when that tab has no address: free homebrew from the authors' own GitHub releases, built by the [ps3-homebrew-catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) repository. Everything else comes from lists the user adds.
 
 ## Features
 
 - **Catalogue tabs:** PS3, PS2, PS1, PSP, DLC, Themes, Avatars and Demos, then Downloads and Settings. The games list is split by platform, and each title is shown in its own platform's case. A tab only appears when its content list has entries.
-- **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter** (Triangle); the choice is saved at once and kept.
+- **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter > Regions** (Triangle); the choice is saved at once and kept.
 - **Most popular first:** game tabs are sorted by popularity until you pick another sort in **Sort & filter**; tabs without scores (add-ons, themes, homebrew) stay A-Z.
 - **PKGi lists work as they are:** on first launch PKG Manager imports PKGi-PS3's databases and list addresses. PKGi itself is not changed.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
-- **Downloads:** resumable downloads with up to 8 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
+- **Downloads:** resumable downloads with 4 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
 - **Background downloads:** hand a package to the PS3's own Download Manager, as PKGi's background mode does, so it downloads while PKG Manager is closed. See [Background downloads](#background-downloads).
 - **Send to XMB:** a downloaded PKG goes to the console's own installer, the way PKGi does it. It stays on the Downloads tab as **Waiting in XMB** until you install it.
 - **Licences (RAP/RIF):** a list's RAP is saved and turned into a signed RIF for the console's activated account. When a list has no RAP, PKG Manager looks for a licence you already have. See [Licences](#licences).
 - **Avatar and theme pictures:** they are no longer on any online store, so PKG Manager reads each one out of its package with range requests (about 100 KB for an avatar), using its own NPDRM (EDAT) decrypter. This needs the [keys file](#keys-file); without it the page says so and the game's cover is shown instead.
 - **Game details:** overview, publisher, release date, genre, players and age rating from the PlayStation Store, found by the list's content ID and cached for offline use. Only the details that are known are shown. Covers come from the list, else [GameTDB](https://www.gametdb.com) by title ID, else [libretro-thumbnails](https://github.com/libretro-thumbnails) box art by name (most PS1, PS2 and PSP titles), else the PlayStation Store's square cover.
-- **Cache images & info** (Settings): fetches the details, covers and screenshot thumbnails of every title, or of one tab, in the background, so pages open without waiting. It holds back while you use the controller. About 15 KB a title (roughly 250 MB and 4-5 hours for 17,500 titles); XMB-background thumbnails are optional. Already cached titles are skipped, so it can be stopped and started again. A bar under the header shows its progress from every tab.
 - **Pictures:** each game's page shows its own XMB background, read out of its package with range requests, and in-game screenshots from [libretro-thumbnails](https://github.com/libretro-thumbnails) where it has them (mostly disc releases, and PS1, PS2 and PSP titles). Browse them full screen with **Pictures**. The PlayStation Store has no screenshots for PS3 titles.
 - **Long names** scroll sideways on the selected item and on the details page instead of being cut off.
-- **About pages:** Settings > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
+- **About pages:** Settings > System > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
 - **Seven themes:** Wave (the default, in its Blue colours), Obsidian, Ember, Tide, Retro Grey, Black Tower and Handheld, most with extra colour sets in **Settings > Colours**. A saved theme that is no longer offered opens as Wave in Blue.
 
 ## Requirements
@@ -37,7 +36,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 
 ## Updating PKG Manager
 
-In **Settings > Software update**, PKG Manager checks for a newer release and can download it to `/dev_hdd0/packages/PKGManager-update.pkg`. Its size and SHA-256 checksum are checked against the release. Close PKG Manager, then install the update from **Package Manager > Install Package Files**. PKG Manager never installs its own update while it is running, and Send to XMB refuses a PKG Manager package.
+In **Settings > System > Software update**, PKG Manager checks for a newer release and can download it to `/dev_hdd0/packages/PKGManager-update.pkg`. Its size and SHA-256 checksum are checked against the release. Close PKG Manager, then install the update from **Package Manager > Install Package Files**. PKG Manager never installs its own update while it is running, and Send to XMB refuses a PKG Manager package.
 
 Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTen/ps3-pkg-manager/releases) (`UPDATE_REPO` in `Makefile.ps3`). Its title ID is `PKG228000`.
 
@@ -103,7 +102,7 @@ edat_data_key_0 = <32 hex digits>
 edat_data_key_1 = <32 hex digits>
 ```
 
-PKG Manager knows only each key's SHA-256: a value that does not match is ignored and named in the log. Key values are never logged, shown or exported. **Settings > About PKG Manager** says whether the file was found and how many keys it gave. The desktop build reads the file named by `PKGM_KEYS_FILE` (else `keys.txt` in its data folder).
+PKG Manager knows only each key's SHA-256: a value that does not match is ignored and named in the log. Key values are never logged, shown or exported. **Settings > System > About PKG Manager** says whether the file was found and how many keys it gave. The desktop build reads the file named by `PKGM_KEYS_FILE` (else `keys.txt` in its data folder).
 
 ## Adding content
 
@@ -117,11 +116,11 @@ This happens only once. If PKGi's lists change later, copy the new files over yo
 
 ### 2. Download the lists from the web
 
-1. Open **Settings > Content sources**.
+1. Open **Settings > Content > Content sources**.
 2. Pick a tab and enter the address of its list. The **PS3** entry is the games list: its PS2, PS1 and PSP titles and demos go to their own tabs.
-3. **Populate via web** turns on by itself. PKG Manager then downloads the lists each time it starts, and uses the last copy when it is offline.
+3. PKG Manager then checks the lists for changes when it starts (at most every 6 hours; **Settings > Content > Update lists now** checks straight away), and uses the last copy when it is offline. A tab with no address uses its local file.
 
-To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
+To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
 
 ```
 "games": "http://example.com/PS3_GAMES.tsv",
@@ -143,7 +142,7 @@ Only `http://` and `https://` addresses are taken; categories left out keep the 
    | `pkgi_themes.txt` | Themes |
    | `pkgi_avatars.txt` | Avatars |
 
-3. In PKG Manager, choose **Settings > Reload content lists**.
+3. In PKG Manager, choose **Settings > Content > Content sources > Reload content lists**.
 
 A tab only appears once its list has entries.
 
@@ -174,6 +173,14 @@ PKG Manager reads three formats, and works out which one a file is from what is 
 
 `title_id`, `name` and `size` are required; entries without them, or without a download link, are skipped. `content_id`, `rap` and `rap_url` are optional and used for licences and background downloads. These optional detail fields are also read: `description`, `developer`, `publisher`, `genres`, `players`, `languages`, `rating` and `release_date` (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`).
 
+Homebrew lists can also give:
+
+- `sha256`: the package's SHA-256 (64 hex digits). A finished download that does not match is deleted and reported as damaged or altered.
+- `app_ver`: the package's own PARAM.SFO `APP_VER` (for example `01.30`). When an installed app's `APP_VER` is lower, the title shows **Update available** and offers **Download update**.
+- `homebrew_category`: `Utilities`, `Media`, `Emulators`, `Games` or `Other`.
+
+A Homebrew entry whose URL is a GitHub release file and that has no `release_date` is checked against the repository's latest release on the console (one GitHub API call per repository, at most every 6 hours). An entry with `release_date` counts as already resolved by its list and is not looked up, so a large list such as the built-in catalog makes no GitHub API calls.
+
 A JSON list can also be copied to the console under these names: `GAMES.json`, `DLC.json`, `DEMOS.json`, `THEMES.json` or `AVATARS.json`, and `PS1.json`, `PS2.json` or `PSP.json` for a separate list of those. When a tab has both a `.json` and a `pkgi_*.txt` file, the `.json` file is used.
 
 To add or correct a title's details without editing its list, create `metadata.json` in `/dev_hdd0/game/PKG228000/USRDIR/data/`, keyed by title ID:
@@ -193,7 +200,7 @@ To add or correct a title's details without editing its list, create `metadata.j
 
 ### Servers that need a cookie or token
 
-If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Reload content lists**:
+If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Content > Content sources > Reload content lists**:
 
 ```json
 "PREFERENCES": {
@@ -209,7 +216,7 @@ If a list server or a package host needs a cookie, a token or another header, ad
 ```
 
 - `HTTP_HEADERS` are sent to every server; `HTTP_HEADERS_BY_HOST` only to the host named (any case; add `:port` to match one port only). A host's header replaces an every-server header of the same name.
-- They are sent with content-list downloads (**Populate via web**), package downloads and a list's separate RAP links. Covers, game details and PKG Manager's own update check do not send them.
+- They are sent with content-list downloads, package downloads and a list's separate RAP links. Covers, game details and PKG Manager's own update check do not send them.
 - A cookie is just a `Cookie` header.
 - When a server redirects to another host (a CDN, a mirror), that host gets only its own `HTTP_HEADERS_BY_HOST` entry and the harmless `HTTP_HEADERS`: a cookie, `Authorization` or any header whose name holds "auth", "token", "key", "secret", "session" or "pass" is not passed on. A redirect from `https://` to `http://` drops them as well, even on the same host.
 - A header PKG Manager sets itself (`Range`, `Host`, `Connection` and the like), a value that is not text in quotes, or one with a line break is skipped, and the reason is written to PKG Manager's log.
@@ -230,6 +237,7 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | | Start | Title options: find game info, delete the installed title, delete the downloaded PKG or the one waiting in the XMB |
 | | Up / Down | Scroll the details |
 | Downloads | Cross | Pause or resume the selected download; Send to XMB a finished one |
+| | Start | Install all: send every finished download to the installer (shown when two or more are ready) |
 | | Square | Stop (the partial file is kept), or delete the file |
 | | Triangle | Clear finished entries (their PKGs are kept) |
 | | L2 / R2 | Move the selected waiting download up / down the queue. Moved above the running one, it starts in its place after a second; the other goes back to the queue and continues later |
@@ -241,14 +249,13 @@ If a list server or a package host needs a cookie, a token or another header, ad
 
 | Setting | What it does |
 | --- | --- |
-| Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder). If several drives are connected, you choose one. |
-| Connections per download | 1–8 parallel connections (default 4). |
-| Content sources | The content-list URL for each category. Leave a URL empty to use local files. |
-| Populate via web | Use the web URLs instead of local files. |
-| Reload content lists | Reloads all lists. |
-| Cache images & info | Downloads the details, covers and thumbnails of every tab or one tab in the background, with progress bars; select it again to stop. |
+| Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder): ← and → switch between them, ✕ opens the list. If several drives are connected, you choose one. After a title downloaded to a USB drive is installed, PKG Manager asks once whether to delete its PKG from the drive. |
+| Content sources | The content-list URL for each category. Leave a URL empty to use local files. **Reload content lists** there reads all lists again. |
+| Update lists now | Downloads the lists' changes. |
+| App icon | PKG Manager's XMB icon: Gamepad box (default), Gear or Box. The XMB shows a new choice after you quit PKG Manager. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
+| Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |
 | Debug logging | Writes more detail to the log file (always on in pre-release builds). |
 | Software update | Checks for a newer PKG Manager and downloads it. See [Updating PKG Manager](#updating-pkg-manager). |
 | About PKG Manager | Pages (Left / Right): about the app, the update log, credits. |
@@ -279,6 +286,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | `OpenMedia/` | libretro-thumbnails name lists with their match keys (`.idx`, kept 30 days) |
 | `download-queue.json` | The saved download queue |
 | `pending-installs.json`, `cleared-downloads.json` | Downloads sent to the XMB, and finished entries you cleared |
+| `usb-copies.json` | PKGs on a USB drive sent to install, so PKG Manager can offer to delete each once its title is installed |
 | `pkg-manager.log`, `pkg-manager.prev.log` | Logs from this run and the previous one. A run whose log passes 4 MB starts it over, keeping the newest lines. On the PS3, lines are written as they come until the first frame, then every half second |
 | `crash.log` | Written if the app crashes |
 | `startup-step.txt` | The startup step in progress, deleted once the first frame is on screen. One left behind means the last launch stopped at that step: the next launch logs it and shows a report to photograph |
@@ -331,7 +339,7 @@ The shaders in `source/platform/shaders/` are Cg, and compiling them needs NVIDI
 PS3_BUILD=docker tools/build-ps3.sh update-shaders   # then commit source/platform/shaders/compiled/
 ```
 
-`cgcomp` compiles with `-fastprecision`, which lets Cg put arithmetic into half-precision (fp16) registers. That is fine for `ui`, `solid` and `textured`, but not for distances in pixels: at fp16 a length near 150 is only accurate to 0.125 px. The shaders listed in `SHADER_FULL_PRECISION` in `Makefile.ps3` (`shape`, `textured_rounded`) are compiled with `-Wcg,-nofastprecision` (all fp32); check a new shader's registers with `cgcomp -f -d` in the image (`R` registers are fp32, `H` are fp16). `shape`, `textured_rounded` and the vertex program `ui_shape` are used only when the data flag file `gpu_shape_program` exists (step 4 of [the RSX drawing plan](plans/rsx/04-gpu-drawing-plan.md), off by default until a console run).
+`cgcomp` compiles with `-fastprecision`, which lets Cg put arithmetic into half-precision (fp16) registers. That is fine for `ui`, `solid` and `textured`, but not for distances in pixels: at fp16 a length near 150 is only accurate to 0.125 px. The shaders listed in `SHADER_FULL_PRECISION` in `Makefile.ps3` (`shape`, `textured_rounded`) are compiled with `-Wcg,-nofastprecision` (all fp32); check a new shader's registers with `cgcomp -f -d` in the image (`R` registers are fp32, `H` are fp16). `shape`, `textured_rounded` and the vertex program `ui_shape` are used only when the data flag file `gpu_shape_program` exists (off by default until a console run).
 
 Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to use an image of your own. The version is set in `version.json` only, as SemVer (`MAJOR.MINOR.PATCH`); tag releases `v` plus that version (`v1.2.3`). PARAM.SFO takes only `NN.NN`, so the package gets `MAJOR` as two digits and `MINOR` and `PATCH` as one each (`1.2.3` becomes `01.23`), which keeps the console's order the same as SemVer's: `MAJOR` goes up to 99, `MINOR` and `PATCH` to 9, and the build stops on any other version. Test builds keep a detailed log from the first line (it can be turned off in Settings, and that is kept); build a public release with `DEBUG_LOG=0` (`tools/build-ps3.sh clean`, then `DEBUG_LOG=0 tools/build-ps3.sh pkg`).
 
@@ -341,11 +349,11 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 ### Releases
 
-[.github/workflows/release.yml](../.github/workflows/release.yml) publishes a [GitHub release](https://github.com/HunterBowTen/ps3-pkg-manager/releases) whenever a push to `main` carries a version in `version.json` that has no tag `v<version>` yet. A push that keeps the version releases nothing. To release, bump `app_version` (within the limits above) in your pull request and merge it. The release runs the unit tests, builds the package with `DEBUG_LOG=0`, tags the commit and attaches `PKGManager-<version>.pkg`, its `.sha256` file and the same package as `PKGManager.pkg` (GitHub shows each file's sha256). `PKGManager.pkg` gives the README a download address that always points to the newest release: `releases/latest/download/PKGManager.pkg`. `EBOOT.BIN`, for testers, is only in the `nightly` pre-release. Nothing is committed to `main`.
+[.github/workflows/release.yml](../.github/workflows/release.yml) publishes a [GitHub release](https://github.com/HunterBowTen/ps3-pkg-manager/releases) whenever a push to `main` carries a version in `version.json` that has no tag `v<version>` yet. A push that keeps the version releases nothing. To release, bump `app_version` (within the limits above) in your pull request, add its notes as `changelog/<version>.md`, and merge it. The release runs the unit tests, builds the package with `DEBUG_LOG=0`, tags the commit and attaches `PKGManager-<version>.pkg`, its `.sha256` file and the same package as `PKGManager.pkg` (GitHub shows each file's sha256). `PKGManager.pkg` gives the README a download address that always points to the newest release: `releases/latest/download/PKGManager.pkg`. `EBOOT.BIN`, for testers, is only in the `nightly` pre-release. Nothing is committed to `main`.
 
-There is no changelog file. The notes (`tools/release-notes.sh`) are the subjects of the versioned commits (`<version>: <what changed>`) since the previous release tag, without the version prefix, followed by how to install; when there are none, every commit subject since that tag. The app's update log (Settings > About, `changelog.txt` in the package's `USRDIR/assets`) is made from the same subjects when the package is built (`tools/changelog.py app-log`), grouped by version, newest first, up to the version in `version.json`, and ends with the first release's notes from `tools/changelog-0.0.1.txt`. Both need the whole git history: a shallow clone stops the build. Optionally run the ratings workflow first and merge its pull request, so the package has fresh scores.
+Each release's notes are written by hand in `changelog/<version>.md`, for the people who install it: one line per change they will notice, each starting with `* `, in plain words (what they can now do or what no longer goes wrong, not how the code changed). The file may start with one `# <name>` line to name the release (`# Homebrew edition`): the release is then titled `PKG Manager v2.0.0 — Homebrew edition`, its notes start with that name, and the app's update log shows it beside the version. The release workflow will not publish a version without that file, and refuses a file with no `* ` lines or with other text in it (`tools/changelog.py check-notes <version>`). The notes on the release page (`tools/release-notes.sh`) are those lines followed by how to install. The app's update log (Settings > About, `changelog.txt` in the package's `USRDIR/assets`) is made when the package is built (`tools/changelog.py app-log`): one page per version up to the one in `version.json`, newest first, from its `changelog/` file, dated by its tag; versions from before these files come from their versioned commit subjects (`<version>: <what changed>`), and it ends with the first release's notes from `tools/changelog-0.0.1.txt`. The app log needs the whole git history: a shallow clone stops the build. Optionally run the ratings workflow first and merge its pull request, so the package has fresh scores.
 
-On a pull request into `main` the release workflow only does a dry run: its summary says whether merging would publish, and with which notes. To retry a release that failed, run the workflow by hand (Actions > release > Run workflow).
+On a pull request into `main` the release workflow only does a dry run: its summary says whether merging would publish, and with which notes, and when it would, it also posts those notes as a comment on the pull request (updated on each push), so you read the published text before you merge. A version bump without its notes file fails this check. To retry a release that failed, run the workflow by hand (Actions > release > Run workflow).
 
 Every push to `main` also replaces the [`nightly` pre-release](https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/nightly) (the build workflow): that commit's package (debug log on) and `EBOOT.BIN` as direct downloads, with the commit subjects since the last release as notes. Every build workflow run, pull requests included, keeps the same files as a zipped artifact on the run's page for one day.
 
@@ -353,7 +361,7 @@ The landing page, <https://hunterbowten.github.io/ps3-pkg-manager/>, is what pla
 
 The app's updater (Settings > System > Software update) takes the first `.pkg` of the latest release, so a release carries exactly one. RPCS3 installs the same package (File > Install Packages/Raps/Edats): there is no separate build for the emulator.
 
-The scores in `assets/ratings.tsv` are refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) on the 1st of each month (and by hand), as a pull request: see [docs/plans/ratings/01-technical-design.md](plans/ratings/01-technical-design.md) §4. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
+The scores in `assets/ratings.tsv` are refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) on the 1st of each month (and by hand), as a pull request. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
 
 The console and RSX debugging tools (`ps3-run.sh`, `rsx-scenario.sh`, `rsx-numbers.py`, `rsx-scenario-covers.py`, `run-metrics.py`) are not in this repository: they live in a `debugToolChain` folder next to the checkout (`../debugToolChain`), with its own README. They find the checkout as `../pkg-manager-ps3` from their own folder, or through `PKGM_REPO`. The smoke test, `tools/mac-run.sh`, the RPCS3 Docker set-up and the build tools stay here.
 
@@ -375,7 +383,7 @@ tools/mac-run.sh "down down x idle shot:details quit"   # your own script
 
 The PS3's hard disk is far slower than a computer's: `PKGM_SLOW_FS=28` adds 28 ms to every file-system call (about what one costs on the console), and the log then reports each frame of 100 ms or more with the number of file-system calls the UI thread made in it (`slow frame: ... file-system calls on the UI thread`). `PKGM_FS_TRACE=1` prints each call's path, `TASKS=<n>` sets how many XMB task folders the data folder has (default 6), and `PKGM_CONSOLE_LIMITS=1` uses the console's image-cache budget.
 
-`APP=sdl tools/mac-run.sh` runs the windowed SDL build (`make sdl`) with the same script instead; with `PKGM_RENDERER=gpu` it draws through the GPU path (`gpu_sdl.cpp`), and `PKGM_CONSOLE_LIMITS=1` there also paces frames like the console: one 60 Hz vblank (a fixed 16.7 ms grid, whatever the Mac's display runs at) while something moves, 33 ms otherwise (`PKGM_VBLANK_MS=33` emulates a 30 Hz vblank instead). Without `PKGM_RENDERER=gpu` it keeps a fixed 33 ms. `debugToolChain/rsx-scenario.sh desktop` (or `rpcs3`, in RPCS3 in Docker) runs the RSX drawing scenario of [docs/plans/rsx/04-gpu-drawing-plan.md](plans/rsx/04-gpu-drawing-plan.md) §3: about 40 presses on the store grid, a download from a throttled local server, the Downloads tab, the details screen, back; `debugToolChain/rsx-numbers.py <log>` prints the numbers its §9 records (UI draw stage, layers rasterised, batches per list, flips, direct quads and atlas uploads, frames a second while moving and the 99th percentile frame interval, the backdrop's bakes and drawing time). `debugToolChain/rsx-scenario.sh rpcs3 --fps 60` lifts the emulator's frame limit for frame timings; `--covers` gives every synthetic title a cover from the local server (so the details screen and Downloads rows draw rounded covers) and `--flag NAME` installs with a data flag file such as `gpu_shape_program` or `renderer_cpu`; `--blur` picks the Ember theme, whose store grid shows the focused title's blurred cover behind it (with `--covers` every move makes a new backdrop; the numbers then include `backdrop_bake`); `SCENARIO_RENDERER=cpu` runs the desktop scenario on the CPU path; `SCENARIO_THEME=tide` (or any theme id) picks the theme; `debugToolChain/rsx-scenario.sh speed` (also with `--covers --blur`) compares a fast download's speed on the desktop while the store grid moves at 60 and at 30 fps.
+`APP=sdl tools/mac-run.sh` runs the windowed SDL build (`make sdl`) with the same script instead; with `PKGM_RENDERER=gpu` it draws through the GPU path (`gpu_sdl.cpp`), and `PKGM_CONSOLE_LIMITS=1` there also paces frames like the console: one 60 Hz vblank (a fixed 16.7 ms grid, whatever the Mac's display runs at) while something moves, 33 ms otherwise (`PKGM_VBLANK_MS=33` emulates a 30 Hz vblank instead). Without `PKGM_RENDERER=gpu` it keeps a fixed 33 ms. `debugToolChain/rsx-scenario.sh desktop` (or `rpcs3`, in RPCS3 in Docker) runs the RSX drawing scenario: about 40 presses on the store grid, a download from a throttled local server, the Downloads tab, the details screen, back; `debugToolChain/rsx-numbers.py <log>` prints its numbers (UI draw stage, layers rasterised, batches per list, flips, direct quads and atlas uploads, frames a second while moving and the 99th percentile frame interval, the backdrop's bakes and drawing time). `debugToolChain/rsx-scenario.sh rpcs3 --fps 60` lifts the emulator's frame limit for frame timings; `--covers` gives every synthetic title a cover from the local server (so the details screen and Downloads rows draw rounded covers) and `--flag NAME` installs with a data flag file such as `gpu_shape_program` or `renderer_cpu`; `--blur` picks the Ember theme, whose store grid shows the focused title's blurred cover behind it (with `--covers` every move makes a new backdrop; the numbers then include `backdrop_bake`); `SCENARIO_RENDERER=cpu` runs the desktop scenario on the CPU path; `SCENARIO_THEME=tide` (or any theme id) picks the theme; `debugToolChain/rsx-scenario.sh speed` (also with `--covers --blur`) compares a fast download's speed on the desktop while the store grid moves at 60 and at 30 fps.
 
 On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. A guard keeps it honest: when drawing a frame takes over 10 ms in 3 of the last 60 frames, moving screens drop to 30 fps until 60 frames in a row draw in under 10 ms; both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
 

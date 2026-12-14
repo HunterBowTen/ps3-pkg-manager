@@ -47,7 +47,7 @@ u32 g_depth_offset = 0, g_depth_pitch = 0;
 void set_render_target(u32 index) {
     gcmSurface sf;
     memset(&sf, 0, sizeof sf);
-    sf.colorFormat = GCM_SURFACE_X8R8G8B8;
+    sf.colorFormat = GCM_SURFACE_A8R8G8B8;
     sf.colorTarget = GCM_SURFACE_TARGET_0;
     sf.colorLocation[0] = GCM_LOCATION_RSX;
     sf.colorOffset[0] = g_color_offset[index];

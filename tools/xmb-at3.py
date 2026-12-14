@@ -27,9 +27,11 @@ def relabel(source, target):
     open(target, 'wb').write(wav)
 
 
-def loop_chunks(sample_count):
+def loop_chunks(sample_count, looped):
     loop_length = (sample_count & ~0xfff) - 0x2000
     fact = b'fact' + struct.pack('<III', 8, loop_length, LOOP_START)
+    if not looped:
+        return fact
     loop = struct.pack('<IIIIII', 0, 0, LOOP_START, loop_length - 0x2801, 0, 0)
     sampler = struct.pack('<IIIIIIIII', 0, 0, 22676, 60, 0, 0, 0, 1, len(loop))
     return fact + b'smpl' + struct.pack('<I', len(sampler) + len(loop)) + sampler + loop
@@ -41,7 +43,7 @@ def software_chunk():
     return b'LIST' + struct.pack('<I', len(info)) + info
 
 
-def wrap(oma_path, wav_path, target):
+def wrap(oma_path, wav_path, target, looped=False):
     oma = open(oma_path, 'rb').read()
     if oma[:4] != b'EA3\x01':
         raise SystemExit('xmb-at3: %s is not an ATRAC3 OMA file' % oma_path)
@@ -49,12 +51,17 @@ def wrap(oma_path, wav_path, target):
     wav = open(wav_path, 'rb').read()
     _, pcm_size = find_chunk(wav, b'data')
     data = b'data' + struct.pack('<I', len(audio)) + audio + b'\0' * (len(audio) & 1)
-    body = b'WAVE' + ATRAC3_FORMAT + loop_chunks(pcm_size // 4) + data + software_chunk()
+    body = b'WAVE' + ATRAC3_FORMAT + loop_chunks(pcm_size // 4, looped) + data + software_chunk()
     open(target, 'wb').write(b'RIFF' + struct.pack('<I', len(body)) + body)
 
 
 if __name__ == '__main__':
-    commands = {'relabel': (relabel, 2), 'wrap': (wrap, 3)}
-    if len(sys.argv) < 2 or sys.argv[1] not in commands or len(sys.argv) != commands[sys.argv[1]][1] + 2:
-        raise SystemExit('usage: xmb-at3.py relabel IN.wav OUT.wav | wrap IN.oma IN.wav OUT.AT3')
-    commands[sys.argv[1]][0](*sys.argv[2:])
+    args = sys.argv[1:]
+    looped = '--loop' in args
+    args = [a for a in args if a != '--loop']
+    if args[:1] == ['relabel'] and len(args) == 3 and not looped:
+        relabel(*args[1:])
+    elif args[:1] == ['wrap'] and len(args) == 4:
+        wrap(*args[1:], looped=looped)
+    else:
+        raise SystemExit('usage: xmb-at3.py relabel IN.wav OUT.wav | wrap [--loop] IN.oma IN.wav OUT.AT3')

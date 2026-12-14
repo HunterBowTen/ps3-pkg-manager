@@ -99,7 +99,8 @@ TEST(i18n_ukrainian_translates) {
     CHECK(std::strcmp(ui::T("Open · ready to install"), "Відкрити · готово до встановлення") == 0);
     CHECK(ui::T(std::string("Download")) == "Завантажити");
     CHECK(ui::Tf("Downloading {1}", {"Flower"}) == "Завантаження Flower");
-    CHECK(ui::Tf("Sorted by {1}, reversed", {ui::T("popularity")}) == "Сортування: популярність, у зворотному порядку");
+    CHECK(ui::Tf("Downloads will be saved to: {1}", {ui::T("Console")}) == "Завантаження зберігатимуться: Консоль");
+    CHECK(std::strcmp(ui::T("Name A\xE2\x80\x93Z"), "Назва A\xE2\x80\x93Z") == 0);
     CHECK(ui::Tf("{1} of {2}", {"1.2 GB", "4.0 GB"}) == "1.2 GB з 4.0 GB");
     CHECK(std::strcmp(ui::T("Not enough free space on {1}: {2} still to download, {3} free. Free at least {4}, then "
                             "retry. The partial download is kept."),

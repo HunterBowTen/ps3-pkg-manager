@@ -19,13 +19,14 @@ namespace {
 
 void dim(gfx::Canvas& c, int alpha = 170) { c.fill({0, 0, c.width(), c.height()}, gfx::with_alpha(gfx::rgb(0x05070B), alpha)); }
 
-constexpr int kKeyRow = 16, kActionKeys = 1000;
+constexpr int kKeyRow = 16, kActionKeys = 1000, kExtraKey = 2000;
 
 class KeyboardScreen : public Screen {
 public:
     KeyboardScreen(const Context& context, std::string title, std::string text, KeyboardKind kind,
-                   std::function<void(const std::string&)> done)
-        : Screen(context), title_(std::move(title)), text_(std::move(text)), kind_(kind), done_(std::move(done)) {
+                   std::function<void(const std::string&)> done, std::vector<KeyboardExtra> extras)
+        : Screen(context), title_(std::move(title)), text_(std::move(text)), kind_(kind), done_(std::move(done)),
+          extras_(std::move(extras)) {
         cursor_ = text_.size();
     }
 
@@ -38,6 +39,11 @@ public:
 
     bool point_at(int id) override {
         const auto& rows = layout();
+        if (id >= kExtraKey && id < kExtraKey + (int)extras_.size()) {
+            row_ = extra_row();
+            extra_ = id - kExtraKey;
+            return true;
+        }
         if (id >= kActionKeys && id < kActionKeys + 5) {
             row_ = (int)rows.size();
             action_ = id - kActionKeys;
@@ -68,19 +74,24 @@ public:
             return;
         }
         const auto& rows = layout();
-        const int was_row = row_, was_col = col_, was_action = action_;
-        if (in.repeat(kUp)) row_ = (row_ + (int)rows.size()) % ((int)rows.size() + 1);
-        if (in.repeat(kDown)) row_ = (row_ + 1) % ((int)rows.size() + 1);
+        const int was_row = row_, was_col = col_, was_action = action_, was_extra = extra_;
+        const int places = (int)rows.size() + (extras_.empty() ? 1 : 2);
+        if (in.repeat(kUp)) row_ = (row_ + places - 1) % places;
+        if (in.repeat(kDown)) row_ = (row_ + 1) % places;
         if (row_ < (int)rows.size()) {
             const int n = (int)rows[row_].size();
             if (in.repeat(kLeft)) col_ = (col_ + n - 1) % n;
             if (in.repeat(kRight)) col_ = (col_ + 1) % n;
             col_ = std::min(col_, n - 1);
-        } else {
+        } else if (row_ == (int)rows.size()) {
             if (in.repeat(kLeft)) action_ = (action_ + 4) % 5;
             if (in.repeat(kRight)) action_ = (action_ + 1) % 5;
+        } else {
+            const int n = (int)extras_.size();
+            if (in.repeat(kLeft)) extra_ = (extra_ + n - 1) % n;
+            if (in.repeat(kRight)) extra_ = (extra_ + 1) % n;
         }
-        if (row_ != was_row || col_ != was_col || action_ != was_action) sound(Sfx::Move);
+        if (row_ != was_row || col_ != was_col || action_ != was_action || extra_ != was_extra) sound(Sfx::Move);
         if (in.repeat(kL1) && cursor_ > 0) {
             do --cursor_;
             while (cursor_ > 0 && ((unsigned char)text_[cursor_] & 0xC0) == 0x80);
@@ -97,6 +108,11 @@ public:
         if (in.press(kTriangle)) toggle_caps();
         if (in.press(kR2)) symbols_ = !symbols_;
         if (in.press(kCross)) {
+            if (row_ == extra_row()) {
+                sound(Sfx::Key);
+                run_extra();
+                return;
+            }
             if (row_ < (int)rows.size()) sound(Sfx::Key);
             if (row_ < (int)rows.size()) {
                 std::string key = rows[row_][col_];
@@ -126,7 +142,26 @@ public:
         const int w = m.kb(1240), x = (c.width() - w) / 2, y = std::max(m.keyboard_top, (c.height() - h) / 2 - 20);
         c.fill_rounded({x, y, w, h}, 22, t.surface);
         gfx::draw_text(c, Face::SansSemiBold, m.kb(m.head_px), x + pad, y + m.kb(30), T(title_), t.text);
-        const Rect field{x + pad, y + m.kb(92), w - 2 * pad, key_h};
+        Rect field{x + pad, y + m.kb(92), w - 2 * pad, key_h};
+        if (!extras_.empty()) {
+            const int epx = m.kb(26);
+            const int most = m.kb(extras_.size() > 1 ? 260 : 360);
+            std::vector<std::string> labels;
+            for (const KeyboardExtra& e : extras_) {
+                labels.push_back(gfx::ellipsize(Face::SansSemiBold, epx, T(e.label), most));
+                field.w -= gfx::text_width(Face::SansSemiBold, epx, labels.back()) + m.kb(64) + gap;
+            }
+            int ex = field.right() + gap;
+            for (int i = 0; i < (int)extras_.size(); ++i) {
+                const int ew = gfx::text_width(Face::SansSemiBold, epx, labels[i]) + m.kb(64);
+                const bool on = row_ == extra_row() && extra_ == i;
+                const Rect k{ex, field.y, ew, key_h};
+                ctx.app.add_target(k, kExtraKey + i);
+                c.fill_rounded(k, 10, on ? t.accent : t.surface_hi);
+                gfx::draw_text(c, Face::SansSemiBold, epx, k.x + m.kb(32), k.y + m.kb(18), labels[i], on ? t.accent_text : t.text);
+                ex += ew + gap;
+            }
+        }
         c.fill_rounded(field, 12, t.bg);
         c.stroke_rounded(field, 12, 2, t.accent);
         std::string shown = text_;
@@ -238,6 +273,15 @@ private:
         cursor_ = start;
     }
 
+    int extra_row() const { return extras_.empty() ? -1 : (int)layout().size() + 1; }
+
+    void run_extra() {
+        auto run = extras_[extra_].run;
+        const std::string text = text_;
+        ctx.app.pop();
+        run(text);
+    }
+
     void finish() {
         auto done = done_;
         const std::string text = text_;
@@ -248,6 +292,8 @@ private:
     std::string title_, text_;
     KeyboardKind kind_;
     std::function<void(const std::string&)> done_;
+    std::vector<KeyboardExtra> extras_;
+    int extra_ = 0;
     size_t cursor_ = 0;
     int row_ = 1, col_ = 0, action_ = 4;
     bool shift_ = false, caps_ = false, symbols_ = false;
@@ -255,27 +301,32 @@ private:
 
 class MenuScreen : public Screen {
 public:
-    MenuScreen(const Context& context, std::string title, std::vector<MenuItem> items, std::string subtitle)
-        : Screen(context), title_(std::move(title)), subtitle_(std::move(subtitle)), items_(std::move(items)) {}
+    MenuScreen(const Context& context, std::string title, std::vector<MenuItem> items, std::string subtitle, int focus)
+        : Screen(context), title_(std::move(title)), subtitle_(std::move(subtitle)), items_(std::move(items)) {
+        nav_.index = std::max(0, focus);
+        settle(rows(), 1);
+    }
 
     bool overlay() const override { return true; }
 
     std::vector<Hint> hints() const override {
         std::vector<Hint> h = {{kCircle, N_("Close")}};
-        if (!items_.empty() && items_[nav_.index].adjust) h.insert(h.begin(), {kLeft | kRight, N_("Change")});
-        else h.insert(h.begin(), {kCross, N_("Select")});
+        const MenuItem* item = focused(rows());
+        if (item && item->adjust) h.push_back({kLeft | kRight, N_("Change")});
+        else if (item) h.push_back({kCross, N_("Select")});
         return h;
     }
 
     bool point_at(int id) override {
-        if (id < 0 || id >= (int)items_.size()) return false;
+        const auto shown = rows();
+        if (id < 0 || id >= (int)shown.size() || items_[shown[id]].heading) return false;
         nav_.index = id;
-        nav_.clamp((int)items_.size(), visible());
+        nav_.clamp((int)shown.size(), visible());
         return true;
     }
     bool click(int id, int x, int) override {
         if (!point_at(id)) return false;
-        MenuItem& item = items_[nav_.index];
+        MenuItem& item = items_[rows()[nav_.index]];
         if (item.activate || !item.adjust || !item.value) return false;
         const Metrics& m = ctx.metrics;
         const std::string v = "\xE2\x80\xB9  " + std::string(T(item.value())) + "  \xE2\x80\xBA";
@@ -285,13 +336,18 @@ public:
     }
 
     void update(const Input& in) override {
-        nav_.update(in, (int)items_.size(), visible(), false);
+        auto shown = rows();
+        const int before = nav_.index;
+        nav_.update(in, (int)shown.size(), visible(), false);
+        if (nav_.index != before) settle(shown, in.repeat(kUp) ? -1 : 1, in.press(kUp) || in.press(kDown) ? -1 : before);
+        else settle(shown, 1);
         if (in.press(kCircle) || in.press(kTriangle)) {
             ctx.app.pop();
             return;
         }
-        if (items_.empty()) return;
-        MenuItem& item = items_[nav_.index];
+        MenuItem* found = focused(shown);
+        if (!found) return;
+        MenuItem& item = *found;
         if (item.adjust) {
             if (in.repeat(kLeft)) item.adjust(-1);
             if (in.repeat(kRight)) item.adjust(1);
@@ -311,6 +367,8 @@ public:
     void draw(gfx::Canvas& c) override {
         const Theme& t = theme();
         const Metrics& m = ctx.metrics;
+        const auto shown = rows();
+        settle(shown, -1);
         dim(c, 140);
         const int w = m.menu_w, x = c.width() - w;
         c.fill({x, 0, w, c.height()}, t.surface);
@@ -322,21 +380,30 @@ public:
         }
         y += 20;
         const int row_h = m.menu_row_h, body = m.body_px;
-        const int count = (int)items_.size();
+        const int count = (int)shown.size();
         for (int i = nav_.top; i < std::min(count, nav_.top + visible()); ++i) {
-            const MenuItem& item = items_[i];
-            const bool on = i == nav_.index;
+            const MenuItem& item = items_[shown[i]];
             const Rect r{x + 32, y, w - 64, row_h - 10};
+            if (item.heading) {
+                const int hy = r.bottom() - gfx::font_metrics(Face::SansSemiBold, m.small_px).line_height - 2;
+                draw_ticker(c, Face::SansSemiBold, m.small_px, r.x + 28, hy, r.w - 56, T(item.label), t.faint, false);
+                y += row_h;
+                continue;
+            }
+            const bool on = i == nav_.index;
             ctx.app.add_target(r, i);
             if (on) c.fill_rounded(r, 12, t.accent);
             const gfx::Color fg = on ? t.accent_text : item.destructive ? t.error : t.text;
             const int ty = r.y + (r.h - gfx::font_metrics(Face::Sans, body).line_height) / 2;
-            draw_ticker(c, Face::Sans, body, r.x + 28, ty, item.value ? r.w - m.menu_value_w : r.w - 56, T(item.label), fg, on);
-            if (item.value) {
-                std::string v = T(item.value());
-                if (item.adjust) v = "\xE2\x80\xB9  " + v + "  \xE2\x80\xBA";
-                const int vw = gfx::text_width(Face::SansSemiBold, body, v);
-                gfx::draw_text(c, Face::SansSemiBold, body, r.right() - 28 - vw, ty, v, on ? t.accent_text : t.muted);
+            std::string value = item.value ? std::string(T(item.value())) : std::string();
+            if (!value.empty()) value = gfx::ellipsize(Face::SansSemiBold, body, value, (r.w - 56) * 11 / 20);
+            if (item.adjust && !value.empty()) value = "\xE2\x80\xB9  " + value + "  \xE2\x80\xBA";
+            else if (item.submenu) value += value.empty() ? "\xE2\x80\xBA" : "  \xE2\x80\xBA";
+            const int vw = value.empty() ? 0 : gfx::text_width(Face::SansSemiBold, body, value);
+            const int label_w = value.empty() ? r.w - 56 : std::min(r.w - m.menu_value_w, r.w - 56 - vw - 24);
+            draw_ticker(c, Face::Sans, body, r.x + 28, ty, label_w, T(item.label), fg, on);
+            if (!value.empty()) {
+                gfx::draw_text(c, Face::SansSemiBold, body, r.right() - 28 - vw, ty, value, on ? t.accent_text : t.muted);
             }
             y += row_h;
         }
@@ -345,11 +412,41 @@ public:
     }
 
 private:
+    std::vector<int> rows() const {
+        std::vector<int> r;
+        for (int i = 0; i < (int)items_.size(); ++i)
+            if (!items_[i].shown || items_[i].shown()) r.push_back(i);
+        return r;
+    }
+    MenuItem* focused(const std::vector<int>& shown) {
+        if (nav_.index < 0 || nav_.index >= (int)shown.size() || items_[shown[nav_.index]].heading) return nullptr;
+        return &items_[shown[nav_.index]];
+    }
+    const MenuItem* focused(const std::vector<int>& shown) const {
+        return const_cast<MenuScreen*>(this)->focused(shown);
+    }
+    // Keeps the focus off headings: steps past them in the direction of travel, without wrapping unless
+    // `back_to` is negative, and keeps a section's heading in view above its first row.
+    void settle(const std::vector<int>& shown, int dir, int back_to = -1) const {
+        const int n = (int)shown.size();
+        if (n == 0) return;
+        nav_.index = std::max(0, std::min(nav_.index, n - 1));
+        for (int step = 0; step < n && items_[shown[nav_.index]].heading; ++step) {
+            int next = nav_.index + dir;
+            if (next < 0 || next >= n) {
+                if (back_to >= 0) { next = back_to; dir = -dir; }
+                else next = (next + n) % n;
+            }
+            nav_.index = next;
+        }
+        nav_.clamp(n, visible());
+        if (nav_.top > 0 && nav_.top == nav_.index && items_[shown[nav_.top - 1]].heading) --nav_.top;
+    }
     int subtitle_lines() const {
         if (subtitle_.empty()) return 0;
         const Metrics& m = ctx.metrics;
         const int line = gfx::font_metrics(Face::Sans, m.small_px).line_height;
-        const int room = m.footer_top - 20 - (m.menu_top + 94) - std::min((int)items_.size(), 4) * m.menu_row_h;
+        const int room = m.footer_top - 20 - (m.menu_top + 94) - std::min((int)rows().size(), 4) * m.menu_row_h;
         const int wanted = (int)gfx::wrap_text(Face::Sans, m.small_px, T(subtitle_), m.menu_w - 112).size();
         return std::max(3, std::min(wanted, room / std::max(1, line)));
     }
@@ -362,18 +459,19 @@ private:
 
     std::string title_, subtitle_;
     std::vector<MenuItem> items_;
-    ListNav nav_;
+    mutable ListNav nav_;
 };
 
 }
 
 void open_keyboard(const Context& ctx, const std::string& title, const std::string& initial, KeyboardKind kind,
-                   std::function<void(const std::string&)> done) {
-    ctx.app.push(std::make_unique<KeyboardScreen>(ctx, title, initial, kind, std::move(done)));
+                   std::function<void(const std::string&)> done, std::vector<KeyboardExtra> extras) {
+    ctx.app.push(std::make_unique<KeyboardScreen>(ctx, title, initial, kind, std::move(done), std::move(extras)));
 }
 
-void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle) {
-    ctx.app.push(std::make_unique<MenuScreen>(ctx, title, std::move(items), subtitle));
+void open_menu(const Context& ctx, const std::string& title, std::vector<MenuItem> items, const std::string& subtitle,
+               int focus) {
+    ctx.app.push(std::make_unique<MenuScreen>(ctx, title, std::move(items), subtitle, focus));
 }
 
 namespace {
@@ -429,6 +527,17 @@ private:
     std::vector<std::string> lines_;
 };
 
+}
+
+void offer_update(const Context& ctx) {
+    const std::string where = std::string(ctx.content.update_source().file);
+    const std::string installer = ctx.content.strings().update_installer;
+    open_menu(ctx, N_("Update available"),
+              {{N_("Download"), nullptr, [&ctx = ctx] { ctx.store.updater().download(); }, nullptr},
+               {N_("Not now"), nullptr, [] {}, nullptr}},
+              "PKG Manager " + ctx.store.updater().available_version() + ". " +
+              Tf("It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not "
+                 "install its own updates.", {where, installer}));
 }
 
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,

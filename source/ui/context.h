@@ -24,6 +24,7 @@ struct Context {
     pal::Input& input() const { return *services.input; }
     const pal::Limits& limits() const { return *services.limits; }
     pal::DevHooks* dev() const { return services.dev; }
+    pal::Sensors* sensors() const { return services.sensors; }
 };
 
 }

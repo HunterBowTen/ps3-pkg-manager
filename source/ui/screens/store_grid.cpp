@@ -12,8 +12,10 @@ using namespace detail;
 namespace {
 
 std::string action_text(const Context& ctx, const Item& it, const StatusInfo& s) {
+    if (needs_real_ps3(ctx, it) && s.status == Status::None) return T("Open \xC2\xB7 needs a real PS3");
     switch (s.status) {
         case Status::Installed: return T("Open \xC2\xB7 installed, launch it");
+        case Status::UpdateAvailable: return T("Open \xC2\xB7 update available");
         case Status::Installing: return T("Open \xC2\xB7 installation in progress");
         case Status::InstallIssue: return T("Open \xC2\xB7 resolve installation");
         case Status::Downloaded:
@@ -52,11 +54,19 @@ public:
     bool moving() const override { return moving_ || drew_passing_; }
 
     std::vector<Hint> hints() const override {
-        if (order_.empty() && !g_loading)
-            return {{kCircle, N_("Quit")}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
-        return {{kCircle, N_("Quit")}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}, {kStart, N_("Queue")},
-                {kCross, N_("Open")}};
+        std::vector<Hint> h = {{kCircle, clear_label()}, {kTriangle, N_("Sort & filter")}, {kSquare, N_("Search")}};
+        if (!has_current()) return h;
+        h.push_back({kCross, N_("Open"), true, true});
+        const Status s = full_status(ctx, current(), ctx.store.downloads().snapshot()).status;
+        if (s == Status::Downloaded) h.push_back({kStart, install_label(ctx), true});
+        else if (s == Status::Partial) h.push_back({kStart, N_("Continue download"), true});
+        else if (s == Status::None) h.push_back({kStart, N_("Download"), true});
+        else if (s == Status::UpdateAvailable) h.push_back({kStart, N_("Download update"), true});
+        else if (s == Status::Paused) h.push_back({kStart, N_("Resume"), true});
+        return h;
     }
+
+    FooterNote footer_note() const override { return free_space_note(ctx, has_current() ? &current() : nullptr); }
 
     void resumed() override {
         forget_file_states();
@@ -65,6 +75,12 @@ public:
     }
 
     void update(const Input& in) override {
+        if (stale()) rebuild();
+        if (in.press(kCircle) && narrowed()) {
+            sound(Sfx::Back);
+            clear_search();
+            return;
+        }
         if (in.press(kCircle)) {
             std::string note;
             if (ctx.store.downloads().active() > 0) {
@@ -115,33 +131,52 @@ public:
             return;
         }
         if (in.press(kSquare) || in.press(kSelect)) {
-            open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text, [](const std::string& text) {
-                g_search = lib::trim(text);
-            });
+            std::vector<KeyboardExtra> extras;
+            if (narrowed()) extras.push_back({N_("Clear search"), [](const std::string&) {
+                                                  g_search.clear();
+                                                  g_lucky = 0;
+                                              }});
+            extras.push_back({N_("I'm feeling lucky"), [&ctx = ctx](const std::string& text) {
+                                  g_search = lib::trim(text);
+                                  g_lucky = (uint32_t)ctx.clock().now_ms() * 2654435761u | 1u;
+                              }});
+            open_keyboard(ctx, N_("Search by name or title ID"), g_search, KeyboardKind::Text,
+                          [](const std::string& text) {
+                              g_search = lib::trim(text);
+                              g_lucky = 0;
+                          },
+                          std::move(extras));
             return;
         }
         if (order_.empty()) return;
         nav_.update(in, (int)order_.size(), cols(), rows());
+        remember_selection();
         if (in.press(kCross)) ctx.app.push(make_details_screen(ctx, current()));
         else if (in.press(kStart)) {
             const Item& it = current();
-            if (store::is_installed(it)) ctx.app.toast(Tf("{1} is already installed.", {it.name}));
-            else if (file_state(ctx, it) == store::Downloads::FileState::Complete)
-                run_install(ctx, store::package_path(it), it);
-            else get_item_direct(ctx, it);
+            const Status s = full_status(ctx, it, ctx.store.downloads().snapshot()).status;
+            if (s == Status::Downloaded) run_install(ctx, store::package_path(it), it);
+            else if (s == Status::None || s == Status::Partial || s == Status::UpdateAvailable) get_item_direct(ctx, it);
+            else if (s == Status::Paused) {
+                std::string problem;
+                ctx.app.toast(ctx.store.downloads().resume(it.url, &problem) ? Tf("Resuming {1}", {it.name}) : T(problem));
+            } else if (s == Status::Installed)
+                ctx.app.toast(Tf("{1} is already installed.", {it.name}));
         }
     }
 
-    std::string subject() const override { return order_.empty() ? "" : current().name; }
+    std::string subject() const override { return has_current() ? current().name : ""; }
 
     bool point_at(int id) override {
         if (id < 0 || id >= (int)order_.size()) return false;
         nav_.index = id;
         nav_.clamp((int)order_.size(), cols(), rows());
+        remember_selection();
         return true;
     }
 
     void draw(Canvas& c) override {
+        if (stale()) rebuild();
         const Theme& t = theme();
         forget_stale_covers();
         const uint64_t drawn_at = ctx.clock().now_ms();
@@ -184,12 +219,21 @@ public:
         x += gfx::text_width(Face::Sans, m.small_px, count) + 20;
         if (!g_search.empty()) {
             const std::string search = Tf("Search: {1}", {gfx::ellipsize(Face::SansSemiBold, 22, g_search, 300)});
-            if (st.classic) draw_chip(c, x, y0 + 8, search, t.accent_text, t.accent);
-            else gfx::draw_text(c, Face::SansSemiBold, m.small_px, x, y0 + 14, search, t.text);
+            if (st.classic) x += draw_chip(c, x, y0 + 8, search, t.accent_text, t.accent) + 12;
+            else x += gfx::draw_text(c, Face::SansSemiBold, m.small_px, x, y0 + 14, search, t.text) + 20;
+        }
+        if (narrowed()) {
+            const int cy = y0 + 14 + gfx::font_metrics(Face::Sans, m.small_px).line_height / 2;
+            x += draw_button_glyph(c, kCircle, x, cy, 26) + 8;
+            x += gfx::draw_text(c, Face::Sans, m.small_px, x, y0 + 14, T("Clear"), t.muted) + 20;
         }
         const std::string sort = sort_label();
-        gfx::draw_text(c, Face::Sans, m.small_px, grid_right - gfx::text_width(Face::Sans, m.small_px, sort), y0 + 14, sort,
-                       t.faint);
+        const int sort_x = grid_right - gfx::text_width(Face::Sans, m.small_px, sort);
+        for (const std::string& label : filter_labels_) {
+            if (x + chip_width(label) > sort_x - 24) break;
+            x += draw_chip(c, x, y0 + 8, label, t.text, t.surface_hi) + 10;
+        }
+        gfx::draw_text(c, Face::Sans, m.small_px, sort_x, y0 + 14, sort, t.faint);
         }
 
         if (order_.empty()) {
@@ -200,7 +244,8 @@ public:
                     why = Tf("Titles match \"{1}\" only in regions turned off in Sort & filter.", {g_search});
                     break;
                 case Empty::Scores: why = T("No title here passes the score filters in Sort & filter."); break;
-                case Empty::Installed: why = T("Nothing here is installed. Installed only is on in Sort & filter."); break;
+                case Empty::Installed: why = T("Nothing here is installed. Installed is chosen in Sort & filter."); break;
+                case Empty::NotInstalled: why = T("Everything here is installed. Not installed is chosen in Sort & filter."); break;
                 default: why = T("No titles here in the regions chosen in Sort & filter."); break;
             }
             draw_message(c, m, {grid_x, m.list_y, grid_right - grid_x, 2 * square_row_pitch()}, N_("Nothing matches"), why);
@@ -256,7 +301,10 @@ public:
             const int total_rows = ((int)order_.size() + n_cols - 1) / n_cols;
             std::vector<int> rows_wanted;
             if (!passing) {
-                const int budget = preload_covers(cover_w, cover_h);
+                ahead_rows_ = std::min(ahead_rows_ + 1, 1000);
+                const int most = preload_covers(cover_w, cover_h);
+                const int budget = std::min(most, ahead_rows_ * n_cols);
+                if (budget < most && (last_row + ahead_rows_ < total_rows || first_row - ahead_rows_ > 0)) lib::request_redraw();
                 int ahead = 0, behind = 0, covers = 0;
                 for (int k = 0; covers < budget; ++k) {
                     const int next_ahead = moved_down_ ? last_row + ahead + 1 : first_row - ahead - 1;
@@ -293,6 +341,24 @@ public:
         for (int i = first; i < last; ++i) {
             const Rect whole = rect_of(i), cell = whole.intersect(grid_clip);
             if (!cell.empty()) ctx.app.add_target(cell, i, cell.h != whole.h);
+        }
+        if (!covers_timed_ && lib::log_debug() && last > first) {
+            int waiting = 0, with_art = 0;
+            for (int i = first; i < last; ++i) {
+                const std::string& art = cover_of(items[order_[i]]);
+                if (art.empty()) continue;
+                ++with_art;
+                if (gfx::image_state(art) == gfx::ImageState::Loading) ++waiting;
+            }
+            if (!covers_seen_) {
+                covers_seen_ = true;
+                covers_waited_ = waiting;
+            }
+            if (waiting == 0) {
+                covers_timed_ = true;
+                LOGD("grid: %s covers on screen %llu ms after opening (%d of %d had to load)",
+                     store::category_name(category_), (unsigned long long)(now - built_at_), covers_waited_, with_art);
+            }
         }
         gfx::draw_stats::SectionScope timed_tiles(gfx::draw_stats::kSecTiles);
         for (int i = first; i < last; ++i) {
@@ -392,6 +458,19 @@ private:
 
     const Item& current() const { return ctx.store.catalog()->items(category_)[order_[nav_.index]]; }
 
+    bool stale() const { return ctx.store.catalog()->generation() != built_generation_; }
+
+    bool has_current() const {
+        if (order_.empty() || stale() || nav_.index < 0 || nav_.index >= (int)order_.size()) return false;
+        return order_[nav_.index] >= 0 && (size_t)order_[nav_.index] < ctx.store.catalog()->items(category_).size();
+    }
+
+    void remember_selection() {
+        if (nav_.index == selected_index_) return;
+        selected_index_ = nav_.index;
+        selected_url_ = has_current() ? current().url : "";
+    }
+
     float zoom_of(int i, uint64_t now) const {
         const float t = std::min(1.f, (float)(now - zoom_since_) / kZoomMs);
         const float e = 1.f - (1.f - t) * (1.f - t) * (1.f - t);
@@ -400,16 +479,28 @@ private:
         return 0.f;
     }
 
+    bool homebrew_store_sort() const {
+        const auto s = store::score_sort(ctx.store.catalog()->config().sort);
+        return category_ == Category::Homebrew && (s == store::ScoreSort::Popularity || s == store::ScoreSort::Year);
+    }
+
+    static bool narrowed() { return !g_search.empty() || g_lucky; }
+
+    static const char* clear_label() {
+        if (!g_search.empty()) return N_("Clear search");
+        if (g_lucky) return N_("Show all titles");
+        return N_("Quit");
+    }
+
+    void clear_search() {
+        g_search.clear();
+        g_lucky = 0;
+        rebuild();
+    }
+
     std::string sort_label() const {
-        const auto& cfg = ctx.store.catalog()->config();
         if (g_lucky) return Tn((int)order_.size(), "{1} random title", "{1} random titles", {std::to_string(order_.size())});
-        if (!has_scores(category_) && store::score_sort(cfg.sort) != store::ScoreSort::None)
-            return Tf("Sorted by {1}", {T("name")});
-        const char* by = cfg.sort == "size" ? N_("size") : cfg.sort == "region" ? N_("region") : cfg.sort == "titleid" ? N_("title ID")
-                       : cfg.sort == "critic" ? N_("critic score") : cfg.sort == "user" ? N_("user score")
-                       : cfg.sort == "popularity" ? N_("popularity") : cfg.sort == "year" ? N_("release year") : "name";
-        const bool natural = store::score_sort(cfg.sort) != store::ScoreSort::None ? !cfg.ascending : cfg.ascending;
-        return Tf(natural ? "Sorted by {1}" : N_("Sorted by {1}, reversed"), {T(by)});
+        return T(sort_choice_label(sort_choice(ctx.store.catalog()->config(), sort_choices(category_))));
     }
 
     void rebuild() {
@@ -422,19 +513,59 @@ private:
             g_search.empty() ? "" : ", searching");
     }
 
+    struct Ordered {
+        std::string key;
+        std::vector<int> order;
+        int reason = 0;
+    };
+
+    static Ordered& ordered(Category c) {
+        static Ordered kept[(int)Category::Count];
+        return kept[(int)c];
+    }
+
+    void place(const std::string& keep) {
+        const auto cat = ctx.store.catalog();
+        const auto& items = cat->items(category_);
+        built_lucky_ = g_lucky;
+        ahead_rows_ = 0;
+        nav_.index = 0;
+        for (int i = 0; i < (int)order_.size(); ++i)
+            if (!keep.empty() && items[order_[i]].url == keep) nav_.index = i;
+        nav_.top_row = std::max(0, nav_.index / cols() - 1);
+        nav_.clamp((int)order_.size(), cols(), rows());
+        selected_index_ = -1;
+        remember_selection();
+        built_at_ = ctx.clock().now_ms();
+        built_key_ = order_key();
+        filter_labels_ = active_filter_labels(cat->config(), category_);
+    }
+
     void rebuild_order() {
         const auto cat = ctx.store.catalog();
-        std::string keep = order_.empty() || nav_.index >= (int)order_.size() ? "" : current().url;
+        std::string keep = has_current() ? current().url : selected_url_;
+        built_generation_ = cat->generation();
         order_.clear();
         order_shared_.reset();
         if (!cat->loaded()) return;
         const auto& items = cat->items(category_);
         const auto& cfg = cat->config();
+        Ordered& saved = ordered(category_);
+        const std::string key = order_key();
+        if (saved.key == key) {
+            order_ = saved.order;
+            empty_reason_ = (Empty)saved.reason;
+            const store::ScoreFilter& f = cfg.score_filter;
+            built_score_key_ = (store::score_sort(cfg.sort) == store::ScoreSort::None ? "" : cfg.sort + (cfg.ascending ? "a" : "d")) +
+                               "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) +
+                               (f.only_rated ? "r" : "");
+            place(keep);
+            return;
+        }
         const store::ScoreFilter& sf = cfg.score_filter;
         const std::string score_view = store::score_sort(cfg.sort) == store::ScoreSort::None ? "" :
             cfg.sort + (cfg.ascending ? "a" : "d");
-        const std::string score_key = score_view + "|" + std::to_string(sf.min_critic) + "," +
-            std::to_string(sf.min_user) + "," + std::to_string(sf.genre) + (sf.hide_demos ? "d" : "") +
+        const std::string score_key = score_view + "|" + std::to_string(sf.min_score) + "," + std::to_string(sf.genre) +
             (sf.only_rated ? "r" : "");
         if (score_key != built_score_key_) {
             if (!built_score_key_.empty()) keep.clear();
@@ -442,7 +573,9 @@ private:
         }
         const std::string q = lib::lower(g_search);
         const bool scored = has_scores(category_);
-        const bool only_installed = cfg.only_installed && store::install_detectable(category_);
+        const store::InstalledFilter installed =
+            store::install_detectable(category_) ? cfg.installed_filter : store::InstalledFilter::Any;
+        const bool only_installed = installed == store::InstalledFilter::Installed;
         int after_place = 0, after_search = 0, after_scores = 0, search_elsewhere = 0;
         for (int i = 0; i < (int)items.size(); ++i) {
             const Item& it = items[i];
@@ -459,14 +592,16 @@ private:
             ++after_search;
             if (scored && !store::score_passes(it.score, cfg.score_filter)) continue;
             ++after_scores;
-            if (only_installed && !store::is_installed(it)) continue;
+            if (installed != store::InstalledFilter::Any &&
+                store::is_installed(it) != only_installed) continue;
             order_.push_back(i);
         }
         empty_reason_ = !order_.empty()                        ? Empty::None
                       : after_place == 0 && search_elsewhere == 0 ? (only_installed ? Empty::Installed : Empty::Regions)
                       : after_search == 0                        ? (search_elsewhere ? Empty::SearchElsewhere : Empty::Search)
                       : after_scores == 0                        ? Empty::Scores
-                                                                 : Empty::Installed;
+                      : only_installed                            ? Empty::Installed
+                                                                 : Empty::NotInstalled;
         const store::ScoreSort score_by = scored ? store::score_sort(cfg.sort) : store::ScoreSort::None;
         if (score_by != store::ScoreSort::None) {
             std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
@@ -476,6 +611,25 @@ private:
                 if (va != vb) return cfg.ascending ? va < vb : va > vb;
                 if (items[a].score.user_n != items[b].score.user_n)
                     return items[a].score.user_n > items[b].score.user_n;
+                if (!lib::iequals(items[a].name, items[b].name)) return lib::natural_less(items[a].name, items[b].name);
+                return a < b;
+            });
+        }
+        if (homebrew_store_sort()) {
+            const bool by_year = store::score_sort(cfg.sort) == store::ScoreSort::Year;
+            std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
+                const store::ItemDetails& x = items[a].details();
+                const store::ItemDetails& y = items[b].details();
+                if (by_year) {
+                    const std::string& dx = x.release_date;
+                    const std::string& dy = y.release_date;
+                    if (dx.empty() != dy.empty()) return dy.empty();
+                    if (dx != dy) return cfg.ascending ? dx < dy : dx > dy;
+                } else {
+                    const uint64_t px = store::homebrew_popularity(x), py = store::homebrew_popularity(y);
+                    if ((px == 0) != (py == 0)) return py == 0;
+                    if (px != py) return cfg.ascending ? px < py : px > py;
+                }
                 if (!lib::iequals(items[a].name, items[b].name)) return lib::natural_less(items[a].name, items[b].name);
                 return a < b;
             });
@@ -493,7 +647,7 @@ private:
             return a < b;
         };
         const bool ascending = store::score_sort(cfg.sort) != store::ScoreSort::None ? true : cfg.ascending;
-        if (score_by == store::ScoreSort::None)
+        if (score_by == store::ScoreSort::None && !homebrew_store_sort())
             std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
                 return ascending ? key_less(a, b) : key_less(b, a);
             });
@@ -511,27 +665,24 @@ private:
             order_.resize(n);
             if (built_lucky_ != g_lucky) keep.clear();
         }
-        built_lucky_ = g_lucky;
-        nav_.index = 0;
-        for (int i = 0; i < (int)order_.size(); ++i)
-            if (items[order_[i]].url == keep) nav_.index = i;
-        nav_.top_row = std::max(0, nav_.index / cols() - 1);
-        nav_.clamp((int)order_.size(), cols(), rows());
-        built_at_ = ctx.clock().now_ms();
-        built_key_ = order_key();
+        saved.key = key;
+        saved.order = order_;
+        saved.reason = (int)empty_reason_;
+        place(keep);
     }
 
     std::string order_key() const {
         const auto cat = ctx.store.catalog();
         const auto& cfg = cat->config();
-        std::string key = std::to_string((uintptr_t)cat.get()) + "|" + (cat->loaded() ? "1" : "0") + "|" +
+        std::string key = std::to_string(cat->generation()) + "|" + (cat->loaded() ? "1" : "0") + "|" +
                           std::to_string(cat->items(category_).size()) + "|" + g_search + "|" + cfg.sort + "|" +
                           (cfg.ascending ? "a" : "d") + "|" + cfg.homebrew_category + "|";
         for (const auto& r : cfg.regions) key += r + ",";
         const store::ScoreFilter& f = cfg.score_filter;
-        key += "|" + std::to_string(f.min_critic) + "," + std::to_string(f.min_user) + "," + std::to_string(f.genre) +
-               (f.hide_demos ? "d" : "") + (f.only_rated ? "r" : "");
-        if (cfg.only_installed) key += "|i" + std::to_string(store::installed_generation());
+        key += "|" + std::to_string(f.min_score) + "," + std::to_string(f.genre) +
+               (f.only_rated ? "r" : "");
+        if (cfg.installed_filter != store::InstalledFilter::Any)
+            key += "|i" + std::to_string((int)cfg.installed_filter) + "," + std::to_string(store::installed_generation());
         if (g_lucky) key += "|l" + std::to_string(g_lucky);
         return key;
     }
@@ -658,7 +809,7 @@ private:
 
     void draw_region_chip(Canvas& c, const Rect& r, const Item& it, int bottom) {
         const auto& cfg = ctx.store.catalog()->config();
-        if (cfg.regions.size() < 2 && !(cfg.only_installed && store::install_detectable(category_))) return;
+        if (cfg.regions.size() < 2 && !(cfg.installed_filter == store::InstalledFilter::Installed && store::install_detectable(category_))) return;
         const std::string region = store::region_label(it.region);
         const char* text = region == "USA" ? "US" : region == "EUR" ? "EU" : region == "JAP" ? "JP"
                          : region == "ASIA" ? "ASIA" : nullptr;
@@ -681,6 +832,7 @@ private:
         }
         if (c.gpu()) c.flush();
         draw_game_box(c, r, cover_of(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
+        if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, std::max(4, r.w / 28));
         draw_badge(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status);
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
@@ -704,7 +856,9 @@ private:
         const bool on_art = focused && st.title_on_art;
         if (c.gpu()) c.flush();
         const BoxStyle platform = box_style(ctx, it);
-        draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform);
+        draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform,
+                   it.category == Category::Homebrew ? &it.details().homebrew_category : nullptr);
+        if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, st.cover_radius);
         if (c.gpu()) c.flush();
         if (focused) {
             const int out = st.ring + st.ring_gap;
@@ -750,6 +904,7 @@ private:
         std::string eyebrow = T(store::category_name(category_));
         eyebrow += "  \xC2\xB7  " + titles_text(order_.size());
         if (!g_search.empty()) eyebrow += "  \xC2\xB7  " + Tf("Search: {1}", {g_search});
+        for (const std::string& label : filter_labels_) eyebrow += "  \xC2\xB7  " + label;
         gfx::draw_text(c, Face::SansSemiBold, 24, x, y, gfx::ellipsize(Face::SansSemiBold, 24, eyebrow, w), t.accent);
         const std::string sort = sort_label();
         gfx::draw_text(c, Face::Sans, m.small_px, m.right - gfx::text_width(Face::Sans, m.small_px, sort), y, sort, t.faint);
@@ -792,6 +947,7 @@ private:
     Category category_;
     std::vector<int> order_;
     std::shared_ptr<const std::vector<int>> order_shared_;
+    int ahead_rows_ = 0;
     GridNav nav_;
     float scroll_ = 0, scroll_target_ = 0;
     uint64_t last_draw_ms_ = 0, target_since_ = 0;
@@ -803,7 +959,7 @@ private:
     float zoom_prev_from_ = 0;
     uint64_t zoom_since_ = 0;
     uint64_t last_move_ms_ = 0;
-    enum class Empty { None, Regions, Installed, Search, SearchElsewhere, Scores };
+    enum class Empty { None, Regions, Installed, NotInstalled, Search, SearchElsewhere, Scores };
     Empty empty_reason_ = Empty::None;
     uint64_t passing_until_ = 0;
     bool drew_passing_ = false;
@@ -812,9 +968,15 @@ private:
     std::shared_ptr<store::Catalog> covers_catalog_;
     Backdrop backdrop_;
     uint64_t built_at_ = 0;
+    bool covers_timed_ = false, covers_seen_ = false;
+    int covers_waited_ = 0;
     std::string built_key_;
+    std::vector<std::string> filter_labels_;
     std::string built_score_key_;
     uint32_t built_lucky_ = 0;
+    uint64_t built_generation_ = 0;
+    int selected_index_ = -1;
+    std::string selected_url_;
 };
 
 }

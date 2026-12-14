@@ -57,9 +57,16 @@ struct Entry {
     uint64_t asked_us = 0;
     int prio = 0;
     bool deferred = false;
+    bool shown = false;
     size_t bytes() const {
         size_t n = original ? original->bytes() : 0;
         for (const auto& entry : sized) n += entry.second.bytes();
+        return n;
+    }
+    size_t lent() const {
+        size_t n = 0;
+        for (const auto& entry : sized)
+            if (entry.second.lent_bytes && image_texture_alive(entry.second)) n += entry.second.lent_bytes;
         return n;
     }
 };
@@ -122,22 +129,34 @@ std::string source_kind(const std::string& source) {
     return "file";
 }
 
+constexpr uint64_t kSpareAfter = 2000;
+
 void recount() {
     g_bytes = 0;
     for (const auto& entry : g_entries) g_bytes += entry.second.bytes();
 }
 
 void evict() {
+    size_t lent = 0;
+    for (const auto& entry : g_entries) lent += entry.second.lent();
     for (size_t turns = g_entries.size(); turns > 0; --turns) {
-        if (!((g_bytes > budget() || g_entries.size() > max_entries()) && g_entries.size() > 1)) break;
+        if (!((g_bytes + lent > budget() || g_entries.size() > max_entries()) && g_entries.size() > 1)) break;
         auto oldest = g_entries.end();
+        bool oldest_spare = false;
         for (auto it = g_entries.begin(); it != g_entries.end(); ++it) {
-            if (it->second.loading || it->second.used == g_clock) continue;
-            if (oldest == g_entries.end() || it->second.used < oldest->second.used) oldest = it;
+            const Entry& e = it->second;
+            if (e.loading || e.used == g_clock) continue;
+            const bool spare = !e.shown && e.used + kSpareAfter < g_clock;
+            if (oldest == g_entries.end() || (spare && !oldest_spare) ||
+                (spare == oldest_spare && e.used < oldest->second.used)) {
+                oldest = it;
+                oldest_spare = spare;
+            }
         }
         if (oldest == g_entries.end()) break;
         const size_t bytes = oldest->second.bytes();
         g_bytes -= std::min(g_bytes, bytes);
+        lent -= std::min(lent, oldest->second.lent());
         g_entries.erase(oldest);
     }
 }
@@ -193,6 +212,33 @@ typename List::iterator farthest(List& pending, SourceOf source_of) {
     return worst;
 }
 const std::string& same(const std::string& s) { return s; }
+
+uint64_t name_hash(const std::string& text) {
+    uint64_t h = 1469598103934665603ull;
+    for (unsigned char ch : text) h = (h ^ ch) * 1099511628211ull;
+    return h;
+}
+struct Misses {
+    std::map<uint64_t, uint64_t> until;
+    std::set<uint64_t> no_sized;
+    uint64_t see_through = 0, not_written = 0, no_folder = 0;
+};
+Misses& misses() {
+    static Misses kept;
+    return kept;
+}
+
+void note_missing(const std::string& source, uint64_t for_ms) {
+    if (misses().until.size() > 20000) misses().until.clear();
+    misses().until[name_hash(source)] = draw_stats::clock_us() / 1000 + for_ms;
+}
+bool known_missing(const std::string& source) {
+    auto at = misses().until.find(name_hash(source));
+    if (at == misses().until.end()) return false;
+    if (draw_stats::clock_us() / 1000 < at->second) return true;
+    misses().until.erase(at);
+    return false;
+}
 
 void finish_load(Entry& e, bool ok, const std::shared_ptr<Image>& image) {
     e.loading = false;
@@ -303,8 +349,10 @@ void pump_sized() {
                             recount();
                             evict();
                             lib::request_redraw();
-                        } else if (!e.original && !e.loading) {
-                            start_load(job.source);
+                        } else {
+                            if (misses().no_sized.size() > 20000) misses().no_sized.clear();
+                            misses().no_sized.insert(name_hash(job.path));
+                            if (!e.original && !e.loading) start_load(job.source);
                         }
                     }
                     pump();
@@ -349,6 +397,7 @@ void start_local(const std::string& source, uint64_t asked, LocalLoader loader) 
                         if (!ok) ++st.failed;
                         if (ok && asked) st.ready.add(pal::clock().now_us() - asked);
                     }
+                    if (found == LocalResult::Missing) note_missing(source, 10 * 60 * 1000);
                     if (at != g_entries.end()) {
                         finish_load(at->second, ok, image);
                         recount();
@@ -423,6 +472,7 @@ void pump() {
                         if (!ok) ++st.failed;
                         if (ok && asked) st.ready.add(pal::clock().now_us() - asked);
                     }
+                    if (got && !ok) note_missing(source, 60 * 1000);
                     auto found = g_entries.find(source);
                     if (found != g_entries.end()) {
                         finish_load(found->second, ok, image);
@@ -463,6 +513,10 @@ Entry& entry(const std::string& source, int prio) {
     e.used = ++g_clock;
     e.prio = prio;
     e.asked_us = g_timing ? pal::clock().now_us() : 0;
+    if (known_missing(source)) {
+        e.state = ImageState::Failed;
+        return e;
+    }
     e.sized_base = sized_base_for(source);
     if (e.sized_base.empty()) start_load(source);
     return e;
@@ -473,9 +527,46 @@ void count_lookup(uint64_t& lookups) {
     if (g_counting) ++lookups;
 }
 
-const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio) {
+size_t lent_now() {
+    size_t lent = 0;
+    for (const auto& entry : g_entries) lent += entry.second.lent();
+    return lent;
+}
+
+void drop_lost(Entry& e) {
+    for (auto it = e.sized.begin(); it != e.sized.end();) {
+        if (it->second.lent_bytes && (it->second.pixels_wanted || !image_texture_alive(it->second))) {
+            e.sized_asked.erase(it->first);
+            it = e.sized.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (e.sized.empty() && !e.original && !e.loading && e.state == ImageState::Ready) e.state = ImageState::Loading;
+}
+
+const Image* lend(Image& img) {
+    if (img.texture_only && !img.pixels_wanted && !img.lent_bytes && !img.px.empty() && image_texture_alive(img)) {
+        img.lent_bytes = img.bytes();
+        g_bytes -= std::min(g_bytes, img.lent_bytes);
+        std::vector<uint32_t>().swap(img.px);
+    }
+    return &img;
+}
+
+enum class Use { Prefetch, Pixels, Texture };
+
+const Image* hand_out(Image& img, Use use) {
+    if (use == Use::Texture) img.texture_only = true;
+    else if (use == Use::Pixels) img.pixels_wanted = true;
+    return lend(img);
+}
+
+const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio, Use use) {
     if (source.empty() || lw <= 0 || lh <= 0) return nullptr;
     Entry& e = entry(source, prio);
+    if (!g_hold) e.shown = true;
+    drop_lost(e);
     const float density = render_scale();
     const int w = std::max(1, (int)lroundf(lw * density)), h = std::max(1, (int)lroundf(lh * density));
     const uint64_t size_key = size_key_of(w, h, fit);
@@ -483,11 +574,16 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
         auto kept = e.sized.find(size_key);
         if (kept != e.sized.end()) {
             count_lookup(g_lookups_exact);
-            return &kept->second;
+            return hand_out(kept->second, use);
         }
         if (!e.original && e.sized_asked.insert(size_key).second) {
-            g_sized_pending.push_back({source, sized_path(e.sized_base, w, h, fit), size_key, w, h, density});
-            pump();
+            std::string path = sized_path(e.sized_base, w, h, fit);
+            if (misses().no_sized.count(name_hash(path))) {
+                if (!e.loading && e.state == ImageState::Loading) start_load(source);
+            } else {
+                g_sized_pending.push_back({source, std::move(path), size_key, w, h, density});
+                pump();
+            }
         }
     }
     if (e.state != ImageState::Ready || !e.original) {
@@ -516,7 +612,7 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
     auto found = e.sized.find(k);
     if (found != e.sized.end()) {
         count_lookup(g_lookups_exact);
-        return &found->second;
+        return hand_out(found->second, use);
     }
     if (e.scaling.insert(k).second) {
         const std::shared_ptr<Image> original = e.original;
@@ -536,7 +632,12 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
                     lib::make_dirs(lib::parent_dir(keep));
                     kept = lib::write_file_atomic(keep, jpeg);
                 }
-                lib::post([source, original, k, scaled, asked, work, kept]() {
+                const bool see_through = !scaled->opaque;
+                lib::post([source, original, k, scaled, asked, work, kept, keep, see_through]() {
+                    if (kept) misses().no_sized.erase(name_hash(keep));
+                    else if (keep.empty()) ++misses().no_folder;
+                    else if (see_through) ++misses().see_through;
+                    else ++misses().not_written;
                     if (g_timing && asked) {
                         g_scale_work.add(work);
                         g_scale_ready.add(pal::clock().now_us() - asked);
@@ -579,14 +680,19 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
 
 const Image* image_get(const std::string& source, int lw, int lh, Fit fit) {
     draw_stats::Scope timed(draw_stats::kLookups);
-    return lookup(source, lw, lh, fit, 0);
+    return lookup(source, lw, lh, fit, 0, Use::Pixels);
+}
+
+const Image* image_get_texture(const std::string& source, int lw, int lh, Fit fit) {
+    draw_stats::Scope timed(draw_stats::kLookups);
+    return lookup(source, lw, lh, fit, 0, Use::Texture);
 }
 
 void image_prefetch(const std::string& source, int lw, int lh, Fit fit, int distance) {
     draw_stats::Scope timed(draw_stats::kLookups);
     g_counting = false;
     g_hold = true;
-    lookup(source, lw, lh, fit, std::max(1, distance));
+    lookup(source, lw, lh, fit, std::max(1, distance), Use::Prefetch);
     g_counting = true;
     g_hold = false;
 }
@@ -598,6 +704,7 @@ const Image* image_peek(const std::string& source, int lw, int lh, Fit fit) {
     if (found == g_entries.end()) return nullptr;
     Entry& e = found->second;
     e.used = ++g_clock;
+    drop_lost(e);
     const float density = render_scale();
     const int w = std::max(1, (int)lroundf(lw * density)), h = std::max(1, (int)lroundf(lh * density));
     const uint64_t size_key = size_key_of(w, h, fit);
@@ -657,6 +764,8 @@ void images_forget(const std::string& prefix) {
         if (lib::starts_with(it->first, prefix)) it = g_entries.erase(it);
         else ++it;
     }
+    misses().until.clear();
+    misses().no_sized.clear();
     recount();
 }
 
@@ -721,6 +830,14 @@ std::vector<std::string> image_timing_take() {
                  (unsigned long long)g_dropped, (unsigned)g_entries.size(), (unsigned)(g_bytes / 1024), g_inflight,
                  (unsigned)g_pending.size());
         lines.push_back(line);
+        Misses& m = misses();
+        snprintf(line, sizeof line,
+                 "images not kept at their size: %llu see-through, %llu not written, %llu with no cache folder; %u "
+                 "remembered as missing, %u as having no kept size; %u KB held only as textures",
+                 (unsigned long long)m.see_through, (unsigned long long)m.not_written, (unsigned long long)m.no_folder,
+                 (unsigned)m.until.size(), (unsigned)m.no_sized.size(), (unsigned)(lent_now() / 1024));
+        lines.push_back(line);
+        m.see_through = m.not_written = m.no_folder = 0;
     }
     g_load_stats.clear();
     g_scale_work = g_scale_ready = {};

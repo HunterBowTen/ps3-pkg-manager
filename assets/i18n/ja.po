@@ -68,6 +68,10 @@ msgstr "パッケージは/dev_hdd0/packages（またはUSBドライブ）に保
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "設定、コンテンツリスト、メタデータは{1}に保存されています。"
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "アプリのアイコンを変更できませんでした。"
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -146,7 +150,7 @@ msgstr "{1}はすでにXMBのダウンロードに登録されています。"
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "{1}のサーバーに接続できませんでした。ネットワークを確認して、もう一度お試しください。"
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "{1}の空き容量が足りません：{2}必要ですが、空きは{3}です。"
@@ -373,7 +377,7 @@ msgstr "削除するには、インストール済みのゲーム本体を選択
 msgid "This title is not installed."
 msgstr "このタイトルはインストールされていません。"
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "オフ"
 
@@ -595,7 +599,7 @@ msgstr "アプリ"
 msgid "Updates"
 msgstr "アップデート"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "体験版"
 
@@ -681,6 +685,10 @@ msgstr "サーバーから送られてきたのはPS3のパッケージではあ
 #, c-format
 msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
 msgstr "ファイルは{1}ですが、リストでは{2}です。破損しているか、リストが古い可能性があります。ファイルは保持されています。"
+
+#: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "ファイルがリストのSHA-256チェックサムと一致しません。破損または改ざんされているため削除しました。"
 
 #: source/store/downloads.cpp
 #, c-format
@@ -1034,10 +1042,45 @@ msgstr "パッケージを保存できませんでした。"
 msgid "Could not start."
 msgstr "開始できませんでした。"
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "PKG Manager {1}が利用可能です：設定 > システム > アップデート"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "コンパクト"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "フル"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "有線"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "未接続"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "フレーム"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "描画負荷"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "ファン"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "空きメモリ"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "ネットワーク"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "ダウンロード速度"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1059,7 +1102,7 @@ msgstr "カーソル"
 msgid "Caps"
 msgstr "大文字"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "削除"
 
@@ -1079,17 +1122,34 @@ msgstr "記号"
 msgid "Space"
 msgstr "スペース"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "閉じる"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "変更"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "続行"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "アップデートあり"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "ダウンロード"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "後で"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "{1}に保存され、検証されます。その後PKG Managerを終了し、{2}からインストールしてください。PKG Managerは自身のアップデートをインストールしません。"
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1212,7 +1272,7 @@ msgstr "緑ガラス"
 msgid "What's new in {1}"
 msgstr "{1}の新機能"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "PKG Managerについて"
 
@@ -1232,7 +1292,7 @@ msgstr "ページ"
 msgid "Scroll"
 msgstr "スクロール"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1}/{2}"
@@ -1251,6 +1311,11 @@ msgstr "{1}をキューに追加"
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1}をダウンロード中"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "空き {1}"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1280,7 +1345,11 @@ msgstr "{1}時間{2}分"
 msgid "{1} left"
 msgstr "残り{1}"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "実機PS3"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -1377,6 +1446,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store 星{1}"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "別のプラットフォーム"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "スクリーンショット {1}/{2}"
@@ -1410,6 +1483,10 @@ msgid "Looking up game information..."
 msgstr "ゲーム情報を検索しています…"
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "実機のPS3が必要です：本体のシステムソフトウェアを変更するか、RPCS3がエミュレートしないハードウェアを使います。ダウンロードはできます。"
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "「インストールを解決」を選択してください。"
 
@@ -1431,48 +1508,72 @@ msgid "No overview supplied for this title."
 msgstr "このタイトルの概要はありません。"
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "スクリーンショット：libretro-thumbnails"
+msgid "Less"
+msgstr "閉じる"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "タイトルID"
+#: source/ui/screens/details.cpp
+msgid "More"
+msgstr "もっと見る"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Size"
-msgstr "サイズ"
+#: source/ui/screens/details.cpp
+msgid "About"
+msgstr "概要"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "パッケージ"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "カテゴリー"
 
 #: source/ui/screens/details.cpp
 msgid "Version"
 msgstr "バージョン"
 
 #: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "不明"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "インストール済みバージョン"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "最新リリース"
+
+#: source/ui/screens/details.cpp
 msgid "Required firmware"
 msgstr "必要ファームウェア"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Critic score"
-msgstr "評論家評価"
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "サイズ"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "未提供"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "プロジェクト"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "User score"
-msgstr "ユーザー評価"
+msgid "Title ID"
+msgstr "タイトルID"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Popularity"
-msgstr "人気"
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "ファイル"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "スクリーンショット：libretro-thumbnails"
 
 #: source/ui/screens/details.cpp
 msgid "Release date"
 msgstr "発売日"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "発売元"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "開発元"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
 msgid "Genre"
@@ -1483,48 +1584,44 @@ msgid "Players"
 msgstr "プレイ人数"
 
 #: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "年齢区分"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "発売元"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "開発元"
+
+#: source/ui/screens/details.cpp
 msgid "Languages"
 msgstr "言語"
 
 #: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "年齢区分"
+msgid "Critic score"
+msgstr "評論家評価"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "ユーザー評価"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "人気"
 
 #: source/ui/screens/details.cpp
 msgid "Information"
 msgstr "情報"
 
 #: source/ui/screens/details.cpp
-msgid "Package"
-msgstr "パッケージ"
+msgid "Licence"
+msgstr "ライセンス"
 
 #: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "入手元"
-
-#: source/ui/screens/details.cpp
-msgid "Category"
-msgstr "カテゴリー"
-
-#: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "未提供"
-
-#: source/ui/screens/details.cpp
-msgid "Unknown"
-msgstr "不明"
-
-#: source/ui/screens/details.cpp
-msgid "Latest release"
-msgstr "最新リリース"
-
-#: source/ui/screens/details.cpp
-msgid "Project"
-msgstr "プロジェクト"
-
-#: source/ui/screens/details.cpp
-msgid "Licence"
-msgstr "ライセンス"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1618,7 +1715,7 @@ msgstr "途中のファイルと再開用データも削除されます。イン
 msgid "Delete download"
 msgstr "ダウンロードを削除"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "ダウンロードファイルを削除しました。"
 
@@ -1650,6 +1747,19 @@ msgstr "インストール中…"
 msgid "Resolve installation"
 msgstr "インストールを解決"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "起動"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "{1}を起動しますか？"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "起動するため、PKG Managerは終了します。キューは保存され、実行中のダウンロードは次回PKG Managerを開いたときに一時停止状態で戻り、再開できます。"
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "一時停止"
@@ -1667,11 +1777,11 @@ msgstr "停止"
 msgid "Stopped. The file is kept to continue later."
 msgstr "停止しました。ファイルは後で続行できるよう保持されています。"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "再開"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "{1}を再開中"
@@ -1689,26 +1799,13 @@ msgstr "保存場所"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1}はXMBのダウンロードにあります。開始するにはPS3を再起動してください。ダウンロード後は{2}にインストール対象として表示されます。"
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "起動"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "{1}を起動しますか？"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "起動するため、PKG Managerは終了します。キューは保存され、実行中のダウンロードは次回PKG Managerを開いたときに一時停止状態で戻り、再開できます。"
-
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "ダウンロードを続行"
 
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "ダウンロード"
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download update"
+msgstr "アップデートをダウンロード"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1786,6 +1883,10 @@ msgid "Clear finished"
 msgstr "完了分を消去"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "すべてインストール"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "ファイルを削除"
 
@@ -1809,7 +1910,7 @@ msgstr "再試行"
 msgid "Delete this file?"
 msgstr "このファイルを削除しますか？"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "ダウンロード"
 
@@ -1864,15 +1965,15 @@ msgstr "（コンテンツリストにないため続行できません）"
 msgid "licence missing from list"
 msgstr "リストにライセンスなし"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "インストールに送ったパッケージ: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1}が接続されていません"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "空き {1}"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2011,29 +2112,58 @@ msgstr "本体のNotifications > Downloadsから項目が消えた後（削除�
 msgid "Forget task"
 msgstr "タスクを破棄"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "サイズ"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "USBのコピーを削除しますか?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "地域"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "人気"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "インストール済み: {1}。ダウンロードしたPKGはUSBドライブに残っていますが、もう必要ありません。"
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "名前"
+msgid "Most popular"
+msgstr "人気順"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "評論家評価が高い順"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "ユーザー評価が高い順"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "新しい順"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "古い順"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "名前 (A–Z)"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "名前 (Z–A)"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "サイズが大きい順"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "サイズが小さい順"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "地域"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "発売年"
+msgid "Sort by"
+msgstr "並べ替え"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2043,7 +2173,7 @@ msgstr "なし"
 msgid "On"
 msgstr "オン"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "地域"
 
@@ -2056,16 +2186,32 @@ msgid "Language"
 msgstr "言語"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "ゲームパッドの箱"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "歯車"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "箱"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "更新できるWebアドレスのリストがありません。"
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "自作ソフトの種類"
+msgid "Not installed"
+msgstr "未インストール"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "選択中"
+msgid "Any"
+msgstr "全て"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "評価あり"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2075,106 +2221,35 @@ msgstr "自作ソフトの種類"
 msgid "Choose the type of homebrew to browse."
 msgstr "閲覧する自作ソフトの種類を選択してください。"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "リストを更新"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "更新中…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "リストを更新しています…"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "検索"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "名前またはタイトルIDで検索"
-
 #: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "検索をクリア"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "インストール済みのみ"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "おまかせ"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "ランダムに{1}本"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "すべて表示"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
+msgid "Sort"
 msgstr "並べ替え"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "順序"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "昇順"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "降順"
+#: source/ui/screens/options.cpp
+msgid "Filter"
+msgstr "絞り込み"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "表示：{1}"
+msgid "Homebrew category"
+msgstr "自作ソフトの種類"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "全て"
+msgid "Score"
+msgstr "評価"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "評論家評価の下限"
+msgid "Install status"
+msgstr "インストール状態"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "ユーザー評価の下限"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "評価のあるタイトルのみ"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "非表示"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "表示"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "カバーに評価を表示"
+msgid "Clear filters"
+msgstr "絞り込みを解除"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "並べ替え・絞込"
 
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "ダウンロード、インストール、システムのオプションは「設定」タブにあります。"
-
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "ダウンロードの保存先：{1}"
@@ -2240,117 +2315,16 @@ msgid "Local files"
 msgstr "ローカル"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "内蔵カタログ"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Webソース"
 
 #: source/ui/screens/settings.cpp
-msgid "Content sources"
-msgstr "コンテンツソース"
-
-#: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "自分のコンテンツリストを使用します。"
-
-#: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "未実行"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "残り約{1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "画像と情報をキャッシュしますか？"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "詳細、カバー、スクリーンショットのサムネイル、XMB背景のサムネイルを圧縮してダウンロード・保存します：約{1}（空き{2}）。"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "詳細、カバー、スクリーンショットのサムネイルを圧縮してダウンロード・保存します：約{1}（空き{2}）。"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "所要時間は{1}で、PKG Managerを開いている間に実行されます。キャッシュ済みのタイトルはスキップされるため、停止して再開できます。全画面の画像は開いたときに取得されます。空きが1 GB未満になると停止します。"
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "しばらく"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "約{1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "開始"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "バックグラウンドで画像と情報をキャッシュしています。"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "キャッシュはすでに実行中です。"
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "キャッシュを停止しますか？"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "これまでにキャッシュした分は保持され、再開するとそこから続行します。"
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "XMB背景のサムネイル"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "すべてのタブ"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "画像と情報をキャッシュ"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "キャッシュするタイトルを選んでください。カバー、詳細、スクリーンショットのサムネイルをハードディスクに保存し、ストアのページですぐに表示できるようにします。XMB背景のサムネイルは時間がかかります（1件あたり1-2 MBのダウンロード）。オフの場合は、ページを開いたときに作成されます。"
-
-#: source/ui/screens/settings.cpp
-msgid "Sections"
-msgstr "項目"
-
-#: source/ui/screens/settings.cpp
-msgid "Settings"
-msgstr "設定"
-
-#: source/ui/screens/settings.cpp
-msgid "Download folder"
-msgstr "保存フォルダー"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "ダウンロードごとの接続数"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "（低速）"
-
-#: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "コンテンツ"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Webから取得"
+msgid "Use the built-in homebrew catalog"
+msgstr "内蔵の自作ソフトカタログを使用"
 
 #: source/ui/screens/settings.cpp
 msgid "Reload content lists"
@@ -2361,16 +2335,52 @@ msgid "Reloading…"
 msgstr "再読み込み中…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "変更をダウンロード"
+msgid "Content sources"
+msgstr "コンテンツソース"
 
 #: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "起動時にリストを更新"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "自分のコンテンツリストを使用します。Homebrewタブは内蔵の自作ソフトカタログから始まります。作者自身のリリースのアプリで、SHA-256チェックサムがある場合はそれで検証されます。"
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "外観"
+msgid "Sections"
+msgstr "項目"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "設定"
+
+#: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "基本"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "起動時のタブ"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "保存フォルダー"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "コンテンツ"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "リストを今すぐ更新"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "更新中…"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "リストを更新しています…"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "外観とサウンド"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2379,6 +2389,14 @@ msgstr "テーマ"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "配色"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "アプリのアイコン"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "新しいアイコンは、PKG Managerを終了するとXMBに表示されます。"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"
@@ -2390,8 +2408,8 @@ msgid "{1} a row"
 msgstr "横{1}個"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "カバーを自動キャッシュ"
+msgid "Scores on covers"
+msgstr "カバーに評価を表示"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2410,10 +2428,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "新しい解像度を使用するには、PKG Managerを再起動してください。"
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "サウンド"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "効果音"
 
@@ -2422,24 +2436,20 @@ msgid "Music volume"
 msgstr "音楽の音量"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "初期設定"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "起動時のタブ"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "システム"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "デバッグログ"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "アップデート"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "診断"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "デバッグログ"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2464,20 +2474,6 @@ msgid "Failed: select to try again"
 msgstr "失敗：選択して再試行"
 
 #: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "PKG Manager {1}をダウンロードしますか？"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "後で"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "{1}に保存され、検証されます。その後PKG Managerを終了し、{2}からインストールしてください。PKG Managerは自身のアップデートをインストールしません。"
-
-#: source/ui/screens/settings.cpp
 msgid "Stop the download?"
 msgstr "ダウンロードを中止しますか？"
 
@@ -2495,8 +2491,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1}を{2}に保存しました。PKG Managerを終了してから、{3}からインストールしてください。"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "開く · 実機のPS3が必要"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "開く · インストール済み、起動可能"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "開く · アップデートあり"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"
@@ -2540,12 +2544,8 @@ msgid "Open · download ({1})"
 msgstr "開く · ダウンロード（{1}）"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "終了"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "キュー"
+msgid "Search"
+msgstr "検索"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2598,8 +2598,24 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "{1}件のダウンロードをPS3に引き渡して終了"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "終了"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "PKG Managerを終了しますか？"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Clear search"
+msgstr "検索をクリア"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "おまかせ"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "名前またはタイトルIDで検索"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2625,6 +2641,10 @@ msgid "Search: {1}"
 msgstr "検索：{1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "クリア"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "「{1}」を含む名前も、それで始まるタイトルIDもありません。"
@@ -2639,8 +2659,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "「並べ替え・絞込」の評価の条件に合うタイトルはありません。"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "ここにインストール済みのものはありません。「並べ替え・絞込」で「インストール済みのみ」がオンになっています。"
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "ここにインストール済みのものはありません。並べ替え・絞込で「インストール済み」が選ばれています。"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "ここにあるものはすべてインストール済みです。並べ替え・絞込で「未インストール」が選ばれています。"
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2665,34 +2689,14 @@ msgid "Those stay in PKG Manager's downloads and continue the next time you open
 msgstr "これらはPKG Managerのダウンロードに残り、次回開いたときに再開します。"
 
 #: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "{1}順"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "名前"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "タイトルID"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "評論家評価"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "ユーザー評価"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "発売年"
+msgid "Show all titles"
+msgstr "すべてのタイトルを表示"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "{1}の逆順"
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "ランダムに{1}本"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

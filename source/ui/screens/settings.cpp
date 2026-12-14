@@ -2,6 +2,7 @@
 #include "ui/sound.h"
 #include "core/i18n.h"
 #include "net/url.h"
+#include "store/endpoints.h"
 
 namespace ui {
 using namespace detail;
@@ -38,7 +39,6 @@ void edit_source_url(const Context& ctx, std::shared_ptr<store::Catalog> cat, in
                 return;
             }
             cat->config().content_urls[i] = url;
-            if (!url.empty()) cat->config().populate_via_web = true;
             cat->save_config();
             reload_catalog(ctx);
         });
@@ -51,80 +51,23 @@ void open_content_sources(const Context& ctx) {
     for (int i = 0; i < (int)Category::Count; ++i) {
         const auto category = (Category)i;
         items.push_back({store::category_name(category),
-            [cat, i] { return cat->config().content_urls[i].empty() ? N_("Local files") : N_("Web source"); },
+            [cat, i] {
+                const std::string& url = cat->config().content_urls[i];
+                return url.empty() ? N_("Local files")
+                       : url == store::endpoints::kHomebrewCatalog ? N_("Built-in catalog") : N_("Web source");
+            },
             [cat, i, &ctx = ctx] { edit_source_url(ctx, cat, i, cat->config().content_urls[i]); }, nullptr, true});
     }
-    open_menu(ctx, N_("Content sources"), std::move(items), N_("Use your own content lists."));
-}
-
-constexpr uint64_t kCacheBytesPerTitle = 15 * 1024, kCacheBackgroundBytes = 17 * 1024;
-constexpr double kCacheSecondsPerTitle = 4.5 / store::prefetch::kParallel, kCacheBackgroundSeconds = 1.5;
-bool g_cache_backgrounds = false;
-
-std::string cache_value(const Context& ctx) {
-    const auto p = ctx.store.prefetch().progress();
-    if (!p.running) return T(p.note.empty() ? N_("Not run yet") : p.note);
-    std::string v = Tf("{1} of {2}", {lib::format_count(p.done), lib::format_count(p.total)});
-    if (!p.note.empty()) return v + " \xC2\xB7 " + T(p.note);
-    if (p.done >= 20 && p.elapsed_ms > 0) {
-        const double left = (double)p.elapsed_ms / 1000 / p.done * (double)(p.total - p.done);
-        const std::string eta = duration_text(left);
-        if (!eta.empty()) v += " \xC2\xB7 " + Tf("about {1} left", {eta});
-    }
-    return v;
-}
-
-void confirm_cache(const Context& ctx, const std::vector<Category>& categories, const std::string& what) {
-    const auto cat = ctx.store.catalog();
-    size_t titles = 0;
-    for (Category c : categories) titles += cat->items(c).size();
-    uint64_t free_bytes = 0;
-    lib::free_space(ctx.storage().data_root(), free_bytes);
-    const bool backgrounds = g_cache_backgrounds;
-    const std::string hours = duration_text(titles * (kCacheSecondsPerTitle + (backgrounds ? kCacheBackgroundSeconds : 0)));
-    const std::string size = lib::format_bytes(titles * (kCacheBytesPerTitle + (backgrounds ? kCacheBackgroundBytes : 0)));
-    confirm(ctx, N_("Cache images & info?"),
-        T(what) + ": " + titles_text(titles) + ". " +
-        Tf(backgrounds ? N_("Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are "
-                         "downloaded and kept, compressed: about {1} ({2} free).")
-                       : N_("Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} "
-                         "({2} free)."),
-           {size, lib::format_bytes(free_bytes)}) + " " +
-        Tf("It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and "
-           "started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left.",
-           {hours.empty() ? std::string(T("a while")) : Tf("about {1}", {hours})}),
-        N_("Start"), [categories, backgrounds, &ctx = ctx] {
-            store::prefetch::Options options;
-            options.backgrounds = backgrounds;
-            if (ctx.store.prefetch().start(categories, options)) ctx.app.toast(N_("Caching images & info in the background."));
-            else ctx.app.toast(N_("Caching is already running."));
-        });
-}
-
-void open_cache_menu(const Context& ctx) {
-    if (ctx.store.prefetch().progress().running) {
-        confirm(ctx, N_("Stop caching?"), N_("What is cached so far is kept; starting again continues from there."), N_("Stop"),
-                [&ctx = ctx] { ctx.store.prefetch().stop(); });
-        return;
-    }
-    const auto cat = ctx.store.catalog();
-    const auto tabs = visible_categories(ctx);
-    size_t all = 0;
-    for (Category c : tabs) all += cat->items(c).size();
-    std::vector<MenuItem> choices;
-    MenuItem backgrounds{N_("XMB background thumbnails"), [] { return std::string(g_cache_backgrounds ? N_("On") : N_("Off")); },
-                         [] { g_cache_backgrounds = !g_cache_backgrounds; }, [](int) { g_cache_backgrounds = !g_cache_backgrounds; }};
-    backgrounds.stay_open = true;
-    choices.push_back(backgrounds);
-    choices.push_back({N_("Every tab"), [all] { return lib::format_count(all); }, [tabs, &ctx = ctx] { confirm_cache(ctx, tabs, N_("Every tab")); }, nullptr});
-    for (Category c : tabs) {
-        const size_t n = cat->items(c).size();
-        choices.push_back({store::category_name(c), [n] { return lib::format_count(n); },
-                           [c, &ctx = ctx] { confirm_cache(ctx, {c}, store::category_name(c)); }, nullptr});
-    }
-    open_menu(ctx, N_("Cache images & info"), std::move(choices), N_("Which titles to cache? Covers, details and screenshot thumbnails "
-              "are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are "
-              "slow (a 1-2 MB download each); when off, a page makes its own when opened."));
+    items.push_back({N_("Use the built-in homebrew catalog"), nullptr, [cat, &ctx = ctx] {
+                         cat->config().content_urls[(int)Category::Homebrew] = store::endpoints::kHomebrewCatalog;
+                         cat->save_config();
+                         reload_catalog(ctx);
+                     }, nullptr});
+    items.push_back({N_("Reload content lists"), [cat] { return titles_text(cat->total()); },
+                     [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr});
+    open_menu(ctx, N_("Content sources"), std::move(items),
+              N_("Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from "
+                 "their authors' own releases, checked against a SHA-256 checksum when there is one."));
 }
 
 namespace {
@@ -180,6 +123,7 @@ public:
     }
 
     void update(const Input& in) override {
+        if (right_latched_ && !in.down(kRight)) right_latched_ = false;
         if (in.press(kCircle)) {
             if (!in_list_) {
                 in_list_ = true;
@@ -203,6 +147,7 @@ public:
             }
             if ((in.press(kCross) || in.repeat(kRight)) && section_end(section_) > section_begin(section_)) {
                 in_list_ = false;
+                right_latched_ = in.repeat(kRight) || in.down(kRight);
                 sound(Sfx::Select);
             }
             return;
@@ -217,8 +162,9 @@ public:
         }
         Row& r = rows_[index_];
         if (in.press(kCross) && r.activate) r.activate();
-        if (r.adjust && (in.repeat(kLeft) || in.repeat(kRight))) {
-            r.adjust(in.repeat(kRight) ? 1 : -1);
+        const bool right = in.repeat(kRight) && !right_latched_;
+        if (r.adjust && (in.repeat(kLeft) || right)) {
+            r.adjust(right ? 1 : -1);
             sound(Sfx::Adjust);
             build();
         } else if (in.press(kLeft)) {
@@ -229,6 +175,9 @@ public:
 
     std::vector<Hint> hints() const override {
         if (in_list_) return {{kCircle, N_("Back")}, {kCross, N_("Select")}};
+        const bool row = index_ >= 0 && index_ < (int)rows_.size();
+        if (row && rows_[index_].adjust && !rows_[index_].activate)
+            return {{kCircle, N_("Sections")}, {kLeft | kRight, N_("Change")}};
         return {{kCircle, N_("Sections")}, {kCross, N_("Select")}};
     }
 
@@ -292,9 +241,10 @@ public:
             const int ty = row.y + (row.h - line) / 2;
             const int lw = gfx::text_width(Face::SansSemiBold, body, label);
             gfx::draw_text(c, Face::SansSemiBold, body, row.x + 30, ty, label, ink);
-            if (!r.value.empty()) {
-                std::string v = T(r.value);
+            if (!r.value.empty() || (r.activate && !r.adjust)) {
+                std::string v = r.value.empty() ? std::string() : std::string(T(r.value));
                 if (r.adjust) v = "\xE2\x80\xB9  " + v + "  \xE2\x80\xBA";
+                else if (r.activate) v += v.empty() ? "\xE2\x80\xBA" : "  \xE2\x80\xBA";
                 const int avail = row.w - 60 - lw - 40;
                 v = gfx::ellipsize(Face::SansSemiBold, body, v, avail);
                 const int vw = gfx::text_width(Face::SansSemiBold, body, v);
@@ -320,6 +270,7 @@ private:
     std::vector<int> heads_;
     int section_ = 0, offset_ = 0;
     bool in_list_ = true;
+    bool right_latched_ = false;
     int section_begin(int k) const { return k < (int)heads_.size() ? heads_[k] + 1 : 0; }
     int section_end(int k) const {
         return k + 1 < (int)heads_.size() ? heads_[k + 1] : k < (int)heads_.size() ? (int)rows_.size() : 0;
@@ -345,7 +296,36 @@ private:
         rows_.clear();
         auto onoff = [](bool b) { return std::string(b ? N_("On") : N_("Off")); };
 
-        rows_.push_back({N_("Downloads"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("General"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("Language"), language_name(cfg.language), [&ctx = ctx] { open_language_menu(ctx); },
+                         [cat, &ctx = ctx](int step) {
+                             size_t count = 0;
+                             const lib::Language* all = lib::languages(count);
+                             size_t i = 0;
+                             for (size_t k = 0; k < count; ++k)
+                                 if (cat->config().language == all[k].code) i = k;
+                             cat->config().language = all[(i + count + (size_t)step) % count].code;
+                             apply_appearance(ctx, cat->config());
+                             cat->save_config();
+                         },
+                         false});
+        {
+            const auto names = tab_names(ctx);
+            std::string shown = names.empty() ? std::string() : names[0];
+            for (const auto& n : names)
+                if (n == cfg.start_tab) shown = n;
+            rows_.push_back({N_("Start on"), shown, nullptr,
+                             [cat, names](int step) {
+                                 if (names.empty()) return;
+                                 int i = 0;
+                                 for (int k = 0; k < (int)names.size(); ++k)
+                                     if (names[k] == cat->config().start_tab) i = k;
+                                 i = (i + step + (int)names.size()) % (int)names.size();
+                                 cat->config().start_tab = i == 0 ? std::string() : names[i];
+                                 cat->save_config();
+                             },
+                             false});
+        }
         if (ctx.content.caps().usb_destination) {
             std::string where = N_("Console");
             if (cfg.download_to_usb) {
@@ -353,45 +333,30 @@ private:
                 if (!cfg.download_path.empty() && !store::destination_available(cfg.download_path))
                     where = Tf("{1} is not connected", {where});
             }
-            rows_.push_back({N_("Download destination"), where, [&ctx = ctx] { open_download_location_menu(ctx); }, nullptr, false});
+            rows_.push_back({N_("Download destination"), where, [&ctx = ctx] { open_download_location_menu(ctx); },
+                             [cat, &ctx = ctx](int) {
+                                 if (cat->config().download_to_usb) {
+                                     cat->config().download_to_usb = false;
+                                     cat->config().download_path = store::console_download_path();
+                                     cat->save_config();
+                                     ctx.app.toast(Tf("Downloads will be saved to: {1}", {T("Console")}));
+                                 } else {
+                                     choose_usb_drive(ctx, nullptr);
+                                 }
+                             },
+                             false});
         } else {
             rows_.push_back({N_("Download folder"), store::console_download_path(), [&ctx = ctx] {
                 std::string problem;
                 if (!ctx.content.show_in_folder(store::console_download_path(), problem)) ctx.app.toast(T(problem));
             }, nullptr, false});
         }
-        rows_.push_back({N_("Connections per download"),
-                         std::to_string(cfg.connections) + (cfg.connections == 1 ? " " + std::string(T("(slowest)")) : ""), nullptr,
-                         [cat](int dir) {
-                             cat->config().connections = std::max(1, std::min(8, cat->config().connections + dir));
-                             cat->save_config();
-                         },
-                         false});
         rows_.push_back({N_("Content"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Content sources"), "", [&ctx = ctx] { open_content_sources(ctx); }, nullptr, false});
-        rows_.push_back({N_("Populate via web"), onoff(cfg.populate_via_web), nullptr,
-                         [cat](int) {
-                             cat->config().populate_via_web = !cat->config().populate_via_web;
-                             cat->save_config();
-                         },
-                         false});
-        rows_.push_back({N_("Reload content lists"), titles_text(cat->total()),
-                         [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr, false});
-        rows_.push_back({N_("Refresh lists"), g_refreshing ? N_("Refreshing\xE2\x80\xA6") : N_("Download changes"),
+        rows_.push_back({N_("Update lists now"), g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "",
                          [&ctx = ctx] { reload_catalog(ctx, true); ctx.app.toast(N_("Refreshing the lists\xE2\x80\xA6")); }, nullptr, false});
-        rows_.push_back({N_("Update lists at start"), onoff(cfg.auto_refresh_lists), nullptr,
-                         [cat](int) {
-                             cat->config().auto_refresh_lists = !cat->config().auto_refresh_lists;
-                             cat->save_config();
-                         },
-                         false});
-        {
-            const auto cache = ctx.store.prefetch().progress();
-            const float done = cache.running && cache.total ? (float)cache.done / (float)cache.total : -1.f;
-            rows_.push_back({N_("Cache images & info"), cache_value(ctx), [&ctx = ctx] { open_cache_menu(ctx); }, nullptr, false, done});
-        }
 
-        rows_.push_back({N_("Appearance"), "", nullptr, nullptr, true});
+        rows_.push_back({N_("Look & sound"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Theme"), theme_label(theme_from_name(cfg.theme)), nullptr,
                          [cat, &ctx = ctx](int step) {
                              const ThemeId next = next_theme(theme_from_name(cat->config().theme), step);
@@ -415,6 +380,21 @@ private:
                                  },
                                  false});
         }
+        if (ctx.content.caps().app_icon)
+            rows_.push_back({N_("App icon"), app_icons()[app_icon_index(cfg.app_icon)].label, nullptr,
+                             [cat, &ctx = ctx](int step) {
+                                 const int n = (int)app_icons().size();
+                                 const AppIcon& next = app_icons()[(app_icon_index(cat->config().app_icon) + step + n) % n];
+                                 std::string problem;
+                                 if (!apply_app_icon(ctx, next.key, problem)) {
+                                     ctx.app.toast(T(problem));
+                                     return;
+                                 }
+                                 cat->config().app_icon = next.key;
+                                 cat->save_config();
+                                 ctx.app.toast(N_("The XMB shows the new icon after you quit PKG Manager."));
+                             },
+                             false});
         rows_.push_back({N_("Grid size"), Tf("{1} a row", {std::to_string(ctx.metrics.grid_columns(cfg.grid_columns))}), nullptr,
                          [cat, &ctx = ctx](int step) {
                              auto& c = cat->config();
@@ -424,14 +404,12 @@ private:
                          },
                          false});
 
-        rows_.push_back({N_("Cache covers automatically"), onoff(cfg.auto_cache_covers), nullptr,
-                         [cat, &ctx = ctx](int) {
-                             cat->config().auto_cache_covers = !cat->config().auto_cache_covers;
-                             ctx.store.cover_warmer().set_enabled(cat->config().auto_cache_covers);
+        rows_.push_back({N_("Scores on covers"), onoff(cfg.score_chips), nullptr,
+                         [cat](int) {
+                             cat->config().score_chips = !cat->config().score_chips;
                              cat->save_config();
                          },
                          false});
-
         if (ctx.display().offers_resolution_choice()) {
             static int full = -1;
             if (full < 0) full = ctx.display().full_resolution() ? 1 : 0;
@@ -443,7 +421,6 @@ private:
                              },
                              false});
         }
-        rows_.push_back({N_("Sound"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Sound effects"), onoff(cfg.sound_effects), nullptr,
                          [cat](int) {
                              cat->config().sound_effects = !cat->config().sound_effects;
@@ -469,59 +446,17 @@ private:
                              },
                              false});
 
-        rows_.push_back({N_("Defaults"), "", nullptr, nullptr, true});
-        rows_.push_back({N_("Sort by"), sort_name(cfg.sort), nullptr,
-                         [cat](int step) {
-                             auto& c = cat->config();
-                             int i = 0;
-                             for (int k = 0; k < kSortCount; ++k)
-                                 if (c.sort == kSorts[k]) i = k;
-                             const bool was_score = store::score_sort(c.sort) != store::ScoreSort::None;
-                             c.sort = kSorts[(i + step + kSortCount) % kSortCount];
-                             const bool is_score = store::score_sort(c.sort) != store::ScoreSort::None;
-                             if (is_score != was_score) c.ascending = !is_score;
-                             c.sort_chosen = true;
-                             cat->save_config();
-                         },
-                         false});
-        rows_.push_back({N_("Order"), cfg.ascending ? N_("Ascending") : N_("Descending"), nullptr,
-                         [cat](int) {
-                             cat->config().ascending = !cat->config().ascending;
-                             cat->config().sort_chosen = true;
-                             cat->save_config();
-                         },
-                         false});
-        {
-            const auto names = tab_names(ctx);
-            std::string shown = names.empty() ? std::string() : names[0];
-            for (const auto& n : names)
-                if (n == cfg.start_tab) shown = n;
-            rows_.push_back({N_("Start on"), shown, nullptr,
-                             [cat, names](int step) {
-                                 if (names.empty()) return;
-                                 int i = 0;
-                                 for (int k = 0; k < (int)names.size(); ++k)
-                                     if (names[k] == cat->config().start_tab) i = k;
-                                 i = (i + step + (int)names.size()) % (int)names.size();
-                                 cat->config().start_tab = i == 0 ? std::string() : names[i];
-                                 cat->save_config();
-                             },
-                             false});
-        }
-        rows_.push_back({N_("Regions"), regions_text(cfg), [&ctx = ctx] { open_regions_menu(ctx); }, nullptr, false});
-        rows_.push_back({N_("Language"), language_name(cfg.language), [&ctx = ctx] { open_language_menu(ctx); },
-                         [cat, &ctx = ctx](int step) {
-                             size_t count = 0;
-                             const lib::Language* all = lib::languages(count);
-                             size_t i = 0;
-                             for (size_t k = 0; k < count; ++k)
-                                 if (cat->config().language == all[k].code) i = k;
-                             cat->config().language = all[(i + count + (size_t)step) % count].code;
-                             apply_appearance(ctx, cat->config());
-                             cat->save_config();
-                         },
-                         false});
         rows_.push_back({N_("System"), "", nullptr, nullptr, true});
+        if (ctx.content.caps().self_update)
+            rows_.push_back({N_("Software update"), update_value(ctx), [&ctx = ctx] { update_action(ctx); }, nullptr, false});
+        rows_.push_back({N_("About PKG Manager"), "", [&ctx = ctx] { open_about(ctx); }, nullptr, false});
+        rows_.push_back({N_("Diagnostics"), diagnostics_label(diagnostics_mode(cfg.diagnostics)), nullptr,
+                         [cat](int step) {
+                             auto& shown = cat->config().diagnostics;
+                             shown = diagnostics_name(next_diagnostics(diagnostics_mode(shown), step));
+                             cat->save_config();
+                         },
+                         false});
         rows_.push_back({N_("Debug logging"), onoff(cfg.debug_log), nullptr,
                          [cat](int) {
                              cat->config().debug_log = !cat->config().debug_log;
@@ -529,9 +464,6 @@ private:
                              cat->save_config();
                          },
                          false});
-        if (ctx.content.caps().self_update)
-            rows_.push_back({N_("Software update"), update_value(ctx), [&ctx = ctx] { update_action(ctx); }, nullptr, false});
-        rows_.push_back({"About PKG Manager", "", [&ctx = ctx] { open_about(ctx); }, nullptr, false});
         heads_.clear();
         for (int i = 0; i < (int)rows_.size(); ++i)
             if (rows_[i].heading) heads_.push_back(i);
@@ -561,11 +493,7 @@ private:
         const std::string installer = ctx.content.strings().update_installer;
         switch (ctx.store.updater().state()) {
             case S::Available:
-                open_menu(ctx, Tf("Download PKG Manager {1}?", {ctx.store.updater().available_version()}),
-                          {{N_("Download"), nullptr, [&ctx = ctx] { ctx.store.updater().download(); }, nullptr},
-                           {N_("Not now"), nullptr, [] {}, nullptr}},
-                          Tf("It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not "
-                             "install its own updates.", {where, installer}));
+                offer_update(ctx);
                 return;
             case S::Downloading:
                 open_menu(ctx, N_("Stop the download?"),

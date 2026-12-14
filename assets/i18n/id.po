@@ -68,6 +68,10 @@ msgstr "Paket disimpan ke /dev_hdd0/packages (atau drive USB). \"Kirim ke XMB\" 
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Pengaturan, daftar konten, dan metadatanya disimpan di {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Tidak dapat mengubah ikon aplikasi."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -146,7 +150,7 @@ msgstr "{1} sudah ada di unduhan XMB."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "Gagal menghubungi server untuk {1}. Periksa jaringan, lalu coba lagi."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "Ruang kosong tidak cukup untuk {1}: butuh {2}, tersedia {3}."
@@ -373,7 +377,7 @@ msgstr "Untuk menghapusnya, pilih game terinstalnya itu sendiri."
 msgid "This title is not installed."
 msgstr "Judul ini tidak terinstal."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "Mati"
 
@@ -595,7 +599,7 @@ msgstr "Aplikasi"
 msgid "Updates"
 msgstr "Pembaruan"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "Demo"
 
@@ -681,6 +685,10 @@ msgstr "Server tidak mengirim paket PS3 (file telah dihapus)."
 #, c-format
 msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
 msgstr "File berukuran {1} tetapi daftar menyebut {2}: file mungkin rusak, atau daftarnya usang. File tetap disimpan."
+
+#: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "File tidak cocok dengan checksum SHA-256 dari daftar: file rusak atau diubah, sehingga dihapus."
 
 #: source/store/downloads.cpp
 #, c-format
@@ -1034,10 +1042,45 @@ msgstr "Gagal menyimpan paket."
 msgid "Could not start."
 msgstr "Gagal memulai."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "PKG Manager {1} tersedia: Pengaturan > Sistem > Pembaruan"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "Ringkas"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "Lengkap"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "Kabel"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "Tidak terhubung"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "Frame"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "Beban gambar"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "Kipas"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "Memori kosong"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Jaringan"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "Kecepatan unduh"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1059,7 +1102,7 @@ msgstr "Kursor"
 msgid "Caps"
 msgstr "Kapital"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Hapus"
 
@@ -1079,17 +1122,34 @@ msgstr "Simbol"
 msgid "Space"
 msgstr "Spasi"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Tutup"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "Ubah"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "Lanjut"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Pembaruan tersedia"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "Unduh"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "Nanti saja"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "File disimpan ke {1} lalu diperiksa. Setelah itu, tutup PKG Manager dan instal dari {2}. PKG Manager tidak menginstal pembaruannya sendiri."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1212,7 +1272,7 @@ msgstr "Kaca hijau"
 msgid "What's new in {1}"
 msgstr "Yang baru di {1}"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "Tentang PKG Manager"
 
@@ -1232,7 +1292,7 @@ msgstr "Halaman"
 msgid "Scroll"
 msgstr "Gulir"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1} dari {2}"
@@ -1251,6 +1311,11 @@ msgstr "{1} diantrekan"
 #, c-format
 msgid "Downloading {1}"
 msgstr "Mengunduh {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "{1} kosong"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1280,7 +1345,11 @@ msgstr "{1} j {2} mnt"
 msgid "{1} left"
 msgstr "sisa {1}"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "PS3 asli"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "Terinstal"
 
@@ -1377,6 +1446,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} bintang"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "platform lain"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Tangkapan layar {1} dari {2}"
@@ -1410,6 +1483,10 @@ msgid "Looking up game information..."
 msgstr "Mencari informasi game..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Perlu PS3 asli: aplikasi ini mengubah perangkat lunak sistem konsol atau memakai perangkat kerasnya, yang tidak diemulasikan RPCS3. Kamu tetap bisa mengunduhnya."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Pilih Selesaikan instalasi."
 
@@ -1431,48 +1508,72 @@ msgid "No overview supplied for this title."
 msgstr "Tidak ada ringkasan untuk judul ini."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Tangkapan layar: libretro-thumbnails"
+msgid "Less"
+msgstr "Ringkas"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID judul"
+#: source/ui/screens/details.cpp
+msgid "More"
+msgstr "Lainnya"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Size"
-msgstr "Ukuran"
+#: source/ui/screens/details.cpp
+msgid "About"
+msgstr "Tentang"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "Paket"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "Kategori"
 
 #: source/ui/screens/details.cpp
 msgid "Version"
 msgstr "Versi"
 
 #: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Versi terinstal"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "Rilis terbaru"
+
+#: source/ui/screens/details.cpp
 msgid "Required firmware"
 msgstr "Firmware minimal"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Critic score"
-msgstr "Skor kritikus"
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Ukuran"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Tidak tersedia"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "Proyek"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "User score"
-msgstr "Skor pengguna"
+msgid "Title ID"
+msgstr "ID judul"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Popularity"
-msgstr "Popularitas"
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Berkas"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Tangkapan layar: libretro-thumbnails"
 
 #: source/ui/screens/details.cpp
 msgid "Release date"
 msgstr "Tanggal rilis"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Penerbit"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Pengembang"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
 msgid "Genre"
@@ -1483,48 +1584,44 @@ msgid "Players"
 msgstr "Pemain"
 
 #: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Rating usia"
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Penerbit"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Pengembang"
+
+#: source/ui/screens/details.cpp
 msgid "Languages"
 msgstr "Bahasa"
 
 #: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Rating usia"
+msgid "Critic score"
+msgstr "Skor kritikus"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Skor pengguna"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Popularitas"
 
 #: source/ui/screens/details.cpp
 msgid "Information"
 msgstr "Informasi"
 
 #: source/ui/screens/details.cpp
-msgid "Package"
-msgstr "Paket"
+msgid "Licence"
+msgstr "Lisensi"
 
 #: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Sumber"
-
-#: source/ui/screens/details.cpp
-msgid "Category"
-msgstr "Kategori"
-
-#: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Tidak tersedia"
-
-#: source/ui/screens/details.cpp
-msgid "Unknown"
-msgstr "Tidak diketahui"
-
-#: source/ui/screens/details.cpp
-msgid "Latest release"
-msgstr "Rilis terbaru"
-
-#: source/ui/screens/details.cpp
-msgid "Project"
-msgstr "Proyek"
-
-#: source/ui/screens/details.cpp
-msgid "Licence"
-msgstr "Lisensi"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1618,7 +1715,7 @@ msgstr "File parsial dan data lanjutan juga dihapus. Game atau aplikasi yang ter
 msgid "Delete download"
 msgstr "Hapus unduhan"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "File unduhan dihapus."
 
@@ -1650,6 +1747,19 @@ msgstr "Menginstal..."
 msgid "Resolve installation"
 msgstr "Selesaikan instalasi"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Jalankan"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Jalankan {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Jeda"
@@ -1667,11 +1777,11 @@ msgstr "Hentikan"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Dihentikan. File disimpan untuk dilanjutkan nanti."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Lanjutkan"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Melanjutkan {1}"
@@ -1689,26 +1799,13 @@ msgstr "Di mana?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} ada di unduhan XMB. Mulai ulang PS3 untuk memulainya; setelah terunduh, item ini muncul di {2} untuk diinstal."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Jalankan"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Jalankan {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
-
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Lanjutkan unduhan"
 
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "Unduh"
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download update"
+msgstr "Unduh pembaruan"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1786,6 +1883,10 @@ msgid "Clear finished"
 msgstr "Hapus yang selesai"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "Instal semua"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Hapus file"
 
@@ -1809,7 +1910,7 @@ msgstr "Coba lagi"
 msgid "Delete this file?"
 msgstr "Hapus file ini?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "Unduhan"
 
@@ -1864,15 +1965,15 @@ msgstr "(tidak ada di daftar konten Anda, tidak dapat dilanjutkan)"
 msgid "licence missing from list"
 msgstr "lisensi tak ada di daftar"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "Paket dikirim ke penginstal: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1} tidak terhubung"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "{1} kosong"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2011,29 +2112,58 @@ msgstr "Hanya setelah entrinya hilang dari Notifications > Downloads di konsol (
 msgid "Forget task"
 msgstr "Lupakan tugas"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "ukuran"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "Hapus salinan USB?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "wilayah"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "popularitas"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "Terinstal: {1}. PKG yang diunduh masih ada di drive USB dan tidak diperlukan lagi."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "Nama"
+msgid "Most popular"
+msgstr "Terpopuler"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "Skor kritikus tertinggi"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "Skor pengguna tertinggi"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "Terbaru"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "Terlama"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "Nama A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "Nama Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "Terbesar"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "Terkecil"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "Wilayah"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "Tahun rilis"
+msgid "Sort by"
+msgstr "Urutkan"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2043,7 +2173,7 @@ msgstr "Tidak ada"
 msgid "On"
 msgstr "Aktif"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "Wilayah"
 
@@ -2056,16 +2186,32 @@ msgid "Language"
 msgstr "Bahasa"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Kotak gamepad"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Roda gigi"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Kotak"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Tidak ada daftar beralamat web untuk diperbarui."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "Kategori homebrew"
+msgid "Not installed"
+msgstr "Belum terinstal"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "Terpilih"
+msgid "Any"
+msgstr "Semua"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "Punya skor"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2075,106 +2221,35 @@ msgstr "Kategori homebrew"
 msgid "Choose the type of homebrew to browse."
 msgstr "Pilih jenis homebrew untuk dijelajahi."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "Perbarui daftar"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "Memperbarui…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Memperbarui daftar…"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Cari"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Cari nama atau ID judul"
-
 #: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Hapus pencarian"
-
-#: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Hanya terinstal"
-
-#: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Saya lagi beruntung"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} judul acak"
-
-#: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Tampilkan semua"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
-msgstr "Urutkan"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
+msgid "Sort"
 msgstr "Urutan"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "Naik"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "Turun"
+#: source/ui/screens/options.cpp
+msgid "Filter"
+msgstr "Filter"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "Tampilkan {1}"
+msgid "Homebrew category"
+msgstr "Kategori homebrew"
 
 #: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "Semua"
+msgid "Score"
+msgstr "Skor"
 
 #: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "Skor kritikus min."
+msgid "Install status"
+msgstr "Status instalasi"
 
 #: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "Skor pengguna min."
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "Hanya judul berskor"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "Sembunyi"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "Tampil"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "Skor di sampul"
+msgid "Clear filters"
+msgstr "Hapus filter"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "Urut & filter"
 
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "Opsi unduhan, instalasi, dan sistem ada di tab Pengaturan."
-
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "Unduhan akan disimpan ke: {1}"
@@ -2240,117 +2315,16 @@ msgid "Local files"
 msgstr "File lokal"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Katalog bawaan"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Sumber web"
 
 #: source/ui/screens/settings.cpp
-msgid "Content sources"
-msgstr "Sumber konten"
-
-#: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Gunakan daftar konten Anda sendiri."
-
-#: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "Belum dijalankan"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "sisa sekitar {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "Cache gambar & info?"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Detail, sampul, dan thumbnail tangkapan layarnya, serta thumbnail latar XMB-nya, diunduh dan disimpan dalam bentuk terkompresi: sekitar {1} ({2} kosong)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Detail, sampul, dan thumbnail tangkapan layarnya diunduh dan disimpan dalam bentuk terkompresi: sekitar {1} ({2} kosong)."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "Proses ini memakan waktu {1} dan berjalan selama PKG Manager terbuka; judul yang sudah di-cache dilewati, jadi proses dapat dihentikan dan dimulai lagi. Gambar layar penuh diambil saat Anda membukanya. Proses berhenti jika sisa ruang kurang dari 1 GB."
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "beberapa saat"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "sekitar {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "Mulai"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "Menyimpan cache gambar & info di latar belakang."
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "Proses cache sudah berjalan."
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "Hentikan cache?"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "Yang sudah di-cache tetap disimpan; memulai lagi akan melanjutkan dari sana."
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "Thumbnail latar XMB"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "Semua tab"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "Cache gambar & info"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "Judul mana yang akan di-cache? Sampul, detail, dan thumbnail tangkapan layar disimpan di hard disk agar halaman toko menampilkannya tanpa menunggu. Thumbnail latar XMB lambat (masing-masing unduhan 1-2 MB); jika nonaktif, halaman membuatnya sendiri saat dibuka."
-
-#: source/ui/screens/settings.cpp
-msgid "Sections"
-msgstr "Bagian"
-
-#: source/ui/screens/settings.cpp
-msgid "Settings"
-msgstr "Pengaturan"
-
-#: source/ui/screens/settings.cpp
-msgid "Download folder"
-msgstr "Folder unduhan"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "Koneksi per unduhan"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "(paling lambat)"
-
-#: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Konten"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Isi dari web"
+msgid "Use the built-in homebrew catalog"
+msgstr "Gunakan katalog homebrew bawaan"
 
 #: source/ui/screens/settings.cpp
 msgid "Reload content lists"
@@ -2361,16 +2335,52 @@ msgid "Reloading…"
 msgstr "Memuat ulang…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "Unduh perubahan"
+msgid "Content sources"
+msgstr "Sumber konten"
 
 #: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "Perbarui daftar saat mulai"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Gunakan daftar konten Anda sendiri. Tab Homebrew dimulai dengan katalog homebrew bawaan: aplikasi dari rilis milik pembuatnya sendiri, diperiksa dengan checksum SHA-256 jika ada."
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "Tampilan"
+msgid "Sections"
+msgstr "Bagian"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "Pengaturan"
+
+#: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "Umum"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Buka di"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "Folder unduhan"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Konten"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Perbarui daftar sekarang"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "Memperbarui…"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "Memperbarui daftar…"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "Tampilan & suara"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2379,6 +2389,14 @@ msgstr "Tema"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Warna"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Ikon aplikasi"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB menampilkan ikon baru setelah Anda keluar dari PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"
@@ -2390,8 +2408,8 @@ msgid "{1} a row"
 msgstr "{1} per baris"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Cache sampul otomatis"
+msgid "Scores on covers"
+msgstr "Skor di sampul"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2410,10 +2428,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Mulai ulang PKG Manager untuk memakai resolusi baru."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "Suara"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Efek suara"
 
@@ -2422,24 +2436,20 @@ msgid "Music volume"
 msgstr "Volume musik"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "Default"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "Buka di"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "Sistem"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "Log debug"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "Pembaruan"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "Diagnostik"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Log debug"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2464,20 +2474,6 @@ msgid "Failed: select to try again"
 msgstr "Gagal: pilih untuk coba lagi"
 
 #: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "Unduh PKG Manager {1}?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "Nanti saja"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "File disimpan ke {1} lalu diperiksa. Setelah itu, tutup PKG Manager dan instal dari {2}. PKG Manager tidak menginstal pembaruannya sendiri."
-
-#: source/ui/screens/settings.cpp
 msgid "Stop the download?"
 msgstr "Hentikan unduhan?"
 
@@ -2495,8 +2491,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} disimpan ke {2}. Tutup PKG Manager, lalu instal dari {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Buka · perlu PS3 asli"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Buka · terinstal, jalankan"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Buka · pembaruan tersedia"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"
@@ -2540,12 +2544,8 @@ msgid "Open · download ({1})"
 msgstr "Buka · unduh ({1})"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "Keluar"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "Antrean"
+msgid "Search"
+msgstr "Cari"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2598,8 +2598,24 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Serahkan {1} unduhan ke PS3 dan keluar"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Keluar"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Keluar dari PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Clear search"
+msgstr "Hapus pencarian"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Saya lagi beruntung"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Cari nama atau ID judul"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2625,6 +2641,10 @@ msgid "Search: {1}"
 msgstr "Cari: {1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "Hapus"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "Tidak ada nama judul yang memuat \"{1}\", dan tidak ada ID judul yang diawali dengannya."
@@ -2639,8 +2659,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "Tidak ada judul di sini yang lolos filter skor di Urut & filter."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "Tidak ada yang terinstal di sini. Opsi Hanya terinstal aktif di Urut & filter."
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "Tidak ada yang terinstal di sini. Terinstal dipilih di Urut & filter."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "Semua di sini sudah terinstal. Belum terinstal dipilih di Urut & filter."
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2665,34 +2689,14 @@ msgid "Those stay in PKG Manager's downloads and continue the next time you open
 msgstr "Unduhan tersebut tetap ada di PKG Manager dan berlanjut saat Anda membukanya lagi."
 
 #: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "Urutan: {1}"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "nama"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "ID judul"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "skor kritikus"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "skor pengguna"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "tahun rilis"
+msgid "Show all titles"
+msgstr "Tampilkan semua judul"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "Urutan: {1}, terbalik"
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} judul acak"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

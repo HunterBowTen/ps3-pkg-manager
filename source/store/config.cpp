@@ -1,4 +1,5 @@
 #include "store/catalog.h"
+#include "store/endpoints.h"
 
 #include "core/audio.h"
 #include "core/i18n.h"
@@ -162,14 +163,12 @@ void Catalog::load_config() {
     const lib::Json& filtering = config_json_["FILTERING"];
     const lib::Json& prefs = config_json_["PREFERENCES"];
     const lib::Json& dl = prefs["DOWNLOADS"];
-    const lib::Json& app = prefs["APPLICATION"];
     const std::string path_value = lib::trim(dl["downloadPath"].str());
     for (const std::string& slot : pal::storage().removable_roots())
         if (path_value == slot || path_value == slot + "/") config_.download_path = slot + "/";
     config_.download_to_usb = dl["downloadToUsb"].boolean(config_.download_path != console_download_path());
     if (config_.download_to_usb && config_.download_path == console_download_path()) config_.download_path.clear();
     if (!config_.download_to_usb) config_.download_path = console_download_path();
-    config_.populate_via_web = app["populateViaWeb"].boolean(false);
     const std::string sort = lib::lower(filtering["SORT"]["type"].str());
     if (sort == "size" || sort == "region" || sort == "name" || sort == "titleid") config_.sort = sort;
     config_.ascending = filtering["SORT"]["ascending"].boolean(true);
@@ -182,18 +181,23 @@ void Catalog::load_config() {
         }
         const lib::Json& f = plus["scoreFilter"];
         auto clamp_score = [](int64_t v) { return (int)std::max<int64_t>(0, std::min<int64_t>(100, v)); };
-        config_.score_filter.min_critic = clamp_score(f["minCritic"].integer(0));
-        config_.score_filter.min_user = clamp_score(f["minUser"].integer(0));
+        const int64_t older = std::max(f["minCritic"].integer(0), f["minUser"].integer(0));
+        config_.score_filter.min_score = clamp_score(f["minScore"].integer(older));
         config_.score_filter.genre = genre_bit(f["genre"].str());
-        config_.score_filter.hide_demos = f["hideDemos"].boolean(false);
         config_.score_filter.only_rated = f["onlyRated"].boolean(false);
         config_.score_chips = plus["scoreChips"].boolean(true);
-        config_.only_installed = plus["onlyInstalled"].boolean(false);
+        const std::string installed = plus["installedFilter"].str();
+        config_.installed_filter = installed == "installed"      ? InstalledFilter::Installed
+                                 : installed == "notInstalled"   ? InstalledFilter::NotInstalled
+                                 : installed.empty() && plus["onlyInstalled"].boolean(false) ? InstalledFilter::Installed
+                                                                 : InstalledFilter::Any;
         config_.sort_chosen = plus["sortChosen"].boolean(false);
         if (!config_.sort_chosen) {
             config_.sort = "popularity";
             config_.ascending = false;
         }
+        if (config_.sort == "critic" || config_.sort == "user" || config_.sort == "popularity") config_.ascending = false;
+        if (config_.sort == "region" || config_.sort == "titleid") config_.ascending = true;
     }
     if (filtering["REGIONS"].is_array()) {
         config_.regions.clear();
@@ -212,6 +216,7 @@ void Catalog::load_config() {
         if (url.empty()) url = urls[kCategories[i].key].str();
         config_.content_urls[i] = url.empty() ? "" : proper_url(url);
     }
+    config_.homebrew_catalog_offered = config_json_[kOwnKey]["homebrewCatalogOffered"].boolean(false);
     config_.http_headers = parse_http_headers(prefs, &problems_);
     if (!config_.http_headers.empty()) {
         std::string names;
@@ -220,8 +225,6 @@ void Catalog::load_config() {
         LOG("catalog: custom HTTP headers: %s", names.c_str());
     }
     const lib::Json& plus = config_json_[kOwnKey];
-    config_.connections = (int)std::max<int64_t>(1, std::min<int64_t>(8, plus["connections"].integer(4)));
-    config_.auto_refresh_lists = plus["autoRefreshLists"].boolean(true);
     config_.lists_checked_at = plus["listsCheckedAt"].integer(0);
     {
         config_.theme_chosen = plus["themeChosen"].boolean(false);
@@ -245,12 +248,19 @@ void Catalog::load_config() {
         const std::string bg = plus["background"].str();
         config_.background = bg == "blur" ? bg : "plain";
     }
-    config_.auto_cache_covers = plus["autoCacheCovers"].boolean(true);
+    {
+        const std::string shown = plus["diagnostics"].str();
+        config_.diagnostics = shown == "compact" || shown == "full" ? shown : "off";
+    }
     config_.sound_effects = plus["soundEffects"].boolean(true);
     {
         const std::string music = plus["music"].str();
         config_.music = lib::audio::track_name(lib::audio::track_from_name(music));
-        config_.music_volume = (int)((std::max<int64_t>(10, std::min<int64_t>(100, plus["musicVolume"].integer(40))) + 5) / 10 * 10);
+        config_.music_volume = (int)((std::max<int64_t>(10, std::min<int64_t>(100, plus["musicVolume"].integer(30))) + 5) / 10 * 10);
+    }
+    {
+        const std::string icon = plus["appIcon"].str();
+        config_.app_icon = icon.empty() ? std::string("gamepad-box") : icon;
     }
     config_.homebrew_category = "All";
     for (const auto& group : homebrew_categories())
@@ -281,7 +291,6 @@ void Catalog::save_config() {
     dl.set("downloadToUsb", config_.download_to_usb);
     prefs.set("DOWNLOADS", dl);
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
-    app.set("populateViaWeb", config_.populate_via_web);
     prefs.set("APPLICATION", app);
     lib::Json urls = lib::Json::object();
     for (int i = 0; i < (int)Category::Count; ++i) urls.set(kConfigSpelling[i], config_.content_urls[i]);
@@ -289,8 +298,7 @@ void Catalog::save_config() {
     root.set("PREFERENCES", prefs);
     lib::Json plus = root[kOwnKey].is_object() ? root[kOwnKey] : lib::Json::object();
     plus.set("debugLog", config_.debug_log);
-    plus.set("connections", config_.connections);
-    plus.set("autoRefreshLists", config_.auto_refresh_lists);
+    plus.set("homebrewCatalogOffered", config_.homebrew_catalog_offered);
     plus.set("listsCheckedAt", config_.lists_checked_at);
     plus.set("theme", config_.theme);
     plus.set("themeChosen", config_.theme_chosen);
@@ -301,10 +309,11 @@ void Catalog::save_config() {
     plus.set("startTab", config_.start_tab);
     plus.set("language", config_.language);
     plus.set("background", config_.background);
-    plus.set("autoCacheCovers", config_.auto_cache_covers);
+    plus.set("diagnostics", config_.diagnostics);
     plus.set("soundEffects", config_.sound_effects);
     plus.set("music", config_.music);
     plus.set("musicVolume", (int64_t)config_.music_volume);
+    plus.set("appIcon", config_.app_icon);
     plus.set("homebrewCategory", config_.homebrew_category);
     plus.set("regionsChosen", config_.regions_chosen);
     plus.set("sortChosen", config_.sort_chosen);
@@ -318,15 +327,15 @@ void Catalog::save_config() {
     {
         const ScoreFilter& sf = config_.score_filter;
         lib::Json f = lib::Json::object();
-        f.set("minCritic", (int64_t)sf.min_critic);
-        f.set("minUser", (int64_t)sf.min_user);
+        f.set("minScore", (int64_t)sf.min_score);
         f.set("genre", std::string(genre_key(sf.genre)));
-        f.set("hideDemos", sf.hide_demos);
         f.set("onlyRated", sf.only_rated);
         plus.set("scoreFilter", f);
     }
     plus.set("scoreChips", config_.score_chips);
-    plus.set("onlyInstalled", config_.only_installed);
+    plus.set("installedFilter", std::string(config_.installed_filter == InstalledFilter::Installed      ? "installed"
+                                            : config_.installed_filter == InstalledFilter::NotInstalled ? "notInstalled"
+                                                                                                         : "any"));
     root.set(kOwnKey, plus);
     config_json_ = root;
     const std::string path = lib::join_path(pal::storage().data_root(), "config.json");
@@ -335,6 +344,21 @@ void Catalog::save_config() {
 
 
 std::string console_download_path() { return content::backend().download_root(); }
+
+bool offer_homebrew_catalog(Config& config) {
+    if (config.homebrew_catalog_offered) return false;
+    config.homebrew_catalog_offered = true;
+    std::string& url = config.content_urls[(int)Category::Homebrew];
+    if (!url.empty()) return false;
+    const std::string own = lib::join_path(lib::join_path(pal::storage().data_root(), "ContentJSONs"),
+                                           category_file(Category::Homebrew));
+    if (lib::file_exists(own)) {
+        LOG("catalog: keeping the Homebrew tab's own list %s (the built-in catalog stays off)", own.c_str());
+        return false;
+    }
+    url = endpoints::kHomebrewCatalog;
+    return true;
+}
 
 int import_content_urls(const std::string& text, Config& config, std::string& problem) {
     bool ok = false;
@@ -364,7 +388,6 @@ int import_content_urls(const std::string& text, Config& config, std::string& pr
         }
     }
     if (set == 0) problem = N_("no http:// or https:// list addresses");
-    else config.populate_via_web = true;
     return set;
 }
 

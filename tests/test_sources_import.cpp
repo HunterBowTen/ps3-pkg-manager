@@ -23,7 +23,6 @@ TEST(sources_import_whole_config) {
     CHECK(url(c, store::Category::Demos).empty());
     CHECK(url(c, store::Category::PS1).empty());
     CHECK(url(c, store::Category::Themes) == "http://kept.example/themes.tsv");
-    CHECK(c.populate_via_web);
 }
 
 TEST(sources_import_object_and_members) {
@@ -44,5 +43,4 @@ TEST(sources_import_rejects) {
     store::Config c;
     CHECK(store::import_content_urls("not json at all", c, problem) == -1 && problem == "not valid JSON");
     CHECK(store::import_content_urls(R"({"games": ""})", c, problem) == 0 && !problem.empty());
-    CHECK(!c.populate_via_web);
 }

@@ -29,6 +29,7 @@ PKGMANAGER-releases.json
 CLAUDE.md
 *.bmp
 shots/
+/source/ui/glyphs/
 
 .vscode/
 .idea/
@@ -43,4 +44,5 @@ desktop.ini
 /config_examples/
 
 /private/
-docs/
+internal_docs/
+/generated_images/

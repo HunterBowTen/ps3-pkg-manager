@@ -68,6 +68,10 @@ msgstr "Balíčky se ukládají do /dev_hdd0/packages (nebo na USB disk). Funkce
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Nastavení, seznamy obsahu a metadata aplikace jsou uloženy v {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Ikonu aplikace se nepodařilo změnit."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -146,7 +150,7 @@ msgstr "{1} už je ve stahování XMB."
 msgid "Could not reach the server for {1}. Check the network and try again."
 msgstr "Nelze se spojit se serverem pro {1}. Zkontrolujte síť a zkuste to znovu."
 
-#: source/content/ps3/installer_ps3.cpp
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/common.cpp
 #, c-format
 msgid "Not enough free space for {1}: it needs {2}, {3} is free."
 msgstr "Pro {1} není dost volného místa: je potřeba {2}, volno je {3}."
@@ -373,7 +377,7 @@ msgstr "Pro odebrání vyberte samotnou nainstalovanou hru."
 msgid "This title is not installed."
 msgstr "Tento titul není nainstalován."
 
-#: source/core/audio.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/core/audio.cpp source/ui/diagnostics.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 msgid "Off"
 msgstr "Vypnuto"
 
@@ -595,7 +599,7 @@ msgstr "Aplikace"
 msgid "Updates"
 msgstr "Aktualizace"
 
-#: source/store/catalog.cpp source/ui/screens/options.cpp
+#: source/store/catalog.cpp
 msgid "Demos"
 msgstr "Dema"
 
@@ -681,6 +685,10 @@ msgstr "Server neposlal balíček PS3 (soubor byl odstraněn)."
 #, c-format
 msgid "The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept."
 msgstr "Soubor má {1}, ale seznam uvádí {2}: soubor může být poškozený, nebo je seznam zastaralý. Soubor byl ponechán."
+
+#: source/store/downloads.cpp
+msgid "The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted."
+msgstr "Soubor neodpovídá kontrolnímu součtu SHA-256 ze seznamu: je poškozený nebo upravený, proto byl smazán."
 
 #: source/store/downloads.cpp
 #, c-format
@@ -1034,10 +1042,45 @@ msgstr "Balíček nelze uložit."
 msgid "Could not start."
 msgstr "Nelze spustit."
 
-#: source/ui/app.cpp
-#, c-format
-msgid "PKG Manager {1} is available: Settings > System > Software update"
-msgstr "K dispozici je PKG Manager {1}: Nastavení > Systém > Aktualizace"
+#: source/ui/diagnostics.cpp
+msgid "Compact"
+msgstr "Kompaktní"
+
+#: source/ui/diagnostics.cpp
+msgid "Full"
+msgstr "Plná"
+
+#: source/ui/diagnostics.cpp
+msgid "Wired"
+msgstr "Kabel"
+
+#: source/ui/diagnostics.cpp
+msgid "Not connected"
+msgstr "Nepřipojeno"
+
+#: source/ui/diagnostics.cpp
+msgid "Frame"
+msgstr "Snímek"
+
+#: source/ui/diagnostics.cpp
+msgid "Draw load"
+msgstr "Zátěž kreslení"
+
+#: source/ui/diagnostics.cpp
+msgid "Fan"
+msgstr "Ventilátor"
+
+#: source/ui/diagnostics.cpp
+msgid "Free memory"
+msgstr "Volná paměť"
+
+#: source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Síť"
+
+#: source/ui/diagnostics.cpp
+msgid "Download speed"
+msgstr "Rychlost stahování"
 
 #: source/ui/overlays.cpp source/ui/screens/store_grid.cpp
 msgid "Cancel"
@@ -1059,7 +1102,7 @@ msgstr "Kurzor"
 msgid "Caps"
 msgstr "Velká"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1079,17 +1122,34 @@ msgstr "Symboly"
 msgid "Space"
 msgstr "Mezera"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 msgid "Close"
 msgstr "Zavřít"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/settings.cpp
 msgid "Change"
 msgstr "Změnit"
 
 #: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp
 msgid "Continue"
 msgstr "Pokračovat"
+
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
+msgid "Update available"
+msgstr "Je dostupná aktualizace"
+
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download"
+msgstr "Stáhnout"
+
+#: source/ui/overlays.cpp
+msgid "Not now"
+msgstr "Teď ne"
+
+#: source/ui/overlays.cpp
+#, c-format
+msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
+msgstr "Aktualizace se uloží do {1} a ověří. Pak zavřete PKG Manager a nainstalujte ji z {2}. PKG Manager své aktualizace sám neinstaluje."
 
 #: source/ui/theme.cpp
 msgid "Obsidian"
@@ -1212,7 +1272,7 @@ msgstr "Zelené sklo"
 msgid "What's new in {1}"
 msgstr "Novinky ve verzi {1}"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/settings.cpp
 msgid "About PKG Manager"
 msgstr "O aplikaci PKG Manager"
 
@@ -1232,7 +1292,7 @@ msgstr "Strana"
 msgid "Scroll"
 msgstr "Posun"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 #, c-format
 msgid "{1} of {2}"
 msgstr "{1} z {2}"
@@ -1251,6 +1311,11 @@ msgstr "Ve frontě: {1}"
 #, c-format
 msgid "Downloading {1}"
 msgstr "Stahuje se {1}"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "{1} free"
+msgstr "volno {1}"
 
 #: source/ui/screens/common.cpp
 msgid "Already downloading in the XMB"
@@ -1282,7 +1347,11 @@ msgstr "{1} h {2} min"
 msgid "{1} left"
 msgstr "zbývá {1}"
 
-#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/common.cpp
+msgid "Real PS3"
+msgstr "Skutečná PS3"
+
+#: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -1383,6 +1452,10 @@ msgid "PS Store {1} stars"
 msgstr "PS Store {1} z 5 hvězd"
 
 #: source/ui/screens/details.cpp
+msgid "another platform"
+msgstr "jiná platforma"
+
+#: source/ui/screens/details.cpp
 #, c-format
 msgid "Screenshot {1} of {2}"
 msgstr "Snímek {1} z {2}"
@@ -1416,6 +1489,10 @@ msgid "Looking up game information..."
 msgstr "Hledání informací o hře..."
 
 #: source/ui/screens/details.cpp
+msgid "Needs a real PS3: it changes the console's system software or uses its hardware, which RPCS3 does not emulate. You can still download it."
+msgstr "Vyžaduje skutečnou PS3: mění systémový software konzole nebo používá její hardware, který RPCS3 neemuluje. Stáhnout ho můžete i tak."
+
+#: source/ui/screens/details.cpp
 msgid "Select Resolve installation."
 msgstr "Vyberte „Vyřešit instalaci“."
 
@@ -1437,48 +1514,72 @@ msgid "No overview supplied for this title."
 msgstr "Tento titul nemá popis."
 
 #: source/ui/screens/details.cpp
-msgid "Screenshots: libretro-thumbnails"
-msgstr "Snímky obrazovky: libretro-thumbnails"
+msgid "Less"
+msgstr "Méně"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Title ID"
-msgstr "ID titulu"
+#: source/ui/screens/details.cpp
+msgid "More"
+msgstr "Více"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Size"
-msgstr "Velikost"
+#: source/ui/screens/details.cpp
+msgid "About"
+msgstr "Informace"
+
+#: source/ui/screens/details.cpp
+msgid "Package"
+msgstr "Balíček"
+
+#: source/ui/screens/details.cpp
+msgid "Category"
+msgstr "Kategorie"
 
 #: source/ui/screens/details.cpp
 msgid "Version"
 msgstr "Verze"
 
 #: source/ui/screens/details.cpp
+msgid "Unknown"
+msgstr "Neznámé"
+
+#: source/ui/screens/details.cpp
+msgid "Installed version"
+msgstr "Nainstalovaná verze"
+
+#: source/ui/screens/details.cpp
+msgid "Latest release"
+msgstr "Poslední vydání"
+
+#: source/ui/screens/details.cpp
 msgid "Required firmware"
 msgstr "Potřebný firmware"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Critic score"
-msgstr "Skóre kritiků"
+#: source/ui/screens/details.cpp
+msgid "Size"
+msgstr "Velikost"
+
+#: source/ui/screens/details.cpp
+msgid "Not supplied"
+msgstr "Neuvedeno"
+
+#: source/ui/screens/details.cpp
+msgid "Project"
+msgstr "Projekt"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "User score"
-msgstr "Skóre hráčů"
+msgid "Title ID"
+msgstr "ID titulu"
 
-#: source/ui/screens/details.cpp source/ui/screens/options.cpp
-msgid "Popularity"
-msgstr "Popularita"
+#: source/ui/screens/details.cpp
+msgid "File"
+msgstr "Soubor"
+
+#: source/ui/screens/details.cpp
+msgid "Screenshots: libretro-thumbnails"
+msgstr "Snímky obrazovky: libretro-thumbnails"
 
 #: source/ui/screens/details.cpp
 msgid "Release date"
 msgstr "Datum vydání"
-
-#: source/ui/screens/details.cpp
-msgid "Publisher"
-msgstr "Vydavatel"
-
-#: source/ui/screens/details.cpp
-msgid "Developer"
-msgstr "Vývojář"
 
 #: source/ui/screens/details.cpp source/ui/screens/options.cpp
 msgid "Genre"
@@ -1489,48 +1590,44 @@ msgid "Players"
 msgstr "Hráči"
 
 #: source/ui/screens/details.cpp
+msgid "Age rating"
+msgstr "Věková kat."
+
+#: source/ui/screens/details.cpp
+msgid "Publisher"
+msgstr "Vydavatel"
+
+#: source/ui/screens/details.cpp
+msgid "Developer"
+msgstr "Vývojář"
+
+#: source/ui/screens/details.cpp
 msgid "Languages"
 msgstr "Jazyky"
 
 #: source/ui/screens/details.cpp
-msgid "Age rating"
-msgstr "Věková kat."
+msgid "Critic score"
+msgstr "Skóre kritiků"
+
+#: source/ui/screens/details.cpp
+msgid "User score"
+msgstr "Skóre hráčů"
+
+#: source/ui/screens/details.cpp
+msgid "Popularity"
+msgstr "Popularita"
 
 #: source/ui/screens/details.cpp
 msgid "Information"
 msgstr "Informace"
 
 #: source/ui/screens/details.cpp
-msgid "Package"
-msgstr "Balíček"
+msgid "Licence"
+msgstr "Licence"
 
 #: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Zdroj"
-
-#: source/ui/screens/details.cpp
-msgid "Category"
-msgstr "Kategorie"
-
-#: source/ui/screens/details.cpp
-msgid "Not supplied"
-msgstr "Neuvedeno"
-
-#: source/ui/screens/details.cpp
-msgid "Unknown"
-msgstr "Neznámé"
-
-#: source/ui/screens/details.cpp
-msgid "Latest release"
-msgstr "Poslední vydání"
-
-#: source/ui/screens/details.cpp
-msgid "Project"
-msgstr "Projekt"
-
-#: source/ui/screens/details.cpp
-msgid "Licence"
-msgstr "Licence"
 
 #: source/ui/screens/details.cpp
 msgid "Pictures"
@@ -1624,7 +1721,7 @@ msgstr "Smažou se i částečně stažené soubory a data pro navázání. Nain
 msgid "Delete download"
 msgstr "Smazat stažení"
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Stažené soubory smazány."
 
@@ -1656,6 +1753,19 @@ msgstr "Instalace..."
 msgid "Resolve installation"
 msgstr "Vyřešit instalaci"
 
+#: source/ui/screens/details.cpp
+msgid "Launch"
+msgstr "Spustit"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Launch {1}?"
+msgstr "Spustit {1}?"
+
+#: source/ui/screens/details.cpp
+msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Kvůli spuštění konzole zavře PKG Manager. Fronta se uloží: probíhající stahování bude při příštím otevření aplikace PKG Manager pozastavené a připravené pokračovat."
+
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
 msgstr "Pozastavit"
@@ -1673,11 +1783,11 @@ msgstr "Zastavit"
 msgid "Stopped. The file is kept to continue later."
 msgstr "Zastaveno. Soubor zůstává, abyste mohli později pokračovat."
 
-#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
 msgid "Resume"
 msgstr "Pokračovat"
 
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Resuming {1}"
 msgstr "Pokračování: {1}"
@@ -1695,26 +1805,13 @@ msgstr "Kde to najdu?"
 msgid "{1} is in the XMB's downloads. Restart the PS3 to start it; once downloaded it is listed to install in {2}."
 msgstr "{1} je ve stahování XMB. Stahování spustíte restartem PS3; po stažení bude připraveno k instalaci v {2}."
 
-#: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Spustit"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Launch {1}?"
-msgstr "Spustit {1}?"
-
-#: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Kvůli spuštění konzole zavře PKG Manager. Fronta se uloží: probíhající stahování bude při příštím otevření aplikace PKG Manager pozastavené a připravené pokračovat."
-
-#: source/ui/screens/details.cpp
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
 msgid "Continue download"
 msgstr "Pokračovat ve stahování"
 
-#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
-msgid "Download"
-msgstr "Stáhnout"
+#: source/ui/screens/details.cpp source/ui/screens/store_grid.cpp
+msgid "Download update"
+msgstr "Stáhnout aktualizaci"
 
 #: source/ui/screens/details.cpp
 msgid "Adding..."
@@ -1792,6 +1889,10 @@ msgid "Clear finished"
 msgstr "Odebrat hotové"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Install all"
+msgstr "Nainstalovat vše"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Smazat soubor"
 
@@ -1815,7 +1916,7 @@ msgstr "Opakovat"
 msgid "Delete this file?"
 msgstr "Smazat tento soubor?"
 
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
 msgstr "Stahování"
 
@@ -1870,15 +1971,15 @@ msgstr "(není ve vašich seznamech obsahu, nelze pokračovat)"
 msgid "licence missing from list"
 msgstr "licence chybí v seznamu"
 
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Packages sent to the installer: {1}"
+msgstr "Balíčky odeslané k instalaci: {1}"
+
 #: source/ui/screens/downloads_screen.cpp source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} is not connected"
 msgstr "{1} není připojen"
-
-#: source/ui/screens/downloads_screen.cpp
-#, c-format
-msgid "{1} free"
-msgstr "volno {1}"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "free space not reported"
@@ -2017,29 +2118,58 @@ msgstr "Až poté, co její položka zmizí z Notifications > Downloads v konzol
 msgid "Forget task"
 msgstr "Zapomenout"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "size"
-msgstr "velikost"
+#: source/ui/screens/install_flow.cpp
+msgid "Delete USB copy?"
+msgstr "Smazat kopii na USB?"
 
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "region"
-msgstr "region"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "popularity"
-msgstr "popularita"
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed."
+msgstr "Nainstalováno: {1}. Stažený PKG je stále na USB disku a už není potřeba."
 
 #: source/ui/screens/options.cpp
-msgid "Name"
-msgstr "Název"
+msgid "Most popular"
+msgstr "Nejoblíbenější"
+
+#: source/ui/screens/options.cpp
+msgid "Highest critic score"
+msgstr "Nejlepší skóre kritiků"
+
+#: source/ui/screens/options.cpp
+msgid "Highest user score"
+msgstr "Nejlepší skóre hráčů"
+
+#: source/ui/screens/options.cpp
+msgid "Newest"
+msgstr "Nejnovější"
+
+#: source/ui/screens/options.cpp
+msgid "Oldest"
+msgstr "Nejstarší"
+
+#: source/ui/screens/options.cpp
+msgid "Name A–Z"
+msgstr "Název A–Z"
+
+#: source/ui/screens/options.cpp
+msgid "Name Z–A"
+msgstr "Název Z–A"
+
+#: source/ui/screens/options.cpp
+msgid "Largest"
+msgstr "Největší"
+
+#: source/ui/screens/options.cpp
+msgid "Smallest"
+msgstr "Nejmenší"
 
 #: source/ui/screens/options.cpp
 msgid "Region"
 msgstr "Region"
 
 #: source/ui/screens/options.cpp
-msgid "Release year"
-msgstr "Rok vydání"
+msgid "Sort by"
+msgstr "Řadit podle"
 
 #: source/ui/screens/options.cpp
 msgid "None"
@@ -2049,7 +2179,7 @@ msgstr "Žádné"
 msgid "On"
 msgstr "Zapnuto"
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+#: source/ui/screens/options.cpp
 msgid "Regions"
 msgstr "Regiony"
 
@@ -2062,16 +2192,32 @@ msgid "Language"
 msgstr "Jazyk"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Krabice s ovladačem"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Ozubené kolo"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Krabice"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Žádné seznamy s webovou adresou k obnovení."
 
 #: source/ui/screens/options.cpp
-msgid "Homebrew category"
-msgstr "Kategorie homebrew"
+msgid "Not installed"
+msgstr "Nenainstalováno"
 
 #: source/ui/screens/options.cpp
-msgid "Selected"
-msgstr "Vybráno"
+msgid "Any"
+msgstr "Vše"
+
+#: source/ui/screens/options.cpp
+msgid "Has a score"
+msgstr "Má skóre"
 
 #: source/ui/screens/options.cpp
 msgid "Homebrew categories"
@@ -2081,108 +2227,35 @@ msgstr "Kategorie homebrew"
 msgid "Choose the type of homebrew to browse."
 msgstr "Vyberte, jaký typ homebrew chcete procházet."
 
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refresh lists"
-msgstr "Obnovit seznamy"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing…"
-msgstr "Obnovování…"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Obnovování seznamů…"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search"
-msgstr "Hledat"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-msgid "Search by name or title ID"
-msgstr "Hledat podle názvu či ID titulu"
+#: source/ui/screens/options.cpp
+msgid "Sort"
+msgstr "Řazení"
 
 #: source/ui/screens/options.cpp
-msgid "Clear search"
-msgstr "Vymazat hledání"
+msgid "Filter"
+msgstr "Filtr"
 
 #: source/ui/screens/options.cpp
-msgid "Installed only"
-msgstr "Jen nainstalované"
+msgid "Homebrew category"
+msgstr "Kategorie homebrew"
 
 #: source/ui/screens/options.cpp
-msgid "I'm feeling lucky"
-msgstr "Zkusím štěstí"
-
-#: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
-#, c-format
-msgid "{1} random title"
-msgid_plural "{1} random titles"
-msgstr[0] "{1} náhodný titul"
-msgstr[1] "{1} náhodné tituly"
-msgstr[2] "{1} náhodných titulů"
+msgid "Score"
+msgstr "Skóre"
 
 #: source/ui/screens/options.cpp
-msgid "Show all titles"
-msgstr "Zobrazit vše"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Sort by"
-msgstr "Řadit podle"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Order"
-msgstr "Pořadí"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Ascending"
-msgstr "Vzestupně"
-
-#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
-msgid "Descending"
-msgstr "Sestupně"
+msgid "Install status"
+msgstr "Stav instalace"
 
 #: source/ui/screens/options.cpp
-#, c-format
-msgid "Show {1}"
-msgstr "Zobrazit: {1}"
-
-#: source/ui/screens/options.cpp
-msgid "Any"
-msgstr "Vše"
-
-#: source/ui/screens/options.cpp
-msgid "Min critic score"
-msgstr "Min. skóre kritiků"
-
-#: source/ui/screens/options.cpp
-msgid "Min user score"
-msgstr "Min. skóre hráčů"
-
-#: source/ui/screens/options.cpp
-msgid "Only titles with scores"
-msgstr "Jen tituly se skóre"
-
-#: source/ui/screens/options.cpp
-msgid "Hidden"
-msgstr "Skryto"
-
-#: source/ui/screens/options.cpp
-msgid "Shown"
-msgstr "Zobrazeno"
-
-#: source/ui/screens/options.cpp
-msgid "Scores on covers"
-msgstr "Skóre na obalech"
+msgid "Clear filters"
+msgstr "Zrušit filtry"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
 msgstr "Řazení a filtr"
 
-#: source/ui/screens/options.cpp
-msgid "Download, install and system options are in the Settings tab."
-msgstr "Možnosti stahování, instalace a systému jsou na kartě Nastavení."
-
-#: source/ui/screens/options.cpp
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "Downloads will be saved to: {1}"
 msgstr "Stahování se uloží do: {1}"
@@ -2248,117 +2321,16 @@ msgid "Local files"
 msgstr "Místní soubory"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Vestavěný katalog"
+
+#: source/ui/screens/settings.cpp
 msgid "Web source"
 msgstr "Webový zdroj"
 
 #: source/ui/screens/settings.cpp
-msgid "Content sources"
-msgstr "Zdroje obsahu"
-
-#: source/ui/screens/settings.cpp
-msgid "Use your own content lists."
-msgstr "Používejte vlastní seznamy obsahu."
-
-#: source/ui/screens/settings.cpp
-msgid "Not run yet"
-msgstr "Zatím nespuštěno"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1} left"
-msgstr "zbývá asi {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info?"
-msgstr "Uložit obrázky a info?"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails, and thumbnails of their XMB backgrounds, are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Jejich podrobnosti, obaly, náhledy snímků obrazovky i náhledy pozadí XMB se stáhnou a uloží v komprimované podobě: asi {1} (volno {2})."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Their details, covers and screenshot thumbnails are downloaded and kept, compressed: about {1} ({2} free)."
-msgstr "Jejich podrobnosti, obaly a náhledy snímků obrazovky se stáhnou a uloží v komprimované podobě: asi {1} (volno {2})."
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It takes {1} and runs while PKG Manager is open; titles already cached are skipped, so it can be stopped and started again. Full-screen pictures are fetched when you open them. It stops if less than 1 GB is left."
-msgstr "Trvá to {1} a běží, dokud je PKG Manager otevřený; již uložené tituly se přeskočí, takže lze ukládání zastavit a znovu spustit. Obrázky na celou obrazovku se stahují až při otevření. Ukládání se zastaví, zbývá-li méně než 1 GB."
-
-#: source/ui/screens/settings.cpp
-msgid "a while"
-msgstr "chvíli"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "about {1}"
-msgstr "asi {1}"
-
-#: source/ui/screens/settings.cpp
-msgid "Start"
-msgstr "Spustit"
-
-#: source/ui/screens/settings.cpp
-msgid "Caching images & info in the background."
-msgstr "Ukládání obrázků a info na pozadí."
-
-#: source/ui/screens/settings.cpp
-msgid "Caching is already running."
-msgstr "Ukládání už probíhá."
-
-#: source/ui/screens/settings.cpp
-msgid "Stop caching?"
-msgstr "Zastavit ukládání?"
-
-#: source/ui/screens/settings.cpp
-msgid "What is cached so far is kept; starting again continues from there."
-msgstr "Dosud uložená data zůstanou; nové spuštění naváže tam, kde se skončilo."
-
-#: source/ui/screens/settings.cpp
-msgid "XMB background thumbnails"
-msgstr "Náhledy pozadí XMB"
-
-#: source/ui/screens/settings.cpp
-msgid "Every tab"
-msgstr "Všechny karty"
-
-#: source/ui/screens/settings.cpp
-msgid "Cache images & info"
-msgstr "Uložit obrázky a info"
-
-#: source/ui/screens/settings.cpp
-msgid "Which titles to cache? Covers, details and screenshot thumbnails are kept on the hard disk so the store's pages show them without waiting. XMB background thumbnails are slow (a 1-2 MB download each); when off, a page makes its own when opened."
-msgstr "Které tituly uložit? Obaly, podrobnosti a náhledy snímků obrazovky se ukládají na pevný disk, aby je stránky obchodu zobrazily bez čekání. Náhledy pozadí XMB jsou pomalé (každý znamená stažení 1–2 MB); jsou-li vypnuté, stránka si náhled vytvoří sama při otevření."
-
-#: source/ui/screens/settings.cpp
-msgid "Sections"
-msgstr "Sekce"
-
-#: source/ui/screens/settings.cpp
-msgid "Settings"
-msgstr "Nastavení"
-
-#: source/ui/screens/settings.cpp
-msgid "Download folder"
-msgstr "Složka stahování"
-
-#: source/ui/screens/settings.cpp
-msgid "Connections per download"
-msgstr "Připojení na stahování"
-
-#: source/ui/screens/settings.cpp
-msgid "(slowest)"
-msgstr "(nejpomalejší)"
-
-#: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Obsah"
-
-#: source/ui/screens/settings.cpp
-msgid "Populate via web"
-msgstr "Doplnit z webu"
+msgid "Use the built-in homebrew catalog"
+msgstr "Použít vestavěný katalog homebrew"
 
 #: source/ui/screens/settings.cpp
 msgid "Reload content lists"
@@ -2369,16 +2341,52 @@ msgid "Reloading…"
 msgstr "Načítání…"
 
 #: source/ui/screens/settings.cpp
-msgid "Download changes"
-msgstr "Stáhnout změny"
+msgid "Content sources"
+msgstr "Zdroje obsahu"
 
 #: source/ui/screens/settings.cpp
-msgid "Update lists at start"
-msgstr "Obnovit seznamy při startu"
+msgid "Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from their authors' own releases, checked against a SHA-256 checksum when there is one."
+msgstr "Používejte vlastní seznamy obsahu. Karta Homebrew začíná vestavěným katalogem homebrew: aplikace z vydání jejich autorů, ověřené kontrolním součtem SHA-256, pokud ho mají."
 
 #: source/ui/screens/settings.cpp
-msgid "Appearance"
-msgstr "Vzhled"
+msgid "Sections"
+msgstr "Sekce"
+
+#: source/ui/screens/settings.cpp
+msgid "Settings"
+msgstr "Nastavení"
+
+#: source/ui/screens/settings.cpp
+msgid "General"
+msgstr "Obecné"
+
+#: source/ui/screens/settings.cpp
+msgid "Start on"
+msgstr "Úvodní karta"
+
+#: source/ui/screens/settings.cpp
+msgid "Download folder"
+msgstr "Složka stahování"
+
+#: source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Obsah"
+
+#: source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Aktualizovat seznamy teď"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing…"
+msgstr "Obnovování…"
+
+#: source/ui/screens/settings.cpp
+msgid "Refreshing the lists…"
+msgstr "Obnovování seznamů…"
+
+#: source/ui/screens/settings.cpp
+msgid "Look & sound"
+msgstr "Vzhled a zvuk"
 
 #: source/ui/screens/settings.cpp
 msgid "Theme"
@@ -2387,6 +2395,14 @@ msgstr "Motiv"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Barvy"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Ikona aplikace"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB zobrazí novou ikonu po ukončení PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"
@@ -2398,8 +2414,8 @@ msgid "{1} a row"
 msgstr "{1} v řadě"
 
 #: source/ui/screens/settings.cpp
-msgid "Cache covers automatically"
-msgstr "Ukládat obaly automaticky"
+msgid "Scores on covers"
+msgstr "Skóre na obalech"
 
 #: source/ui/screens/settings.cpp
 msgid "Resolution"
@@ -2418,10 +2434,6 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Pro použití nového rozlišení restartujte PKG Manager."
 
 #: source/ui/screens/settings.cpp
-msgid "Sound"
-msgstr "Zvuk"
-
-#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Zvukové efekty"
 
@@ -2430,24 +2442,20 @@ msgid "Music volume"
 msgstr "Hlasitost hudby"
 
 #: source/ui/screens/settings.cpp
-msgid "Defaults"
-msgstr "Výchozí"
-
-#: source/ui/screens/settings.cpp
-msgid "Start on"
-msgstr "Úvodní karta"
-
-#: source/ui/screens/settings.cpp
 msgid "System"
 msgstr "Systém"
 
 #: source/ui/screens/settings.cpp
-msgid "Debug logging"
-msgstr "Ladicí protokol"
-
-#: source/ui/screens/settings.cpp
 msgid "Software update"
 msgstr "Aktualizace"
+
+#: source/ui/screens/settings.cpp
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#: source/ui/screens/settings.cpp
+msgid "Debug logging"
+msgstr "Ladicí protokol"
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
@@ -2472,20 +2480,6 @@ msgid "Failed: select to try again"
 msgstr "Chyba: vyberte a zkuste znovu"
 
 #: source/ui/screens/settings.cpp
-#, c-format
-msgid "Download PKG Manager {1}?"
-msgstr "Stáhnout PKG Manager {1}?"
-
-#: source/ui/screens/settings.cpp
-msgid "Not now"
-msgstr "Teď ne"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not install its own updates."
-msgstr "Aktualizace se uloží do {1} a ověří. Pak zavřete PKG Manager a nainstalujte ji z {2}. PKG Manager své aktualizace sám neinstaluje."
-
-#: source/ui/screens/settings.cpp
 msgid "Stop the download?"
 msgstr "Zastavit stahování?"
 
@@ -2503,8 +2497,16 @@ msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from 
 msgstr "PKG Manager {1} je uložen v {2}. Zavřete PKG Manager a pak ho nainstalujte z {3}."
 
 #: source/ui/screens/store_grid.cpp
+msgid "Open · needs a real PS3"
+msgstr "Otevřít · vyžaduje skutečnou PS3"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · installed, launch it"
 msgstr "Otevřít · nainstalováno, lze spustit"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · update available"
+msgstr "Otevřít · je dostupná aktualizace"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · installation in progress"
@@ -2548,12 +2550,8 @@ msgid "Open · download ({1})"
 msgstr "Otevřít · stáhnout ({1})"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Quit"
-msgstr "Ukončit"
-
-#: source/ui/screens/store_grid.cpp
-msgid "Queue"
-msgstr "Fronta"
+msgid "Search"
+msgstr "Hledat"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open"
@@ -2614,8 +2612,24 @@ msgstr[1] "Předat {1} stahování do PS3 a ukončit"
 msgstr[2] "Předat {1} stahování do PS3 a ukončit"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Quit"
+msgstr "Ukončit"
+
+#: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
 msgstr "Ukončit PKG Manager?"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Clear search"
+msgstr "Zrušit hledání"
+
+#: source/ui/screens/store_grid.cpp
+msgid "I'm feeling lucky"
+msgstr "Zkusím štěstí"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Search by name or title ID"
+msgstr "Hledat podle názvu či ID titulu"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
@@ -2641,6 +2655,10 @@ msgid "Search: {1}"
 msgstr "Hledat: {1}"
 
 #: source/ui/screens/store_grid.cpp
+msgid "Clear"
+msgstr "Zrušit"
+
+#: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "No title's name contains \"{1}\", and no title ID starts with it."
 msgstr "Žádný název neobsahuje „{1}“ a žádné ID titulu tím nezačíná."
@@ -2655,8 +2673,12 @@ msgid "No title here passes the score filters in Sort & filter."
 msgstr "Žádný titul zde neprojde filtry skóre v nabídce „Řazení a filtr“."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Nothing here is installed. Installed only is on in Sort & filter."
-msgstr "Nic zde není nainstalováno. V nabídce „Řazení a filtr“ je zapnuto „Jen nainstalované“."
+msgid "Nothing here is installed. Installed is chosen in Sort & filter."
+msgstr "Nic z tohoto není nainstalováno. V nabídce Řazení a filtr je zvoleno Nainstalováno."
+
+#: source/ui/screens/store_grid.cpp
+msgid "Everything here is installed. Not installed is chosen in Sort & filter."
+msgstr "Vše zde je nainstalováno. V nabídce Řazení a filtr je zvoleno Nenainstalováno."
 
 #: source/ui/screens/store_grid.cpp
 msgid "No titles here in the regions chosen in Sort & filter."
@@ -2683,34 +2705,16 @@ msgid "Those stay in PKG Manager's downloads and continue the next time you open
 msgstr "Ta zůstanou ve stahování aplikace PKG Manager a budou pokračovat při jejím příštím otevření."
 
 #: source/ui/screens/store_grid.cpp
-#, c-format
-msgid "Sorted by {1}"
-msgstr "Řazeno podle: {1}"
-
-#: source/ui/screens/store_grid.cpp
-msgid "name"
-msgstr "název"
-
-#: source/ui/screens/store_grid.cpp
-msgid "title ID"
-msgstr "ID titulu"
-
-#: source/ui/screens/store_grid.cpp
-msgid "critic score"
-msgstr "skóre kritiků"
-
-#: source/ui/screens/store_grid.cpp
-msgid "user score"
-msgstr "skóre hráčů"
-
-#: source/ui/screens/store_grid.cpp
-msgid "release year"
-msgstr "rok vydání"
+msgid "Show all titles"
+msgstr "Zobrazit všechny tituly"
 
 #: source/ui/screens/store_grid.cpp
 #, c-format
-msgid "Sorted by {1}, reversed"
-msgstr "Řazeno podle: {1}, obráceně"
+msgid "{1} random title"
+msgid_plural "{1} random titles"
+msgstr[0] "{1} náhodný titul"
+msgstr[1] "{1} náhodné tituly"
+msgstr[2] "{1} náhodných titulů"
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"

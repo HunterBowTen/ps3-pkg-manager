@@ -16,25 +16,31 @@
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${site_url}">
 <meta property="og:image" content="${og_image}">
-<meta property="og:image:width" content="960">
-<meta property="og:image:height" content="540">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <main>
 <header class="hero">
-  <img class="icon" src="img/ICON0.PNG" alt="" width="320" height="176">
   <div class="intro">
+    <img class="icon" src="img/ICON0.PNG" alt="" width="320" height="176">
+    ${badge}
     <h1>${title}</h1>
     <p class="tagline">${description}</p>
+    ${cta}
   </div>
+  ${hero_shot}
 </header>
 
-<section id="download" class="card">
-${download}
-</section>
+${highlights}
 
 ${video}
+
+<section id="download" class="card">
+<h2>Download</h2>
+${download}
+</section>
 
 ${whats_new}
 
@@ -45,7 +51,7 @@ ${readme}
 
 <footer>
   <p>Free software under the <a href="${license_url}">GNU GPL v3</a>. <a href="${repo_url}">Source on GitHub</a>.</p>
-  <p>No games or PKGs come with it. Not affiliated with or endorsed by Sony Interactive Entertainment.</p>
+  <p>It comes with no games: its only built-in list is the free homebrew catalog. Not affiliated with or endorsed by Sony Interactive Entertainment.</p>
 </footer>
 </body>
 </html>

@@ -73,13 +73,13 @@ TEST(ratings_sort_values_and_filters) {
 
     store::ScoreFilter f;
     CHECK(store::score_passes(none, f));
-    f.min_critic = 70;
+    f.min_score = 70;
     CHECK(store::score_passes(a, f) && !store::score_passes(b, f) && !store::score_passes(none, f));
+    Score users_only;
+    users_only.user = 75;
+    CHECK(store::score_passes(users_only, f));
     f = {};
     f.genre = store::genre_bit("rpg");
-    CHECK(store::score_passes(a, f) && !store::score_passes(b, f));
-    f = {};
-    f.hide_demos = true;
     CHECK(store::score_passes(a, f) && !store::score_passes(b, f));
     f = {};
     f.only_rated = true;

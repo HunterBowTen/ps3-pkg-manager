@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "gfx/image.h"
 #include "gfx/draw_list.h"
 #include "gfx/texture.h"
 #include "gfx/ui_atlas.h"
@@ -157,7 +158,10 @@ public:
     TextureId texture_for(const Image& img, bool premultiplied = false);
     void set_layers_only(bool on) { layers_only_ = on; }
     bool layers_only() const { return layers_only_; }
-    void set_shape_program(bool on) { shape_program_ = on; }
+    void set_shape_program(bool on) {
+        shape_program_ = on;
+        set_pictures_from_textures(on);
+    }
     bool shape_program() const { return shape_program_; }
     TextureId atlas_texture() const { return atlas_id_; }
     const UiAtlas& atlas() const { return atlas_; }

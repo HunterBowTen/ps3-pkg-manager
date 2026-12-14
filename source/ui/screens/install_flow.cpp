@@ -1,5 +1,6 @@
 #include "ui/screens/common.h"
 
+#include "core/fs.h"
 #include "core/i18n.h"
 
 namespace ui {
@@ -29,7 +30,18 @@ namespace {
 
 std::set<std::string> g_copying;
 
-void copy_then_install(const Context& ctx, const std::string& path, const Item& item) {
+void install_file(const Context& ctx, const std::string& path, const Item& item, const std::string& usb_copy) {
+    const auto result = store::install_local(path, item);
+    forget_file_states();
+    if (!usb_copy.empty() && (result.ok || ctx.content.on_fat32_drive(path))) store::remember_usb_copy(usb_copy, item);
+    if (result.ok && ctx.content.caps().pending_tasks) {
+        show_install_help(ctx, item, result.note);
+        return;
+    }
+    ctx.app.toast(result.message);
+}
+
+void copy_then_install(const Context& ctx, const std::string& path, const Item& item, bool track_usb_copy) {
     if (g_copying.count(path)) {
         ctx.app.toast(Tf("{1} is already being copied to the console.", {item.name}));
         return;
@@ -37,7 +49,10 @@ void copy_then_install(const Context& ctx, const std::string& path, const Item& 
     const std::string dest = lib::join_path(store::console_download_path(), lib::file_name(path));
     const uint64_t size = lib::file_size(path);
     if (size == 0) { ctx.app.toast(Tf("Could not read {1}.", {lib::file_name(path)})); return; }
-    if (lib::file_exists(dest) && lib::file_size(dest) == size) { run_install(ctx, dest, item); return; }
+    if (lib::file_exists(dest) && lib::file_size(dest) == size) {
+        install_file(ctx, dest, item, track_usb_copy ? path : "");
+        return;
+    }
     uint64_t free_bytes = 0;
     if (lib::free_space(store::console_download_path(), free_bytes) && free_bytes < size + store::kStorageReserve) {
         ctx.app.toast(Tf("Not enough free space on the console to copy {1}: it needs {2}, {3} is free.",
@@ -46,7 +61,7 @@ void copy_then_install(const Context& ctx, const std::string& path, const Item& 
     }
     g_copying.insert(path);
     ctx.app.toast(Tf("Copying {1} ({2}) to the console for the XMB...", {item.name, lib::format_bytes(size)}));
-    lib::start_thread([path, dest, size, item, &ctx = ctx] {
+    lib::start_thread([path, dest, size, item, track_usb_copy, &ctx = ctx] {
         ctx.threads().set_background_priority();
         std::string problem;
         const std::string temp = dest + ".copy";
@@ -80,14 +95,14 @@ void copy_then_install(const Context& ctx, const std::string& path, const Item& 
         if (problem.empty() && !lib::rename_file(temp, dest)) problem = N_("the copy could not be renamed");
         if (!problem.empty()) lib::remove_file(temp);
         LOG("usb: copy %s -> %s: %s", path.c_str(), dest.c_str(), problem.empty() ? "done" : problem.c_str());
-        lib::post([path, dest, item, problem, &ctx = ctx] {
+        lib::post([path, dest, item, problem, track_usb_copy, &ctx = ctx] {
             g_copying.erase(path);
             forget_file_states();
             if (!problem.empty()) {
                 ctx.app.toast(Tf("Could not copy {1} to the console: {2}.", {item.name, T(problem)}));
                 return;
             }
-            run_install(ctx, dest, item);
+            install_file(ctx, dest, item, track_usb_copy ? path : "");
         });
     });
 }
@@ -102,21 +117,17 @@ void run_install(const Context& ctx, const std::string& path, const Item& item) 
         else ctx.app.toast(T(problem));
         return;
     }
+    const bool track_usb_copy = caps.usb_destination && !lib::starts_with(path, store::console_download_path()) &&
+                                store::install_detectable(item.category) && !store::is_installed(item);
     if (caps.copy_from_ext_drives && lib::usb_ext::handles(path)) {
         if (const std::string self = store::self_install_problem(path, item); !self.empty()) {
             ctx.app.toast(self);
             return;
         }
-        copy_then_install(ctx, path, item);
+        copy_then_install(ctx, path, item, track_usb_copy);
         return;
     }
-    const auto result = store::install_local(path, item);
-    forget_file_states();
-    if (result.ok && caps.pending_tasks) {
-        show_install_help(ctx, item, result.note);
-        return;
-    }
-    ctx.app.toast(result.message);
+    install_file(ctx, path, item, track_usb_copy ? path : "");
 }
 
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name) {
@@ -160,4 +171,25 @@ void open_install_recovery(const Context& ctx, const std::string& path, const st
 }
 
 }
+
+void offer_usb_cleanup(const Context& ctx) {
+    std::vector<store::UsbCopy> copies;
+    for (auto& copy : store::take_installed_usb_copies()) {
+        if (lib::file_exists(copy.path)) copies.push_back(std::move(copy));
+        else LOG("usb: %s is gone, not asking to delete it", copy.path.c_str());
+    }
+    if (copies.empty()) return;
+    std::string names;
+    for (const auto& copy : copies) names += (names.empty() ? "" : ", ") + (copy.name.empty() ? lib::file_name(copy.path) : copy.name);
+    confirm(ctx, N_("Delete USB copy?"),
+            Tf("Installed: {1}. The downloaded PKG is still on the USB drive and is no longer needed.", {names}), N_("Delete"),
+            [copies, &ctx = ctx] {
+                std::string problem, failed;
+                for (const auto& copy : copies)
+                    if (!store::delete_downloaded_package(copy.path, problem)) failed = problem;
+                detail::forget_file_states();
+                ctx.app.toast(failed.empty() ? std::string(N_("Download files deleted.")) : failed);
+            });
+}
+
 }

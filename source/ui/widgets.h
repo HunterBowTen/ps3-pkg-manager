@@ -18,7 +18,8 @@ void bind_widgets(pal::Clock& clock, pal::System& system, pal::Input& input);
 void draw_background(gfx::Canvas& c);
 gfx::Color background_at(int y, int height);
 void draw_header(gfx::Canvas& c, const Context& ctx, int active);
-void draw_footer(gfx::Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app = nullptr);
+void draw_footer(gfx::Canvas& c, const Metrics& m, const std::vector<Hint>& hints, App* app = nullptr,
+                 const FooterNote& note = {});
 int draw_button_glyph(gfx::Canvas& c, uint32_t button, int x, int cy, int size);
 void draw_spinner(gfx::Canvas& c, int cx, int cy, int radius);
 void draw_loading(gfx::Canvas& c, const Metrics& m, const gfx::Rect& area, const std::string& label);
@@ -44,10 +45,11 @@ void draw_game_box(gfx::Canvas& c, const gfx::Rect& r, const std::string& art, c
                    bool shadow = true, const char* tag = nullptr, int art_box_w = 0);
 
 void draw_cover(gfx::Canvas& c, const gfx::Rect& r, const std::string& art, const std::string& title, int art_w = 0,
-                int shade = 0, bool over_picture = false, const BoxStyle* stub = nullptr);
+                int shade = 0, bool over_picture = false, const BoxStyle* stub = nullptr,
+                const std::string* homebrew_category = nullptr);
 void set_covers_passing(bool on);
 bool covers_passing();
-const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit);
+const gfx::Image* cover_image(const std::string& art, int w, int h, gfx::Fit fit, bool texture_only = false);
 void draw_focus_ring(gfx::Canvas& c, const gfx::Rect& r, int radius);
 struct MetaPart {
     std::string text;

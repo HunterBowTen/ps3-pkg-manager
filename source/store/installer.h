@@ -11,6 +11,7 @@ struct InstallResult {
     std::string message;
     int32_t task_id = -1;
     std::string note;
+    bool by_hand = false;
 };
 enum class InstallTaskState { Pending, Complete, Failed, Unknown };
 enum class InstallAttention { None, VerificationStalled, ReleaseStalled, FailedTaskHeld };
@@ -35,11 +36,18 @@ std::string package_file_name(const Item& item, const std::string& folder);
 bool own_package_file_name(const std::string& name);
 constexpr uint64_t kFat32MaxFile = 0xFFFFFFFFull;
 InstallResult install_local(const std::string& file, const Item& item);
+struct UsbCopy {
+    std::string path, name;
+};
+void remember_usb_copy(const std::string& path, const Item& item);
+std::vector<UsbCopy> take_installed_usb_copies();
 
 bool is_installed(const Item& item);
 std::string app_delete_problem(const Item& item);
 void refresh_installed(bool force = false);
 uint32_t installed_generation();
+std::string installed_package_version(const Item& item);
+bool update_available(const Item& item);
 bool install_detectable(Category category);
 
 std::string package_path(const Item& item);

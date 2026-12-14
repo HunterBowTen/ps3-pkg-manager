@@ -305,6 +305,17 @@ void release_texture(TextureId id) {
     if (TexturePool* pool = g_pool.load()) pool->release(id);
 }
 
+namespace {
+std::atomic<bool> g_pictures_from_textures{false};
+}
+
+bool image_texture_alive(const Image& img) {
+    TexturePool* pool = g_pool.load();
+    return pool && img.texture.id && pool->usable(img.texture.id);
+}
+bool pictures_from_textures() { return g_pictures_from_textures.load(); }
+void set_pictures_from_textures(bool on) { g_pictures_from_textures = on; }
+
 void ImageTexture::reset() {
     if (id) release_texture(id);
     id = 0;
@@ -1083,8 +1094,9 @@ GpuLink::Stats GpuLink::take_stats() {
 }
 
 TextureId GpuLink::texture_for(const Image& img, bool premultiplied) {
-    if (img.px.empty() || img.w <= 0 || img.h <= 0) return kNoTexture;
     ImageTexture& t = img.texture;
+    if (img.lent_bytes) return t.id && pool_->usable(t.id) ? t.id : kNoTexture;
+    if (img.px.empty() || img.w <= 0 || img.h <= 0) return kNoTexture;
     if (t.id && t.pixels == img.px.data() && t.count == img.px.size() && pool_->usable(t.id)) return t.id;
     t.reset();
     if (img.w > 4096 || img.h > 4096) return kNoTexture;

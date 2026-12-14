@@ -96,6 +96,7 @@ TEST(content_ps3_games_list_is_split_into_tabs) {
     CHECK(classify_game(titled("Lumines", "ULUS10046")) == Category::PSP);
     CHECK(classify_game(titled("Infamous demo", "NPUA80001")) == Category::Demos);
     CHECK(classify_game(titled("Gundemonium Recollection", "NPUB30001")) == Category::Games);
+    CHECK(classify_game(titled("Killzone\xC2\xAE" "2 \xEC\xB2\xB4\xED\x97\x98\xED\x8C\x90 (ASIA)", "NPHA80060")) == Category::Demos);
     CHECK(classify_game(titled("Castle Crashers (Trial to Full)", "NPUB30002")) == Category::Games);
     CHECK(classify_game(titled("YouTube", "NPUP10028")) == Category::Apps);
     CHECK(classify_game(titled("Journey", "NPUA80069")) == Category::Games);

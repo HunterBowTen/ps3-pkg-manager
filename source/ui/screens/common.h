@@ -27,6 +27,7 @@
 #include "store/prefetch.h"
 #include "store/ratings.h"
 #include "ui/app.h"
+#include "ui/app_icon.h"
 #include "ui/i18n.h"
 #include "ui/overlays.h"
 #include "ui/widgets.h"
@@ -48,14 +49,22 @@ std::string download_location_name(const std::string& path);
 void open_download_location_menu(const Context& ctx);
 
 extern bool g_refreshing;
-extern const char* const kSorts[];
-constexpr int kSortCount = 8;
-std::string sort_name(const std::string& sort);
+// The sorts offered, each a sort key with its direction ("Name A-Z", "Newest"), by index.
+std::vector<int> sort_choices();
+std::vector<int> sort_choices(Category c);
+int sort_choice(const store::Config& cfg, const std::vector<int>& choices);
+const char* sort_choice_label(int choice);
+void set_sort_choice(store::Config& cfg, int choice);
+void open_sort_menu(const Context& ctx, std::vector<int> choices);
+// Filters on in Sort & filter for a tab (regions aside), and their short names for the grid header.
+int active_filters(const store::Config& cfg, Category c);
+std::vector<std::string> active_filter_labels(const store::Config& cfg, Category c);
 std::string regions_text(const store::Config& cfg);
 void open_regions_menu(const Context& ctx);
 std::string language_name(const std::string& code);
 void open_language_menu(const Context& ctx);
 void apply_appearance(const Context& ctx, const store::Config& cfg);
+bool apply_app_icon(const Context& ctx, const std::string& key, std::string& problem);
 int start_tab(const Context& ctx, const store::Config& cfg);
 
 namespace detail {
@@ -81,7 +90,7 @@ std::string version_text(const Item& item);
 std::string duration_text(double seconds);
 std::string time_left_text(double seconds);
 
-enum class Status { None, Installed, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused };
+enum class Status { None, Installed, UpdateAvailable, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused };
 
 struct StatusInfo {
     Status status = Status::None;
@@ -90,6 +99,7 @@ struct StatusInfo {
 
 std::string item_install_path(const Item& item, const std::vector<store::Job>& jobs);
 store::Downloads::FileState file_state(const Context& ctx, const Item& item);
+FooterNote free_space_note(const Context& ctx, const Item* item);
 void forget_file_states();
 StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<store::Job>& jobs);
 const char* status_label(Status s);
@@ -98,6 +108,8 @@ Color status_color(Status s);
 void draw_badge(Canvas& c, int cx, int cy, int r, Status s);
 
 std::string install_label(const Context& ctx, bool installed = false, bool update = false);
+bool needs_real_ps3(const Context& ctx, const Item& item);
+void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name);

@@ -31,6 +31,7 @@ public:
     std::vector<Hint> hints() const override {
         if (rows_.empty()) return {{kCircle, N_("Back")}};
         std::vector<Hint> h = {{kCircle, N_("Back")}, {kSelect, N_("Top")}, {kTriangle, N_("Clear finished")}};
+        if (ready_ > 1) h.push_back({kStart, N_("Install all")});
         const Row r = rows_[nav_.index];
         if (r.waiting_xmb) {
             h.push_back({kCross, N_("How to install")});
@@ -54,7 +55,7 @@ public:
         const bool installed = install.state == store::InstallTaskState::Complete ||
                                (r.from_job && r.job.install_state == store::DownloadInstallState::Installed);
         if (r.file == store::Downloads::FileState::Complete)
-            h.push_back({kCross, install_label(ctx, installed)});
+            h.push_back({kCross, !installed && ctx.content.on_fat32_drive(package) ? N_("How to install") : install_label(ctx, installed)});
         else if (r.file == store::Downloads::FileState::Partial && !r.item.url.empty()) h.push_back({kCross, N_("Continue")});
         else if (r.from_job && (r.job.state == store::JobState::Failed || r.job.state == store::JobState::Cancelled) &&
                  !r.item.url.empty()) h.push_back({kCross, N_("Retry")});
@@ -84,6 +85,10 @@ public:
         if (ctx.clock().now_ms() - scanned_at_ > 1500 || scanned_revision_ != ctx.store.downloads().revision()) scan();
         if (in.press(kSelect)) { nav_.index = nav_.top = 0; return; }
         if (rows_.empty()) return;
+        if (in.press(kStart) && ready_ > 1) {
+            install_all();
+            return;
+        }
         nav_.update(in, (int)rows_.size(), ctx.metrics.download_rows, false);
         const Row r = rows_[nav_.index];
         if (r.waiting_xmb) {
@@ -181,7 +186,8 @@ public:
                 c.fill_rounded(row, 12, on ? t.surface_hi : gfx::with_alpha(t.surface, 200));
                 if (on) draw_focus_ring(c, row, 12);
                 bw = bh;
-                draw_cover(c, {row.x + 20, row.y + 10, bw, bh}, store::cover_source(r.item), r.item.name, 0, 0, true);
+                draw_cover(c, {row.x + 20, row.y + 10, bw, bh}, store::cover_source(r.item), r.item.name, 0, 0, true, nullptr,
+                           r.item.category == Category::Homebrew ? &r.item.details().homebrew_category : nullptr);
             }
             const int tx = row.x + 24 + bw + 32, tw = row.w - (tx - row.x) - 40;
             const int idw = gfx::text_width(Face::Sans, m.small_px, r.item.title_id);
@@ -304,6 +310,46 @@ public:
     }
 
 private:
+    bool ready(const Row& r) const {
+        if (!ctx.content.caps().installs || r.waiting_xmb || r.path.empty()) return false;
+        if (r.file != store::Downloads::FileState::Complete) return false;
+        if (r.from_job && (r.job.state != store::JobState::Done ||
+                           r.job.install_state == store::DownloadInstallState::Installed))
+            return false;
+        if (store::installation_uses_file(r.path)) return false;
+        if (store::installation_progress(r.path).state == store::InstallTaskState::Complete) return false;
+        if (ctx.content.caps().copy_from_ext_drives && lib::usb_ext::handles(r.path)) return false;
+        if (ctx.content.on_fat32_drive(r.path)) return false;
+        return !store::is_installed(r.item) || store::update_available(r.item);
+    }
+
+    void install_all() {
+        int sent = 0;
+        std::string failed;
+        Item last;
+        for (const Row& r : rows_) {
+            if (!ready(r)) continue;
+            const auto result = store::install_local(r.path, r.item);
+            if (result.ok) {
+                ++sent;
+                last = r.item;
+            } else if (failed.empty()) {
+                failed = result.message;
+            }
+        }
+        forget_file_states();
+        scan();
+        if (!sent) {
+            ctx.app.toast(failed);
+            return;
+        }
+        std::string told = Tf("Packages sent to the installer: {1}", {std::to_string(sent)});
+        if (!failed.empty()) told += "\n" + failed;
+        if (sent > 1) last.name = titles_text(sent);
+        if (ctx.content.caps().pending_tasks) show_install_help(ctx, last, told);
+        else ctx.app.toast(told);
+    }
+
     static std::string row_key(const Row& row) {
         std::string path = row.from_job ? row.job.path : row.path;
         if (lib::ends_with(path, ".part")) path.resize(path.size() - strlen(".part"));
@@ -315,7 +361,7 @@ private:
         store::Downloads::FileState state = store::Downloads::FileState::None;
     };
     struct FolderFile {
-        std::string name;
+        std::string dir, name;
         uint64_t size = 0;
         bool is_package = false;
         bool finished_exists = false;
@@ -352,8 +398,19 @@ private:
                                                             : std::string(T("free space not reported"));
         if (!d.dir.empty() && d.dir != console && lib::free_space(console, free_bytes))
             d.space_text += "  \xC2\xB7  " + Tf("console {1} free", {lib::format_bytes(free_bytes)});
+        std::vector<std::string> dirs;
+        auto add_dir = [&](std::string dir) {
+            if (dir.empty()) return;
+            if (!lib::ends_with(dir, "/")) dir += "/";
+            if (std::find(dirs.begin(), dirs.end(), dir) == dirs.end()) dirs.push_back(dir);
+        };
+        if (!missing) add_dir(d.dir);
+        add_dir(console);
+        for (const auto& slot : ctx.storage().removable_roots())
+            if (store::destination_available(slot + "/")) add_dir(slot);
+        for (const std::string& dir : dirs) {
         std::vector<lib::DirEntry> entries;
-        lib::list_dir(d.dir, entries, false);
+        lib::list_dir(dir, entries, false);
         std::sort(entries.begin(), entries.end(), [](const lib::DirEntry& a, const lib::DirEntry& b) {
             return lib::natural_less(lib::lower(a.name), lib::lower(b.name));
         });
@@ -364,14 +421,16 @@ private:
             if (!finished && !partial) continue;
             if (!store::own_package_file_name(e.name)) continue;
             FolderFile f;
+            f.dir = dir;
             f.name = e.name;
-            const std::string path = lib::join_path(d.dir, e.name);
+            const std::string path = lib::join_path(dir, e.name);
             auto known = d.sizes.find(path);
             if (known == d.sizes.end()) known = d.sizes.emplace(path, lib::file_size(path)).first;
             f.size = known->second;
             if (finished) f.is_package = store::is_package_file(path);
             else f.finished_exists = lib::file_exists(path.substr(0, path.rfind(".pkg") + 4));
             d.files.push_back(std::move(f));
+        }
         }
         d.pending = ctx.content.pending_installs();
         return d;
@@ -406,7 +465,7 @@ private:
     void index_catalog() {
         const auto cat = ctx.store.catalog();
         const std::string folder = cat ? cat->config().download_path : std::string();
-        if (cat == indexed_ && folder == indexed_folder_) return;
+        if (cat && cat == indexed_.lock() && folder == indexed_folder_) return;
         indexed_ = cat;
         indexed_folder_ = folder;
         by_path_.clear();
@@ -453,7 +512,7 @@ private:
                    row.job.state == store::JobState::Paused;
         });
         for (const auto& f : d.files) {
-            std::string pkg = lib::join_path(d.dir, f.name);
+            std::string pkg = lib::join_path(f.dir, f.name);
             store::Downloads::FileState state = store::Downloads::FileState::Complete;
             if (!lib::ends_with(f.name, ".pkg")) {
                 state = store::Downloads::FileState::Partial;
@@ -464,10 +523,12 @@ private:
             paths.insert(pkg);
             Row r;
             r.file = state;
-            r.path = lib::join_path(d.dir, f.name);
+            r.path = lib::join_path(f.dir, f.name);
             r.size = f.size;
             if (ctx.store.downloads().file_cleared(r.path, r.size)) continue;
             auto found = by_path_.find(pkg);
+            if (found == by_path_.end() && !indexed_folder_.empty())
+                found = by_path_.find(lib::join_path(indexed_folder_, pkg.substr(pkg.rfind('/') + 1)));
             if (found != by_path_.end()) {
                 r.item = *found->second;
                 if (state == store::Downloads::FileState::Complete && (!f.is_package || (r.item.size && r.item.size_exact && f.size != r.item.size)))
@@ -487,12 +548,17 @@ private:
             Row r;
             r.waiting_xmb = true;
             r.path = pending.path;
+            const std::string title = pending.content_id.size() >= 16 ? pending.content_id.substr(7, 9) : std::string();
+            const store::Job* sent = nullptr;
+            for (const auto& j : d.jobs)
+                if (!title.empty() && j.item.title_id == title) sent = &j;
             auto found = by_content_.find(pending.content_id);
-            if (found != by_content_.end()) r.item = *found->second;
+            if (sent) r.item = sent->item;
+            else if (found != by_content_.end()) r.item = *found->second;
             else {
                 r.item.content_id = pending.content_id;
-                r.item.title_id = pending.content_id.substr(7, 9);
-                r.item.name = pending.content_id;
+                r.item.title_id = title;
+                r.item.name = title == ctx.content.self_title_id() ? std::string("PKG Manager") : pending.content_id;
             }
             rows_.push_back(std::move(r));
         }
@@ -502,6 +568,8 @@ private:
         nav_.top = std::max(0, old_top + nav_.index - old_index);
         nav_.clamp((int)rows_.size(), ctx.metrics.download_rows);
         scanned_revision_ = d.revision;
+        ready_ = 0;
+        for (const Row& r : rows_) ready_ += ready(r) ? 1 : 0;
     }
 
     int tab_;
@@ -509,12 +577,13 @@ private:
     ListNav nav_;
     uint64_t scanned_at_ = 0;
     uint64_t scanned_revision_ = 0;
+    int ready_ = 0;
     std::map<std::string, uint64_t> sizes_;
     std::string space_text_;
     bool scanning_ = false, rescan_ = false;
-    std::shared_ptr<store::Catalog> indexed_;
-    std::string indexed_folder_;
-    std::map<std::string, const Item*> by_path_, by_content_;
+    static inline std::weak_ptr<store::Catalog> indexed_;
+    static inline std::string indexed_folder_;
+    static inline std::map<std::string, const Item*> by_path_, by_content_;
 };
 
 }

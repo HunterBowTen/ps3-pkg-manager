@@ -49,7 +49,55 @@ uint32_t g_lucky = 0;
 
 namespace {
 
+std::string download_folder(const Context& ctx) {
+    const auto& cfg = ctx.store.catalog()->config();
+    if (!cfg.download_path.empty()) return cfg.download_path;
+    return cfg.download_to_usb ? std::string() : store::console_download_path();
+}
+
+bool download_free_space(const Context& ctx, uint64_t& bytes) {
+    static std::string dir;
+    static uint64_t at = 0, value = 0;
+    static bool asked = false, known = false, asking = false;
+    const std::string now_dir = download_folder(ctx);
+    const uint64_t now = ctx.clock().now_ms();
+    if (now_dir != dir) {
+        dir = now_dir;
+        known = asked = false;
+    }
+    if (!asking && !dir.empty() && (!asked || now - at >= 3000)) {
+        asked = asking = true;
+        at = now;
+        lib::run_async([asked_dir = dir] {
+            uint64_t free_bytes = 0;
+            const bool ok = lib::free_space(asked_dir, free_bytes);
+            lib::post([asked_dir, free_bytes, ok] {
+                asking = false;
+                if (asked_dir != dir) return;
+                if (known != ok || value != free_bytes) lib::request_redraw();
+                known = ok;
+                value = free_bytes;
+            });
+        });
+    }
+    bytes = value;
+    return known;
+}
+
 void queue_item(const Context& ctx, const Item& item) {
+    uint64_t free_bytes = 0;
+    const std::string dir = download_folder(ctx);
+    if (item.size && !dir.empty() && lib::free_space(dir, free_bytes)) {
+        const std::string path = store::package_path(item);
+        const uint64_t saved = path.empty() ? 0 : lib::http_partial_bytes(path);
+        const uint64_t need = item.size > saved ? item.size - saved : 0;
+        if (free_bytes < need + store::kStorageReserve) {
+            open_menu(ctx, item.name, {{N_("Close"), nullptr, [] {}, nullptr}},
+                      Tf("Not enough free space for {1}: it needs {2}, {3} is free.",
+                         {item.name, lib::format_bytes(need), lib::format_bytes(free_bytes)}));
+            return;
+        }
+    }
     const bool waits = ctx.store.downloads().active() > 0;
     if (!ctx.store.downloads().add(item)) {
         ctx.app.toast(Tf("Could not queue {1}. Check its download destination.", {item.name}));
@@ -69,6 +117,26 @@ void get_item_unchecked(const Context& ctx, const Item& item) {
     queue();
 }
 
+}
+
+FooterNote free_space_note(const Context& ctx, const Item* item) {
+    uint64_t free_bytes = 0;
+    if (!download_free_space(ctx, free_bytes)) return {};
+    FooterNote note;
+    note.text = Tf("{1} free", {lib::format_bytes(free_bytes)});
+    if (!item || !item->size) return note;
+    if (store::is_installed(*item) && !store::update_available(*item)) return note;
+    if (file_state(ctx, *item) == store::Downloads::FileState::Complete) return note;
+    uint64_t need = item->size;
+    if (ctx.store.downloads().contains(item->url))
+        for (const auto& job : ctx.store.downloads().snapshot())
+            if (job.item.url == item->url) {
+                const uint64_t total = job.total ? job.total : item->size;
+                need = total > job.done ? total - job.done : 0;
+                break;
+            }
+    note.warn = free_bytes < need + store::kStorageReserve;
+    return note;
 }
 
 void get_item_direct(const Context& ctx, const Item& item) {
@@ -152,7 +220,7 @@ StatusInfo status_of(const Item& item, const std::vector<store::Job>& jobs) {
             return s;
         }
     }
-    if (store::is_installed(item)) s.status = Status::Installed;
+    if (store::is_installed(item)) s.status = store::update_available(item) ? Status::UpdateAvailable : Status::Installed;
     return s;
 }
 
@@ -187,7 +255,8 @@ void forget_file_states() {
 StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<store::Job>& jobs) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecStatus);
     StatusInfo s = status_of(item, jobs);
-    if (s.status != Status::None) return s;
+    const bool update = s.status == Status::UpdateAvailable;
+    if (s.status != Status::None && !update) return s;
     content::Backend& backend = ctx.content;
     if (backend.waiting_install(item)) {
         s.status = Status::InXmb;
@@ -199,13 +268,24 @@ StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<s
     }
     const auto f = file_state(ctx, item);
     if (f == store::Downloads::FileState::Complete) s.status = Status::Downloaded;
-    else if (f == store::Downloads::FileState::Partial) s.status = Status::Partial;
+    else if (f == store::Downloads::FileState::Partial && !update) s.status = Status::Partial;
     return s;
+}
+
+bool needs_real_ps3(const Context& ctx, const Item& item) {
+    return item.details().console_only && ctx.system().emulated();
+}
+
+void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius) {
+    c.fill_rounded(r, radius, gfx::with_alpha(gfx::rgb(0x0A0F1C), 150));
+    const int px = std::max(16, r.w / 14);
+    draw_chip(c, r.x + 12, r.y + 12, T("Real PS3"), gfx::rgb(0x0A0F1C), theme().warning, px);
 }
 
 const char* status_label(Status s) {
     switch (s) {
         case Status::Installed: return T("Installed");
+        case Status::UpdateAvailable: return T("Update available");
         case Status::Installing: return T("Installing");
         case Status::InstallIssue: return T("Install needs attention");
         case Status::Downloaded: return T("Downloaded");
@@ -247,6 +327,7 @@ Color status_color(Status s) {
     const Theme& t = theme();
     switch (s) {
         case Status::Installed: return t.success;
+        case Status::UpdateAvailable:
         case Status::InstallIssue:
         case Status::Downloaded: return t.warning;
         case Status::Partial: return gfx::rgb(0xE59A5C);
@@ -265,6 +346,10 @@ void draw_badge(Canvas& c, int cx, int cy, int r, Status s) {
     if (s == Status::Installed) {
         c.line(cx - r * 0.45f, cy + r * 0.02f, cx - r * 0.1f, cy + r * 0.38f, th, ink);
         c.line(cx - r * 0.1f, cy + r * 0.38f, cx + r * 0.5f, cy - r * 0.35f, th, ink);
+    } else if (s == Status::UpdateAvailable) {
+        c.line(cx, cy + r * 0.45f, cx, cy - r * 0.35f, th, ink);
+        c.line(cx - r * 0.35f, cy, cx, cy - r * 0.38f, th, ink);
+        c.line(cx + r * 0.35f, cy, cx, cy - r * 0.38f, th, ink);
     } else if (s == Status::Downloaded) {
         c.line(cx, cy - r * 0.5f, cx, cy + r * 0.3f, th, ink);
         c.line(cx - r * 0.35f, cy, cx, cy + r * 0.35f, th, ink);

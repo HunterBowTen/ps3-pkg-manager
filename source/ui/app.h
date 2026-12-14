@@ -5,6 +5,7 @@
 
 #include "gfx/canvas.h"
 #include "ui/context.h"
+#include "ui/diagnostics.h"
 #include "ui/frame_pacer.h"
 #include "ui/metrics.h"
 #include "ui/screen.h"
@@ -21,6 +22,8 @@ public:
 
     const Profile& profile() const { return profile_; }
     const Metrics& metrics() const { return metrics_; }
+    const Diagnostics& diagnostics() const { return diagnostics_; }
+    DiagnosticsMode diagnostics_mode() const;
     void set_profile(const Profile& profile);
     void render(gfx::Canvas& c) { draw_frame(c); }
 
@@ -74,6 +77,7 @@ private:
     Context ctx_;
     std::vector<std::unique_ptr<Screen>> stack_;
     FramePacer pacer_;
+    Diagnostics diagnostics_;
     std::vector<std::unique_ptr<Screen>> pending_push_;
     int pending_pops_ = 0;
     std::unique_ptr<Screen> pending_root_;
@@ -95,6 +99,12 @@ private:
 
 std::string screen_name(const Screen& s);
 
+struct TabInfo {
+    const char* name;
+    const char* icon;
+    bool store;
+};
+std::vector<TabInfo> tab_list(const Context& ctx);
 std::vector<std::string> tab_names(const Context& ctx);
 std::unique_ptr<Screen> make_tab_screen(const Context& ctx, int tab);
 

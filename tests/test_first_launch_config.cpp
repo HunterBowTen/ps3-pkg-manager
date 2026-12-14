@@ -44,8 +44,7 @@ std::string settings_in(const std::string& data) {
     return "sort=" + c.sort + " asc=" + std::to_string(c.ascending) + " regions=" + regions +
            " theme=" + c.theme + " music=" + c.music + " vol=" + std::to_string(c.music_volume) +
            " fx=" + std::to_string(c.sound_effects) + " cols=" + std::to_string(c.grid_columns) +
-           " conn=" + std::to_string(c.connections) + " covers=" + std::to_string(c.auto_cache_covers) +
-           " bg=" + c.background + " lang=" + c.language + " installed=" + std::to_string(c.only_installed) +
+           " bg=" + c.background + " lang=" + c.language + " installed=" + std::to_string((int)c.installed_filter) +
            " chips=" + std::to_string(c.score_chips) + " debug=" + std::to_string(c.debug_log);
 }
 
@@ -68,7 +67,7 @@ TEST(first_launch_matches_the_launches_after_it) {
     CHECK(first.find("sort=popularity asc=0 ") != std::string::npos);
     CHECK(first.find(" regions=USA,") != std::string::npos || first.find(" regions=Europe,") != std::string::npos ||
           first.find(" regions=Japan,") != std::string::npos || first.find(" regions=Asia,") != std::string::npos);
-    CHECK(first.find(" music=ambient ") != std::string::npos);
+    CHECK(first.find(" music=chiptune vol=30 ") != std::string::npos);
     CHECK(first.find(" theme=ps3 ") != std::string::npos);
     CHECK(store::Config().theme == "ps3");
 }
@@ -91,4 +90,23 @@ TEST(removed_themes_load_as_wave_blue) {
                            "{\"PKGMANAGER\":{\"themeChosen\":true,\"theme\":\"ps3\",\"palettes\":{\"ps3\":2}}}");
     const store::Config c = config_in(kept);
     CHECK(c.theme == "ps3" && c.palettes.count("ps3") == 1 && c.palettes.at("ps3") == 2);
+}
+
+TEST(app_icon_is_kept_between_launches) {
+    const std::string data = lib::join_path(test::temp_dir(), "app-icon");
+    lib::make_dirs(data);
+    lib::write_file_atomic(lib::join_path(data, "config.json"), "{}");
+    CHECK(config_in(data).app_icon == "gamepad-box");
+    {
+        RestoreServices restore;
+        pal::Services services = platform::services();
+        DataIn storage(*services.storage, data);
+        services.storage = &storage;
+        pal::install(services);
+        store::Catalog catalog;
+        catalog.load();
+        catalog.config().app_icon = "box";
+        catalog.save_config();
+    }
+    CHECK(config_in(data).app_icon == "box");
 }

@@ -50,7 +50,7 @@ CFLAGS     := -std=gnu17 $(COMPAT) -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS
 LDFLAGS    := $(MACHDEP) -Wl,--gc-sections -Wl,--no-multi-toc -Wl,-Map,$(OUT)/PKGManager.map
 LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
               -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz \
-              -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
+              -lsysutil_np_stub -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
               -lrt -llv2 -lm
 
 APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))
@@ -154,12 +154,13 @@ PS3_FONTS := NotoSans-Regular.ttf NotoSans-SemiBold.ttf NotoSans-Bold.ttf \
 pkg: $(OUT)/PKGManager.self
 	@rm -rf $(PKGFILES) $(BUILDDIR)/pkg
 	@rm -rf $(PKGFILES)
-	@mkdir -p $(PKGFILES)/USRDIR/assets/fonts $(PKGFILES)/USRDIR/assets/i18n \
+	@mkdir -p $(PKGFILES)/USRDIR/assets/fonts $(PKGFILES)/USRDIR/assets/i18n $(PKGFILES)/USRDIR/assets/icons \
 	  $(PKGFILES)/USRDIR/licenses
 	@cp assets/ratings.tsv assets/cacert.pem $(PKGFILES)/USRDIR/assets/
 	@cp assets/i18n/*.po $(PKGFILES)/USRDIR/assets/i18n/
 	@python3 -I tools/changelog.py app-log --out $(PKGFILES)/USRDIR/assets/changelog.txt
 	@cp $(addprefix third_party/fonts/,$(PS3_FONTS)) $(PKGFILES)/USRDIR/assets/fonts/
+	@cp assets/ps3/icons/*.png $(PKGFILES)/USRDIR/assets/icons/
 	@cp assets/ps3/PIC1.PNG $(PKGFILES)/PIC1.PNG
 	@cp assets/ps3/SND0.AT3 $(PKGFILES)/SND0.AT3
 	@cp LICENSE $(PKGFILES)/USRDIR/licenses/LICENSE.txt

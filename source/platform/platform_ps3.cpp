@@ -25,6 +25,7 @@
 #include <sysmodule/sysmodule.h>
 #include <sysutil/sysutil.h>
 #include <sys/heap_config.h>
+#include <net/netctl.h>
 
 #include "core/fs.h"
 #include "gfx/frame_sink.h"
@@ -889,6 +890,53 @@ public:
     uint64_t free_bytes() override { return platform::free_memory_bytes(); }
 };
 
+LV2_SYSCALL lv2_temperature(u64 sensor, u32* raw) {
+    lv2syscall2(383, sensor, (u64)(uintptr_t)raw);
+    return_to_user_prog(s32);
+}
+
+LV2_SYSCALL lv2_fan_policy(u8* state, u8* mode, u8* speed, u8* duty) {
+    lv2syscall5(409, 0, (u64)(uintptr_t)state, (u64)(uintptr_t)mode, (u64)(uintptr_t)speed, (u64)(uintptr_t)duty);
+    return_to_user_prog(s32);
+}
+
+int temperature_c(u64 sensor) {
+    u32 raw = 0;
+    if (lv2_temperature(sensor, &raw) != 0) return -1;
+    const int c = (int)(raw >> 24);
+    return c > 0 && c < 120 ? c : -1;
+}
+
+class Ps3Sensors final : public pal::Sensors {
+public:
+    pal::Vitals read() override {
+        pal::Vitals v;
+        if (!platform::emulated()) {
+            v.cpu_c = temperature_c(0);
+            v.rsx_c = temperature_c(1);
+            u8 state = 0, mode = 0, speed = 0, duty = 0;
+            if (lv2_fan_policy(&state, &mode, &speed, &duty) == 0) v.fan_percent = speed * 100 / 255;
+        }
+        union net_ctl_info info;
+        memset(&info, 0, sizeof info);
+        if (netCtlGetInfo(NET_CTL_INFO_LINK, &info) != 0) return v;
+        if (info.link != NET_CTL_LINK_CONNECTED) {
+            v.link = pal::Link::Offline;
+            return v;
+        }
+        memset(&info, 0, sizeof info);
+        if (netCtlGetInfo(NET_CTL_INFO_DEVICE, &info) != 0) return v;
+        if (info.device != NET_CTL_DEVICE_WIRELESS) {
+            v.link = pal::Link::Wired;
+            return v;
+        }
+        v.link = pal::Link::Wireless;
+        memset(&info, 0, sizeof info);
+        if (netCtlGetInfo(NET_CTL_INFO_RSSI, &info) == 0 && info.rssi <= 100) v.signal_percent = info.rssi;
+        return v;
+    }
+};
+
 class Ps3Input final : public pal::Input {
 public:
     pal::Pad read() override { return platform::read_pad(); }
@@ -943,6 +991,7 @@ Ps3System g_system_service;
 Ps3Storage g_storage_service;
 Ps3Threads g_threads_service;
 Ps3Memory g_memory_service;
+Ps3Sensors g_sensors_service;
 Ps3Display g_display_service;
 Ps3Input g_input_service;
 pal::Limits g_limits_service;
@@ -958,6 +1007,7 @@ pal::Services services() {
     s.storage = &g_storage_service;
     s.threads = &g_threads_service;
     s.memory = &g_memory_service;
+    s.sensors = &g_sensors_service;
     s.display = &g_display_service;
     s.input = &g_input_service;
     s.audio = &ps3_audio();

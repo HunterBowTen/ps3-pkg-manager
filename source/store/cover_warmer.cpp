@@ -28,7 +28,6 @@ size_t g_focus = 0;
 uint64_t g_view_generation = 0;
 std::vector<bool> g_checked;
 Progress g_progress;
-std::atomic<bool> g_enabled{true};
 std::atomic<bool> g_started{false};
 std::atomic<bool> g_stopping{false};
 std::atomic<int> g_busy{0};
@@ -74,7 +73,7 @@ void run() {
     pal::threads().set_background_priority();
     uint64_t logged_fetched = 0;
     while (!g_stopping) {
-        if (!g_enabled || !quiet()) {
+        if (!quiet()) {
             pal::clock().sleep_ms(300);
             continue;
         }
@@ -121,7 +120,7 @@ void run() {
                     std::lock_guard<std::mutex> lock(g_lock);
                     changed = generation != g_view_generation;
                 }
-                if (changed || !g_enabled || g_stopping || !quiet()) break;
+                if (changed || g_stopping || !quiet()) break;
                 const std::string& source = sources[i];
                 if (!source.empty()) {
                     ++g_busy;
@@ -175,7 +174,6 @@ void set_view(Category category, std::shared_ptr<const std::vector<int>> order, 
     if (!g_stopping && !g_started.exchange(true)) lib::start_thread(run);
 }
 
-void set_enabled(bool on) { g_enabled = on; }
 
 void stop() { g_stopping = true; }
 

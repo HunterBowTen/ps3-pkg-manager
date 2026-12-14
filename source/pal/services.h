@@ -92,6 +92,22 @@ public:
     virtual ScreenKind screen() { return ScreenKind(); }
 };
 
+enum class Link { Unknown, Offline, Wired, Wireless };
+
+struct Vitals {
+    int cpu_c = -1;
+    int rsx_c = -1;
+    int fan_percent = -1;
+    Link link = Link::Unknown;
+    int signal_percent = -1;
+};
+
+class Sensors {
+public:
+    virtual ~Sensors() = default;
+    virtual Vitals read() = 0;
+};
+
 struct Limits {
     uint64_t image_budget_bytes = 64ull * 1024 * 1024;
     uint64_t image_budget_hd_bytes = 64ull * 1024 * 1024;
@@ -127,6 +143,7 @@ struct Services {
     const Limits* limits = nullptr;
     DevHooks* dev = nullptr;
     AudioOut* audio = nullptr;
+    Sensors* sensors = nullptr;
 };
 
 void install(const Services& services);
