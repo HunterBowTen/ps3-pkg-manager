@@ -43,27 +43,44 @@ def split_subject(subject):
     return (m.group(1), m.group(2).strip()) if m else (None, subject.strip())
 
 
-def parse_notes(text, where):
-    lines = []
+def parse_release(text, where):
+    name, lines = "", []
     for n, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line:
+            continue
+        if line.startswith("# ") and not name and not lines:
+            name = line[2:].strip()
+            if not name or "·" in name:
+                raise Error(f"{where}:{n}: the release name after '# ' must be text without '·'")
             continue
         if not line.startswith(("* ", "- ")) or not line[2:].strip():
             raise Error(f"{where}:{n}: write each change on its own line, starting with '* '")
         lines.append(line[2:].strip())
     if not lines:
         raise Error(f"{where}: no changes in it: add a '* ' line for each change users will notice")
-    return lines
+    return name, lines
 
 
-def read_notes(version, notes_dir=NOTES_DIR):
+def parse_notes(text, where):
+    return parse_release(text, where)[1]
+
+
+def read_release(version, notes_dir=NOTES_DIR):
     path = os.path.join(notes_dir, f"{version}.md")
     where = os.path.relpath(path, ROOT)
     if not os.path.exists(path):
         raise Error(f"no release notes for {version}: write {where}, one '* ' line per change, for the people "
                     f"who install it (docs/DEVELOPMENT.md, Releases)")
-    return parse_notes(read(path), where)
+    return parse_release(read(path), where)
+
+
+def read_notes(version, notes_dir=NOTES_DIR):
+    return read_release(version, notes_dir)[1]
+
+
+def release_title(version, name=""):
+    return f"PKG Manager v{version}" + (f" — {name}" if name else "")
 
 
 def app_log(commits, current, first_release="", notes=None):
@@ -74,22 +91,24 @@ def app_log(commits, current, first_release="", notes=None):
             continue
         entry = releases.setdefault(version, {"date": date, "lines": []})
         entry["lines"].append(text.replace("`", "").replace("**", ""))
-    for version, (date, lines) in (notes or {}).items():
+    for version, (date, lines, *name) in (notes or {}).items():
         if version_key(version) <= version_key(current):
-            releases[version] = {"date": date, "lines": [line.replace("`", "").replace("**", "") for line in lines]}
+            releases[version] = {"date": date, "name": name[0] if name else "",
+                                 "lines": [line.replace("`", "").replace("**", "") for line in lines]}
     out = []
     for version in sorted(releases, key=version_key, reverse=True):
         entry = releases[version]
-        out.append(f"# {version} · {entry['date']}")
+        name = f" · {entry['name']}" if entry.get("name") else ""
+        out.append(f"# {version}{name} · {entry['date']}")
         out += [f"- {line}" for line in entry["lines"]]
     text = "\n".join(out) + ("\n" if out else "")
     return text + first_release
 
 
-def release_notes(lines, pkg):
+def release_notes(lines, pkg, name=""):
     if not lines:
         raise Error("no changes to publish")
-    return "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
+    return (f"## {name}\n\n" if name else "") + "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
 
 
 def git(*args):
@@ -149,7 +168,8 @@ def notes_by_version(current, notes_dir=NOTES_DIR):
         if not SEMVER.match(version) or version_key(version) > version_key(current):
             continue
         path = os.path.join(notes_dir, name)
-        notes[version] = (release_date(version, path), read_notes(version, notes_dir))
+        release_name, lines = read_release(version, notes_dir)
+        notes[version] = (release_date(version, path), lines, release_name)
     return notes
 
 
@@ -160,6 +180,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check-version").add_argument("version")
     sub.add_parser("check-notes").add_argument("version")
+    sub.add_parser("title").add_argument("version")
     sub.add_parser("unreleased")
     p = sub.add_parser("notes")
     p.add_argument("version")
@@ -173,6 +194,9 @@ def main(argv=None):
         elif a.cmd == "check-notes":
             check_version(a.version)
             read_notes(a.version)
+        elif a.cmd == "title":
+            check_version(a.version)
+            print(release_title(a.version, read_release(a.version)[0]))
         elif a.cmd == "unreleased":
             commits = history(previous_tag(None))
             if not commits:
@@ -180,7 +204,8 @@ def main(argv=None):
             print("\n".join(f"* {subject}" for _, subject in commits))
         elif a.cmd == "notes":
             check_version(a.version)
-            print(release_notes(read_notes(a.version), a.pkg), end="")
+            release_name, lines = read_release(a.version)
+            print(release_notes(lines, a.pkg, release_name), end="")
         elif a.cmd == "app-log":
             version = current_version(a.version_json)
             check_version(version)

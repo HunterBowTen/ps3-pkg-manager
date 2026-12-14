@@ -92,6 +92,44 @@ class NotesFiles(unittest.TestCase):
             changelog.read_notes("1.3.0", self.dir.name)
 
 
+class ReleaseNames(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def write(self, version, text):
+        with open(os.path.join(self.dir.name, f"{version}.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_an_optional_first_heading_names_the_release(self):
+        self.write("2.0.0", "# Homebrew edition\n\n* One change\n")
+        self.assertEqual(changelog.read_release("2.0.0", self.dir.name), ("Homebrew edition", ["One change"]))
+        self.assertEqual(changelog.read_notes("2.0.0", self.dir.name), ["One change"])
+        self.write("2.0.1", "* One change\n")
+        self.assertEqual(changelog.read_release("2.0.1", self.dir.name), ("", ["One change"]))
+
+    def test_a_heading_anywhere_else_is_refused(self):
+        self.write("2.0.0", "* One change\n# Late name\n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_release("2.0.0", self.dir.name)
+        self.write("2.0.0", "# One\n# Two\n* One change\n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_release("2.0.0", self.dir.name)
+        self.write("2.0.0", "# A · B\n* One change\n")
+        with self.assertRaises(changelog.Error):
+            changelog.read_release("2.0.0", self.dir.name)
+
+    def test_the_name_goes_into_the_title_the_notes_and_the_app_log(self):
+        self.assertEqual(changelog.release_title("2.0.0", "Homebrew edition"), "PKG Manager v2.0.0 — Homebrew edition")
+        self.assertEqual(changelog.release_title("2.0.1"), "PKG Manager v2.0.1")
+        self.assertTrue(changelog.release_notes(["A"], "P.pkg", "Homebrew edition").startswith(
+            "## Homebrew edition\n\n### Changes\n\n* A\n"))
+        self.assertTrue(changelog.release_notes(["A"], "P.pkg").startswith("### Changes\n\n* A\n"))
+        notes = {"0.0.3": ("2026-12-08", ["Downloads keep going"], "Homebrew edition")}
+        self.assertTrue(changelog.app_log(COMMITS, "0.0.3", notes=notes).startswith(
+            "# 0.0.3 · Homebrew edition · 2026-12-08\n- Downloads keep going\n"))
+
+
 class AppLogWithNotes(unittest.TestCase):
     def test_a_notes_file_replaces_that_versions_subjects(self):
         notes = {"0.0.3": ("2026-12-08", ["Downloads keep going when one server is down", "Fix `this`"])}

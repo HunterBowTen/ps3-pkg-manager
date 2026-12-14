@@ -23,6 +23,7 @@ jobs:
     outputs:
       publish: ${{ steps.v.outputs.publish }}
       version: ${{ steps.v.outputs.version }}
+      title: ${{ steps.v.outputs.title }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +45,7 @@ jobs:
             exit 1
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "title=$(python3 -I tools/changelog.py title "$version")" >> "$GITHUB_OUTPUT"
           tools/release-notes.sh "$version" > notes.md
           {
             if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -61,11 +63,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           VERSION: ${{ steps.v.outputs.version }}
+          TITLE: ${{ steps.v.outputs.title }}
         run: |
           marker='<!-- release-notes -->'
           {
             echo "$marker"
-            echo "**Merging this publishes v$VERSION with these notes** (from \`changelog/$VERSION.md\`):"
+            echo "**Merging this publishes $TITLE with these notes** (from \`changelog/$VERSION.md\`):"
             echo
             cat notes.md
           } > comment.md
@@ -106,6 +109,7 @@ jobs:
       PS3DK_REF: ps3dk-b1801cc8
       ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
       VERSION: ${{ needs.prepare.outputs.version }}
+      TITLE: ${{ needs.prepare.outputs.title }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -170,7 +174,7 @@ jobs:
           gh release create "v$VERSION" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
             "release/PKGManager.pkg" \
             --target "$GITHUB_SHA" \
-            --title "PKG Manager v$VERSION" \
+            --title "${TITLE:-PKG Manager v$VERSION}" \
             --notes-file notes.md \
             --latest
       - name: Prune the runner's old logs (Mac)
