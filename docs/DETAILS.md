@@ -58,7 +58,7 @@ On Cobra firmware, opening a RIF's normal path (`/dev_hdd0/home/<user>/exdata/<c
 
 ## USB copies after installing
 
-A PKG downloaded to a USB drive stays on the drive after its title is installed. With **Settings > General > Ask to delete USB copy after install** on, PKG Manager remembers each USB package it sends to install (in `usb-copies.json`). When it next sees the title installed, also after a restart, it asks once whether to delete the PKG from the drive. Cancel keeps the file. Titles that were already installed, and content whose installation cannot be detected (DLC, themes, avatars), are never asked about.
+A PKG downloaded to a USB drive stays on the drive after its title is installed. PKG Manager remembers each USB package it has sent to install (in `usb-copies.json`). When it next sees the title installed, also after a restart, it asks once whether to delete the PKG from the drive. Cancel keeps the file. If the file is gone by then (the drive was removed, or the file deleted), it is forgotten without asking. Titles that were already installed, and content whose installation cannot be detected (DLC, themes, avatars), are never asked about.
 
 ## Launching
 
@@ -66,13 +66,13 @@ Installed PSN titles (title IDs starting `NP`) can be started from their page: P
 
 ## Homebrew
 
-The PS3 build ships no homebrew list. The Homebrew tab appears once you add a homebrew content list. Homebrew is never looked up on the PlayStation Store.
+The Homebrew tab starts with the built-in homebrew catalog (`kHomebrewCatalog` in `source/store/endpoints.h`), set once on the first start of a version that has it. A Homebrew tab that already had a list, a web address or a local `ContentJSONs/HOMEBREW.json`, keeps it; **Use the built-in homebrew catalog** in **Settings > Content > Content sources** switches to the catalog later. Homebrew is never looked up on the PlayStation Store.
 
 ## App updates
 
-Ten seconds after it starts, in the background, and when **Settings > Software update** is selected, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. The row shows the result (**1.2.3 available**, or **Up to date**), and selecting it checks again straight away. When the check at start finds a newer release, **Update available** opens once over the store with **Download** and **Not now**; it waits while a menu, the keyboard or another screen is open. A check at start that fails says nothing. If GitHub cannot be reached or answers with an error (including 404), the row says the check failed instead of up to date. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
+Ten seconds after it starts, in the background, and when **Settings > System > Software update** is selected, PKG Manager asks GitHub for the latest release of `HunterBowTen/ps3-pkg-manager` (https://github.com/HunterBowTen/ps3-pkg-manager; `UPDATE_REPO` in `Makefile.ps3`) and compares its tag with the running version. The row shows the result (**1.2.3 available**, or **Up to date**), and selecting it checks again straight away. When the check at start finds a newer release, **Update available** opens once over the store with **Download** and **Not now**; it waits while a menu, the keyboard or another screen is open. A check at start that fails says nothing. If GitHub cannot be reached or answers with an error (including 404), the row says the check failed instead of up to date. When a newer release has a `.pkg` attached, **Download** saves it to `/dev_hdd0/packages/PKGManager-update.pkg`. The file is accepted only if its size matches the release and its SHA-256 matches the digest GitHub publishes for the file; otherwise it is deleted.
 
-Once the file is accepted, PKG Manager queues it in the XMB like **Send to XMB** does (an older update still waiting there is removed first), so it waits under **Game > ★ Package Manager > ★ PlayStation™Network Content**. The XMB installs it only after PKG Manager is closed, so the running app is never replaced. **Settings > Software update** then shows how to install it, with RPCS3's own steps in the emulator. If the update cannot be queued, it stays at `/dev_hdd0/packages/PKGManager-update.pkg` for **Package Manager > Install Package Files**, and the reason is in the log (`update: could not queue …`).
+Once the file is accepted, PKG Manager queues it in the XMB like **Send to XMB** does (an older update still waiting there is removed first), so it waits under **Game > ★ Package Manager > ★ PlayStation™Network Content**. The XMB installs it only after PKG Manager is closed, so the running app is never replaced. **Settings > System > Software update** then shows how to install it, with RPCS3's own steps in the emulator. If the update cannot be queued, it stays at `/dev_hdd0/packages/PKGManager-update.pkg` for **Package Manager > Install Package Files**, and the reason is in the log (`update: could not queue …`).
 
 Only the updater does this. Send to XMB and installs from a link refuse a package whose title ID, or whose header content ID, is this PKG Manager's own (`PKG228000`).
 
@@ -94,7 +94,7 @@ A list title without a cover gets one from, in turn: [GameTDB](https://www.gamet
 
 ## About and the update log
 
-**Settings > About PKG Manager** shows pages, flipped with Left/Right (or L1/R1) and scrolled with Up/Down: About, then one page per release from `changelog.txt` (in `USRDIR/assets`), newest first, then Credits. In that file, a line `# 1.0.0` (optionally with a date: `# 1.0.0 · 2026-11-29`) starts a release; the lines under it are its notes, and those starting `- ` are shown as bullets. The build makes the file from the versioned commit subjects (`<version>: <what changed>`) with `tools/changelog.py app-log`.
+**Settings > System > About PKG Manager** shows pages, flipped with Left/Right (or L1/R1) and scrolled with Up/Down: About, then one page per release from `changelog.txt` (in `USRDIR/assets`), newest first, then Credits. In that file, a line `# 1.0.0` (optionally with a date: `# 1.0.0 · 2026-11-29`) starts a release; the lines under it are its notes, and those starting `- ` are shown as bullets. The build makes the file with `tools/changelog.py app-log` from `changelog/<version>.md` (versions from before those files come from their versioned commit subjects, `<version>: <what changed>`). A notes file that starts with `# <name>` names the release: its page title then reads, for example, `2.0.0 · Homebrew edition · 2026-12-14`.
 
 ## Long names
 

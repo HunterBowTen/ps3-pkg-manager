@@ -20,7 +20,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 - **Game details:** overview, publisher, release date, genre, players and age rating from the PlayStation Store, found by the list's content ID and cached for offline use. Only the details that are known are shown. Covers come from the list, else [GameTDB](https://www.gametdb.com) by title ID, else [libretro-thumbnails](https://github.com/libretro-thumbnails) box art by name (most PS1, PS2 and PSP titles), else the PlayStation Store's square cover.
 - **Pictures:** each game's page shows its own XMB background, read out of its package with range requests, and in-game screenshots from [libretro-thumbnails](https://github.com/libretro-thumbnails) where it has them (mostly disc releases, and PS1, PS2 and PSP titles). Browse them full screen with **Pictures**. The PlayStation Store has no screenshots for PS3 titles.
 - **Long names** scroll sideways on the selected item and on the details page instead of being cut off.
-- **About pages:** Settings > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
+- **About pages:** Settings > System > About PKG Manager has pages you flip with Left/Right: About, the update log (one page per release, from `assets/changelog.txt`) and Credits.
 - **Seven themes:** Wave (the default, in its Blue colours), Obsidian, Ember, Tide, Retro Grey, Black Tower and Handheld, most with extra colour sets in **Settings > Colours**. A saved theme that is no longer offered opens as Wave in Blue.
 
 ## Requirements
@@ -36,7 +36,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 
 ## Updating PKG Manager
 
-In **Settings > Software update**, PKG Manager checks for a newer release and can download it to `/dev_hdd0/packages/PKGManager-update.pkg`. Its size and SHA-256 checksum are checked against the release. Close PKG Manager, then install the update from **Package Manager > Install Package Files**. PKG Manager never installs its own update while it is running, and Send to XMB refuses a PKG Manager package.
+In **Settings > System > Software update**, PKG Manager checks for a newer release and can download it to `/dev_hdd0/packages/PKGManager-update.pkg`. Its size and SHA-256 checksum are checked against the release. Close PKG Manager, then install the update from **Package Manager > Install Package Files**. PKG Manager never installs its own update while it is running, and Send to XMB refuses a PKG Manager package.
 
 Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTen/ps3-pkg-manager/releases) (`UPDATE_REPO` in `Makefile.ps3`). Its title ID is `PKG228000`.
 
@@ -102,7 +102,7 @@ edat_data_key_0 = <32 hex digits>
 edat_data_key_1 = <32 hex digits>
 ```
 
-PKG Manager knows only each key's SHA-256: a value that does not match is ignored and named in the log. Key values are never logged, shown or exported. **Settings > About PKG Manager** says whether the file was found and how many keys it gave. The desktop build reads the file named by `PKGM_KEYS_FILE` (else `keys.txt` in its data folder).
+PKG Manager knows only each key's SHA-256: a value that does not match is ignored and named in the log. Key values are never logged, shown or exported. **Settings > System > About PKG Manager** says whether the file was found and how many keys it gave. The desktop build reads the file named by `PKGM_KEYS_FILE` (else `keys.txt` in its data folder).
 
 ## Adding content
 
@@ -116,11 +116,11 @@ This happens only once. If PKGi's lists change later, copy the new files over yo
 
 ### 2. Download the lists from the web
 
-1. Open **Settings > Content sources**.
+1. Open **Settings > Content > Content sources**.
 2. Pick a tab and enter the address of its list. The **PS3** entry is the games list: its PS2, PS1 and PSP titles and demos go to their own tabs.
-3. PKG Manager then checks the lists for changes each time it starts, and uses the last copy when it is offline. A tab with no address uses its local file.
+3. PKG Manager then checks the lists for changes when it starts (at most every 6 hours; **Settings > Content > Update lists now** checks straight away), and uses the last copy when it is offline. A tab with no address uses its local file.
 
-To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
+To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
 
 ```
 "games": "http://example.com/PS3_GAMES.tsv",
@@ -142,7 +142,7 @@ Only `http://` and `https://` addresses are taken; categories left out keep the 
    | `pkgi_themes.txt` | Themes |
    | `pkgi_avatars.txt` | Avatars |
 
-3. In PKG Manager, choose **Settings > Content sources > Reload content lists**.
+3. In PKG Manager, choose **Settings > Content > Content sources > Reload content lists**.
 
 A tab only appears once its list has entries.
 
@@ -200,7 +200,7 @@ To add or correct a title's details without editing its list, create `metadata.j
 
 ### Servers that need a cookie or token
 
-If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Content sources > Reload content lists**:
+If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Content > Content sources > Reload content lists**:
 
 ```json
 "PREFERENCES": {
@@ -252,6 +252,7 @@ If a list server or a package host needs a cookie, a token or another header, ad
 | Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder): ← and → switch between them, ✕ opens the list. If several drives are connected, you choose one. After a title downloaded to a USB drive is installed, PKG Manager asks once whether to delete its PKG from the drive. |
 | Content sources | The content-list URL for each category. Leave a URL empty to use local files. **Reload content lists** there reads all lists again. |
 | Update lists now | Downloads the lists' changes. |
+| App icon | PKG Manager's XMB icon: Gamepad box (default), Gear or Box. The XMB shows a new choice after you quit PKG Manager. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
 | Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |
@@ -285,6 +286,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | `OpenMedia/` | libretro-thumbnails name lists with their match keys (`.idx`, kept 30 days) |
 | `download-queue.json` | The saved download queue |
 | `pending-installs.json`, `cleared-downloads.json` | Downloads sent to the XMB, and finished entries you cleared |
+| `usb-copies.json` | PKGs on a USB drive sent to install, so PKG Manager can offer to delete each once its title is installed |
 | `pkg-manager.log`, `pkg-manager.prev.log` | Logs from this run and the previous one. A run whose log passes 4 MB starts it over, keeping the newest lines. On the PS3, lines are written as they come until the first frame, then every half second |
 | `crash.log` | Written if the app crashes |
 | `startup-step.txt` | The startup step in progress, deleted once the first frame is on screen. One left behind means the last launch stopped at that step: the next launch logs it and shows a report to photograph |
@@ -349,7 +351,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 [.github/workflows/release.yml](../.github/workflows/release.yml) publishes a [GitHub release](https://github.com/HunterBowTen/ps3-pkg-manager/releases) whenever a push to `main` carries a version in `version.json` that has no tag `v<version>` yet. A push that keeps the version releases nothing. To release, bump `app_version` (within the limits above) in your pull request, add its notes as `changelog/<version>.md`, and merge it. The release runs the unit tests, builds the package with `DEBUG_LOG=0`, tags the commit and attaches `PKGManager-<version>.pkg`, its `.sha256` file and the same package as `PKGManager.pkg` (GitHub shows each file's sha256). `PKGManager.pkg` gives the README a download address that always points to the newest release: `releases/latest/download/PKGManager.pkg`. `EBOOT.BIN`, for testers, is only in the `nightly` pre-release. Nothing is committed to `main`.
 
-Each release's notes are written by hand in `changelog/<version>.md`, for the people who install it: one line per change they will notice, each starting with `* `, in plain words (what they can now do or what no longer goes wrong, not how the code changed). The release workflow will not publish a version without that file, and refuses a file with no `* ` lines or with other text in it (`tools/changelog.py check-notes <version>`). The notes on the release page (`tools/release-notes.sh`) are those lines followed by how to install. The app's update log (Settings > About, `changelog.txt` in the package's `USRDIR/assets`) is made when the package is built (`tools/changelog.py app-log`): one page per version up to the one in `version.json`, newest first, from its `changelog/` file, dated by its tag; versions from before these files come from their versioned commit subjects (`<version>: <what changed>`), and it ends with the first release's notes from `tools/changelog-0.0.1.txt`. The app log needs the whole git history: a shallow clone stops the build. Optionally run the ratings workflow first and merge its pull request, so the package has fresh scores.
+Each release's notes are written by hand in `changelog/<version>.md`, for the people who install it: one line per change they will notice, each starting with `* `, in plain words (what they can now do or what no longer goes wrong, not how the code changed). The file may start with one `# <name>` line to name the release (`# Homebrew edition`): the release is then titled `PKG Manager v2.0.0 — Homebrew edition`, its notes start with that name, and the app's update log shows it beside the version. The release workflow will not publish a version without that file, and refuses a file with no `* ` lines or with other text in it (`tools/changelog.py check-notes <version>`). The notes on the release page (`tools/release-notes.sh`) are those lines followed by how to install. The app's update log (Settings > About, `changelog.txt` in the package's `USRDIR/assets`) is made when the package is built (`tools/changelog.py app-log`): one page per version up to the one in `version.json`, newest first, from its `changelog/` file, dated by its tag; versions from before these files come from their versioned commit subjects (`<version>: <what changed>`), and it ends with the first release's notes from `tools/changelog-0.0.1.txt`. The app log needs the whole git history: a shallow clone stops the build. Optionally run the ratings workflow first and merge its pull request, so the package has fresh scores.
 
 On a pull request into `main` the release workflow only does a dry run: its summary says whether merging would publish, and with which notes, and when it would, it also posts those notes as a comment on the pull request (updated on each push), so you read the published text before you merge. A version bump without its notes file fails this check. To retry a release that failed, run the workflow by hand (Actions > release > Run workflow).
 
