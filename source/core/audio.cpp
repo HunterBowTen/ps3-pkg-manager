@@ -29,11 +29,11 @@ const char* const kTrackLabels[(int)Track::Count] = {N_("Off"),         N_("Fant
 Track track_from_name(const std::string& name) {
     for (int i = 0; i < (int)Track::Count; ++i)
         if (name == kTrackNames[i]) return (Track)i;
-    return Track::Ambient;
+    return Track::Chiptune;
 }
 
-const char* track_name(Track t) { return kTrackNames[(int)(t < Track::Count ? t : Track::Ambient)]; }
-const char* track_label(Track t) { return kTrackLabels[(int)(t < Track::Count ? t : Track::Ambient)]; }
+const char* track_name(Track t) { return kTrackNames[(int)(t < Track::Count ? t : Track::Chiptune)]; }
+const char* track_label(Track t) { return kTrackLabels[(int)(t < Track::Count ? t : Track::Chiptune)]; }
 
 Track next_track(Track t, int step) {
     const int n = (int)Track::Count;

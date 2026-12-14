@@ -154,6 +154,37 @@ void apply_appearance(const Context& ctx, const store::Config& cfg) {
         (unsigned long long)(ctx.clock().now_us() - started));
 }
 
+const std::vector<AppIcon>& app_icons() {
+    static const std::vector<AppIcon> all{{"gamepad-box", N_("Gamepad box")}, {"gear", N_("Gear")}, {"box", N_("Box")}};
+    return all;
+}
+
+int app_icon_index(const std::string& key) {
+    for (int i = 0; i < (int)app_icons().size(); ++i)
+        if (key == app_icons()[i].key) return i;
+    return 0;
+}
+
+bool read_app_icon(const Context& ctx, const std::string& key, std::string& png) {
+    const AppIcon& icon = app_icons()[app_icon_index(key)];
+    const std::string root = ctx.storage().assets_root();
+    const std::string file = std::string("icons/") + icon.key + ".png";
+    const std::string path = lib::join_path(root, file);
+    if (lib::read_file(path, png, 1 << 20) && !png.empty()) return true;
+    const std::string source = icon.key == std::string("gamepad-box") ? "ps3/ICON0.PNG" : "ps3/" + file;
+    return lib::read_file(lib::join_path(root, source), png, 1 << 20) && !png.empty();
+}
+
+bool apply_app_icon(const Context& ctx, const std::string& key, std::string& problem) {
+    std::string png;
+    if (!read_app_icon(ctx, key, png)) {
+        problem = N_("Could not change the app icon.");
+        LOG("app icon: cannot read %s", key.c_str());
+        return false;
+    }
+    return ctx.content.set_app_icon(png, problem);
+}
+
 int start_tab(const Context& ctx, const store::Config& cfg) {
     const auto names = tab_names(ctx);
     for (int i = 0; i < (int)names.size(); ++i)
@@ -192,6 +223,9 @@ void apply_saved_settings(const Context& ctx) {
     ctx.store.set_catalog(saved);
     apply_appearance(ctx, saved->config());
     apply_sound(saved->config());
+    std::string problem;
+    if (ctx.content.caps().app_icon && !apply_app_icon(ctx, saved->config().app_icon, problem))
+        LOG("app icon: %s", problem.c_str());
 }
 
 void reload_catalog(const Context& ctx, bool refresh, bool quiet) {

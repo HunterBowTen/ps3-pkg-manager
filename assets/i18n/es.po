@@ -68,6 +68,10 @@ msgstr "Los paquetes se guardan en /dev_hdd0/packages (o en una unidad USB). Env
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Su configuración, listas de contenido y metadatos se guardan en {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "No se pudo cambiar el icono de la app."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2185,6 +2189,18 @@ msgid "Language"
 msgstr "Idioma"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Caja con mando"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Engranaje"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Caja"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "No hay listas con dirección web para actualizar."
 
@@ -2376,6 +2392,14 @@ msgstr "Tema"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Colores"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Icono de la app"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "El XMB muestra el nuevo icono al salir de PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

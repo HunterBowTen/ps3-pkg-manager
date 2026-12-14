@@ -18,6 +18,7 @@
 #include "ui/tab_glyphs.h"
 #include "pal/services.h"
 #include "ui/app.h"
+#include "ui/app_icon.h"
 #include "ui/i18n.h"
 #include "ui/sound.h"
 
@@ -127,10 +128,7 @@ std::map<std::string, gfx::Image> g_rail_ink;
 std::map<uint64_t, RailMask> g_rail_masks;
 int g_rail_px = 0;
 
-const gfx::Image& rail_ink(const char* icon) {
-    auto [it, fresh] = g_rail_ink.try_emplace(icon);
-    gfx::Image png;
-    if (!fresh || !gfx::decode_image(tab_glyph_png(icon), png)) return it->second;
+gfx::Image trim_icon(const gfx::Image& png) {
     int x0 = png.w, y0 = png.h, x1 = -1, y1 = -1;
     for (int y = 0; y < png.h; ++y)
         for (int x = 0; x < png.w; ++x)
@@ -140,8 +138,8 @@ const gfx::Image& rail_ink(const char* icon) {
                 y0 = std::min(y0, y);
                 y1 = std::max(y1, y);
             }
-    if (x1 < x0) return it->second;
-    gfx::Image& ink = it->second;
+    if (x1 < x0) return {};
+    gfx::Image ink;
     ink.w = x1 - x0 + 1;
     ink.h = y1 - y0 + 1;
     ink.opaque = false;
@@ -149,6 +147,32 @@ const gfx::Image& rail_ink(const char* icon) {
     for (int y = 0; y < ink.h; ++y)
         std::copy_n(png.px.data() + (size_t)(y0 + y) * png.w + x0, ink.w, ink.px.data() + (size_t)y * ink.w);
     return ink;
+}
+
+const gfx::Image& rail_ink(const char* icon) {
+    auto [it, fresh] = g_rail_ink.try_emplace(icon);
+    gfx::Image png;
+    if (!fresh || !gfx::decode_image(tab_glyph_png(icon), png)) return it->second;
+    it->second = trim_icon(png);
+    return it->second;
+}
+
+void draw_app_logo(Canvas& c, const Context& ctx, int cx, int cy, int size) {
+    const auto catalog = ctx.store.catalog();
+    const int index = catalog ? app_icon_index(catalog->config().app_icon) : 0;
+    static std::map<int, gfx::Image> logos;
+    auto [it, fresh] = logos.try_emplace(index);
+    if (fresh) {
+        std::string bytes;
+        gfx::Image png;
+        if (read_app_icon(ctx, app_icons()[index].key, bytes) && gfx::decode_image(bytes, png)) {
+            const gfx::Image ink = trim_icon(png);
+            if (!ink.empty()) it->second = gfx::fit_image(ink, size, size);
+        }
+    }
+    const gfx::Image& logo = it->second;
+    if (logo.empty()) draw_logo(c, cx - size / 2, cy - size / 2, size);
+    else c.draw_image(logo, cx - logo.lw() / 2, cy - logo.lh() / 2);
 }
 
 const RailMask* rail_mask(const char* icon, int px) {
@@ -318,7 +342,7 @@ void draw_header(Canvas& c, const Context& ctx, int active) {
     draw_rail(c, ctx, active >= 0 ? active : ctx.app.root_tab());
 
     constexpr int logo = 50;
-    draw_logo(c, m.rail_cx - logo / 2, cy - logo / 2, logo);
+    draw_app_logo(c, ctx, m.rail_cx, cy, logo);
     const int name_x = m.rail_cx + logo / 2 + 16;
     const int name_w = gfx::draw_text(c, Face::SansBold, 40, name_x, cy - 27, "PKG ", t.text);
     gfx::draw_text(c, Face::SansBold, 40, name_x + name_w, cy - 27, "Manager", t.accent);

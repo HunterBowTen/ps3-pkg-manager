@@ -70,6 +70,10 @@ msgstr ""
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr ""
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr ""
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2187,6 +2191,18 @@ msgid "Language"
 msgstr ""
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr ""
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr ""
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr ""
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr ""
 
@@ -2377,6 +2393,14 @@ msgstr ""
 
 #: source/ui/screens/settings.cpp
 msgid "Colours"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
 msgstr ""
 
 #: source/ui/screens/settings.cpp

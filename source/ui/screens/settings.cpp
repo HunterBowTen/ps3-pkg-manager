@@ -376,6 +376,21 @@ private:
                                  },
                                  false});
         }
+        if (ctx.content.caps().app_icon)
+            rows_.push_back({N_("App icon"), app_icons()[app_icon_index(cfg.app_icon)].label, nullptr,
+                             [cat, &ctx = ctx](int step) {
+                                 const int n = (int)app_icons().size();
+                                 const AppIcon& next = app_icons()[(app_icon_index(cat->config().app_icon) + step + n) % n];
+                                 std::string problem;
+                                 if (!apply_app_icon(ctx, next.key, problem)) {
+                                     ctx.app.toast(T(problem));
+                                     return;
+                                 }
+                                 cat->config().app_icon = next.key;
+                                 cat->save_config();
+                                 ctx.app.toast(N_("The XMB shows the new icon after you quit PKG Manager."));
+                             },
+                             false});
         rows_.push_back({N_("Grid size"), Tf("{1} a row", {std::to_string(ctx.metrics.grid_columns(cfg.grid_columns))}), nullptr,
                          [cat, &ctx = ctx](int step) {
                              auto& c = cat->config();

@@ -2,6 +2,7 @@
 #include "content/ps3/ps3_package_backend.h"
 #include "content/api/backend.h"
 #include "content/ps3/rules_ps3.h"
+#include "core/fs.h"
 #include "core/i18n.h"
 #include "core/log.h"
 #include "core/text.h"
@@ -36,6 +37,7 @@ public:
         caps_.copy_from_ext_drives = true;
         caps_.github_releases = false;
         caps_.title_id_covers = true;
+        caps_.app_icon = true;
     }
 
     const Capabilities& caps() const override { return caps_; }
@@ -118,6 +120,15 @@ public:
     InstallResult download_in_background(const Item& item) override { return store::ps3::download_in_background(item); }
     bool remove_from_downloads(const Item& item, std::string& message) override {
         return store::ps3::remove_from_xmb_downloads(item, message);
+    }
+
+    bool set_app_icon(const std::string& png, std::string& problem) override {
+        const std::string path = "/dev_hdd0/game/" PS3_APPID "/ICON0.PNG";
+        std::string current;
+        if (lib::read_file(path, current, 1 << 20) && current == png) return true;
+        if (lib::write_file_atomic(path, png)) return true;
+        problem = N_("Could not change the app icon.");
+        return false;
     }
 
 private:

@@ -27,6 +27,7 @@
 #include "store/prefetch.h"
 #include "store/ratings.h"
 #include "ui/app.h"
+#include "ui/app_icon.h"
 #include "ui/i18n.h"
 #include "ui/overlays.h"
 #include "ui/widgets.h"
@@ -63,6 +64,7 @@ void open_regions_menu(const Context& ctx);
 std::string language_name(const std::string& code);
 void open_language_menu(const Context& ctx);
 void apply_appearance(const Context& ctx, const store::Config& cfg);
+bool apply_app_icon(const Context& ctx, const std::string& key, std::string& problem);
 int start_tab(const Context& ctx, const store::Config& cfg);
 
 namespace detail {

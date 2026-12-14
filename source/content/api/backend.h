@@ -23,6 +23,7 @@ struct Capabilities {
     bool title_id_covers = false;
     bool usb_destination = true;
     bool self_update = true;
+    bool app_icon = false;
 };
 
 struct Strings {
@@ -113,6 +114,11 @@ public:
     virtual std::string background_download_problem(const store::Item& item) { return "not supported"; }
     virtual store::InstallResult download_in_background(const store::Item& item) { return {}; }
     virtual bool remove_from_downloads(const store::Item& item, std::string& message) { return false; }
+
+    virtual bool set_app_icon(const std::string& png, std::string& problem) {
+        problem = "Not supported here.";
+        return false;
+    }
 
     virtual bool show_in_folder(const std::string& path, std::string& problem) {
         problem = "Not supported here.";

@@ -68,6 +68,10 @@ msgstr "软件包保存在 /dev_hdd0/packages（或 USB 存储设备）。“发
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "其设置、内容列表和元数据保存在 {1}。"
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "无法更改应用图标。"
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2182,6 +2186,18 @@ msgid "Language"
 msgstr "语言"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "手柄纸箱"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "齿轮"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "纸箱"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "没有可刷新的网址列表。"
 
@@ -2373,6 +2389,14 @@ msgstr "主题"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "颜色"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "应用图标"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "退出 PKG Manager 后，XMB 会显示新图标。"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

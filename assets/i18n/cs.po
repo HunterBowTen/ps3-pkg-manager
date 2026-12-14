@@ -68,6 +68,10 @@ msgstr "Balíčky se ukládají do /dev_hdd0/packages (nebo na USB disk). Funkce
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Nastavení, seznamy obsahu a metadata aplikace jsou uloženy v {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Ikonu aplikace se nepodařilo změnit."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2188,6 +2192,18 @@ msgid "Language"
 msgstr "Jazyk"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Krabice s ovladačem"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Ozubené kolo"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Krabice"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Žádné seznamy s webovou adresou k obnovení."
 
@@ -2379,6 +2395,14 @@ msgstr "Motiv"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Barvy"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Ikona aplikace"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB zobrazí novou ikonu po ukončení PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

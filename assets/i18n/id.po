@@ -68,6 +68,10 @@ msgstr "Paket disimpan ke /dev_hdd0/packages (atau drive USB). \"Kirim ke XMB\" 
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Pengaturan, daftar konten, dan metadatanya disimpan di {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Tidak dapat mengubah ikon aplikasi."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2182,6 +2186,18 @@ msgid "Language"
 msgstr "Bahasa"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Kotak gamepad"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Roda gigi"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Kotak"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Tidak ada daftar beralamat web untuk diperbarui."
 
@@ -2373,6 +2389,14 @@ msgstr "Tema"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Warna"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Ikon aplikasi"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB menampilkan ikon baru setelah Anda keluar dari PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

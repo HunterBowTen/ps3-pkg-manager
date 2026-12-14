@@ -256,7 +256,11 @@ void Catalog::load_config() {
     {
         const std::string music = plus["music"].str();
         config_.music = lib::audio::track_name(lib::audio::track_from_name(music));
-        config_.music_volume = (int)((std::max<int64_t>(10, std::min<int64_t>(100, plus["musicVolume"].integer(40))) + 5) / 10 * 10);
+        config_.music_volume = (int)((std::max<int64_t>(10, std::min<int64_t>(100, plus["musicVolume"].integer(30))) + 5) / 10 * 10);
+    }
+    {
+        const std::string icon = plus["appIcon"].str();
+        config_.app_icon = icon.empty() ? std::string("gamepad-box") : icon;
     }
     config_.homebrew_category = "All";
     for (const auto& group : homebrew_categories())
@@ -309,6 +313,7 @@ void Catalog::save_config() {
     plus.set("soundEffects", config_.sound_effects);
     plus.set("music", config_.music);
     plus.set("musicVolume", (int64_t)config_.music_volume);
+    plus.set("appIcon", config_.app_icon);
     plus.set("homebrewCategory", config_.homebrew_category);
     plus.set("regionsChosen", config_.regions_chosen);
     plus.set("sortChosen", config_.sort_chosen);

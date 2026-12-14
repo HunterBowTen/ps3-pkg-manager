@@ -68,6 +68,10 @@ msgstr "패키지는 /dev_hdd0/packages(또는 USB 드라이브)에 저장됩니
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "설정, 콘텐츠 목록, 메타데이터는 {1}에 있습니다."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "앱 아이콘을 바꾸지 못했습니다."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2182,6 +2186,18 @@ msgid "Language"
 msgstr "언어"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "게임패드 상자"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "톱니바퀴"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "상자"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
 
@@ -2373,6 +2389,14 @@ msgstr "테마"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "색상"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "앱 아이콘"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "새 아이콘은 PKG Manager를 종료하면 XMB에 표시됩니다."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

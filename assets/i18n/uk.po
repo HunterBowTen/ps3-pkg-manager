@@ -66,6 +66,10 @@ msgstr "Пакети зберігаються в /dev_hdd0/packages (або на
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Налаштування, списки вмісту й метадані зберігаються в {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Не вдалося змінити значок програми."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2186,6 +2190,18 @@ msgid "Language"
 msgstr "Мова"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Коробка з геймпадом"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Шестерня"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Коробка"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Немає списків із веб-адресою для оновлення."
 
@@ -2377,6 +2393,14 @@ msgstr "Тема"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Кольори"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Значок програми"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "Новий значок з’явиться в XMB після виходу з PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

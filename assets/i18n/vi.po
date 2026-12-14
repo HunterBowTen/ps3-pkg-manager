@@ -68,6 +68,10 @@ msgstr "Các gói được lưu vào /dev_hdd0/packages (hoặc ổ USB). Gửi 
 msgid "Its settings, content lists and metadata live in {1}."
 msgstr "Cài đặt, danh sách nội dung và siêu dữ liệu của ứng dụng nằm trong {1}."
 
+#: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
+msgid "Could not change the app icon."
+msgstr "Không thể đổi biểu tượng ứng dụng."
+
 #: source/content/ps3/backend_ps3.cpp
 #, c-format
 msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
@@ -2182,6 +2186,18 @@ msgid "Language"
 msgstr "Ngôn ngữ"
 
 #: source/ui/screens/options.cpp
+msgid "Gamepad box"
+msgstr "Hộp tay cầm"
+
+#: source/ui/screens/options.cpp
+msgid "Gear"
+msgstr "Bánh răng"
+
+#: source/ui/screens/options.cpp
+msgid "Box"
+msgstr "Hộp"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Không có danh sách web nào để làm mới."
 
@@ -2373,6 +2389,14 @@ msgstr "Chủ đề"
 #: source/ui/screens/settings.cpp
 msgid "Colours"
 msgstr "Màu sắc"
+
+#: source/ui/screens/settings.cpp
+msgid "App icon"
+msgstr "Biểu tượng ứng dụng"
+
+#: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB sẽ hiện biểu tượng mới sau khi bạn thoát PKG Manager."
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

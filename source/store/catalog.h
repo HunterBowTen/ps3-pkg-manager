@@ -99,8 +99,9 @@ struct Config {
     std::string background = "plain";
     std::string diagnostics = "off";
     bool sound_effects = true;
-    std::string music = "ambient";
-    int music_volume = 40;
+    std::string music = "chiptune";
+    int music_volume = 30;
+    std::string app_icon = "gamepad-box";
     std::string homebrew_category = N_("All");
     std::string sort = "name";
     bool ascending = true;
