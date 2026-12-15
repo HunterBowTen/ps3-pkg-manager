@@ -30,6 +30,8 @@
      "description": "Modern TLS and URL redirection for the console's own network features."},
     {"repo": "bucanero/ps3loadx", "name": "PS3LoadX", "category": "Utilities",
      "description": "Developer tool: receives homebrew from a computer over the network and runs it."},
+    {"repo": "gowithme-club/ps3-playtime-tracker", "name": "PS3 Playtime Tracker", "category": "Utilities", "developer": "gowithme.club",
+     "description": "Records play sessions, hours and trophies on HEN or CFW and syncs them to a free gowithme.club profile."},
 
     {"repo": "jw-notes/JellyFin-PS3", "name": "Jellyfin", "category": "Media",
      "description": "Browse and play movies, TV shows and music from your own Jellyfin server."},
