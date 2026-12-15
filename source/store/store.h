@@ -30,6 +30,7 @@ public:
     Item self_item() { return updater::self_item(); }
     updater::State state() { return updater::state(); }
     std::string available_version() { return updater::available_version(); }
+    std::string changelog() { return updater::changelog(); }
     std::string error() { return updater::error(); }
     void progress(uint64_t& done, uint64_t& total) { updater::progress(done, total); }
     std::string current_version() { return updater::current_version(); }

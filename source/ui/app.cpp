@@ -534,13 +534,20 @@ void App::run() {
         ctx_.system().mark("ticks");
         for (const std::string& m : ctx_.store.downloads().tick()) toast(m);
         for (const std::string& m : store::installer_tick()) toast(m);
-        if (const std::string queued = ctx_.store.updater().queue_for_xmb(); !queued.empty()) toast(queued);
+        const bool at_root = stack_.size() == 1 && pending_push_.empty();
+        if (const std::string queued = ctx_.store.updater().queue_for_xmb(); !queued.empty() && !at_root) toast(queued);
         download_sounds(ctx_.store.downloads());
         static bool update_offered = false;
-        if (!update_offered && stack_.size() == 1 && pending_push_.empty() &&
-            ctx_.store.updater().state() == store::updater::State::Available) {
+        if (!update_offered && at_root && ctx_.store.updater().state() == store::updater::State::Available) {
             update_offered = true;
             offer_update(ctx_);
+        }
+        static bool update_ready_shown = false;
+        if (ctx_.store.updater().state() != store::updater::State::Downloaded) {
+            update_ready_shown = false;
+        } else if (!update_ready_shown && at_root) {
+            update_ready_shown = true;
+            show_update_ready(ctx_);
         }
         static uint32_t usb_asked = ~0u;
         if (stack_.size() == 1 && pending_push_.empty() && usb_asked != store::installed_generation() &&
