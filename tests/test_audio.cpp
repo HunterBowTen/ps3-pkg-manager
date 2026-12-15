@@ -108,8 +108,8 @@ TEST(audio_music_fades_out_and_mutes) {
 TEST(audio_track_names) {
     for (int i = 0; i < (int)Track::Count; ++i)
         CHECK(lib::audio::track_from_name(lib::audio::track_name((Track)i)) == (Track)i);
-    CHECK(lib::audio::track_from_name("") == Track::Chiptune);
-    CHECK(lib::audio::track_from_name("jazz") == Track::Chiptune);
+    CHECK(lib::audio::track_from_name("") == Track::Off);
+    CHECK(lib::audio::track_from_name("jazz") == Track::Off);
     Track t = Track::Off;
     for (int i = 0; i < (int)Track::Count; ++i) t = lib::audio::next_track(t, 1);
     CHECK(t == Track::Off);

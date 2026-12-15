@@ -67,7 +67,7 @@ TEST(first_launch_matches_the_launches_after_it) {
     CHECK(first.find("sort=popularity asc=0 ") != std::string::npos);
     CHECK(first.find(" regions=USA,") != std::string::npos || first.find(" regions=Europe,") != std::string::npos ||
           first.find(" regions=Japan,") != std::string::npos || first.find(" regions=Asia,") != std::string::npos);
-    CHECK(first.find(" music=chiptune vol=30 ") != std::string::npos);
+    CHECK(first.find(" music=off vol=30 ") != std::string::npos);
     CHECK(first.find(" theme=ps3 ") != std::string::npos);
     CHECK(store::Config().theme == "ps3");
 }

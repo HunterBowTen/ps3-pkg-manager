@@ -162,7 +162,6 @@ pkg: $(OUT)/PKGManager.self
 	@cp $(addprefix third_party/fonts/,$(PS3_FONTS)) $(PKGFILES)/USRDIR/assets/fonts/
 	@cp assets/ps3/icons/*.png $(PKGFILES)/USRDIR/assets/icons/
 	@cp assets/ps3/PIC1.PNG $(PKGFILES)/PIC1.PNG
-	@cp assets/ps3/SND0.AT3 $(PKGFILES)/SND0.AT3
 	@cp LICENSE $(PKGFILES)/USRDIR/licenses/LICENSE.txt
 	@cp NOTICE $(PKGFILES)/USRDIR/licenses/NOTICE.txt
 	@for f in third_party/*/LICENSE* third_party/*/COPYING third_party/*/PATENTS third_party/fonts/OFL*.txt; do \

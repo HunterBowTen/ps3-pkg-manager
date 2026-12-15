@@ -100,7 +100,7 @@ struct Config {
     std::string background = "plain";
     std::string diagnostics = "off";
     bool sound_effects = true;
-    std::string music = "chiptune";
+    std::string music = "off";
     int music_volume = 30;
     std::string app_icon = "gamepad-box";
     std::string homebrew_category = N_("All");
