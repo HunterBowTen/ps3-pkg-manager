@@ -1,10 +1,12 @@
 #include "ui/screens/common.h"
 #include "core/i18n.h"
+#include "store/disc_image.h"
 
 namespace ui {
 namespace detail {
 
 const char* box_tag(const Item& item) {
+    if (item.disc_image()) return "ISO";
     switch (item.category) {
         case Category::DLC: return "DLC";
         case Category::Demos: return "DEMO";
@@ -267,7 +269,7 @@ StatusInfo full_status(const Context& ctx, const Item& item, const std::vector<s
         return s;
     }
     const auto f = file_state(ctx, item);
-    if (f == store::Downloads::FileState::Complete) s.status = Status::Downloaded;
+    if (f == store::Downloads::FileState::Complete) s.status = item.disc_image() ? Status::Ready : Status::Downloaded;
     else if (f == store::Downloads::FileState::Partial && !update) s.status = Status::Partial;
     return s;
 }
@@ -295,8 +297,46 @@ const char* status_label(Status s) {
         case Status::Queued: return T("Queued");
         case Status::Downloading: return T("Downloading");
         case Status::Paused: return T("Paused");
+        case Status::Ready: return T("Ready to play");
         default: return "";
     }
+}
+
+bool ready_to_play(const Context& ctx, const Item& item) {
+    return item.disc_image() && file_state(ctx, item) == store::Downloads::FileState::Complete;
+}
+
+void play_disc_image(const Context& ctx, const Item& item) {
+    if (ctx.system().emulated()) {
+        const std::string path = store::located_image(item);
+        open_menu(ctx, T("Play"), {{N_("Close"), nullptr, [] {}, nullptr}},
+                  store::image_parts(path).size() > 1
+                      ? Tf("RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on "
+                           "your computer first.", {path})
+                      : Tf("In RPCS3, add {1} to the game list from the File menu, then start it there.", {path}));
+        return;
+    }
+    const auto start = [item, &ctx = ctx] {
+        ctx.app.toast(Tf("Mounting {1}...", {item.name}));
+        const std::string path = store::located_image(item);
+        lib::run_async([item, path, &ctx = ctx] {
+            const store::InstallResult r = ctx.content.play_disc(path, item);
+            lib::post([r, &ctx = ctx] {
+                if (!r.ok) {
+                    open_menu(ctx, T("Play"), {{N_("Close"), nullptr, [] {}, nullptr}}, T(r.message));
+                    return;
+                }
+                ctx.app.toast(T(r.message));
+                ctx.app.quit();
+            });
+        });
+    };
+    if (ctx.store.downloads().active() > 0)
+        confirm(ctx, Tf("Play {1}?", {item.name}),
+                N_("PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, "
+                   "ready to resume, the next time PKG Manager is opened."),
+                N_("Play"), start);
+    else start();
 }
 
 std::string install_progress_text(const store::InstallTaskProgress& progress) {
@@ -326,7 +366,8 @@ std::string item_install_path(const Item& item, const std::vector<store::Job>& j
 Color status_color(Status s) {
     const Theme& t = theme();
     switch (s) {
-        case Status::Installed: return t.success;
+        case Status::Installed:
+        case Status::Ready: return t.success;
         case Status::UpdateAvailable:
         case Status::InstallIssue:
         case Status::Downloaded: return t.warning;
@@ -354,6 +395,10 @@ void draw_badge(Canvas& c, int cx, int cy, int r, Status s) {
         c.line(cx, cy - r * 0.5f, cx, cy + r * 0.3f, th, ink);
         c.line(cx - r * 0.35f, cy, cx, cy + r * 0.35f, th, ink);
         c.line(cx + r * 0.35f, cy, cx, cy + r * 0.35f, th, ink);
+    } else if (s == Status::Ready) {
+        c.line(cx - r * 0.22f, cy - r * 0.42f, cx + r * 0.45f, cy, th, ink);
+        c.line(cx + r * 0.45f, cy, cx - r * 0.22f, cy + r * 0.42f, th, ink);
+        c.line(cx - r * 0.22f, cy + r * 0.42f, cx - r * 0.22f, cy - r * 0.42f, th, ink);
     } else if (s == Status::Paused) {
         c.fill({cx - (int)(r * 0.32f), cy - (int)(r * 0.4f), std::max(2, (int)(r * 0.22f)), (int)(r * 0.8f)}, ink);
         c.fill({cx + (int)(r * 0.1f), cy - (int)(r * 0.4f), std::max(2, (int)(r * 0.22f)), (int)(r * 0.8f)}, ink);

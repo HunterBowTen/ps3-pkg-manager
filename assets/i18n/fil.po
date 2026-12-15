@@ -85,6 +85,52 @@ msgstr "Sa RPCS3: isara ang PKG Manager, piliin ang File > Boot VSH/XMB at pindu
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "Naghihintay sa XMB - sa RPCS3: File > Boot VSH/XMB, saka Game > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "Hindi lumabas ang disc sa XMB. Tiyaking kumpleto ang image, saka subukan ulit."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "{1} ang naka-mount na disc, hindi {2}."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "Na-mount na. Magsasara na ang PKG Manager: simulan ang game mula sa disc icon sa XMB (Game)."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "Nasa NTFS o exFAT drive ang image na ito. Ilipat ito sa internal HDD o sa FAT32 drive, o i-install ang webMAN MOD para ma-play ito mula rito."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "Hindi nakita ng webMAN MOD ang image na ito. Kailangan ang full edition nito para sa NTFS at exFAT drive."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "Hindi sumagot ang webMAN MOD. Subukan ulit, o i-mount ang game mula sa menu ng webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "Kailangan ng Cobra para ma-play ang mga disc image. I-on ito sa settings ng iyong CFW, o simulan ang PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "Nawawala ang disc image."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "Naka-encrypt ang image na ito: gumagana ito sa Evilnat CFW 4.90.2 pataas, hindi sa PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Hindi ma-mount ng Cobra ang image (error 0x{1})."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "Na-unmount ang disc image."
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "Paulit-ulit na nagbabago ang file sa server. Subukan ulit mamaya."
 msgid "Not enough free space for this download."
 msgstr "Kulang ang free space para sa download na ito."
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "Hindi maisulat ang file (puno ba ang storage?)."
 
@@ -444,6 +490,10 @@ msgstr "Maagang natapos ang download."
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "Walang sagot mula sa server."
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "Hindi maipadala ng server ang file na ito nang paisa-isang bahagi, na kailangan ng FAT32 drive para sa mga file na 4 GB pataas. I-download ito sa console, o sa exFAT o NTFS drive."
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "hindi valid na JSON"
 msgid "no http:// or https:// list addresses"
 msgstr "walang http:// o https:// na list address"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "Hindi PS3 disc image ang ipinadala ng server."
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "{1} ang disc image, pero {2} ang sabi ng list."
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "Naputol nang magsara ang PKG Manager. I-resume para ituloy kung saan ito huminto."
@@ -668,6 +727,10 @@ msgstr "Hindi naka-connect ang {1}. I-connect ulit, saka i-resume: sa drive na i
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "{2} ang {1}: hindi kaya ng FAT32 USB drive ang file na 4 GB pataas. I-download ito sa console, o sa exFAT o NTFS drive."
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "Sira ang zip."
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "Ginagamit pa ng installer ang PKG na ito. Hintaying matapos ang installa
 #, c-format
 msgid "Could not delete {1}."
 msgstr "Hindi ma-delete ang {1}."
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "Handa nang i-play"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "Hindi zip archive ang file, o sira ito."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "Hindi ma-download ang disc key."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "Hindi ma-save ang disc key."
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "Hindi ma-save ang package."
 msgid "Could not start."
 msgstr "Hindi masimulan."
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "Hindi suportado ang mga zip archive na hinati sa ilang file."
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "Walang .iso disc image sa zip."
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "Ilang disc ang laman ng zip na ito; ilista nang hiwalay ang bawat disc."
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "May password ang zip."
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "Gumagamit ang zip ng compression method na hindi kayang i-unpack ng PKG Manager (stored at deflate lang ang kaya nito)."
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "Compact"
@@ -1102,7 +1201,7 @@ msgstr "Cursor"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "I-delete"
 
@@ -1390,6 +1489,34 @@ msgstr "Dina-download"
 msgid "Paused"
 msgstr "Naka-pause"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "I-play"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "Hindi kayang i-play ng RPCS3 ang image na hinati sa mga bahagi. Pagsamahin muna ang mga bahagi ng {1} sa iisang file sa computer mo."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "Sa RPCS3, idagdag ang {1} sa game list mula sa File menu, saka ito simulan doon."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "Mina-mount ang {1}..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "I-play ang {1}?"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "Imo-mount ng PKG Manager ang disc at magsasara ito. Naka-save ang pila: babalik nang naka-pause ang kasalukuyang download, handang i-resume, sa susunod na pagbukas ng PKG Manager."
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "Na-download - hindi na-verify ang install; itinabi ang PKG"
@@ -1623,6 +1750,26 @@ msgid "Licence"
 msgstr "Lisensya"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "Format"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "Disc image (zip)"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "Disc image"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "Naka-encrypt"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "Gumagana sa Evilnat CFW 4.90.2 pataas"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Source"
 
@@ -1790,6 +1937,19 @@ msgid "Resuming {1}"
 msgstr "Itinutuloy ang {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "I-delete ang mga file"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "Ide-delete ang disc image, pati ang mga bahagi, key at cover nito."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "Na-delete ang {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "Paano i-install"
 
@@ -1910,8 +2070,21 @@ msgid "Retry"
 msgstr "Ulitin"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "I-delete ang disc image na ito?"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "I-delete ang file na ito?"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"Ide-delete din kasama nito ang mga bahagi, key at cover nito."
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1951,6 +2124,11 @@ msgstr "Naghihintay · #{1}"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "Naghihintay · susunod"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "Ina-unpack {1}%"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2520,6 +2698,10 @@ msgstr "Buksan · handa nang i-install"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "Buksan · na-download"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "Buksan · handa nang i-play"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

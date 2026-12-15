@@ -13,6 +13,7 @@
 #include "core/text.h"
 #include "net/url.h"
 #include "store/catalog_detail.h"
+#include "store/disc_image.h"
 #include "store/endpoints.h"
 #include "store/metadata.h"
 
@@ -217,6 +218,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     };
     constexpr int kMaxColumns = 16;
     int col_id = 0, col_region = 1, col_name = 2, col_url = 3, col_rap = 4, col_content = 5, col_date = 6, col_rap_url = 7, col_size = 8;
+    int col_dkey = -1, col_dkey_url = -1;
     out.reserve(out.size() + likely_rows(body));
     size_t skipped = 0, dropped = 0, at = 0;
     bool first = true;
@@ -244,6 +246,8 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
                     else if (h == "download .rap file" || h == "rap url") col_rap_url = i;
                     else if (h == "last modification date") col_date = i;
                     else if (h == "file size" || h == "size") col_size = i;
+                    else if (h == "dkey" || h == "disc key") col_dkey = i;
+                    else if (h == "dkey url") col_dkey_url = i;
                 }
                 continue;
             }
@@ -277,6 +281,9 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         const std::string rap_url(field(col_rap_url));
         if (lib::is_web_url(rap_url))
             item.edit_details().rap_url = rap_url;
+        if (!field(col_dkey).empty()) item.edit_details().dkey.assign(field(col_dkey));
+        if (const std::string dkey_url(field(col_dkey_url)); lib::is_web_url(dkey_url))
+            item.edit_details().dkey_url = dkey_url;
         item.release.assign(field(col_date).substr(0, 10));
         item.category = c;
     }
@@ -350,7 +357,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
     return true;
 }
 
-bool parse_content(const std::string& text, Category c, std::vector<Item>& out, std::string& problem) {
+static bool parse_any(const std::string& text, Category c, std::vector<Item>& out, std::string& problem) {
     bool ok = false;
     const std::string body = lib::starts_with(text, "\xEF\xBB\xBF") ? text.substr(3) : text;
     if (const char sep = pkgi_separator(body)) return parse_pkgi(body, sep, c, out, problem);
@@ -389,6 +396,13 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
         apply_metadata(item, v);
         if (const std::string sha = lib::lower(lib::trim(v["sha256"].str())); is_sha256_hex(sha))
             item.edit_details().sha256 = sha;
+        if (const std::string format = lib::lower(lib::trim(v["format"].str())); format == "iso")
+            item.format = Format::Iso;
+        if (std::string dkey = lib::trim(v["dkey"].str()); !dkey.empty()) item.edit_details().dkey = std::move(dkey);
+        if (std::string dkey_url = proper_url(v["dkey_url"].str()); lib::is_web_url(dkey_url))
+            item.edit_details().dkey_url = std::move(dkey_url);
+        if (const std::string sha = lib::lower(lib::trim(v["sha256_decrypted"].str())); is_sha256_hex(sha))
+            item.edit_details().sha256_decrypted = sha;
         if (std::string package_version = lib::trim(text_of(v["app_ver"])); !package_version.empty())
             item.edit_details().package_version = std::move(package_version);
         if (v["console_only"].boolean(false)) item.edit_details().console_only = true;
@@ -429,6 +443,13 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
     if (skipped) problem = std::to_string(skipped) + " entries without a title ID, name or size were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
+}
+
+bool parse_content(const std::string& text, Category c, std::vector<Item>& out, std::string& problem) {
+    const size_t from = out.size();
+    const bool ok = parse_any(text, c, out, problem);
+    if (ok) sort_out_disc_images(out, from, c, problem);
+    return ok;
 }
 
 }

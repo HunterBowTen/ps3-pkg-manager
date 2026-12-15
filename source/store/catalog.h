@@ -15,6 +15,8 @@ namespace store {
 
 enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew, Emulators, Themes, Avatars, Count };
 
+enum class Format : uint8_t { Pkg, Iso, Zip };
+
 const char* category_name(Category c);
 const char* category_file(Category c);
 const char* category_key(Category c);
@@ -30,6 +32,8 @@ struct ItemDetails {
     std::string github_repo;
     std::string github_asset;
     std::string sha256;
+    std::string sha256_decrypted;
+    std::string dkey, dkey_url;
     std::string package_version;
     bool console_only = false;
     bool shared_title_id = false;
@@ -68,10 +72,12 @@ struct Item {
     uint64_t size = 0;
     Score score;
     Category category = Category::Games;
+    Format format = Format::Pkg;
     bool size_exact = true;
     bool metadata_checked = false;
     bool other_version = false;
 
+    bool disc_image() const { return format != Format::Pkg; }
     const ItemDetails& details() const;
     ItemDetails& edit_details() { return details_.make(); }
     bool has_details() const { return details_.get() != nullptr; }

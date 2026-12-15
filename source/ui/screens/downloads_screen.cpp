@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "core/i18n.h"
+#include "store/disc_image.h"
 
 namespace ui {
 using namespace detail;
@@ -45,6 +46,7 @@ public:
         const bool installing = store::installation_uses_file(package);
         const auto install = store::installation_progress(package);
         if (running || paused) h.push_back({kSquare, N_("Stop")});
+        else if (!r.path.empty() && r.item.disc_image()) h.push_back({kSquare, N_("Delete files")});
         else if (!r.path.empty() && !installing) h.push_back({kSquare, N_("Delete file")});
         if (r.from_job && (r.job.state == store::JobState::Queued || paused)) {
             h.push_back({kR2, N_("Move down")});
@@ -54,7 +56,9 @@ public:
         if (running || paused || installing) return h;
         const bool installed = install.state == store::InstallTaskState::Complete ||
                                (r.from_job && r.job.install_state == store::DownloadInstallState::Installed);
-        if (r.file == store::Downloads::FileState::Complete)
+        if (r.file == store::Downloads::FileState::Complete && r.item.disc_image())
+            h.push_back({kCross, N_("Play")});
+        else if (r.file == store::Downloads::FileState::Complete)
             h.push_back({kCross, !installed && ctx.content.on_fat32_drive(package) ? N_("How to install") : install_label(ctx, installed)});
         else if (r.file == store::Downloads::FileState::Partial && !r.item.url.empty()) h.push_back({kCross, N_("Continue")});
         else if (r.from_job && (r.job.state == store::JobState::Failed || r.job.state == store::JobState::Cancelled) &&
@@ -110,7 +114,9 @@ public:
                 ctx.store.downloads().cancel(r.item.url);
             } else if (!r.path.empty()) {
                 const std::string path = r.path;
-                confirm(ctx, N_("Delete this file?"), path, N_("Delete"), [this, path, &ctx = ctx] {
+                confirm(ctx, r.item.disc_image() ? N_("Delete this disc image?") : N_("Delete this file?"),
+                        r.item.disc_image() ? Tf("{1}\nIts parts, key and cover are deleted with it.", {path}) : path,
+                        N_("Delete"), [this, path, &ctx = ctx] {
                     std::string problem;
                     if (!store::delete_downloaded_package(path, problem)) { ctx.app.toast(problem); return; }
                     sizes_.clear();
@@ -129,6 +135,8 @@ public:
                 scan();
             } else if (store::installation_uses_file(package)) {
                 open_install_recovery(ctx, package, r.item.name);
+            } else if (r.file == store::Downloads::FileState::Complete && r.item.disc_image()) {
+                play_disc_image(ctx, r.item);
             } else if (r.file == store::Downloads::FileState::Complete) {
                 run_install(ctx, r.path, r.item);
             } else if (!r.item.url.empty() && (r.file == store::Downloads::FileState::Partial ||
@@ -223,6 +231,11 @@ public:
                     }
                     case store::JobState::Downloading:
                         progress = j.total ? (float)((double)j.done / j.total) : 0.f;
+                        if (j.unpacking) {
+                            state = Tf("Unpacking {1}%", {std::to_string((int)(progress * 100))});
+                            state_color = t.accent;
+                            break;
+                        }
                         state = (j.total ? std::to_string((int)(progress * 100)) + "%  \xC2\xB7  " : std::string()) +
                                 Tf("{1} of {2}", {lib::format_bytes(j.done), lib::format_bytes(j.total)});
                         if (j.speed > 0)
@@ -263,6 +276,14 @@ public:
                         } else if (j.install_state == store::DownloadInstallState::Installing) {
                             state = T("Installing");
                             state_color = t.accent;
+                        } else if (j.item.disc_image()) {
+                            const uint64_t size = store::image_size(j.path);
+                            state = std::string(T("Ready to play")) +
+                                    (size ? "  \xC2\xB7  " + lib::format_bytes(size) : std::string());
+                            if (!j.message.empty()) {
+                                state += "  \xC2\xB7  " + store::job_message(j);
+                                state_color = t.warning;
+                            }
                         } else {
                             const uint64_t size = j.total ? j.total : r.size;
                             state = std::string(T(ctx.content.caps().installs ? N_("Ready to install") : N_("Downloaded"))) +
@@ -274,6 +295,9 @@ public:
                     case store::JobState::Failed: state = Tf("Download failed: {1}", {store::job_message(j)}); state_color = t.error; break;
                     case store::JobState::Cancelled: state = store::job_message(j); break;
                 }
+            } else if (r.file == store::Downloads::FileState::Complete && r.item.disc_image()) {
+                state = std::string(T("Ready to play")) + "  \xC2\xB7  " + lib::format_bytes(r.size);
+                state_color = t.success;
             } else if (r.file == store::Downloads::FileState::Complete) {
                 state = std::string(T(ctx.content.caps().installs ? N_("Ready to install") : N_("Downloaded"))) +
                         "  \xC2\xB7  " +
@@ -311,7 +335,7 @@ public:
 
 private:
     bool ready(const Row& r) const {
-        if (!ctx.content.caps().installs || r.waiting_xmb || r.path.empty()) return false;
+        if (!ctx.content.caps().installs || r.waiting_xmb || r.path.empty() || r.item.disc_image()) return false;
         if (r.file != store::Downloads::FileState::Complete) return false;
         if (r.from_job && (r.job.state != store::JobState::Done ||
                            r.job.install_state == store::DownloadInstallState::Installed))
@@ -365,6 +389,7 @@ private:
         uint64_t size = 0;
         bool is_package = false;
         bool finished_exists = false;
+        bool image = false;
     };
     struct ScanData {
         uint64_t revision = 0;
@@ -382,7 +407,12 @@ private:
             const bool done = j.state == store::JobState::Done;
             const bool stopped = j.state == store::JobState::Cancelled || j.state == store::JobState::Failed ||
                                  j.state == store::JobState::Paused;
-            if (done || stopped) {
+            if ((done || stopped) && j.item.disc_image()) {
+                f.exists = store::image_exists(j.path);
+                if (f.exists) f.state = store::Downloads::FileState::Complete;
+                else if (stopped)
+                    f.part = store::image_partial(j.path);
+            } else if (done || stopped) {
                 f.exists = lib::file_exists(j.path);
                 if (f.exists) f.state = store::Downloads::file_state(j.item, j.path);
                 else if (stopped)
@@ -432,6 +462,25 @@ private:
             d.files.push_back(std::move(f));
         }
         }
+        std::vector<std::string> image_dirs;
+        for (const std::string& dir : dirs) {
+            const std::string images =
+                lib::join_path(store::image_root(dir), store::image_folder(Category::Games)) + "/";
+            if (std::find(image_dirs.begin(), image_dirs.end(), images) != image_dirs.end()) continue;
+            image_dirs.push_back(images);
+            std::vector<lib::DirEntry> entries;
+            if (!lib::list_dir(images, entries, false)) continue;
+            for (const auto& e : entries) {
+                const std::string lower = lib::lower(e.name);
+                if (e.is_dir || !(lib::ends_with(lower, ".iso") || lib::ends_with(lower, ".iso.0"))) continue;
+                FolderFile f;
+                f.dir = images;
+                f.name = lib::ends_with(lower, ".0") ? e.name.substr(0, e.name.size() - 2) : e.name;
+                f.image = true;
+                f.size = store::image_size(lib::join_path(images, f.name));
+                d.files.push_back(std::move(f));
+            }
+        }
         d.pending = ctx.content.pending_installs();
         return d;
     }
@@ -470,9 +519,11 @@ private:
         indexed_folder_ = folder;
         by_path_.clear();
         by_content_.clear();
+        by_image_name_.clear();
         for (int c = 0; c < (int)Category::Count; ++c)
             for (const auto& it : cat->items((Category)c)) {
                 by_path_[store::package_path(it)] = &it;
+                if (it.disc_image()) by_image_name_[lib::file_name(store::package_path(it))] = &it;
                 if (!it.content_id.empty()) by_content_[it.content_id] = &it;
             }
     }
@@ -501,7 +552,8 @@ private:
                 if (f.exists) {
                     r.file = f.state; r.path = j.path;
                 } else if (f.part) {
-                    r.file = store::Downloads::FileState::Partial; r.path = j.path + ".part";
+                    r.file = store::Downloads::FileState::Partial;
+                    r.path = j.item.disc_image() ? j.path : j.path + ".part";
                 }
             }
             paths.insert(j.path);
@@ -512,6 +564,20 @@ private:
                    row.job.state == store::JobState::Paused;
         });
         for (const auto& f : d.files) {
+            if (f.image) {
+                const std::string path = lib::join_path(f.dir, f.name);
+                const auto found = by_image_name_.find(f.name);
+                if (paths.count(path) || found == by_image_name_.end()) continue;
+                paths.insert(path);
+                Row r;
+                r.file = store::Downloads::FileState::Complete;
+                r.path = path;
+                r.size = f.size;
+                r.item = *found->second;
+                if (ctx.store.downloads().file_cleared(r.path, r.size)) continue;
+                rows_.push_back(std::move(r));
+                continue;
+            }
             std::string pkg = lib::join_path(f.dir, f.name);
             store::Downloads::FileState state = store::Downloads::FileState::Complete;
             if (!lib::ends_with(f.name, ".pkg")) {
@@ -583,7 +649,7 @@ private:
     bool scanning_ = false, rescan_ = false;
     static inline std::weak_ptr<store::Catalog> indexed_;
     static inline std::string indexed_folder_;
-    static inline std::map<std::string, const Item*> by_path_, by_content_;
+    static inline std::map<std::string, const Item*> by_path_, by_content_, by_image_name_;
 };
 
 }

@@ -87,6 +87,52 @@ msgstr ""
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr ""
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr ""
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr ""
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -435,7 +481,7 @@ msgstr ""
 msgid "Not enough free space for this download."
 msgstr ""
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr ""
 
@@ -445,6 +491,10 @@ msgstr ""
 
 #: source/net/http.cpp
 msgid "No response from the server."
+msgstr ""
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr ""
 
 #: source/net/http.cpp
@@ -657,6 +707,15 @@ msgstr ""
 msgid "no http:// or https:// list addresses"
 msgstr ""
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr ""
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr ""
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr ""
@@ -669,6 +728,10 @@ msgstr ""
 #: source/store/downloads.cpp
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr ""
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
 msgstr ""
 
 #: source/store/downloads.cpp
@@ -738,6 +801,22 @@ msgstr ""
 #: source/store/downloads.cpp
 #, c-format
 msgid "Could not delete {1}."
+msgstr ""
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr ""
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr ""
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr ""
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
 msgstr ""
 
 #: source/store/installer.cpp
@@ -1044,6 +1123,26 @@ msgstr ""
 msgid "Could not start."
 msgstr ""
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr ""
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr ""
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr ""
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr ""
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr ""
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr ""
@@ -1104,7 +1203,7 @@ msgstr ""
 msgid "Caps"
 msgstr ""
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr ""
 
@@ -1392,6 +1491,34 @@ msgstr ""
 msgid "Paused"
 msgstr ""
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr ""
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr ""
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr ""
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr ""
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr ""
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr ""
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr ""
@@ -1625,6 +1752,26 @@ msgid "Licence"
 msgstr ""
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr ""
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr ""
 
@@ -1792,6 +1939,19 @@ msgid "Resuming {1}"
 msgstr ""
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr ""
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr ""
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr ""
 
@@ -1912,7 +2072,18 @@ msgid "Retry"
 msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
 msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
@@ -1952,6 +2123,11 @@ msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
 msgstr ""
 
 #: source/ui/screens/downloads_screen.cpp
@@ -2521,6 +2697,10 @@ msgstr ""
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
 msgstr ""
 
 #: source/ui/screens/store_grid.cpp

@@ -62,6 +62,12 @@ struct LicenseResult {
 
 using ByteReader = std::function<bool(uint64_t offset, size_t size, uint8_t* out)>;
 
+struct DiscState {
+    bool cobra = false;
+    bool hen = false;
+    std::string mounted;
+};
+
 class Backend {
 public:
     virtual ~Backend() = default;
@@ -114,6 +120,19 @@ public:
     virtual std::string background_download_problem(const store::Item& item) { return "not supported"; }
     virtual store::InstallResult download_in_background(const store::Item& item) { return {}; }
     virtual bool remove_from_downloads(const store::Item& item, std::string& message) { return false; }
+
+    virtual DiscState disc_state() { return {}; }
+    virtual store::InstallResult play_disc(const std::string& path, const store::Item& item) {
+        store::InstallResult r;
+        r.message = "Disc images play on a PS3 with Cobra (CFW) or PS3HEN.";
+        return r;
+    }
+    virtual store::InstallResult unmount_disc() {
+        store::InstallResult r;
+        r.message = "Disc images play on a PS3 with Cobra (CFW) or PS3HEN.";
+        return r;
+    }
+    virtual void webman_refresh() {}
 
     virtual bool set_app_icon(const std::string& png, std::string& problem) {
         problem = "Not supported here.";

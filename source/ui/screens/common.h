@@ -90,7 +90,7 @@ std::string version_text(const Item& item);
 std::string duration_text(double seconds);
 std::string time_left_text(double seconds);
 
-enum class Status { None, Installed, UpdateAvailable, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused };
+enum class Status { None, Installed, UpdateAvailable, Installing, InstallIssue, Downloaded, InXmb, InXmbDownload, Partial, Queued, Downloading, Paused, Ready };
 
 struct StatusInfo {
     Status status = Status::None;
@@ -112,6 +112,8 @@ bool needs_real_ps3(const Context& ctx, const Item& item);
 void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
+void play_disc_image(const Context& ctx, const Item& item);
+bool ready_to_play(const Context& ctx, const Item& item);
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name);
 
 std::unique_ptr<Screen> make_store_screen(const Context& ctx, int tab, Category category);

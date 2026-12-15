@@ -85,6 +85,52 @@ msgstr "Trong RPCS3: thoát PKG Manager, chọn File > Boot VSH/XMB và nhấn n
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "Đang chờ trong XMB - trong RPCS3: File > Boot VSH/XMB, rồi Game > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "Đĩa không xuất hiện trong XMB. Hãy kiểm tra ảnh đĩa đã đầy đủ chưa, rồi thử lại."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "Đĩa đã gắn là {1}, không phải {2}."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "Đã gắn. PKG Manager sẽ đóng ngay: hãy chạy trò chơi từ biểu tượng đĩa trong XMB (Game)."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "Ảnh đĩa này nằm trên ổ NTFS hoặc exFAT. Hãy chuyển nó sang HDD trong máy hoặc ổ FAT32, hoặc cài webMAN MOD để chơi từ đây."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "webMAN MOD không tìm thấy ảnh đĩa này. Ổ NTFS và exFAT cần bản đầy đủ của webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "webMAN MOD không phản hồi. Hãy thử lại, hoặc gắn trò chơi từ menu của webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "Chơi ảnh đĩa cần có Cobra. Hãy bật Cobra trong cài đặt của CFW, hoặc khởi động PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "Thiếu ảnh đĩa."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "Ảnh đĩa này đã được mã hóa: chạy được trên Evilnat CFW 4.90.2 trở lên, không chạy trên PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Cobra không gắn được ảnh đĩa (lỗi 0x{1})."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "Đã bỏ gắn ảnh đĩa."
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "Tệp trên máy chủ liên tục thay đổi. Hãy thử lại sau."
 msgid "Not enough free space for this download."
 msgstr "Không đủ dung lượng trống cho lượt tải này."
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "Không thể ghi tệp (bộ nhớ đã đầy?)."
 
@@ -444,6 +490,10 @@ msgstr "Lượt tải kết thúc sớm."
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "Máy chủ không phản hồi."
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "Máy chủ không gửi được tệp này theo từng phần, điều mà ổ FAT32 cần với tệp từ 4 GB trở lên. Hãy tải về máy, hoặc về ổ exFAT hay NTFS."
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "JSON không hợp lệ"
 msgid "no http:// or https:// list addresses"
 msgstr "không có địa chỉ danh sách http:// hoặc https://"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "Máy chủ không gửi ảnh đĩa PS3."
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "Ảnh đĩa có dung lượng {1} nhưng danh sách ghi {2}."
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "Bị gián đoạn khi PKG Manager đóng. Chọn Tiếp tục để tải tiếp từ chỗ đã dừng."
@@ -668,6 +727,10 @@ msgstr "{1} chưa được kết nối. Hãy cắm lại rồi tiếp tục: lư
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "{1} có dung lượng {2}: ổ USB FAT32 không chứa được tệp từ 4 GB trở lên. Hãy tải về máy, hoặc về ổ exFAT hay NTFS."
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "Tệp zip bị hỏng."
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "Trình cài đặt vẫn đang dùng PKG này. Hãy chờ cài xong."
 #, c-format
 msgid "Could not delete {1}."
 msgstr "Không thể xóa {1}."
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "Sẵn sàng chơi"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "Tệp không phải tệp nén zip, hoặc đã bị hỏng."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "Không tải được khóa đĩa."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "Không lưu được khóa đĩa."
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "Không thể lưu gói."
 msgid "Could not start."
 msgstr "Không thể bắt đầu."
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "Không hỗ trợ tệp zip chia thành nhiều tệp."
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "Tệp zip không chứa ảnh đĩa .iso nào."
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "Tệp zip này chứa nhiều đĩa; hãy liệt kê riêng từng đĩa."
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "Tệp zip được bảo vệ bằng mật khẩu."
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "Tệp zip dùng kiểu nén mà PKG Manager không giải nén được (chỉ hỗ trợ stored và deflate)."
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "Gọn"
@@ -1102,7 +1201,7 @@ msgstr "Con trỏ"
 msgid "Caps"
 msgstr "Chữ hoa"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Xóa"
 
@@ -1389,6 +1488,34 @@ msgstr "Đang tải"
 msgid "Paused"
 msgstr "Tạm dừng"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "Chơi"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "RPCS3 không chạy được ảnh đĩa đã chia thành nhiều phần. Hãy ghép các phần của {1} thành một tệp trên máy tính trước."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "Trong RPCS3, hãy thêm {1} vào danh sách trò chơi từ menu File, rồi chạy nó ở đó."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "Đang gắn {1}..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "Chơi {1}?"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "PKG Manager gắn đĩa rồi đóng lại. Hàng chờ được lưu: lượt tải đang chạy sẽ trở lại ở trạng thái tạm dừng, sẵn sàng tiếp tục, vào lần mở PKG Manager tới."
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "Đã tải - chưa xác minh cài đặt; giữ PKG"
@@ -1620,6 +1747,26 @@ msgid "Licence"
 msgstr "Giấy phép"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "Định dạng"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "Ảnh đĩa (zip)"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "Ảnh đĩa"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "Đã mã hóa"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "Chạy trên Evilnat CFW 4.90.2 trở lên"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Nguồn"
 
@@ -1787,6 +1934,19 @@ msgid "Resuming {1}"
 msgstr "Đang tải tiếp {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "Xóa tệp"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "Ảnh đĩa cùng các phần, khóa và ảnh bìa của nó sẽ bị xóa."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "Đã xóa {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "Cách cài"
 
@@ -1907,8 +2067,21 @@ msgid "Retry"
 msgstr "Thử lại"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "Xóa ảnh đĩa này?"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "Xóa tệp này?"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"Các phần, khóa và ảnh bìa cũng bị xóa theo."
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1948,6 +2121,11 @@ msgstr "Đang chờ · #{1}"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "Đang chờ · tiếp theo"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "Đang giải nén {1}%"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2517,6 +2695,10 @@ msgstr "Mở · sẵn sàng cài"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "Mở · đã tải"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "Mở · sẵn sàng chơi"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

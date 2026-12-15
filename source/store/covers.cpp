@@ -25,6 +25,7 @@
 #include "net/http.h"
 #include "net/client.h"
 #include "net/url.h"
+#include "store/disc_image.h"
 #include "store/endpoints.h"
 #include "content/api/backend.h"
 #include "pal/services.h"
@@ -384,7 +385,7 @@ gfx::Image icon_on_art(const gfx::Image& icon, const gfx::Image& art, int max_si
 namespace {
 
 bool package_icon_cover(const std::string& package_url, std::string& jpeg, bool with_art, bool ps2_case = false) {
-    if (!lib::is_web_url(package_url)) return false;
+    if (!lib::is_web_url(package_url) || link_kind(package_url) != LinkKind::Package) return false;
     RemotePackage package(package_url, 256 * 1024);
     std::string png, problem;
     const bool opened = package.open();
@@ -463,7 +464,8 @@ bool load_cover_with_fallbacks(const std::string& key, std::string& bytes) {
         if (!direct.empty() && fetch(direct, bytes)) return true;
     }
     const bool refused = t_unanswered;
-    if (package_icon_cover(package, bytes, item.category == Category::PSP, item.category == Category::PS2) ||
+    if ((!item.disc_image() &&
+         package_icon_cover(package, bytes, item.category == Category::PSP, item.category == Category::PS2)) ||
         (psn && load_gametdb_cover(key, bytes, kGameTdbSmall))) {
         t_provisional = refused;
         return true;
@@ -696,7 +698,7 @@ bool cache_picture(const std::string& source) {
 }
 
 bool package_has_background(const std::string& url) {
-    if (!lib::is_web_url(url)) return false;
+    if (!lib::is_web_url(url) || link_kind(url) != LinkKind::Package) return false;
     RemotePackage package(url, kBackgroundPiece);
     std::string problem;
     const bool found = package.open() &&
@@ -705,6 +707,13 @@ bool package_has_background(const std::string& url) {
             nullptr, problem);
     if (!found) LOG("covers: %s: %s", url.c_str(), problem.empty() ? "the server did not answer a range request" : problem.c_str());
     return found;
+}
+
+std::string cached_cover_file(const Item& item) {
+    const std::string source = cover_source(item);
+    if (!lib::starts_with(source, kPrefix)) return "";
+    const std::string cached = cover_cache_path(cache_key(source.substr(strlen(kPrefix))));
+    return lib::file_exists(cached) ? cached : "";
 }
 
 std::string cover_cache_path(const std::string& cover_url) {

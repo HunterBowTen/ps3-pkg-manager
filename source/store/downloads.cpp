@@ -21,6 +21,8 @@
 #include "net/http.h"
 #include "content/api/backend.h"
 #include "pal/services.h"
+#include "store/disc_image.h"
+#include "store/image_jobs.h"
 #include "store/installer.h"
 #include "core/i18n.h"
 #include "core/redraw.h"
@@ -117,7 +119,7 @@ namespace {
 bool checksum_matches(const Item& item, const std::string& path) {
     const std::string& expected = item.details().sha256;
     if (expected.empty()) return true;
-    const std::string actual = lib::sha256_file(path);
+    const std::string actual = item.disc_image() ? image_jobs::sha256_of(path) : lib::sha256_file(path);
     if (actual.empty()) {
         LOG("downloads: %s: could not read %s to check its SHA-256; keeping it unchecked", item.title_id.c_str(),
             path.c_str());
@@ -157,7 +159,11 @@ lib::Json item_json(const Item& item) {
     j.set("github_repo", d.github_repo);
     j.set("github_asset", d.github_asset);
     j.set("sha256", d.sha256);
+    j.set("sha256_decrypted", d.sha256_decrypted);
+    j.set("dkey", d.dkey);
+    j.set("dkey_url", d.dkey_url);
     j.set("package_version", d.package_version);
+    if (item.disc_image()) j.set("format", item.format == Format::Zip ? "zip" : "iso");
     if (d.console_only) j.set("console_only", true);
     j.set("size", (int64_t)item.size);
     if (!item.size_exact) j.set("size_exact", false);
@@ -208,12 +214,17 @@ const char* item_from_json(const lib::Json& j, Item& item) {
                                  DetailField{"github_repo", &ItemDetails::github_repo},
                                  DetailField{"github_asset", &ItemDetails::github_asset},
                                  DetailField{"sha256", &ItemDetails::sha256},
+                                 DetailField{"sha256_decrypted", &ItemDetails::sha256_decrypted},
+                                 DetailField{"dkey", &ItemDetails::dkey},
+                                 DetailField{"dkey_url", &ItemDetails::dkey_url},
                                  DetailField{"package_version", &ItemDetails::package_version}}) {
         std::string value;
         ok = text(f.key, value) && ok;
         if (!value.empty()) item.edit_details().*f.field = std::move(value);
     }
     if (j["console_only"].boolean(false)) item.edit_details().console_only = true;
+    const std::string format = j["format"].str();
+    item.format = format == "iso" ? Format::Iso : format == "zip" ? Format::Zip : Format::Pkg;
     if (!ok) return "control characters in the title's details";
     if (!lib::is_web_url(item.url) || item.url.size() < 10 ||
         item.url.size() > 4096 || item.url.find_first_of(" \n\t") != std::string::npos)
@@ -231,6 +242,15 @@ const char* item_from_json(const lib::Json& j, Item& item) {
 }
 
 bool valid_destination(const std::string& path, const Item& item) {
+    if (item.disc_image()) {
+        std::vector<std::string> roots{console_download_path()};
+        for (const auto& slot : pal::storage().removable_roots()) roots.push_back(slot + "/");
+        for (const auto& root : roots) {
+            const std::string folder = image_dir(item, root);
+            if (path == folder + image_file_name(item, folder)) return true;
+        }
+        return false;
+    }
     const std::string folder = lib::parent_dir(path) + "/";
     if (path != folder + package_file_name(item, folder)) return false;
     if (folder == console_download_path()) return true;
@@ -338,11 +358,14 @@ void run_one(uint64_t id) {
         changed();
     }
     lib::make_dirs(lib::parent_dir(path));
-    const uint64_t saved_before = lib::http_partial_bytes(path);
+    const bool image = item.disc_image(), zipped = item.format == Format::Zip;
+    const std::string target = zipped ? image_zip_path(path) : path;
+    const uint64_t split = image && content::backend().on_fat32_drive(path) ? kImagePartSize : 0;
+    const uint64_t saved_before = lib::http_partial_bytes(target);
     LOG("downloads: %s (%s)", item.title_id.c_str(), lib::format_bytes(item.size).c_str());
 
     content::LicenseResult licence{true, licence_message};
-    if (!licence_ready) {
+    if (!licence_ready && !image) {
         licence = content::backend().prepare_license(item);
         if (licence.ok) {
             std::lock_guard<std::mutex> l(g_lock);
@@ -365,6 +388,24 @@ void run_one(uint64_t id) {
         return;
     }
 
+    const bool zip_ready = zipped && image_exists(target);
+    image_jobs::ZipPlan plan;
+    if (zipped && !zip_ready) {
+        plan = image_jobs::probe_zip(item, configured_headers(), [] { return g_cancel_current || g_pause_current || g_stopping; });
+        if (!plan.problem.empty()) {
+            LOG("downloads: %s not started: %s", item.title_id.c_str(), plan.problem.c_str());
+            std::lock_guard<std::mutex> l(g_lock);
+            g_current_url.clear();
+            if (Job* job = by_id(id)) {
+                job->state = JobState::Failed;
+                job->message = plan.problem;
+                changed();
+            }
+            lib::request_redraw();
+            return;
+        }
+    }
+
     lib::HttpRequest request = lib::make_request(lib::Fetch::Package, item.url);
     request.scoped_headers = configured_headers();
     uint64_t last_ms = pal::clock().now_ms(), last_bytes = 0;
@@ -384,8 +425,10 @@ void run_one(uint64_t id) {
     request.stop = [&keep_going] { return !keep_going(); };
     constexpr int connections = 4;
     const bool in_order = lib::usb_ext::handles(path);
-    const lib::HttpResponse r = lib::http_download_parallel(
-        request, path,
+    lib::HttpResponse r;
+    if (zip_ready) r.status = 200;
+    else r = lib::http_download_parallel(
+        request, target,
         [&](uint64_t done, uint64_t total) {
             const uint64_t now = pal::clock().now_ms();
             latest_ms = now;
@@ -416,12 +459,12 @@ void run_one(uint64_t id) {
         },
         connections, in_order,
         [&](uint64_t remaining, uint64_t total, std::string& error) {
-            if (content::backend().on_fat32_drive(path) && total > kFat32MaxFile) {
+            if (!split && content::backend().on_fat32_drive(path) && total > kFat32MaxFile) {
                 error = Tf("{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, "
                            "or to an exFAT or NTFS drive.", {item.name, lib::format_bytes(total)});
                 return false;
             }
-            const StorageCheck check = destination_storage(path, remaining);
+            const StorageCheck check = destination_storage(path, remaining + (zipped ? plan.unpacked : 0));
             if (check.verdict == StorageVerdict::Unknown) {
                 LOG("downloads: free space on %s is not reported; continuing with %s (%s to save)", destination_name(path).c_str(),
                     item.title_id.c_str(), total ? lib::format_bytes(remaining).c_str() : "an unknown size");
@@ -430,7 +473,7 @@ void run_one(uint64_t id) {
             if (check.verdict == StorageVerdict::Enough) return true;
             error = storage_problem(check, path);
             return false;
-        });
+        }, split);
 
     {
         const uint64_t ms = latest_ms > first_ms ? latest_ms - first_ms : 0;
@@ -440,10 +483,68 @@ void run_one(uint64_t id) {
                 (unsigned long long)(bytes / 1024), (unsigned long long)ms, (unsigned long long)(bytes * 1000 / 1024 / ms),
                 in_order ? 1 : connections);
     }
-    const bool is_package = r.ok() && is_package_file(path);
-    const uint64_t got = r.ok() ? lib::file_size(path) : 0;
-    const bool checksum_ok = !is_package || (item.size && item.size_exact && got != item.size) || checksum_matches(item, path);
-    const uint64_t saved = lib::http_partial_bytes(path);
+    const bool is_package = r.ok() && (image || is_package_file(path));
+    const uint64_t got = r.ok() ? (image ? image_size(target) : lib::file_size(path)) : 0;
+    const bool size_ok = !item.size || !item.size_exact || got == item.size;
+    const bool checksum_ok = !is_package || !size_ok || checksum_matches(item, target);
+    std::string image_problem, image_note;
+    bool image_stopped = false;
+    if (image && is_package && size_ok && checksum_ok) {
+        image_jobs::UnpackResult unpacked;
+        if (zipped) {
+            if (!plan.known) plan = image_jobs::read_zip(target, item);
+            const StorageCheck room = plan.known ? destination_storage(path, plan.unpacked) : StorageCheck{};
+            if (!plan.known) {
+                image_problem = plan.problem;
+                image_jobs::remove_zip(path);
+            } else if (room.verdict == StorageVerdict::Insufficient) {
+                image_problem = storage_problem(room, path);
+            } else {
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    if (Job* job = by_id(id)) {
+                        job->unpacking = true;
+                        job->done = 0;
+                        job->total = plan.unpacked;
+                        job->speed = 0;
+                    }
+                }
+                lib::request_redraw();
+                LOG("downloads: %s: unpacking %s (%s)", item.title_id.c_str(), plan.image.name.c_str(),
+                    lib::format_bytes(plan.unpacked).c_str());
+                uint64_t shown_ms = 0;
+                unpacked = image_jobs::unpack_zip(target, path, split, plan, [&](uint64_t done, uint64_t total) {
+                    const uint64_t now = pal::clock().now_ms();
+                    if (now - shown_ms >= 500) {
+                        shown_ms = now;
+                        std::lock_guard<std::mutex> l(g_lock);
+                        if (Job* job = by_id(id)) job->done = done;
+                        lib::request_redraw();
+                    }
+                    return !(g_cancel_current || g_pause_current || g_stopping);
+                });
+                if (unpacked.state == image_jobs::Unpacked::Stopped) {
+                    image_stopped = true;
+                } else if (unpacked.state == image_jobs::Unpacked::Failed) {
+                    image_problem = unpacked.problem;
+                    LOG("downloads: %s: unpacking failed: %s", item.title_id.c_str(), unpacked.problem.c_str());
+                    if (unpacked.problem == T("The zip is damaged.")) image_jobs::remove_zip(path);
+                }
+            }
+        }
+        if (image_problem.empty() && !image_stopped) {
+            image_problem = image_jobs::header_problem(path, item);
+            if (image_problem.empty()) {
+                image_note = image_jobs::write_extras(path, item, unpacked.key, configured_headers());
+                if (zipped) image_jobs::remove_zip(path);
+                content::backend().webman_refresh();
+            } else {
+                LOG("downloads: %s: %s", item.title_id.c_str(), image_problem.c_str());
+                for (const auto& file : image_files(path)) lib::remove_file(file);
+            }
+        }
+    }
+    const uint64_t saved = lib::http_partial_bytes(target);
     bool drive_gone = false;
     if (!r.ok() && !r.insufficient_space && !usb_drive_of(path).empty())
         for (int waited = 0; !(drive_gone = !destination_available(path)) && waited < 2000; waited += 250)
@@ -461,6 +562,7 @@ void run_one(uint64_t id) {
     if (!jp) return;
     Job& j = *jp;
     j.speed = 0;
+    j.unpacking = false;
     if (g_cancel_current) {
         j.state = JobState::Cancelled;
         j.message = N_("Stopped. Downloading it again continues from here.");
@@ -511,15 +613,26 @@ void run_one(uint64_t id) {
     } else if (!checksum_ok) {
         j.state = JobState::Failed;
         j.message = N_("The file does not match the list's SHA-256 checksum: it is damaged or was altered, so it was deleted.");
-        lib::remove_file(path);
+        if (image) {
+            for (const auto& file : image_files(path)) lib::remove_file(file);
+        } else {
+            lib::remove_file(path);
+        }
+    } else if (image_stopped) {
+        j.state = JobState::Paused;
+        j.message = N_("Paused.");
+    } else if (!image_problem.empty()) {
+        j.state = JobState::Failed;
+        j.message = image_problem;
     } else {
         j.state = JobState::Done;
         j.retries = 0;
         j.done = j.total = got;
-        j.message = Tf("Downloaded to {1}", {path});
+        j.message = image ? image_note : Tf("Downloaded to {1}", {path});
         if (!licence.message.empty()) j.message += ". " + T(licence.message);
         if (r.remote_changed)
-            j.message += std::string(" ") + T("(the file had changed on the server, so it was downloaded again from the start)");
+            j.message += std::string(j.message.empty() ? "" : " ") +
+                         T("(the file had changed on the server, so it was downloaded again from the start)");
         g_finished.push_back(id);
         LOG("downloads: %s done", item.title_id.c_str());
     }
@@ -771,11 +884,11 @@ void Downloads::restore() {
                     job.done = noted > 0 ? (uint64_t)noted : 0;
                     if (job.total && job.done > job.total) job.done = job.total;
                 } else {
-                    job.done = lib::http_partial_bytes(job.path);
+                    job.done = lib::http_partial_bytes(job.item.format == Format::Zip ? image_zip_path(job.path) : job.path);
                     if (job.total && job.done > job.total) job.done = job.total;
                     if (!job.done && file_state(job.item, job.path) == FileState::Complete) {
                         job.state = JobState::Done;
-                        job.done = job.total = lib::file_size(job.path);
+                        job.done = job.total = job.item.disc_image() ? image_size(job.path) : lib::file_size(job.path);
                         job.message = Tf("Downloaded to {1}", {job.path});
                         g_finished.push_back(job.id);
                     } else if (state == "active") {
@@ -973,7 +1086,8 @@ bool Downloads::delete_files(const std::string& selected, std::string& problem) 
     for (const char* suffix : {".part.chunks", ".part.meta", ".part"}) {
         if (lib::ends_with(path, suffix)) { path.resize(path.size() - strlen(suffix)); break; }
     }
-    if (!lib::ends_with(lib::lower(path), ".pkg")) { problem = N_("This is not a downloaded PKG file."); return false; }
+    const bool image = lib::ends_with(lib::lower(path), ".iso");
+    if (!image && !lib::ends_with(lib::lower(path), ".pkg")) { problem = N_("This is not a downloaded PKG file."); return false; }
     std::lock_guard<std::mutex> lock(g_lock);
     for (const auto& job : g_jobs) if (job.path == path &&
         (active_state(job.state) || g_current_url == job.item.url)) {
@@ -981,8 +1095,8 @@ bool Downloads::delete_files(const std::string& selected, std::string& problem) 
         return false;
     }
     if (installation_uses_file(path)) { problem = N_("The installer is still using this PKG. Wait for installation to finish."); return false; }
-    std::vector<std::string> files = lib::http_partial_files(path);
-    files.insert(files.begin(), path);
+    std::vector<std::string> files = image ? image_files(path) : lib::http_partial_files(path);
+    if (!image) files.insert(files.begin(), path);
     for (const auto& file : files) {
         if (lib::file_exists(file) && !lib::remove_file(file)) {
             problem = Tf("Could not delete {1}.", {file});
@@ -1028,6 +1142,10 @@ int Downloads::active() const {
 Downloads::FileState Downloads::file_state(const Item& item, const std::string& selected) {
     const std::string path = selected.empty() ? package_path(item) : selected;
     if (path.empty()) return FileState::None;
+    if (item.disc_image()) {
+        if (image_exists(path)) return FileState::Complete;
+        return image_partial(path) ? FileState::Partial : FileState::None;
+    }
     if (lib::file_exists(path)) {
         if (!is_package_file(path) || (item.size && item.size_exact && lib::file_size(path) != item.size))
             return FileState::Partial;
@@ -1116,7 +1234,10 @@ std::vector<std::string> Downloads::tick() {
         g_drive_check_running = true;
         lib::run_async([drive_missing] { resume_returned_drives(drive_missing); }, 3);
     }
-    for (const Job& job : finished) messages.push_back(job.item.name + ": " + T(job.message));
+    for (const Job& job : finished)
+        messages.push_back(job.item.name + ": " +
+                           (job.item.disc_image() ? T("Ready to play") + (job.message.empty() ? "" : ". " + T(job.message))
+                                                  : T(job.message)));
     return messages;
 }
 

@@ -20,6 +20,7 @@ std::string action_text(const Context& ctx, const Item& it, const StatusInfo& s)
         case Status::InstallIssue: return T("Open \xC2\xB7 resolve installation");
         case Status::Downloaded:
             return ctx.content.caps().installs ? T("Open \xC2\xB7 ready to install") : T("Open \xC2\xB7 downloaded");
+        case Status::Ready: return T("Open \xC2\xB7 ready to play");
         case Status::InXmb: return T("Open \xC2\xB7 install it from the XMB");
         case Status::InXmbDownload: return T("Open \xC2\xB7 downloading in the XMB");
         case Status::Partial: return T("Open \xC2\xB7 continue download");
@@ -59,6 +60,7 @@ public:
         h.push_back({kCross, N_("Open"), true, true});
         const Status s = full_status(ctx, current(), ctx.store.downloads().snapshot()).status;
         if (s == Status::Downloaded) h.push_back({kStart, install_label(ctx), true});
+        else if (s == Status::Ready) h.push_back({kStart, N_("Play"), true});
         else if (s == Status::Partial) h.push_back({kStart, N_("Continue download"), true});
         else if (s == Status::None) h.push_back({kStart, N_("Download"), true});
         else if (s == Status::UpdateAvailable) h.push_back({kStart, N_("Download update"), true});
@@ -156,6 +158,7 @@ public:
             const Item& it = current();
             const Status s = full_status(ctx, it, ctx.store.downloads().snapshot()).status;
             if (s == Status::Downloaded) run_install(ctx, store::package_path(it), it);
+            else if (s == Status::Ready) play_disc_image(ctx, it);
             else if (s == Status::None || s == Status::Partial || s == Status::UpdateAvailable) get_item_direct(ctx, it);
             else if (s == Status::Paused) {
                 std::string problem;
@@ -593,7 +596,7 @@ private:
             if (scored && !store::score_passes(it.score, cfg.score_filter)) continue;
             ++after_scores;
             if (installed != store::InstalledFilter::Any &&
-                store::is_installed(it) != only_installed) continue;
+                (store::is_installed(it) || ready_to_play(ctx, it)) != only_installed) continue;
             order_.push_back(i);
         }
         empty_reason_ = !order_.empty()                        ? Empty::None

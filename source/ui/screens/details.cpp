@@ -1,5 +1,6 @@
 #include "ui/screens/common.h"
 #include "core/i18n.h"
+#include "store/disc_image.h"
 #include "ui/screens/backdrop.h"
 #include "ui/sound.h"
 
@@ -543,8 +544,13 @@ private:
                 const bool fine = label == "Supplied by list" || label == "Not required by list";
                 s.package.push_back({N_("Licence"), T(label), fine ? 0 : t.warning});
             }
+            if (item_.disc_image()) {
+                s.package.push_back({N_("Format"), item_.format == store::Format::Zip ? T("Disc image (zip)") : T("Disc image")});
+                if (!d.dkey.empty() || !d.dkey_url.empty() || key_file())
+                    s.package.push_back({N_("Encrypted"), T("Plays on Evilnat CFW 4.90.2 or later"), t.warning});
+            }
             s.package.push_back({N_("Source"), host_of(item_.url)});
-            s.package.push_back({N_("File"), store::package_path(item_)});
+            s.package.push_back({N_("File"), item_.disc_image() ? image_file() : store::package_path(item_)});
             if (item_.category == Category::Avatars || item_.category == Category::Themes) {
                 const std::string art = backend.package_art_problem();
                 if (!art.empty()) s.package.push_back({N_("Pictures"), T(art), t.warning});
@@ -597,6 +603,23 @@ private:
 
     static void message(const Context& ctx, const std::string& title, const std::string& text) {
         open_menu(ctx, title, {{N_("OK"), nullptr, [] {}, nullptr}}, text);
+    }
+
+    mutable uint64_t image_checked_ = 0;
+    mutable std::string image_file_;
+    mutable bool key_file_ = false;
+    const std::string& image_file() const {
+        const uint64_t now = ctx.clock().now_ms();
+        if (!image_checked_ || now - image_checked_ >= 1000) {
+            image_checked_ = now ? now : 1;
+            image_file_ = store::located_image(item_);
+            key_file_ = lib::file_exists(store::image_key_path(image_file_));
+        }
+        return image_file_;
+    }
+    bool key_file() const {
+        image_file();
+        return key_file_;
     }
 
     bool has_options() const {
@@ -816,6 +839,21 @@ private:
         } else if (s.status == Status::Downloaded) {
             out.push_back({install_label(ctx), [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
             if (store::is_installed(item)) add_launch(out, item);
+        } else if (s.status == Status::Ready) {
+            out.push_back({N_("Play"), [item, &ctx = ctx] { play_disc_image(ctx, item); }});
+            out.push_back({N_("Delete files"), [item, &ctx = ctx] {
+                               confirm(ctx, Tf("Delete {1}?", {item.name}),
+                                       N_("The disc image, its parts, its key and its cover are deleted."), N_("Delete"),
+                                       [item, &ctx = ctx] {
+                                           std::string problem;
+                                           if (ctx.store.downloads().delete_files(store::located_image(item), problem)) {
+                                               forget_file_states();
+                                               ctx.app.toast(Tf("Deleted {1}", {item.name}));
+                                           } else {
+                                               ctx.app.toast(T(problem));
+                                           }
+                                       });
+                           }});
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {
             out.push_back({N_("How to install"), [item, &ctx = ctx] {
                                show_install_help(ctx, item);
@@ -835,7 +873,7 @@ private:
                 out.push_back({partial ? N_("Continue download")
                                : s.status == Status::UpdateAvailable ? N_("Download update") : N_("Download"),
                                [item, &ctx = ctx] { get_item_direct(ctx, item); }});
-                if (!partial && ctx.content.caps().background_download &&
+                if (!partial && !item.disc_image() && ctx.content.caps().background_download &&
                     ctx.content.background_download_problem(item).empty())
                     out.push_back({background_busy_ ? N_("Adding...") : N_("Download in background"), [this, item, &ctx = ctx] {
                                        if (background_busy_) return;

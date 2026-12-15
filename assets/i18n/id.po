@@ -85,6 +85,52 @@ msgstr "Di RPCS3: tutup PKG Manager, pilih File > Boot VSH/XMB lalu tekan tombol
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "Menunggu di XMB - di RPCS3: File > Boot VSH/XMB, lalu Game > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "Disk tidak muncul di XMB. Pastikan image sudah lengkap, lalu coba lagi."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "Disk yang di-mount adalah {1}, bukan {2}."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "Sudah di-mount. PKG Manager akan ditutup: jalankan game dari ikon disk di XMB (Game)."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "Image ini ada di drive NTFS atau exFAT. Pindahkan ke HDD internal atau drive FAT32, atau instal webMAN MOD untuk memainkannya dari sini."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "webMAN MOD tidak menemukan image ini. Edisi lengkapnya diperlukan untuk drive NTFS dan exFAT."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "webMAN MOD tidak menjawab. Coba lagi, atau mount game dari menu webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "Memainkan image disk memerlukan Cobra. Aktifkan di pengaturan CFW Anda, atau jalankan PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "Image disk tidak ada."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "Image ini terenkripsi: dapat dimainkan di Evilnat CFW 4.90.2 atau yang lebih baru, tidak di PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Cobra gagal me-mount image (kesalahan 0x{1})."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "Image disk telah di-unmount."
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "File di server terus berubah. Coba lagi nanti."
 msgid "Not enough free space for this download."
 msgstr "Ruang kosong tidak cukup untuk unduhan ini."
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "Gagal menulis file (apakah penyimpanan penuh?)."
 
@@ -444,6 +490,10 @@ msgstr "Unduhan berhenti sebelum selesai."
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "Tidak ada respons dari server."
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "Server tidak dapat mengirim file ini per bagian, yang diperlukan drive FAT32 untuk file 4 GB atau lebih. Unduh ke konsol, atau ke drive exFAT atau NTFS."
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "JSON tidak valid"
 msgid "no http:// or https:// list addresses"
 msgstr "tidak ada alamat daftar http:// atau https://"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "Server tidak mengirim image disk PS3."
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "Image disk berukuran {1}, tetapi daftar menyebut {2}."
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "Terputus saat PKG Manager ditutup. Lanjutkan untuk meneruskan dari titik terakhir."
@@ -668,6 +727,10 @@ msgstr "{1} tidak terhubung. Hubungkan kembali, lalu lanjutkan: unduhan ini teta
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "{1} berukuran {2}: drive USB FAT32 tidak dapat menyimpan file 4 GB atau lebih. Unduh ke konsol, atau ke drive exFAT atau NTFS."
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "Zip rusak."
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "Penginstal masih memakai PKG ini. Tunggu hingga instalasi selesai."
 #, c-format
 msgid "Could not delete {1}."
 msgstr "Gagal menghapus {1}."
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "Siap dimainkan"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "File ini bukan arsip zip, atau rusak."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "Kunci disk gagal diunduh."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "Kunci disk gagal disimpan."
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "Gagal menyimpan paket."
 msgid "Could not start."
 msgstr "Gagal memulai."
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "Arsip zip yang dipecah menjadi beberapa file tidak didukung."
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "Zip tidak berisi image disk .iso."
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "Zip ini berisi beberapa disk; cantumkan setiap disk secara terpisah."
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "Zip dilindungi kata sandi."
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "Zip memakai metode kompresi yang tidak dapat diekstrak PKG Manager (yang didukung: stored dan deflate)."
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "Ringkas"
@@ -1102,7 +1201,7 @@ msgstr "Kursor"
 msgid "Caps"
 msgstr "Kapital"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Hapus"
 
@@ -1389,6 +1488,34 @@ msgstr "Mengunduh"
 msgid "Paused"
 msgstr "Dijeda"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "Mainkan"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "RPCS3 tidak bisa memainkan image yang terbagi menjadi beberapa bagian. Gabungkan dulu bagian-bagian {1} menjadi satu file di komputer Anda."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "Di RPCS3, tambahkan {1} ke daftar game dari menu File, lalu jalankan di sana."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "Me-mount {1}..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "Mainkan {1}?"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "PKG Manager me-mount disk lalu ditutup. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "Terunduh - instalasi belum terverifikasi; PKG disimpan"
@@ -1620,6 +1747,26 @@ msgid "Licence"
 msgstr "Lisensi"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "Format"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "Image disk (zip)"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "Image disk"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "Terenkripsi"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "Dapat dimainkan di Evilnat CFW 4.90.2 atau lebih baru"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Sumber"
 
@@ -1787,6 +1934,19 @@ msgid "Resuming {1}"
 msgstr "Melanjutkan {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "Hapus file"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "Image disk beserta bagian, kunci, dan sampulnya dihapus."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "{1} dihapus"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "Cara menginstal"
 
@@ -1907,8 +2067,21 @@ msgid "Retry"
 msgstr "Coba lagi"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "Hapus image disk ini?"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "Hapus file ini?"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"Bagian, kunci, dan sampulnya ikut dihapus."
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1948,6 +2121,11 @@ msgstr "Menunggu · #{1}"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "Menunggu · berikutnya"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "Mengekstrak {1}%"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2517,6 +2695,10 @@ msgstr "Buka · siap diinstal"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "Buka · terunduh"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "Buka · siap dimainkan"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

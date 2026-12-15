@@ -344,7 +344,7 @@ void Catalog::load(bool refresh) {
         size_t moved[(int)Category::Count] = {};
         for (Item& item : games) {
             const Category to = content::backend().classify_game(item);
-            if (to == Category::Games) {
+            if (to == Category::Games || item.disc_image()) {
                 kept.push_back(std::move(item));
                 continue;
             }

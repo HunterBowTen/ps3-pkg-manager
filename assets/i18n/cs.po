@@ -85,6 +85,52 @@ msgstr "V RPCS3: ukončete PKG Manager, zvolte File > Boot VSH/XMB a jednou stis
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "Čeká v XMB – v RPCS3: File > Boot VSH/XMB, potom Game > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "Disk se v XMB neobjevil. Zkontrolujte, že je obraz úplný, a zkuste to znovu."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "Připojený disk je {1}, ne {2}."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "Připojeno. PKG Manager se teď zavře: spusťte hru z ikony disku v XMB (Game)."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "Tento obraz je na disku NTFS nebo exFAT. Přesuňte ho na interní HDD nebo disk FAT32, nebo nainstalujte webMAN MOD a hrajte přímo odsud."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "webMAN MOD tento obraz nenašel. Pro disky NTFS a exFAT je potřeba jeho plná edice."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "webMAN MOD neodpověděl. Zkuste to znovu, nebo připojte hru z nabídky webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "Hraní obrazů disků vyžaduje Cobra. Zapněte ji v nastavení CFW, nebo spusťte PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "Obraz disku chybí."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "Tento obraz je šifrovaný: funguje na Evilnat CFW 4.90.2 nebo novějším, ne na PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Cobra nemohla obraz připojit (chyba 0x{1})."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "Obraz disku byl odpojen."
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "Soubor na serveru se stále mění. Zkuste to později."
 msgid "Not enough free space for this download."
 msgstr "Nedostatek volného místa pro toto stahování."
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "Soubor nelze zapsat (není úložiště plné?)."
 
@@ -444,6 +490,10 @@ msgstr "Stahování skončilo předčasně."
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "Server neodpovídá."
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "Server neumí poslat tento soubor po částech, což disk FAT32 potřebuje u souborů o velikosti 4 GB a více. Stahujte do konzole nebo na disk exFAT či NTFS."
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "neplatný JSON"
 msgid "no http:// or https:// list addresses"
 msgstr "žádné adresy seznamů http:// ani https://"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "Server neposlal obraz disku PS3."
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "Obraz disku má {1}, ale seznam uvádí {2}."
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "Přerušeno při zavření aplikace PKG Manager. Zvolte Pokračovat a stahování naváže tam, kde skončilo."
@@ -668,6 +727,10 @@ msgstr "{1} není připojen. Připojte ho znovu a zvolte Pokračovat: toto staho
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "{1} má {2}: USB disk s FAT32 nepojme soubor o velikosti 4 GB a více. Stahujte do konzole nebo na disk exFAT či NTFS."
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "Zip je poškozený."
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "Instalátor tento PKG stále používá. Počkejte na dokončení instal
 #, c-format
 msgid "Could not delete {1}."
 msgstr "{1} nelze smazat."
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "Připraveno ke hraní"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "Soubor není archiv zip, nebo je poškozený."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "Klíč disku se nepodařilo stáhnout."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "Klíč disku se nepodařilo uložit."
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "Balíček nelze uložit."
 msgid "Could not start."
 msgstr "Nelze spustit."
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "Archivy zip rozdělené do více souborů nejsou podporovány."
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "Zip neobsahuje žádný obraz disku .iso."
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "Tento zip obsahuje více disků; uveďte každý disk v seznamu zvlášť."
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "Zip je chráněný heslem."
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "Zip používá kompresi, kterou PKG Manager neumí rozbalit (umí stored a deflate)."
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "Kompaktní"
@@ -1102,7 +1201,7 @@ msgstr "Kurzor"
 msgid "Caps"
 msgstr "Velká"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1391,6 +1490,34 @@ msgstr "Stahuje se"
 msgid "Paused"
 msgstr "Pozastaveno"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "Hrát"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "RPCS3 neumí spustit obraz rozdělený na části. Nejprve na počítači spojte části {1} do jednoho souboru."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "V RPCS3 přidejte {1} do seznamu her přes nabídku File a spusťte ho tam."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "Připojuje se {1}..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "Hrát {1}?"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "PKG Manager připojí disk a zavře se. Fronta je uložená: probíhající stahování se při příštím otevření PKG Manager vrátí pozastavené a připravené k pokračování."
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "Staženo - instalace neověřena; PKG ponechán"
@@ -1626,6 +1753,26 @@ msgid "Licence"
 msgstr "Licence"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "Formát"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "Obraz disku (zip)"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "Obraz disku"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "Šifrováno"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "Funguje na Evilnat CFW 4.90.2 a novějším"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Zdroj"
 
@@ -1793,6 +1940,19 @@ msgid "Resuming {1}"
 msgstr "Pokračování: {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "Smazat soubory"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "Obraz disku, jeho části, klíč a obal se smažou."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "Smazáno: {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "Jak instalovat"
 
@@ -1913,8 +2073,21 @@ msgid "Retry"
 msgstr "Opakovat"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "Smazat tento obraz disku?"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "Smazat tento soubor?"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"Spolu s ním se smažou i jeho části, klíč a obal."
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1954,6 +2127,11 @@ msgstr "Čeká · #{1}"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "Čeká · další"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "Rozbaluje se {1} %"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2523,6 +2701,10 @@ msgstr "Otevřít · připraveno k instalaci"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "Otevřít · staženo"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "Otevřít · připraveno ke hraní"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

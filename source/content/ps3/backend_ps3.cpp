@@ -2,6 +2,8 @@
 #include "content/ps3/ps3_package_backend.h"
 #include "content/api/backend.h"
 #include "content/ps3/rules_ps3.h"
+#include "content/ps3/discs_ps3.h"
+#include "core/usb_ext.h"
 #include "core/fs.h"
 #include "core/i18n.h"
 #include "core/log.h"
@@ -120,6 +122,16 @@ public:
     InstallResult download_in_background(const Item& item) override { return store::ps3::download_in_background(item); }
     bool remove_from_downloads(const Item& item, std::string& message) override {
         return store::ps3::remove_from_xmb_downloads(item, message);
+    }
+
+    DiscState disc_state() override { return store::ps3::discs::state(store::ps3::discs::console_cobra()); }
+    InstallResult play_disc(const std::string& path, const Item& item) override {
+        return store::ps3::discs::play(store::ps3::discs::console_cobra(), store::ps3::discs::console_webman(), path,
+                                       item, lib::usb_ext::handles(path));
+    }
+    InstallResult unmount_disc() override { return store::ps3::discs::unmount(store::ps3::discs::console_cobra()); }
+    void webman_refresh() override {
+        store::ps3::discs::refresh(store::ps3::discs::console_cobra(), store::ps3::discs::console_webman());
     }
 
     bool set_app_icon(const std::string& png, std::string& problem) override {

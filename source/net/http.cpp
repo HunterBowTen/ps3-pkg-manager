@@ -349,7 +349,10 @@ RemoteMatch compare_validators(const RemoteValidators& saved, const RemoteValida
 }
 
 std::vector<std::string> http_partial_files(const std::string& path) {
-    return {path + ".part", path + ".part.chunks", path + ".part.sparse", path + ".part.meta"};
+    std::vector<std::string> files{path + ".part", path + ".part.chunks", path + ".part.sparse", path + ".part.meta"};
+    for (size_t i = 0; i < 64 && file_exists(path + "." + std::to_string(i) + ".part"); ++i)
+        files.push_back(path + "." + std::to_string(i) + ".part");
+    return files;
 }
 
 HttpResponse http_download(const HttpRequest& request, const std::string& path, const Progress& progress,
@@ -529,6 +532,79 @@ HttpResponse http_download(const HttpRequest& request, const std::string& path, 
 
 namespace {
 uint64_t g_parallel_chunk = 64ull * 1024 * 1024;
+constexpr size_t kMaxSplitParts = 64;
+
+std::string split_data_part(const std::string& path, size_t index) {
+    return path + "." + std::to_string(index) + ".part";
+}
+
+bool partial_data_exists(const std::string& path) {
+    return file_exists(path + ".part") || file_exists(split_data_part(path, 0));
+}
+
+void remove_partial_data(const std::string& path) {
+    remove_file(path + ".part");
+    for (size_t i = 0; i < kMaxSplitParts && file_exists(split_data_part(path, i)); ++i) remove_file(split_data_part(path, i));
+}
+
+uint64_t partial_data_size(const std::string& path, uint64_t split) {
+    if (!split) return file_size(path + ".part");
+    uint64_t size = 0;
+    for (size_t i = 0; i < kMaxSplitParts && file_exists(split_data_part(path, i)); ++i)
+        if (const uint64_t bytes = file_size(split_data_part(path, i))) size = (uint64_t)i * split + bytes;
+    return size;
+}
+
+class ChunkWriter {
+public:
+    ChunkWriter(const std::string& path, uint64_t split) : path_(path), split_(split) {}
+    ~ChunkWriter() { close(); }
+    bool open() { return split_ ? true : (file_ = fopen((path_ + ".part").c_str(), "r+b")) != nullptr && buffered(); }
+    bool seek(uint64_t at) {
+        at_ = at;
+        if (!split_) return seek_file(file_, at);
+        return select(at);
+    }
+    bool write(const char* data, size_t size) {
+        while (size > 0) {
+            size_t n = size;
+            if (split_) {
+                if (!select(at_)) return false;
+                n = (size_t)std::min<uint64_t>(size, split_ - at_ % split_);
+            }
+            if (fwrite(data, 1, n, file_) != n) return false;
+            at_ += n;
+            data += n;
+            size -= n;
+        }
+        return true;
+    }
+    bool flush() { return !file_ || fflush(file_) == 0; }
+    uint64_t position() const { return at_; }
+    void close() {
+        if (file_) fclose(file_);
+        file_ = nullptr;
+    }
+
+private:
+    bool buffered() {
+        setvbuf(file_, nullptr, _IOFBF, 1 << 20);
+        return true;
+    }
+    bool select(uint64_t at) {
+        const size_t index = (size_t)(at / split_);
+        if (file_ && index == index_) return seek_file(file_, at % split_);
+        close();
+        file_ = fopen(split_data_part(path_, index).c_str(), "r+b");
+        index_ = index;
+        return file_ && buffered() && seek_file(file_, at % split_);
+    }
+    std::string path_;
+    uint64_t split_ = 0;
+    FILE* file_ = nullptr;
+    size_t index_ = 0;
+    uint64_t at_ = 0;
+};
 
 bool read_chunk_notes(const Json& saved, uint64_t disk_size, std::vector<uint64_t>& done) {
     const int64_t total = saved["total"].integer(), chunk = saved["chunk"].integer();
@@ -556,8 +632,8 @@ lib::ThreadTeam& connection_team() {
 }
 
 HttpResponse parallel_once(const HttpRequest& request, const std::string& path, const Progress& progress,
-                           int connections, bool sequential_only, const SpaceCheck& space, bool& remote_changed,
-                           bool& changed_midway) {
+                           int connections, bool sequential_only, const SpaceCheck& space, uint64_t split_bytes,
+                           bool& remote_changed, bool& changed_midway) {
     const std::string temp = path + ".part", state_path = temp + ".chunks", notes_path = temp + ".meta";
     const std::string sparse_path = temp + ".sparse";
     bool have_state = file_exists(state_path);
@@ -570,12 +646,12 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             have_state = true;
         } else {
             LOG("download: the resume notes of a partial file written by ranges are missing; it starts again");
-            remove_file(temp);
+            remove_partial_data(path);
             remove_file(notes_path);
             remove_file(sparse_path);
         }
     }
-    if (have_state && !file_exists(temp)) {
+    if (have_state && !partial_data_exists(path)) {
         remove_file(state_path);
         remove_file(sparse_path);
         have_state = false;
@@ -583,7 +659,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     const auto sequential = [&] {
         if (have_state || file_exists(sparse_path)) {
             remove_file(state_path);
-            remove_file(temp);
+            remove_partial_data(path);
             remove_file(notes_path);
             remove_file(sparse_path);
         }
@@ -613,13 +689,22 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                 if (failed.error.empty() && failed.status < 0) failed.error = N_("No response from the server.");
                 return failed;
             }
+            if (split_bytes && (!r.content_length || r.content_length > split_bytes)) {
+                HttpResponse refused;
+                refused.error = N_("The server cannot send this file in parts, which a FAT32 drive needs for files of "
+                                   "4 GB or more. Download it to the console, or to an exFAT or NTFS drive.");
+                refused.insufficient_space = true;
+                return refused;
+            }
             return sequential();
         }
         total = full;
         direct_url = r.final_url;
     }
     const uint64_t chunk = g_parallel_chunk;
-    if (total < 2 * chunk && !have_state) return sequential();
+    const uint64_t split = split_bytes && total > split_bytes ? split_bytes : 0;
+    if (total < 2 * chunk && !have_state && !split) return sequential();
+    if (split && file_exists(temp)) remove_file(temp);
 
     const size_t count = (size_t)((total + chunk - 1) / chunk);
     std::vector<uint64_t> done(count, 0);
@@ -630,12 +715,13 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
         bool ok = false;
         const Json saved = read_file(state_path, text, 4 << 20) ? Json::parse(text, &ok) : Json();
         const bool readable = ok && saved.is_object();
-        const bool same_size = readable && (uint64_t)saved["total"].integer() == total;
+        const bool same_size = readable && (uint64_t)saved["total"].integer() == total &&
+                               (uint64_t)saved["split"].integer(0) == split;
         const RemoteValidators noted{clean_validator(saved["etag"].str()), clean_validator(saved["last_modified"].str())};
         const RemoteMatch match = compare_validators(noted, validators);
         std::vector<uint64_t> restored;
         if (same_size && (uint64_t)saved["chunk"].integer() == chunk && match != RemoteMatch::Changed &&
-            read_chunk_notes(saved, file_size(temp), restored) && restored.size() == count) {
+            read_chunk_notes(saved, partial_data_size(path, split), restored) && restored.size() == count) {
             done = restored;
             fresh = false;
             if (match == RemoteMatch::Unverifiable)
@@ -646,7 +732,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                 LOG("download: the file changed on the server; the partial file was discarded and it starts again");
             }
             remove_file(state_path);
-            remove_file(temp);
+            remove_partial_data(path);
             remove_file(sparse_path);
         }
     } else if (file_exists(temp)) {
@@ -666,7 +752,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             fresh = false;
         }
     }
-    if (fresh || !file_exists(temp)) std::fill(done.begin(), done.end(), 0);
+    if (fresh || !partial_data_exists(path)) std::fill(done.begin(), done.end(), 0);
     if (space) {
         uint64_t saved_bytes = 0;
         for (size_t i = 0; i < count; ++i) saved_bytes += done[i];
@@ -678,15 +764,19 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             return r;
         }
     }
-    if (fresh || !file_exists(temp)) {
-        FILE* created = fopen(temp.c_str(), "wb");
-        if (!created) {
-            HttpResponse r;
-            r.error = "Could not create " + path + ".";
-            r.storage_failed = true;
-            return r;
+    if (fresh || !partial_data_exists(path)) {
+        const size_t files = split ? (size_t)((total + split - 1) / split) : 1;
+        for (size_t i = 0; i < files; ++i) {
+            FILE* created = fopen((split ? split_data_part(path, i) : temp).c_str(), "wb");
+            if (!created) {
+                remove_partial_data(path);
+                HttpResponse r;
+                r.error = "Could not create " + path + ".";
+                r.storage_failed = true;
+                return r;
+            }
+            fclose(created);
         }
-        fclose(created);
     }
 
     std::mutex lock;
@@ -709,6 +799,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
         root.set("version", 2);
         root.set("total", (int64_t)total);
         root.set("chunk", (int64_t)chunk);
+        if (split) root.set("split", (int64_t)split);
         root.set("etag", validators.etag);
         root.set("last_modified", validators.last_modified);
         root.set("done", list);
@@ -719,14 +810,13 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     if (file_exists(notes_path)) remove_file(notes_path);
 
     auto worker = [&] {
-        FILE* out = fopen(temp.c_str(), "r+b");
-        if (!out) {
+        ChunkWriter out(path, split);
+        if (!out.open()) {
             std::lock_guard<std::mutex> l(lock);
             write_failed = true;
             stop = true;
             return;
         }
-        setvbuf(out, nullptr, _IOFBF, 1 << 20);
         bool use_direct = !direct_url.empty();
         int failures = 0;
         while (!stop) {
@@ -754,13 +844,10 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             const HttpResponse got = perform(r, [&](const char* data, size_t size) {
                 if (!accepted) return true;
                 const uint64_t write_start = pal::clock().now_ms();
-                if (fwrite(data, 1, size, out) != size) { disk = false; return false; }
-                if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100) {
-                    uint64_t at = 0;
-                    lib::file_position(out, at);
+                if (!out.write(data, size)) { disk = false; return false; }
+                if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100)
                     LOG("download: writing %u bytes at %llu MB took %llu ms", (unsigned)size,
-                        (unsigned long long)(at >> 20), (unsigned long long)took);
-                }
+                        (unsigned long long)(out.position() >> 20), (unsigned long long)took);
                 {
                     std::lock_guard<std::mutex> l(lock);
                     done[i] += size;
@@ -778,10 +865,10 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                     stop = true;
                     return false;
                 }
-                accepted = ranged && a == start && b == end && lib::seek_file(out, start);
+                accepted = ranged && a == start && b == end && out.seek(start);
                 return accepted || raw.status >= 400;
             });
-            const bool flushed = fflush(out) == 0;
+            const bool flushed = out.flush();
             std::unique_lock<std::mutex> l(lock);
             taken[i] = 0;
             if (!disk || !flushed) {
@@ -808,7 +895,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             l.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(400 * failures));
         }
-        fclose(out);
+        out.close();
     };
     std::atomic<int> next_connection{0};
     const std::function<void()> connection = [&] {
@@ -850,7 +937,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     if (changed) {
         LOG("download: the file changed on the server during the download; the partial file was discarded");
         remove_file(state_path);
-        remove_file(temp);
+        remove_partial_data(path);
         changed_midway = true;
         response.error = N_("The file changed on the server during the download.");
         return response;
@@ -860,7 +947,14 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     if (complete && !write_failed) {
         remove_file(sparse_path);
         remove_file(state_path);
-        if (rename_file(temp, path)) {
+        bool renamed = true;
+        if (split) {
+            for (size_t i = 0; renamed && i * split < total; ++i)
+                renamed = rename_file(split_data_part(path, i), http_split_part(path, i));
+        } else {
+            renamed = rename_file(temp, path);
+        }
+        if (renamed) {
             response.status = 200;
             if (progress) progress(total, total);
         } else {
@@ -883,16 +977,19 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
 
 void http_set_parallel_chunk(uint64_t bytes) { g_parallel_chunk = bytes ? bytes : 64ull * 1024 * 1024; }
 
+std::string http_split_part(const std::string& path, size_t index) { return path + "." + std::to_string(index); }
+
 HttpResponse http_download_parallel(const HttpRequest& request, const std::string& path, const Progress& progress,
-                                    int connections, bool sequential_only, const SpaceCheck& space) {
+                                    int connections, bool sequential_only, const SpaceCheck& space,
+                                    uint64_t split_bytes) {
     bool remote_changed = false, changed_midway = false;
-    HttpResponse response =
-        parallel_once(request, path, progress, connections, sequential_only, space, remote_changed, changed_midway);
+    HttpResponse response = parallel_once(request, path, progress, connections, sequential_only, space, split_bytes,
+                                          remote_changed, changed_midway);
     if (changed_midway) {
         remote_changed = true;
         changed_midway = false;
-        response = parallel_once(request, path, progress, connections, sequential_only, space, remote_changed,
-                                 changed_midway);
+        response = parallel_once(request, path, progress, connections, sequential_only, space, split_bytes,
+                                 remote_changed, changed_midway);
         if (changed_midway) {
             response = HttpResponse();
             response.error = N_("The file on the server keeps changing. Try again later.");
@@ -904,14 +1001,15 @@ HttpResponse http_download_parallel(const HttpRequest& request, const std::strin
 
 uint64_t http_partial_bytes(const std::string& path) {
     const std::string temp = path + ".part", state_path = temp + ".chunks";
-    if (file_exists(temp)) {
+    if (partial_data_exists(path)) {
         const uint64_t disk_size = file_size(temp);
         std::string text;
         bool ok = false;
         std::vector<uint64_t> done;
         if (file_exists(state_path) && read_file(state_path, text, 4 << 20)) {
             const Json saved = Json::parse(text, &ok);
-            if (ok && read_chunk_notes(saved, disk_size, done)) {
+            const int64_t split = saved["split"].integer(0);
+            if (ok && read_chunk_notes(saved, split > 0 ? partial_data_size(path, (uint64_t)split) : disk_size, done)) {
                 uint64_t sum = 0;
                 for (uint64_t bytes : done) sum += bytes;
                 return sum;

@@ -85,6 +85,52 @@ msgstr "在 RPCS3 中：退出 PKG Manager，选择 File > Boot VSH/XMB 并按�
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "在 XMB 中等待 - RPCS3：File > Boot VSH/XMB，然后 游戏 > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "光盘未出现在 XMB 中。请检查镜像是否完整，然后重试。"
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "已挂载的光盘是 {1}，而不是 {2}。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "已挂载。PKG Manager 即将关闭：请从 XMB（Game）中的光盘图标启动游戏。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "此镜像位于 NTFS 或 exFAT 设备上。请将其移到内置 HDD 或 FAT32 设备，或安装 webMAN MOD 以便从这里游玩。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "webMAN MOD 未找到此镜像。NTFS 和 exFAT 设备需要其完整版。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "webMAN MOD 没有响应。请重试，或从 webMAN MOD 的菜单挂载游戏。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "游玩光盘镜像需要 Cobra。请在 CFW 设置中开启它，或启动 PS3HEN。"
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "光盘镜像缺失。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "此镜像已加密：可在 Evilnat CFW 4.90.2 或更高版本上运行，不支持 PS3HEN。"
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Cobra 无法挂载镜像（错误 0x{1}）。"
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "光盘镜像已卸载。"
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "服务器上的文件不断变化。请稍后重试。"
 msgid "Not enough free space for this download."
 msgstr "可用空间不足，无法下载。"
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "无法写入文件（存储空间是否已满？）。"
 
@@ -444,6 +490,10 @@ msgstr "下载提前结束。"
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "服务器无响应。"
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "服务器无法分段发送此文件，而 FAT32 设备存放 4 GB 及以上的文件需要分段。请下载到主机，或 exFAT、NTFS 格式的设备。"
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "不是有效的 JSON"
 msgid "no http:// or https:// list addresses"
 msgstr "没有 http:// 或 https:// 列表地址"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "服务器发送的不是 PS3 光盘镜像。"
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "光盘镜像大小为 {1}，但列表中为 {2}。"
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "PKG Manager 关闭时被中断。选择“恢复”可从中断处继续。"
@@ -668,6 +727,10 @@ msgstr "{1} 未连接。请重新连接后再恢复：此下载保存在该设�
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "{1} 大小为 {2}，而 FAT32 格式的 USB 存储设备无法存放 4 GB 及以上的文件。请下载到主机，或 exFAT、NTFS 格式的设备。"
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "zip 已损坏。"
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "安装程序仍在使用此 PKG。请等待安装完成。"
 #, c-format
 msgid "Could not delete {1}."
 msgstr "无法删除 {1}。"
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "可游玩"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "该文件不是 zip 压缩包，或已损坏。"
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "无法下载光盘密钥。"
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "无法保存光盘密钥。"
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "无法保存软件包。"
 msgid "Could not start."
 msgstr "无法启动。"
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "不支持分为多个文件的 zip 分卷压缩包。"
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "zip 中没有 .iso 光盘镜像。"
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "此 zip 包含多张光盘；请在列表中分别列出每张光盘。"
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "zip 受密码保护。"
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "zip 使用了 PKG Manager 无法解压的压缩方式（仅支持 stored 和 deflate）。"
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "精简"
@@ -1102,7 +1201,7 @@ msgstr "光标"
 msgid "Caps"
 msgstr "大写"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "删除"
 
@@ -1389,6 +1488,34 @@ msgstr "下载中"
 msgid "Paused"
 msgstr "已暂停"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "游玩"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "RPCS3 无法运行分卷的镜像。请先在电脑上将 {1} 的分卷合并为一个文件。"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "在 RPCS3 中，通过 File 菜单将 {1} 添加到游戏列表，然后在那里启动。"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "正在挂载 {1}…"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "游玩 {1}？"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "PKG Manager 将挂载光盘并关闭。队列已保存：下次打开 PKG Manager 时，正在进行的下载会以暂停状态恢复，可继续下载。"
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "已下载，安装未验证；PKG 已保留"
@@ -1620,6 +1747,26 @@ msgid "Licence"
 msgstr "许可证"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "格式"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "光盘镜像（zip）"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "光盘镜像"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "已加密"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "可在 Evilnat CFW 4.90.2 或更高版本上运行"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "来源"
 
@@ -1787,6 +1934,19 @@ msgid "Resuming {1}"
 msgstr "正在恢复 {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "删除文件"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "将删除光盘镜像及其分卷、密钥和封面。"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "已删除 {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "安装方法"
 
@@ -1907,8 +2067,21 @@ msgid "Retry"
 msgstr "重试"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "删除此光盘镜像？"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "删除此文件？"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"其分卷、密钥和封面也将一并删除。"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1948,6 +2121,11 @@ msgstr "等待中 · 第 {1} 个"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "等待中 · 下一个"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "解压中 {1}%"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2517,6 +2695,10 @@ msgstr "打开 · 待安装"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "打开 · 已下载"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "打开 · 可游玩"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

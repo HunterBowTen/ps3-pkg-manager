@@ -27,6 +27,7 @@ struct Job {
     std::string licence_message;
     int retries = 0;
     uint64_t retry_at_ms = 0;
+    bool unpacking = false;
 };
 
 extern const lib::RetryPolicy kDownloadRetry;

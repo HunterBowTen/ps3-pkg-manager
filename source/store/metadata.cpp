@@ -285,7 +285,7 @@ MetadataResult auto_game_metadata(const Item& item, bool quick) {
         }
     }
     auto artwork = lib::Json::array();
-    if (package_has_background(item.url)) artwork.push(lib::Json("pkg:" + item.url));
+    if (!item.disc_image() && package_has_background(item.url)) artwork.push(lib::Json("pkg:" + item.url));
     result.fields.set("artwork", artwork);
     LOG("metadata: %s: store %s, %d screenshots, %d artwork", metadata_key(item).c_str(),
         store.problem.empty() ? "found" : store.problem.c_str(), (int)result.fields["screenshots"].items().size(),

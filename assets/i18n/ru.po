@@ -85,6 +85,52 @@ msgstr "В RPCS3: закройте PKG Manager, выберите File > Boot VSH
 msgid "Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > ★ Install"
 msgstr "Ждёт в XMB — в RPCS3: File > Boot VSH/XMB, затем Игра > ★ Install"
 
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc did not appear in the XMB. Check that the image is complete, then try again."
+msgstr "Диск не появился в XMB. Проверьте, что образ полный, и попробуйте еще раз."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "The mounted disc is {1}, not {2}."
+msgstr "Смонтирован диск {1}, а не {2}."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+msgstr "Смонтировано. PKG Manager сейчас закроется: запустите игру со значка диска в XMB (Game)."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
+msgstr "Этот образ на накопителе NTFS или exFAT. Переместите его на внутренний HDD или накопитель FAT32 либо установите webMAN MOD, чтобы играть отсюда."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not find this image. Its full edition is needed for NTFS and exFAT drives."
+msgstr "webMAN MOD не нашел этот образ. Для накопителей NTFS и exFAT нужна его полная версия."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "webMAN MOD did not answer. Try again, or mount the game from webMAN MOD's menu."
+msgstr "webMAN MOD не ответил. Попробуйте еще раз или смонтируйте игру из меню webMAN MOD."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "Playing disc images needs Cobra. Turn it on in your CFW's settings, or start PS3HEN."
+msgstr "Для запуска образов дисков нужна Cobra. Включите ее в настройках CFW или запустите PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp source/store/image_jobs.cpp
+msgid "The disc image is missing."
+msgstr "Образ диска отсутствует."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "This image is encrypted: it plays on Evilnat CFW 4.90.2 or later, not on PS3HEN."
+msgstr "Этот образ зашифрован: он работает на Evilnat CFW 4.90.2 или новее, но не на PS3HEN."
+
+#: source/content/ps3/discs_ps3.cpp
+#, c-format
+msgid "Cobra could not mount the image (error 0x{1})."
+msgstr "Cobra не смогла смонтировать образ (ошибка 0x{1})."
+
+#: source/content/ps3/discs_ps3.cpp
+msgid "The disc image was unmounted."
+msgstr "Образ диска размонтирован."
+
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
 msgid "{1}: the package's content ID ({2}) is not valid."
@@ -433,7 +479,7 @@ msgstr "Файл на сервере постоянно меняется. Поп
 msgid "Not enough free space for this download."
 msgstr "Недостаточно места для этой загрузки."
 
-#: source/net/http.cpp
+#: source/net/http.cpp source/store/image_jobs.cpp
 msgid "Could not write the file (is the storage full?)."
 msgstr "Не удалось записать файл (хранилище заполнено?)."
 
@@ -444,6 +490,10 @@ msgstr "Загрузка прервалась раньше времени."
 #: source/net/http.cpp
 msgid "No response from the server."
 msgstr "Сервер не отвечает."
+
+#: source/net/http.cpp
+msgid "The server cannot send this file in parts, which a FAT32 drive needs for files of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
+msgstr "Сервер не может отправить этот файл частями, а накопителю FAT32 это нужно для файлов от 4 GB. Загрузите на консоль или на накопитель exFAT или NTFS."
 
 #: source/net/http.cpp
 msgid "Could not start a download worker. The partial download was kept; try again."
@@ -655,6 +705,15 @@ msgstr "некорректный JSON"
 msgid "no http:// or https:// list addresses"
 msgstr "нет адресов списков с http:// или https://"
 
+#: source/store/disc_image.cpp
+msgid "The server did not send a PS3 disc image."
+msgstr "Сервер прислал не образ диска PS3."
+
+#: source/store/disc_image.cpp
+#, c-format
+msgid "The disc image is {1}, but the list says {2}."
+msgstr "Размер образа диска — {1}, а в списке указано {2}."
+
 #: source/store/downloads.cpp
 msgid "Interrupted when PKG Manager closed. Resume to continue from where it stopped."
 msgstr "Прервано при закрытии PKG Manager. Выберите «Продолжить», чтобы возобновить с места остановки."
@@ -668,6 +727,10 @@ msgstr "{1} не подключен. Подключите его снова и �
 #, c-format
 msgid "{1} is {2}: a FAT32 USB drive cannot hold a file of 4 GB or more. Download it to the console, or to an exFAT or NTFS drive."
 msgstr "Размер {1} — {2}: USB-накопитель FAT32 не вмещает файлы размером 4 GB и более. Загрузите на консоль или на накопитель exFAT или NTFS."
+
+#: source/store/downloads.cpp source/store/zip_archive.cpp
+msgid "The zip is damaged."
+msgstr "Zip-архив поврежден."
 
 #: source/store/downloads.cpp
 msgid "Stopped. Downloading it again continues from here."
@@ -737,6 +800,22 @@ msgstr "Установщик еще использует этот PKG. Дожд�
 #, c-format
 msgid "Could not delete {1}."
 msgstr "Не удалось удалить {1}."
+
+#: source/store/downloads.cpp source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
+msgid "Ready to play"
+msgstr "Готово к игре"
+
+#: source/store/image_jobs.cpp source/store/zip_archive.cpp
+msgid "The file is not a zip archive, or it is damaged."
+msgstr "Файл не является zip-архивом или поврежден."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be downloaded."
+msgstr "Не удалось загрузить ключ диска."
+
+#: source/store/image_jobs.cpp
+msgid "The disc key could not be saved."
+msgstr "Не удалось сохранить ключ диска."
 
 #: source/store/installer.cpp
 msgid "This app has an invalid title ID."
@@ -1042,6 +1121,26 @@ msgstr "Не удалось сохранить пакет."
 msgid "Could not start."
 msgstr "Не удалось запустить."
 
+#: source/store/zip_archive.cpp
+msgid "Zip archives split into several files are not supported."
+msgstr "Zip-архивы, разбитые на несколько файлов, не поддерживаются."
+
+#: source/store/zip_archive.cpp
+msgid "The zip holds no .iso disc image."
+msgstr "В zip-архиве нет образа диска .iso."
+
+#: source/store/zip_archive.cpp
+msgid "This zip holds several discs; list each disc on its own."
+msgstr "В этом zip-архиве несколько дисков; укажите каждый диск в списке отдельно."
+
+#: source/store/zip_archive.cpp
+msgid "The zip is password-protected."
+msgstr "Zip-архив защищен паролем."
+
+#: source/store/zip_archive.cpp
+msgid "The zip uses a compression method PKG Manager cannot unpack (it unpacks stored and deflate)."
+msgstr "Zip-архив использует метод сжатия, который PKG Manager не может распаковать (поддерживаются stored и deflate)."
+
 #: source/ui/diagnostics.cpp
 msgid "Compact"
 msgstr "Компактно"
@@ -1102,7 +1201,7 @@ msgstr "Курсор"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1391,6 +1490,34 @@ msgstr "Загружается"
 msgid "Paused"
 msgstr "На паузе"
 
+#: source/ui/screens/common.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/store_grid.cpp
+msgid "Play"
+msgstr "Играть"
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "RPCS3 cannot play an image split into parts. Join the parts of {1} into one file on your computer first."
+msgstr "RPCS3 не может запустить образ, разделённый на части. Сначала объедините части {1} в один файл на компьютере."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "In RPCS3, add {1} to the game list from the File menu, then start it there."
+msgstr "В RPCS3 добавьте {1} в список игр через меню File, затем запустите его там."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Mounting {1}..."
+msgstr "Монтирование {1}..."
+
+#: source/ui/screens/common.cpp
+#, c-format
+msgid "Play {1}?"
+msgstr "Играть в {1}?"
+
+#: source/ui/screens/common.cpp
+msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgstr "PKG Manager смонтирует диск и закроется. Очередь сохранена: при следующем запуске PKG Manager текущая загрузка будет на паузе, готовая к продолжению."
+
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
 msgstr "Загружено — установка не подтверждена; PKG сохранен"
@@ -1626,6 +1753,26 @@ msgid "Licence"
 msgstr "Лицензия"
 
 #: source/ui/screens/details.cpp
+msgid "Format"
+msgstr "Формат"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image (zip)"
+msgstr "Образ диска (zip)"
+
+#: source/ui/screens/details.cpp
+msgid "Disc image"
+msgstr "Образ диска"
+
+#: source/ui/screens/details.cpp
+msgid "Encrypted"
+msgstr "Зашифрован"
+
+#: source/ui/screens/details.cpp
+msgid "Plays on Evilnat CFW 4.90.2 or later"
+msgstr "Работает на Evilnat CFW 4.90.2 или новее"
+
+#: source/ui/screens/details.cpp
 msgid "Source"
 msgstr "Источник"
 
@@ -1793,6 +1940,19 @@ msgid "Resuming {1}"
 msgstr "Продолжение: {1}"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
+msgid "Delete files"
+msgstr "Удалить файлы"
+
+#: source/ui/screens/details.cpp
+msgid "The disc image, its parts, its key and its cover are deleted."
+msgstr "Образ диска, его части, ключ и обложка будут удалены."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleted {1}"
+msgstr "Удалено: {1}"
+
+#: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "How to install"
 msgstr "Как установить"
 
@@ -1913,8 +2073,21 @@ msgid "Retry"
 msgstr "Повтор"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Delete this disc image?"
+msgstr "Удалить этот образ диска?"
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Delete this file?"
 msgstr "Удалить этот файл?"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid ""
+"{1}\n"
+"Its parts, key and cover are deleted with it."
+msgstr ""
+"{1}\n"
+"Его части, ключ и обложка удаляются вместе с ним."
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloads"
@@ -1954,6 +2127,11 @@ msgstr "Ждет · №{1}"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Waiting · next"
 msgstr "Ждет · следующая"
+
+#: source/ui/screens/downloads_screen.cpp
+#, c-format
+msgid "Unpacking {1}%"
+msgstr "Распаковка {1}%"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
@@ -2523,6 +2701,10 @@ msgstr "Открыть · готово к установке"
 #: source/ui/screens/store_grid.cpp
 msgid "Open · downloaded"
 msgstr "Открыть · загружено"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · ready to play"
+msgstr "Открыть · готово к игре"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · install it from the XMB"

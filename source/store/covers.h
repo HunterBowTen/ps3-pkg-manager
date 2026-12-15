@@ -22,5 +22,6 @@ std::string thumbnail_source(const std::string& picture, int w, int h);
 bool package_has_background(const std::string& url);
 bool cache_picture(const std::string& source);
 bool cover_cached(const std::string& source);
+std::string cached_cover_file(const Item& item);
 
 }

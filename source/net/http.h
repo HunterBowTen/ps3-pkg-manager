@@ -81,7 +81,9 @@ HttpResponse http_request(const HttpRequest& request);
 HttpResponse http_download(const HttpRequest& request, const std::string& path, const Progress& progress,
                            bool resume = false, const SpaceCheck& space = nullptr);
 HttpResponse http_download_parallel(const HttpRequest& request, const std::string& path, const Progress& progress,
-                                    int connections, bool sequential_only = false, const SpaceCheck& space = nullptr);
+                                    int connections, bool sequential_only = false, const SpaceCheck& space = nullptr,
+                                    uint64_t split_bytes = 0);
+std::string http_split_part(const std::string& path, size_t index);
 void http_set_parallel_chunk(uint64_t bytes);
 uint64_t http_partial_bytes(const std::string& path);
 std::vector<std::string> http_partial_files(const std::string& path);

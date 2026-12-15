@@ -2,6 +2,7 @@
 #include "core/i18n.h"
 #include "store/sfo.h"
 #include "store/downloads.h"
+#include "store/disc_image.h"
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -83,6 +84,7 @@ void refresh_installed(bool force) {
 }
 
 bool is_installed(const Item& item) {
+    if (item.disc_image()) return false;
     if (!g_scanned) refresh_installed();
     switch (item.category) {
         case Category::Updates: return g_patches.count(item.title_id) > 0;
@@ -601,6 +603,7 @@ std::string package_file_name(const Item& item, const std::string& folder) {
 
 
 std::string package_path(const Item& item) {
+    if (item.disc_image()) return image_path(item);
     std::string dir = catalog()->config().download_path;
     if (dir.empty()) return "";
     if (!lib::ends_with(dir, "/")) dir += "/";
