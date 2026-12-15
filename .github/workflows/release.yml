@@ -1,8 +1,9 @@
 name: release
 
+# Releases are made by hand: Actions > release > Run workflow, choosing the branch under "Use workflow from".
+# main publishes the full release (Latest, offered to consoles as an update); any other branch publishes a
+# pre-release for testers, which the app's update check never offers. A pull request into main is a dry run.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,20 +25,36 @@ jobs:
       publish: ${{ steps.v.outputs.publish }}
       version: ${{ steps.v.outputs.version }}
       title: ${{ steps.v.outputs.title }}
+      tag: ${{ steps.v.outputs.tag }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Version and notes
         id: v
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.base_ref || github.ref_name }}
         run: |
           version="$(python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "### No release: v$version is released already (bump version.json to release)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo "::error::v$version is released already: bump version.json to release"
+              exit 1
+            fi
             exit 0
           fi
+          if [ "$BRANCH" = main ]; then
+            tag="v$version"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            tag="v$version-pre.$(git rev-parse --short=7 HEAD)"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           python3 -I tools/changelog.py check-version "$version"
           if ! python3 -I tools/changelog.py check-notes "$version" 2> notes-error.txt; then
             cat notes-error.txt >&2
@@ -49,9 +66,11 @@ jobs:
           tools/release-notes.sh "$version" > notes.md
           {
             if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-              echo "### Dry run: merging this publishes v$version"
-            else
+              echo "### Dry run: after merging, running release on main publishes v$version"
+            elif [ "$BRANCH" = main ]; then
               echo "### Publishing v$version"
+            else
+              echo "### Publishing pre-release $tag from $BRANCH (not offered to consoles as an update)"
             fi
             echo
             cat notes.md
@@ -68,7 +87,7 @@ jobs:
           marker='<!-- release-notes -->'
           {
             echo "$marker"
-            echo "**Merging this publishes $TITLE with these notes** (from \`changelog/$VERSION.md\`):"
+            echo "**After merging, Actions > release > Run workflow on \`main\` publishes $TITLE with these notes** (from \`changelog/$VERSION.md\`). Merging alone publishes nothing."
             echo
             cat notes.md
           } > comment.md
@@ -82,7 +101,7 @@ jobs:
 
   tests:
     needs: prepare
-    if: github.event_name != 'pull_request' && needs.prepare.outputs.publish == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -100,7 +119,7 @@ jobs:
 
   publish:
     needs: [prepare, tests]
-    if: github.event_name != 'pull_request' && needs.prepare.outputs.publish == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true'
     runs-on: ${{ (vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request') && fromJSON('["self-hosted","ps3-native"]') || 'ubuntu-24.04' }}
     permissions:
       contents: write
@@ -110,6 +129,8 @@ jobs:
       ON_MAC: ${{ vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request' }}
       VERSION: ${{ needs.prepare.outputs.version }}
       TITLE: ${{ needs.prepare.outputs.title }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,25 +186,32 @@ jobs:
           cp "${pkgs[0]}" "release/PKGManager.pkg"
           (cd release && shasum -a 256 -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
           tools/release-notes.sh "$VERSION" "PKGManager-$VERSION.pkg" > notes.md
-          printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [v%s](%s/%s/tree/v%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
-            "$VERSION" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$VERSION" >> notes.md
-      - name: Publish v${{ env.VERSION }}
+          printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [%s](%s/%s/tree/%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
+            "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+      - name: Publish ${{ env.TAG }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
+          if [ "$PRERELEASE" = true ]; then
+            kind=(--prerelease --latest=false)
+            title="${TITLE:-PKG Manager v$VERSION} (pre-release from $GITHUB_REF_NAME)"
+          else
+            kind=(--latest)
+            title="${TITLE:-PKG Manager v$VERSION}"
+          fi
+          gh release create "$TAG" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
             "release/PKGManager.pkg" \
             --target "$GITHUB_SHA" \
-            --title "${TITLE:-PKG Manager v$VERSION}" \
+            --title "$title" \
             --notes-file notes.md \
-            --latest
+            "${kind[@]}"
       - name: Prune the runner's old logs (Mac)
         if: always() && env.ON_MAC == 'true'
         run: find "$RUNNER_WORKSPACE/../../_diag" -type f -mtime +1 -delete 2>/dev/null || true
 
   pages:
-    needs: publish
-    if: ${{ !github.event.repository.private }}
+    needs: [prepare, publish]
+    if: ${{ !github.event.repository.private && needs.prepare.outputs.prerelease != 'true' }}
     permissions:
       contents: read
       pages: write
