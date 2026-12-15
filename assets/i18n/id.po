@@ -1122,7 +1122,7 @@ msgstr "Simbol"
 msgid "Space"
 msgstr "Spasi"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Tutup"
 
@@ -1267,7 +1267,7 @@ msgstr "Kaca oranye"
 msgid "Glass green"
 msgstr "Kaca hijau"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Yang baru di {1}"
@@ -1288,7 +1288,7 @@ msgstr "Kembali"
 msgid "Page"
 msgstr "Halaman"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Gulir"
 
@@ -1627,7 +1627,7 @@ msgstr "Sumber"
 msgid "Pictures"
 msgstr "Gambar"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2014,7 +2014,7 @@ msgstr "Di PS3, letaknya di {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Di XMB, buka {1}, pilih paketnya, lalu tekan X."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Cara menginstal {1}"
@@ -2481,15 +2481,6 @@ msgstr "Hentikan unduhan?"
 msgid "Keep downloading"
 msgstr "Tetap unduh"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Pembaruan siap"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} disimpan ke {2}. Tutup PKG Manager, lalu instal dari {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Buka · perlu PS3 asli"
@@ -2597,7 +2588,7 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Serahkan {1} unduhan ke PS3 dan keluar"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Keluar"
 
@@ -2701,3 +2692,12 @@ msgstr[0] "{1} judul acak"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Toko"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Pembaruan siap"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} disimpan ke {2}. Tutup PKG Manager, lalu instal dari {3}."

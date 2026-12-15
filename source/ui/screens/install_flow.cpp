@@ -11,19 +11,21 @@ std::string install_label(const Context& ctx, bool installed, bool update) {
     return update ? N_("Install update") : installed ? N_("Reinstall") : N_("Install");
 }
 
-void show_install_help(const Context& ctx, const Item& item, const std::string& detail) {
+std::string install_steps(const Context& ctx, const Item& item) {
     const char* after = item.category == Category::Themes
         ? N_("After installing, select the theme in Settings > Theme Settings.")
         : N_("Finish installing it there before trying to use it.");
     const content::Strings& strings = ctx.content.strings();
     const std::string place = T(strings.pending_place);
     const std::string after_text = T(after);
-    const std::string steps =
-        ctx.system().emulated() && strings.emulator_install_steps
-            ? std::string(T(strings.emulator_install_steps)) + " " + after_text + "\n\n" + Tf("On a PS3, it is under {1}.", {place})
-            : Tf("On the XMB go to {1}, select the package and press X.", {place}) + " " + after_text;
+    return ctx.system().emulated() && strings.emulator_install_steps
+               ? std::string(T(strings.emulator_install_steps)) + " " + after_text + "\n\n" + Tf("On a PS3, it is under {1}.", {place})
+               : Tf("On the XMB go to {1}, select the package and press X.", {place}) + " " + after_text;
+}
+
+void show_install_help(const Context& ctx, const Item& item, const std::string& detail) {
     open_menu(ctx, Tf("How to install {1}", {item.name}), {{N_("OK"), nullptr, [] {}, nullptr}},
-              steps + (detail.empty() ? "" : "\n\n" + T(detail)));
+              install_steps(ctx, item) + (detail.empty() ? "" : "\n\n" + T(detail)));
 }
 
 namespace {
