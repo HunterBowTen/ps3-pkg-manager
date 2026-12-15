@@ -176,6 +176,7 @@ bool init() {
     if (sysThreadGetId(&self) == 0) sysThreadGetPriority(self, &g_main_priority);
     lib::make_dirs(data_root());
     lib::log_open(data_root() + "/pkg-manager.log");
+    if (lib::remove_file(PS3_GAME_DIR "/SND0.AT3")) LOG("xmb: removed the preview music");
     LOG("system events: callback registered 0x%08x", (unsigned)registered);
 #if PKGM_DEBUG_LOG_DEFAULT
     lib::log_set_debug(true);
