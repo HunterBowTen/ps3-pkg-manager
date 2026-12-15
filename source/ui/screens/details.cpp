@@ -231,7 +231,7 @@ public:
             const int bw = m.details_box_w, bh = box_height(bw);
             const Rect box{m.margin_x + 30, m.details_top, bw, bh};
             draw_game_box(c, box, art, item_.name, box_style(ctx, item_), true, box_tag(item_));
-            draw_badge(c, box.right() - 26, box.y + 26 + bw * 135 / 1000, 24, s.status);
+            draw_badges(c, box.right() - 26, box.y + 26 + bw * 135 / 1000, 24, s.status, item_.disc_image());
             cover = box;
             x = box.right() + m.details_gap + 16;
         } else {
@@ -239,7 +239,7 @@ public:
             const Rect box{m.margin_x, m.details_top, side * 1000 / std::max(1000, aspect), side * std::min(1000, aspect) / 1000};
             draw_cover(c, box, art, item_.name, 0, 0, true, nullptr,
                        item_.category == Category::Homebrew ? &item_.details().homebrew_category : nullptr);
-            draw_badge(c, box.right() - 30, box.y + 30, 20, s.status);
+            draw_badges(c, box.right() - 30, box.y + 30, 20, s.status, item_.disc_image());
             cover = box;
             x = box.right() + m.details_gap;
         }

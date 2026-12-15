@@ -377,8 +377,10 @@ Color status_color(Status s) {
     }
 }
 
+bool badge_shown(Status s) { return s != Status::None && s != Status::Downloading; }
+
 void draw_badge(Canvas& c, int cx, int cy, int r, Status s) {
-    if (s == Status::None || s == Status::Downloading) return;
+    if (!badge_shown(s)) return;
     const Color col = status_color(s);
     c.fill_circle(cx, cy, r + 3, gfx::rgb(0x0A0F1C));
     c.fill_circle(cx, cy, r, col);
@@ -405,6 +407,21 @@ void draw_badge(Canvas& c, int cx, int cy, int r, Status s) {
     } else {
         for (int i = -1; i <= 1; ++i) c.fill_circle(cx + (int)(i * r * 0.42f), cy, std::max(2, r / 6), ink);
     }
+}
+
+void draw_disc_badge(Canvas& c, int cx, int cy, int r) {
+    const Color ink = gfx::rgb(0x0A0F1C);
+    c.fill_circle(cx, cy, r + 3, ink);
+    c.fill_circle(cx, cy, r, gfx::rgb(0xD9DEE7));
+    c.stroke_circle(cx, cy, std::max(3, r * 7 / 10), std::max(1, r / 10), gfx::rgb(0xA9B2C2));
+    c.fill_circle(cx, cy, std::max(3, r * 2 / 5), gfx::rgb(0x8B95A8));
+    c.fill_circle(cx, cy, std::max(2, r / 5), ink);
+    c.line(cx + r * 0.35f, cy - r * 0.62f, cx + r * 0.62f, cy - r * 0.35f, std::max(1.5f, r / 7.f), gfx::rgb(0xFFFFFF));
+}
+
+void draw_badges(Canvas& c, int cx, int cy, int r, Status s, bool disc_image) {
+    draw_badge(c, cx, cy, r, s);
+    if (disc_image) draw_disc_badge(c, badge_shown(s) ? cx - 2 * r - 10 : cx, cy, r);
 }
 
 std::string score_short(const Item& it) {

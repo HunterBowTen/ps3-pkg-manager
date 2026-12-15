@@ -106,6 +106,9 @@ const char* status_label(Status s);
 std::string install_progress_text(const store::InstallTaskProgress& progress);
 Color status_color(Status s);
 void draw_badge(Canvas& c, int cx, int cy, int r, Status s);
+bool badge_shown(Status s);
+void draw_disc_badge(Canvas& c, int cx, int cy, int r);
+void draw_badges(Canvas& c, int cx, int cy, int r, Status s, bool disc_image);
 
 std::string install_label(const Context& ctx, bool installed = false, bool update = false);
 bool needs_real_ps3(const Context& ctx, const Item& item);

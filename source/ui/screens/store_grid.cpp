@@ -836,7 +836,7 @@ private:
         if (c.gpu()) c.flush();
         draw_game_box(c, r, cover_of(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
         if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, std::max(4, r.w / 28));
-        draw_badge(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status);
+        draw_badges(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status, it.disc_image());
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
         if (c.gpu()) c.flush();
@@ -872,7 +872,7 @@ private:
                                  gfx::with_alpha(theme().focus, (uint8_t)(9 * step)));
             draw_focus_ring(c, r, st.cover_radius);
         }
-        draw_badge(c, r.right() - 24, r.y + 24, 14, s.status);
+        draw_badges(c, r.right() - 24, r.y + 24, 14, s.status, it.disc_image());
         if (c.gpu()) c.flush();
         draw_score_chip(c, r, it, r.y + 12);
         if (!on_art)
