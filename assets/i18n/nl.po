@@ -1122,7 +1122,7 @@ msgstr "Tekens"
 msgid "Space"
 msgstr "Spatie"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Sluiten"
 
@@ -1267,7 +1267,7 @@ msgstr "Glasoranje"
 msgid "Glass green"
 msgstr "Glasgroen"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Nieuw in {1}"
@@ -1288,7 +1288,7 @@ msgstr "Terug"
 msgid "Page"
 msgstr "Pagina"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Scrollen"
 
@@ -1630,7 +1630,7 @@ msgstr "Bron"
 msgid "Pictures"
 msgstr "Beelden"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2017,7 +2017,7 @@ msgstr "Op een PS3 staat het onder {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Ga in de XMB naar {1}, selecteer het pakket en druk op de X-toets."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Zo installeert u {1}"
@@ -2484,15 +2484,6 @@ msgstr "Download stoppen?"
 msgid "Keep downloading"
 msgstr "Verder downloaden"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Update klaar"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} is opgeslagen in {2}. Sluit PKG Manager en installeer het daarna vanuit {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Open · vereist een echte PS3"
@@ -2604,7 +2595,7 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "{1} download aan de PS3 overdragen en afsluiten"
 msgstr[1] "{1} downloads aan de PS3 overdragen en afsluiten"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Afsluiten"
 
@@ -2710,3 +2701,12 @@ msgstr[1] "{1} willekeurige titels"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Winkel"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Update klaar"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} is opgeslagen in {2}. Sluit PKG Manager en installeer het daarna vanuit {3}."

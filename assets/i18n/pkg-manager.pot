@@ -1124,7 +1124,7 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr ""
 
@@ -1269,7 +1269,7 @@ msgstr ""
 msgid "Glass green"
 msgstr ""
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr ""
@@ -1290,7 +1290,7 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr ""
 
@@ -1632,7 +1632,7 @@ msgstr ""
 msgid "Pictures"
 msgstr ""
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr ""
 
@@ -2019,7 +2019,7 @@ msgstr ""
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr ""
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr ""
@@ -2486,15 +2486,6 @@ msgstr ""
 msgid "Keep downloading"
 msgstr ""
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr ""
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr ""
@@ -2606,7 +2597,7 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] ""
 msgstr[1] ""
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr ""
 
@@ -2711,4 +2702,13 @@ msgstr[1] ""
 
 #: source/ui/screens/tabs.cpp
 msgid "Store"
+msgstr ""
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr ""
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
 msgstr ""
