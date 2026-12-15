@@ -1221,7 +1221,7 @@ msgstr "Ký hiệu"
 msgid "Space"
 msgstr "Dấu cách"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Đóng"
 
@@ -1366,7 +1366,7 @@ msgstr "Kính cam"
 msgid "Glass green"
 msgstr "Kính lục"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Có gì mới trong {1}"
@@ -1387,7 +1387,7 @@ msgstr "Quay lại"
 msgid "Page"
 msgstr "Trang"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Cuộn"
 
@@ -1774,7 +1774,7 @@ msgstr "Nguồn"
 msgid "Pictures"
 msgstr "Ảnh"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2192,7 +2192,7 @@ msgstr "Trên PS3, nó nằm ở {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Trên XMB, vào {1}, chọn gói rồi nhấn X."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Cách cài {1}"
@@ -2659,15 +2659,6 @@ msgstr "Dừng lượt tải?"
 msgid "Keep downloading"
 msgstr "Tiếp tục tải"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Sẵn sàng cập nhật"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "Đã lưu PKG Manager {1} vào {2}. Hãy đóng PKG Manager rồi cài từ {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Mở · cần PS3 thật"
@@ -2779,7 +2770,7 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Chuyển {1} lượt tải cho PS3 rồi thoát"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Thoát"
 
@@ -2883,3 +2874,12 @@ msgstr[0] "{1} tựa ngẫu nhiên"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Cửa hàng"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Sẵn sàng cập nhật"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "Đã lưu PKG Manager {1} vào {2}. Hãy đóng PKG Manager rồi cài từ {3}."

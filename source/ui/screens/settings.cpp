@@ -489,8 +489,6 @@ private:
 
     static void update_action(const Context& ctx) {
         using S = store::updater::State;
-        const std::string where = std::string(ctx.content.update_source().file);
-        const std::string installer = ctx.content.strings().update_installer;
         switch (ctx.store.updater().state()) {
             case S::Available:
                 offer_update(ctx);
@@ -501,13 +499,7 @@ private:
                            {N_("Keep downloading"), nullptr, [] {}, nullptr}}, "");
                 return;
             case S::Downloaded:
-                if (ctx.store.updater().queued()) {
-                    show_install_help(ctx, ctx.store.updater().self_item(), "");
-                    return;
-                }
-                open_menu(ctx, N_("Update ready"), {{N_("Close"), nullptr, [] {}, nullptr}},
-                          Tf("PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}.",
-                             {ctx.store.updater().available_version(), where, installer}));
+                show_update_ready(ctx);
                 return;
             case S::Checking:
                 return;

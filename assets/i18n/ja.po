@@ -1221,7 +1221,7 @@ msgstr "記号"
 msgid "Space"
 msgstr "スペース"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "閉じる"
 
@@ -1366,7 +1366,7 @@ msgstr "橙ガラス"
 msgid "Glass green"
 msgstr "緑ガラス"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "{1}の新機能"
@@ -1387,7 +1387,7 @@ msgstr "戻る"
 msgid "Page"
 msgstr "ページ"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "スクロール"
 
@@ -1774,7 +1774,7 @@ msgstr "入手元"
 msgid "Pictures"
 msgstr "画像"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2192,7 +2192,7 @@ msgstr "PS3では{1}にあります。"
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "XMBで{1}に移動し、パッケージを選んで×ボタンを押してください。"
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "{1}のインストール方法"
@@ -2659,15 +2659,6 @@ msgstr "ダウンロードを中止しますか？"
 msgid "Keep downloading"
 msgstr "ダウンロードを続ける"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "アップデート準備完了"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1}を{2}に保存しました。PKG Managerを終了してから、{3}からインストールしてください。"
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "開く · 実機のPS3が必要"
@@ -2779,7 +2770,7 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "{1}件のダウンロードをPS3に引き渡して終了"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "終了"
 
@@ -2883,3 +2874,12 @@ msgstr[0] "ランダムに{1}本"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "ストア"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "アップデート準備完了"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1}を{2}に保存しました。PKG Managerを終了してから、{3}からインストールしてください。"

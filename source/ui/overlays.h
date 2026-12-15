@@ -50,6 +50,8 @@ void open_menu(const Context& ctx, const std::string& title, std::vector<MenuIte
 // the step it stopped at, the version, and the last lines of that launch's log. In English whatever the
 // language, so the photo reads the same in any report. X or O closes it.
 void offer_update(const Context& ctx);
+// After a new version is downloaded: its changes and how to install it, with Quit to go to the XMB.
+void show_update_ready(const Context& ctx);
 void offer_usb_cleanup(const Context& ctx);
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
                          std::vector<std::string> log_lines);

@@ -1221,7 +1221,7 @@ msgstr "Symboly"
 msgid "Space"
 msgstr "Mezera"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Zavřít"
 
@@ -1366,7 +1366,7 @@ msgstr "Oranžové sklo"
 msgid "Glass green"
 msgstr "Zelené sklo"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Novinky ve verzi {1}"
@@ -1387,7 +1387,7 @@ msgstr "Zpět"
 msgid "Page"
 msgstr "Strana"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Posun"
 
@@ -1780,7 +1780,7 @@ msgstr "Zdroj"
 msgid "Pictures"
 msgstr "Obrázky"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2198,7 +2198,7 @@ msgstr "Na PS3 je to v {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "V XMB přejděte do {1}, vyberte balíček a stiskněte tlačítko X."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Jak nainstalovat {1}"
@@ -2665,15 +2665,6 @@ msgstr "Zastavit stahování?"
 msgid "Keep downloading"
 msgstr "Stahovat dál"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Aktualizace připravena"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} je uložen v {2}. Zavřete PKG Manager a pak ho nainstalujte z {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Otevřít · vyžaduje skutečnou PS3"
@@ -2793,7 +2784,7 @@ msgstr[0] "Předat {1} stahování do PS3 a ukončit"
 msgstr[1] "Předat {1} stahování do PS3 a ukončit"
 msgstr[2] "Předat {1} stahování do PS3 a ukončit"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Ukončit"
 
@@ -2901,3 +2892,12 @@ msgstr[2] "{1} náhodných titulů"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Obchod"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Aktualizace připravena"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} je uložen v {2}. Zavřete PKG Manager a pak ho nainstalujte z {3}."

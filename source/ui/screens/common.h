@@ -113,6 +113,8 @@ void draw_badges(Canvas& c, int cx, int cy, int r, Status s, bool disc_image);
 std::string install_label(const Context& ctx, bool installed = false, bool update = false);
 bool needs_real_ps3(const Context& ctx, const Item& item);
 void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
+// Where the XMB keeps a package PKG Manager queued, and how to install it from there.
+std::string install_steps(const Context& ctx, const Item& item);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
 void play_disc_image(const Context& ctx, const Item& item);

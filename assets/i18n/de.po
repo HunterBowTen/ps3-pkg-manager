@@ -1221,7 +1221,7 @@ msgstr "Symbole"
 msgid "Space"
 msgstr "Leertaste"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Schließen"
 
@@ -1366,7 +1366,7 @@ msgstr "Glasorange"
 msgid "Glass green"
 msgstr "Glasgrün"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Neu in {1}"
@@ -1387,7 +1387,7 @@ msgstr "Zurück"
 msgid "Page"
 msgstr "Seite"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Scrollen"
 
@@ -1777,7 +1777,7 @@ msgstr "Quelle"
 msgid "Pictures"
 msgstr "Bilder"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2195,7 +2195,7 @@ msgstr "Auf einer PS3 liegt es unter {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "In der XMB zu {1} gehen, das Paket auswählen und X drücken."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "So wird {1} installiert"
@@ -2662,15 +2662,6 @@ msgstr "Download stoppen?"
 msgid "Keep downloading"
 msgstr "Weiterladen"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Update bereit"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} wurde in {2} gespeichert. PKG Manager schließen und es dann über {3} installieren."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Öffnen · braucht eine echte PS3"
@@ -2786,7 +2777,7 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "{1} Download an PS3 übergeben und beenden"
 msgstr[1] "{1} Downloads an PS3 übergeben und beenden"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Beenden"
 
@@ -2892,3 +2883,12 @@ msgstr[1] "{1} zufällige Titel"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Store"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Update bereit"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} wurde in {2} gespeichert. PKG Manager schließen und es dann über {3} installieren."

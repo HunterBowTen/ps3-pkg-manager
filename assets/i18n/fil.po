@@ -1221,7 +1221,7 @@ msgstr "Simbolo"
 msgid "Space"
 msgstr "Espasyo"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Isara"
 
@@ -1366,7 +1366,7 @@ msgstr "Orange na salamin"
 msgid "Glass green"
 msgstr "Berdeng salamin"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Mga bago sa {1}"
@@ -1387,7 +1387,7 @@ msgstr "Bumalik"
 msgid "Page"
 msgstr "Pahina"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Scroll"
 
@@ -1777,7 +1777,7 @@ msgstr "Source"
 msgid "Pictures"
 msgstr "Mga larawan"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2195,7 +2195,7 @@ msgstr "Sa PS3, nasa {1} ito."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "Sa XMB, pumunta sa {1}, piliin ang package at pindutin ang X."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Paano i-install ang {1}"
@@ -2662,15 +2662,6 @@ msgstr "Ihinto ang download?"
 msgid "Keep downloading"
 msgstr "Ituloy ang download"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Handa na ang update"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "Na-save ang PKG Manager {1} sa {2}. Isara ang PKG Manager, saka i-install ito mula sa {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Buksan · kailangan ng totoong PS3"
@@ -2786,7 +2777,7 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Ipasa ang {1} download sa PS3 at lumabas"
 msgstr[1] "Ipasa ang {1} download sa PS3 at lumabas"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Lumabas"
 
@@ -2892,3 +2883,12 @@ msgstr[1] "{1} random na title"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Store"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Handa na ang update"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "Na-save ang PKG Manager {1} sa {2}. Isara ang PKG Manager, saka i-install ito mula sa {3}."

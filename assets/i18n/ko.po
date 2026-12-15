@@ -1221,7 +1221,7 @@ msgstr "기호"
 msgid "Space"
 msgstr "스페이스"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "닫기"
 
@@ -1366,7 +1366,7 @@ msgstr "유리 주황"
 msgid "Glass green"
 msgstr "유리 초록"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "{1}의 새로운 기능"
@@ -1387,7 +1387,7 @@ msgstr "뒤로"
 msgid "Page"
 msgstr "페이지"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "스크롤"
 
@@ -1774,7 +1774,7 @@ msgstr "소스"
 msgid "Pictures"
 msgstr "그림"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "확인"
 
@@ -2192,7 +2192,7 @@ msgstr "PS3에서는 {1}에 있습니다."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "XMB의 {1}에서 패키지를 선택하고 × 버튼을 누르십시오."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "{1} 설치 방법"
@@ -2659,15 +2659,6 @@ msgstr "다운로드를 중지하시겠습니까?"
 msgid "Keep downloading"
 msgstr "계속 다운로드"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "업데이트 준비됨"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1}을(를) {2}에 저장했습니다. PKG Manager를 닫은 다음 {3}에서 설치하십시오."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "열기 · 실제 PS3 필요"
@@ -2779,7 +2770,7 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "다운로드 {1}개를 PS3에 넘기고 종료"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "종료"
 
@@ -2883,3 +2874,12 @@ msgstr[0] "무작위 {1}개"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "스토어"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "업데이트 준비됨"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1}을(를) {2}에 저장했습니다. PKG Manager를 닫은 다음 {3}에서 설치하십시오."

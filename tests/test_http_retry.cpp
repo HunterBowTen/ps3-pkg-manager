@@ -217,6 +217,16 @@ TEST(github_release_is_parsed_once_for_everyone) {
     CHECK(!store::updater::newer("v0.9.9", "1.0.0"));
 }
 
+TEST(release_notes_keep_only_the_changes) {
+    const std::string notes =
+        "## Homebrew edition\r\n\r\n### Changes\r\n\r\n* **Search:** search is on `Square`.\r\n"
+        "* See [the guide](https://example.com/guide) first.\r\n\r\n### Install\r\n\r\n- **PS3:** copy it.\r\n";
+    CHECK(store::updater::release_changes(notes) == "- Search: search is on Square.\n- See the guide first.");
+    CHECK(store::updater::release_changes("* One\n* Two\n\n### Install\n- Copy") == "- One\n- Two");
+    CHECK(store::updater::release_changes("###\n").empty());
+    CHECK(store::updater::release_changes("").empty());
+}
+
 TEST(cdn_etags_with_a_time_are_matched_by_their_hash) {
     lib::RemoteValidators saved{"\"d29edd10b821f6ff64dc1403a4c848cc:1619065567.123311\"", "Fri, 11 Oct 2013 01:57:45 GMT"};
     lib::RemoteValidators other_edge{"\"d29edd10b821f6ff64dc1403a4c848cc:1700000000.5\"", "Fri, 11 Oct 2013 01:57:45 GMT"};

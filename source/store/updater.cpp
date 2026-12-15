@@ -33,7 +33,7 @@ const char* file() { return content::backend().update_source().file; }
 std::atomic<bool> g_cancel{false};
 std::atomic<uint64_t> g_done{0}, g_total{0};
 pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
-std::string g_version, g_error, g_url, g_sha;
+std::string g_version, g_error, g_url, g_sha, g_changelog;
 uint64_t g_size = 0;
 pthread_t g_thread;
 bool g_joinable = false;
@@ -82,6 +82,7 @@ void* check_main(void*) {
     g_url = url;
     g_size = size;
     g_sha = sha;
+    g_changelog = release_changes(answer.release.json["body"].str());
     pthread_mutex_unlock(&g_lock);
     g_state = State::Available;
     return nullptr;
@@ -184,6 +185,52 @@ bool parse_release(const std::string& json, std::string& tag, std::string& url, 
     return ok;
 }
 
+namespace {
+
+// Markdown to plain text: drops bold and code marks and keeps a link's words.
+std::string plain(std::string line) {
+    line = lib::replace_all(lib::replace_all(line, "**", ""), "`", "");
+    for (size_t open = line.find('['); open != std::string::npos; open = line.find('[', open)) {
+        const size_t mid = line.find("](", open), close = mid == std::string::npos ? mid : line.find(')', mid);
+        if (close == std::string::npos) break;
+        line = line.substr(0, open) + line.substr(open + 1, mid - open - 1) + line.substr(close + 1);
+    }
+    return line;
+}
+
+std::string heading_of(const std::string& line) {
+    const size_t text = line.find_first_not_of('#');
+    return text == std::string::npos ? std::string() : lib::lower(lib::trim(line.substr(text)));
+}
+
+}
+
+std::string release_changes(const std::string& notes) {
+    const std::vector<std::string> lines = lib::split(lib::replace_all(notes, "\r", ""), '\n');
+    bool has_changes = false;
+    for (const std::string& raw : lines) {
+        const std::string line = lib::trim(raw);
+        if (lib::starts_with(line, "#") && heading_of(line) == "changes") has_changes = true;
+    }
+    std::string out;
+    bool taking = !has_changes;
+    int kept = 0;
+    for (const std::string& raw : lines) {
+        const std::string line = lib::trim(raw);
+        if (lib::starts_with(line, "#")) {
+            const std::string heading = heading_of(line);
+            if (has_changes) taking = heading == "changes";
+            else if (heading == "install" || heading == "source code") break;
+            continue;
+        }
+        if (!taking || line.empty() || kept >= 80) continue;
+        const bool item = lib::starts_with(line, "* ") || lib::starts_with(line, "- ");
+        out += (out.empty() ? "" : "\n") + std::string(item ? "- " : "") + plain(item ? lib::trim(line.substr(2)) : line);
+        ++kept;
+    }
+    return out;
+}
+
 void check(int delay_ms) {
     if (g_waiting) {
         g_start_at = 0;
@@ -243,6 +290,13 @@ State state() { return g_state; }
 std::string available_version() {
     pthread_mutex_lock(&g_lock);
     std::string v = g_version;
+    pthread_mutex_unlock(&g_lock);
+    return v;
+}
+
+std::string changelog() {
+    pthread_mutex_lock(&g_lock);
+    std::string v = g_changelog;
     pthread_mutex_unlock(&g_lock);
     return v;
 }

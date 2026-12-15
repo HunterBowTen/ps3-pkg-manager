@@ -1221,7 +1221,7 @@ msgstr "符号"
 msgid "Space"
 msgstr "空格"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "关闭"
 
@@ -1366,7 +1366,7 @@ msgstr "玻璃橙"
 msgid "Glass green"
 msgstr "玻璃绿"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "{1} 更新内容"
@@ -1387,7 +1387,7 @@ msgstr "返回"
 msgid "Page"
 msgstr "翻页"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "滚动"
 
@@ -1774,7 +1774,7 @@ msgstr "来源"
 msgid "Pictures"
 msgstr "图片"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "确定"
 
@@ -2192,7 +2192,7 @@ msgstr "在 PS3 上，它位于 {1}。"
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "在 XMB 中前往 {1}，选择软件包并按×按钮。"
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "如何安装 {1}"
@@ -2659,15 +2659,6 @@ msgstr "停止下载？"
 msgid "Keep downloading"
 msgstr "继续下载"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "更新已就绪"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} 已保存到 {2}。请关闭 PKG Manager，然后从 {3} 安装。"
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "打开 · 需要真机 PS3"
@@ -2779,7 +2770,7 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "将 {1} 个下载交给 PS3 并退出"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "退出"
 
@@ -2883,3 +2874,12 @@ msgstr[0] "随机 {1} 个"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "商店"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "更新已就绪"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} 已保存到 {2}。请关闭 PKG Manager，然后从 {3} 安装。"

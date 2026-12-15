@@ -1221,7 +1221,7 @@ msgstr "Символы"
 msgid "Space"
 msgstr "Пробел"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1366,7 +1366,7 @@ msgstr "Оранжевое стекло"
 msgid "Glass green"
 msgstr "Зеленое стекло"
 
-#: source/ui/screens/about.cpp
+#: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "What's new in {1}"
 msgstr "Что нового в версии {1}"
@@ -1387,7 +1387,7 @@ msgstr "Назад"
 msgid "Page"
 msgstr "Страница"
 
-#: source/ui/screens/about.cpp source/ui/screens/details.cpp
+#: source/ui/screens/about.cpp source/ui/screens/details.cpp source/ui/screens/update_ready.cpp
 msgid "Scroll"
 msgstr "Прокрутка"
 
@@ -1780,7 +1780,7 @@ msgstr "Источник"
 msgid "Pictures"
 msgstr "Изображения"
 
-#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp
+#: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
 
@@ -2198,7 +2198,7 @@ msgstr "На PS3 это в {1}."
 msgid "On the XMB go to {1}, select the package and press X."
 msgstr "В XMB перейдите в {1}, выберите пакет и нажмите кнопку «крестик»."
 
-#: source/ui/screens/install_flow.cpp
+#: source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "How to install {1}"
 msgstr "Как установить {1}"
@@ -2665,15 +2665,6 @@ msgstr "Остановить загрузку?"
 msgid "Keep downloading"
 msgstr "Загружать дальше"
 
-#: source/ui/screens/settings.cpp
-msgid "Update ready"
-msgstr "Обновление готово"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
-msgstr "PKG Manager {1} сохранен в {2}. Закройте PKG Manager и установите обновление через {3}."
-
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Открыть · нужна настоящая PS3"
@@ -2793,7 +2784,7 @@ msgstr[0] "Передать {1} загрузку в PS3 и выйти"
 msgstr[1] "Передать {1} загрузки в PS3 и выйти"
 msgstr[2] "Передать {1} загрузок в PS3 и выйти"
 
-#: source/ui/screens/store_grid.cpp
+#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
 msgid "Quit"
 msgstr "Выйти"
 
@@ -2901,3 +2892,12 @@ msgstr[2] "{1} случайных элементов"
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Магазин"
+
+#: source/ui/screens/update_ready.cpp
+msgid "Update ready"
+msgstr "Обновление готово"
+
+#: source/ui/screens/update_ready.cpp
+#, c-format
+msgid "PKG Manager {1} is saved to {2}. Close PKG Manager, then install it from {3}."
+msgstr "PKG Manager {1} сохранен в {2}. Закройте PKG Manager и установите обновление через {3}."
