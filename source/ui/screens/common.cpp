@@ -316,27 +316,30 @@ void play_disc_image(const Context& ctx, const Item& item) {
                       : Tf("In RPCS3, add {1} to the game list from the File menu, then start it there.", {path}));
         return;
     }
-    const auto start = [item, &ctx = ctx] {
-        ctx.app.toast(Tf("Mounting {1}...", {item.name}));
-        const std::string path = store::located_image(item);
-        lib::run_async([item, path, &ctx = ctx] {
-            const store::InstallResult r = ctx.content.play_disc(path, item);
-            lib::post([r, &ctx = ctx] {
-                if (!r.ok) {
-                    open_menu(ctx, T("Play"), {{N_("Close"), nullptr, [] {}, nullptr}}, T(r.message));
-                    return;
-                }
-                ctx.app.toast(T(r.message));
-                ctx.app.quit();
-            });
+    ctx.app.toast(Tf("Mounting {1}...", {item.name}));
+    const std::string path = store::located_image(item);
+    lib::run_async([item, path, &ctx = ctx] {
+        const store::InstallResult r = ctx.content.play_disc(path, item);
+        lib::post([r, &ctx = ctx] {
+            if (!r.ok) {
+                open_menu(ctx, T("Play"), {{N_("Close"), nullptr, [] {}, nullptr}}, T(r.message));
+                return;
+            }
+            std::string text = T(r.message);
+            std::vector<MenuItem> items;
+            MenuItem leave{N_("Quit"), nullptr, [&ctx = ctx] { ctx.app.quit(); }, nullptr};
+            if (ctx.store.downloads().active() > 0) {
+                text += std::string("\n") +
+                        T("Quitting pauses the downloads: they continue the next time you open PKG Manager.");
+                items.push_back({N_("Stay"), nullptr, [] {}, nullptr});
+                items.push_back(std::move(leave));
+            } else {
+                items.push_back(std::move(leave));
+                items.push_back({N_("Stay"), nullptr, [] {}, nullptr});
+            }
+            open_menu(ctx, T("Play"), std::move(items), text);
         });
-    };
-    if (ctx.store.downloads().active() > 0)
-        confirm(ctx, Tf("Play {1}?", {item.name}),
-                N_("PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, "
-                   "ready to resume, the next time PKG Manager is opened."),
-                N_("Play"), start);
-    else start();
+    });
 }
 
 std::string install_progress_text(const store::InstallTaskProgress& progress) {

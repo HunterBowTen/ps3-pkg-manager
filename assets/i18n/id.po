@@ -95,8 +95,9 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr "Disk yang di-mount adalah {1}, bukan {2}."
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
-msgstr "Sudah di-mount. PKG Manager akan ditutup: jalankan game dari ikon disk di XMB (Game)."
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
+msgstr "{1} sudah di-mount. Untuk memainkannya, keluar dari PKG Manager dan jalankan dari XMB: Game > {1}, disk di bagian atas kolom."
 
 #: source/content/ps3/discs_ps3.cpp
 msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
@@ -1507,14 +1508,17 @@ msgstr "Di RPCS3, tambahkan {1} ke daftar game dari menu File, lalu jalankan di 
 msgid "Mounting {1}..."
 msgstr "Me-mount {1}..."
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
-msgstr "Mainkan {1}?"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
+msgstr "Keluar"
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "PKG Manager me-mount disk lalu ditutup. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr "Keluar akan menjeda unduhan: unduhan berlanjut saat Anda membuka PKG Manager lagi."
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "Tetap di sini"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
@@ -2751,10 +2755,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr "Unduhan berlanjut dari titik terakhir saat Anda membuka PKG Manager lagi. Instalasi yang sudah dimulai konsol tetap berjalan."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr "Tetap di sini"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr "Atau serahkan ke Download Manager PS3, yang akan mengunduhnya dari awal saat PKG Manager tertutup, setelah konsol dimulai ulang."
 
@@ -2769,10 +2769,6 @@ msgstr[0] "{1} di antaranya tidak dapat diserahkan dan tetap ada di unduhan PKG 
 msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Serahkan {1} unduhan ke PS3 dan keluar"
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr "Keluar"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"

@@ -168,6 +168,46 @@ void on_out_of_memory() {
 }
 }
 
+#if PKGM_GEXEC_TRIGGER
+extern "C" volatile uint32_t cellGameExecGame_stub;
+extern "C" char __cellGameExecGame[];
+
+namespace {
+void gexec_trigger() {
+    const char* path = "/dev_hdd0/tmp/pkgm_gexec.txt";
+    FILE* f = fopen(path, "r");
+    if (!f) return;
+    char id[64] = {0};
+    unsigned type = 2, options = 0;
+    const int fields = fscanf(f, "%63s %u %u", id, &type, &options);
+    fclose(f);
+    unlink(path);
+    if (fields < 1) {
+        LOG("gexec: %s holds no title id", path);
+        return;
+    }
+    const uint32_t before = cellGameExecGame_stub;
+    const int loaded = sysModuleLoad(static_cast<sysModuleId>(0x0037));
+    const uint32_t after = cellGameExecGame_stub;
+    LOG("gexec: module 0x0037 load 0x%08x, stub slot 0x%08x -> 0x%08x (trampoline 0x%08x)", (unsigned)loaded,
+        (unsigned)before, (unsigned)after, (unsigned)(uintptr_t)__cellGameExecGame);
+    lib::log_flush();
+    if (after == (uint32_t)(uintptr_t)__cellGameExecGame || after == 0) {
+        LOG("gexec: import not resolved, not called");
+        lib::log_flush();
+        return;
+    }
+    using ExecGame = int (*)(uint32_t, const char*, uint32_t, uint32_t, uint32_t, uint32_t);
+    const ExecGame exec_game = (ExecGame)(uintptr_t)after;
+    LOG("gexec: calling cellGameExecGame(%u, \"%s\", %u, 0xFFFFFFFF, 0, 0)", type, id, options);
+    lib::log_flush();
+    const int rc = exec_game(type, id, options, 0xFFFFFFFFu, 0, 0);
+    LOG("gexec: cellGameExecGame = 0x%08x", (unsigned)rc);
+    lib::log_flush();
+}
+}
+#endif
+
 bool init() {
     g_memory_reserve = malloc(8 * 1024 * 1024);
     std::set_new_handler(on_out_of_memory);
@@ -189,6 +229,9 @@ bool init() {
     pthread_attr_setstacksize(&attr, 64 * 1024);
     if (pthread_create(&thread, &attr, watchdog, nullptr) == 0) pthread_detach(thread);
     pthread_attr_destroy(&attr);
+#if PKGM_GEXEC_TRIGGER
+    gexec_trigger();
+#endif
     return true;
 }
 

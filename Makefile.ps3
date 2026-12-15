@@ -53,6 +53,11 @@ LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
               -lsysutil_np_stub -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
               -lrt -llv2 -lm
 
+GEXEC_STUB ?=
+ifneq ($(strip $(GEXEC_STUB)),)
+CXXFLAGS   += -DPKGM_GEXEC_TRIGGER=1
+endif
+
 APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))
 
 SHADERS     ?= compile
@@ -143,7 +148,7 @@ $(SHADER_OUT)/%.fpo.o: $(SHADER_OUT)/%.fpo
 
 $(APP_OBJS): version.json
 
-$(OUT)/PKGManager.elf: $(APP_OBJS) $(SHADER_OBJS) $(LIB_OBJS)
+$(OUT)/PKGManager.elf: $(APP_OBJS) $(SHADER_OBJS) $(LIB_OBJS) $(strip $(GEXEC_STUB))
 	@mkdir -p $(OUT)
 	@echo linking PKGManager.elf
 	$(VERB) $(CXX) $^ $(LDFLAGS) $(LIBS) -o $@

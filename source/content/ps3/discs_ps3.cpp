@@ -60,13 +60,20 @@ InstallResult check_disc(Cobra& cobra, const Item& item, const Places& places) {
         return r;
     }
     std::string bytes;
-    const std::string disc = lib::read_file(sfo, bytes, 1 << 20) ? sfo_string(bytes, "TITLE_ID") : "";
+    const bool read = lib::read_file(sfo, bytes, 1 << 20);
+    const std::string disc = read ? sfo_string(bytes, "TITLE_ID") : "";
     if (!disc.empty() && !item.title_id.empty() && plain_id(disc) != plain_id(item.title_id)) {
         r.message = Tf("The mounted disc is {1}, not {2}.", {disc, item.title_id});
         return r;
     }
+    std::string title = read ? sfo_string(bytes, "TITLE") : "";
+    for (char& c : title)
+        if (c == '\n' || c == '\r') c = ' ';
+    if (title.empty()) title = item.name;
     r.ok = true;
-    r.message = T("Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game).");
+    r.message = Tf("{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at "
+                   "the top of the column.",
+                   {title});
     return r;
 }
 

@@ -97,7 +97,8 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr ""
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
 msgstr ""
 
 #: source/content/ps3/discs_ps3.cpp
@@ -1510,13 +1511,16 @@ msgstr ""
 msgid "Mounting {1}..."
 msgstr ""
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
 msgstr ""
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr ""
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
 msgstr ""
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
@@ -2756,10 +2760,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr ""
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr ""
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr ""
 
@@ -2776,10 +2776,6 @@ msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] ""
 msgstr[1] ""
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr ""
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"

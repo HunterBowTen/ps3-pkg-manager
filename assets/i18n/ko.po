@@ -95,8 +95,9 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr "마운트된 디스크가 {2}이(가) 아니라 {1}입니다."
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
-msgstr "마운트했습니다. PKG Manager가 이제 종료됩니다. XMB(Game)의 디스크 아이콘에서 게임을 시작하십시오."
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
+msgstr "{1}이(가) 마운트되었습니다. 플레이하려면 PKG Manager를 종료하고 XMB의 게임 > {1}(열 맨 위의 디스크)에서 시작하십시오."
 
 #: source/content/ps3/discs_ps3.cpp
 msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
@@ -1507,14 +1508,17 @@ msgstr "RPCS3에서 File 메뉴로 {1}을(를) 게임 목록에 추가한 다음
 msgid "Mounting {1}..."
 msgstr "{1} 마운트 중..."
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
-msgstr "{1}을(를) 플레이하시겠습니까?"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
+msgstr "종료"
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "PKG Manager가 디스크를 마운트하고 종료됩니다. 대기열은 저장됩니다. 진행 중인 다운로드는 다음에 PKG Manager를 열 때 일시 정지된 상태로 돌아와 재개할 수 있습니다."
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr "종료하면 다운로드가 일시 정지됩니다. 다음에 PKG Manager를 열면 계속됩니다."
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "취소"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
@@ -2751,10 +2755,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr "다음에 PKG Manager를 열면 멈춘 곳부터 계속합니다. 본체가 이미 시작한 설치는 계속 진행됩니다."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr "취소"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr "또는 PS3의 Download Manager에 넘길 수 있습니다. PKG Manager가 닫혀 있는 동안 본체를 다시 시작한 뒤 처음부터 다운로드합니다."
 
@@ -2769,10 +2769,6 @@ msgstr[0] "그중 {1}개는 넘길 수 없어 PKG Manager에 남아 있습니다
 msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "다운로드 {1}개를 PS3에 넘기고 종료"
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr "종료"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"

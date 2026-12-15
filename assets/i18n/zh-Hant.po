@@ -95,8 +95,9 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr "已掛載的光碟是 {1}，而不是 {2}。"
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
-msgstr "已掛載。PKG Manager 即將關閉：請從 XMB（Game）中的光碟圖示啟動遊戲。"
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
+msgstr "{1} 已掛載。要遊玩，請結束 PKG Manager，然後從 XMB 啟動：「遊戲」> {1}，即該列頂端的光碟。"
 
 #: source/content/ps3/discs_ps3.cpp
 msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
@@ -1507,14 +1508,17 @@ msgstr "在 RPCS3 中，從 File 選單將 {1} 加入遊戲清單，再從那裡
 msgid "Mounting {1}..."
 msgstr "正在掛載 {1}…"
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
-msgstr "要遊玩 {1} 嗎？"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
+msgstr "結束"
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "PKG Manager 會掛載光碟並關閉。佇列已儲存：下次開啟 PKG Manager 時，進行中的下載會以暫停狀態回復，可繼續下載。"
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr "結束會暫停下載：下次開啟 PKG Manager 時會繼續。"
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "不結束"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
@@ -2751,10 +2755,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr "下次開啟 PKG Manager 時會從中斷處繼續。主機已開始的安裝不受影響。"
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr "不結束"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr "也可以交給 PS3 的 Download Manager：重新啟動主機後，它會在 PKG Manager 關閉期間從頭開始下載。"
 
@@ -2769,10 +2769,6 @@ msgstr[0] "其中 {1} 個無法移交，將留在 PKG Manager 的下載中。"
 msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "將 {1} 個下載交給 PS3 並結束"
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr "結束"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"

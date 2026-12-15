@@ -95,8 +95,9 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr "Zamontowany dysk to {1}, a nie {2}."
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
-msgstr "Zamontowano. PKG Manager zaraz się zamknie: uruchom grę z ikony dysku w XMB (Game)."
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
+msgstr "{1} jest zamontowany. Aby zagrać, zamknij PKG Manager i uruchom grę z XMB: Gra > {1}, płyta na górze kolumny."
 
 #: source/content/ps3/discs_ps3.cpp
 msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
@@ -1509,14 +1510,17 @@ msgstr "W RPCS3 dodaj {1} do listy gier przez menu File i tam uruchom."
 msgid "Mounting {1}..."
 msgstr "Montowanie {1}..."
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
-msgstr "Zagrać w {1}?"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
+msgstr "Wyjdź"
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "PKG Manager zamontuje dysk i się zamknie. Kolejka zostaje zapisana: trwające pobieranie wróci wstrzymane, gotowe do wznowienia, przy następnym otwarciu PKG Manager."
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr "Zamknięcie wstrzymuje pobieranie: zostanie wznowione przy następnym otwarciu PKG Manager."
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "Wróć"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
@@ -2761,10 +2765,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr "Będzie kontynuowane od miejsca zatrzymania przy następnym otwarciu PKG Manager. Instalacje rozpoczęte przez konsolę trwają dalej."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr "Wróć"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr "Albo przekaż je do Download Manager konsoli PS3: po ponownym uruchomieniu konsoli pobierze je od początku, gdy PKG Manager będzie zamknięty."
 
@@ -2783,10 +2783,6 @@ msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Przekaż {1} pobieranie do PS3 i wyjdź"
 msgstr[1] "Przekaż {1} pobierania do PS3 i wyjdź"
 msgstr[2] "Przekaż {1} pobierań do PS3 i wyjdź"
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr "Wyjdź"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"

@@ -110,6 +110,7 @@ TEST(discs_play_mounts_and_checks_the_disc) {
     FakeWebMan webman;
     store::InstallResult r = store::ps3::discs::play(cobra, webman, image, game(), false, places);
     CHECK(r.ok);
+    CHECK(lib::icontains(r.message, "is mounted") && lib::icontains(r.message, "Game > "));
     CHECK(cobra.mounted.size() == 2 && lib::ends_with(cobra.mounted[1], ".iso.1"));
     CHECK(cobra.calls.size() >= 4);
     CHECK(cobra.calls[0] == "event 4 0" && cobra.calls[1] == "event 8 0");

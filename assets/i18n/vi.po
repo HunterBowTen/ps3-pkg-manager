@@ -95,8 +95,9 @@ msgid "The mounted disc is {1}, not {2}."
 msgstr "Đĩa đã gắn là {1}, không phải {2}."
 
 #: source/content/ps3/discs_ps3.cpp
-msgid "Mounted. PKG Manager closes now: start the game from the disc icon in the XMB (Game)."
-msgstr "Đã gắn. PKG Manager sẽ đóng ngay: hãy chạy trò chơi từ biểu tượng đĩa trong XMB (Game)."
+#, c-format
+msgid "{1} is mounted. To play it, quit PKG Manager and start it from the XMB: Game > {1}, the disc at the top of the column."
+msgstr "{1} đã được gắn. Để chơi, hãy thoát PKG Manager và mở từ XMB: Game > {1}, đĩa ở đầu cột."
 
 #: source/content/ps3/discs_ps3.cpp
 msgid "This image is on an NTFS or exFAT drive. Move it to the internal HDD or a FAT32 drive, or install webMAN MOD to play it from here."
@@ -1507,14 +1508,17 @@ msgstr "Trong RPCS3, hãy thêm {1} vào danh sách trò chơi từ menu File, r
 msgid "Mounting {1}..."
 msgstr "Đang gắn {1}..."
 
-#: source/ui/screens/common.cpp
-#, c-format
-msgid "Play {1}?"
-msgstr "Chơi {1}?"
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
+msgid "Quit"
+msgstr "Thoát"
 
 #: source/ui/screens/common.cpp
-msgid "PKG Manager mounts the disc and closes. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "PKG Manager gắn đĩa rồi đóng lại. Hàng chờ được lưu: lượt tải đang chạy sẽ trở lại ở trạng thái tạm dừng, sẵn sàng tiếp tục, vào lần mở PKG Manager tới."
+msgid "Quitting pauses the downloads: they continue the next time you open PKG Manager."
+msgstr "Thoát sẽ tạm dừng các lượt tải: chúng sẽ tiếp tục vào lần mở PKG Manager sau."
+
+#: source/ui/screens/common.cpp source/ui/screens/store_grid.cpp
+msgid "Stay"
+msgstr "Ở lại"
 
 #: source/ui/screens/common.cpp source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation not verified; PKG kept"
@@ -2751,10 +2755,6 @@ msgid "It continues from where it stopped the next time you open PKG Manager. In
 msgstr "Lượt tải sẽ tiếp tục từ chỗ đã dừng vào lần mở PKG Manager sau. Các lượt cài đặt mà máy đã bắt đầu vẫn tiếp tục."
 
 #: source/ui/screens/store_grid.cpp
-msgid "Stay"
-msgstr "Ở lại"
-
-#: source/ui/screens/store_grid.cpp
 msgid "Or hand them to the PS3's Download Manager: it downloads them while PKG Manager is closed, from the start, after you restart the console."
 msgstr "Hoặc chuyển chúng cho Download Manager của PS3: nó sẽ tải lại từ đầu trong lúc PKG Manager đóng, sau khi bạn khởi động lại máy."
 
@@ -2769,10 +2769,6 @@ msgstr[0] "{1} lượt trong số đó không chuyển giao được và vẫn n
 msgid "Hand {1} download to the PS3 and quit"
 msgid_plural "Hand {1} downloads to the PS3 and quit"
 msgstr[0] "Chuyển {1} lượt tải cho PS3 rồi thoát"
-
-#: source/ui/screens/store_grid.cpp source/ui/screens/update_ready.cpp
-msgid "Quit"
-msgstr "Thoát"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Quit PKG Manager?"
