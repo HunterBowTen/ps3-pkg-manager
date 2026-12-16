@@ -82,7 +82,7 @@ httpClientId take_client(int timeout_seconds) {
         httpClientSetVersion(client, 1, 1);
         httpClientSetSslCallback(client, ssl_callback, nullptr);
     }
-    httpClientSetConnTimeout(client, 10 * 1000000LL);
+    httpClientSetConnTimeout(client, 5 * 1000000LL);
     httpClientSetSendTimeout(client, 30 * 1000000LL);
     httpClientSetRecvTimeout(client, (s64)timeout_seconds * 1000000LL);
     return client;
@@ -185,7 +185,7 @@ HttpRawResult perform_curl(const std::string& method, const std::string& url, co
     const std::string ca = pal::storage().assets_root() + "/cacert.pem";
     CurlSettings settings;
     settings.ca_file = ca.c_str();
-    settings.connect_timeout_s = 10;
+    settings.connect_timeout_s = 5;
     settings.closing = &g_closing;
     CurlOutcome outcome;
     result = curl_transfer(curl, method, url, body, headers, timeout_seconds, sink, head, settings, outcome);

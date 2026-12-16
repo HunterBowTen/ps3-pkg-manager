@@ -1098,7 +1098,7 @@ msgstr "Bilis ng download"
 msgid "Cancel"
 msgstr "Kanselahin"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Tapos na"
 
@@ -2213,12 +2213,12 @@ msgid "Box"
 msgstr "Kahon"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Kulang ang memory para i-update ang mga list. Mananatili ang kasalukuyang mga list."
+msgid "Refreshing the lists…"
+msgstr "Nire-refresh ang mga list…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Walang list na may web address na ire-refresh."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Kulang ang memory para i-update ang mga list. Mananatili ang kasalukuyang mga list."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2267,6 +2267,14 @@ msgstr "Status ng install"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "I-clear ang mga filter"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Content"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "I-update ang mga listahan ngayon"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2386,20 +2394,8 @@ msgid "Download folder"
 msgstr "Folder ng download"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Content"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "I-update ang mga listahan ngayon"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Nire-refresh…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Nire-refresh ang mga list…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

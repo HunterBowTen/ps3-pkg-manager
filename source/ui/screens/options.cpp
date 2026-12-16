@@ -1,4 +1,6 @@
 #include "ui/screens/common.h"
+
+#include <atomic>
 #include "ui/sound.h"
 
 #include "core/i18n.h"
@@ -10,6 +12,7 @@ namespace ui {
 using namespace detail;
 
 bool g_refreshing = false;
+bool g_lists_refreshed = false;
 
 namespace {
 
@@ -196,27 +199,76 @@ int start_tab(const Context& ctx, const store::Config& cfg) {
 
 namespace {
 
-void check_lists_in_background(const Context& ctx, const store::Config& cfg) {
-    if (std::all_of(std::begin(cfg.content_urls), std::end(cfg.content_urls), [](const std::string& u) { return u.empty(); }))
-        return;
-    const int64_t now = (int64_t)time(nullptr);
-    if (cfg.lists_checked_at > 0 && cfg.lists_checked_at <= now && now - cfg.lists_checked_at < store::kListCheckSeconds)
-        return;
-    g_refreshing = true;
-    lib::async<bool>(
-        nullptr, [cfg, root = ctx.storage().data_root()]() { return store::Catalog::lists_changed(cfg, root); },
-        [now, &ctx = ctx](bool& changed) {
-            g_refreshing = false;
-            if (auto cat = ctx.store.catalog()) {
-                cat->config().lists_checked_at = now;
-                cat->save_config();
-            }
-            LOG("catalog: launch check: %s", changed ? "a list changed, refreshing" : "lists unchanged");
-            if (changed) reload_catalog(ctx, true, true);
-        },
-        2);
+std::shared_ptr<std::atomic<int>> g_lists_done = std::make_shared<std::atomic<int>>(0);
+
+class RefreshScreen : public Screen {
+public:
+    explicit RefreshScreen(const Context& context) : Screen(context), list_started_(context.clock().now_ms()), started_(list_started_) {}
+
+    bool overlay() const override { return true; }
+    bool keep_on_root_change() const override { return true; }
+    bool animating() const override { return true; }
+
+    void update(const Input&) override {
+        const uint64_t now = ctx.clock().now_ms();
+        const int total = (int)store::Category::Count;
+        const int done = std::min(g_lists_done->load(), total);
+        if (done != last_done_) {
+            last_done_ = done;
+            list_started_ = now;
+        }
+        float target = 1.0f;
+        if (g_refreshing) {
+            const float within = 0.9f * (1.0f - expf(-(float)(now - list_started_) / kCreepMs));
+            const float by_lists = ((float)done + within) / (float)(total + 1);
+            const float by_time = 0.9f * (1.0f - expf(-(float)(now - started_) / kWholeMs));
+            target = std::max(by_lists, by_time);
+        }
+        const float step = g_refreshing ? 0.08f : 0.2f;
+        shown_ = std::max(shown_, shown_ + (target - shown_) * step);
+        if (!g_refreshing && target - shown_ < 0.002f) shown_ = 1.0f;
+        if (shown_ < 1.0f) return;
+        if (!done_at_) done_at_ = now;
+        else if (now - done_at_ >= kShowDoneMs) ctx.app.pop();
+    }
+
+    void draw(gfx::Canvas& c) override {
+        const Theme& t = theme();
+        const Metrics& m = ctx.metrics;
+        c.fill({0, 0, c.width(), c.height()}, gfx::with_alpha(gfx::rgb(0x05070B), 210));
+        const int head_line = gfx::font_metrics(Face::SansBold, m.head_px).line_height;
+        const int body_line = gfx::font_metrics(Face::Sans, m.body_px).line_height;
+        const int w = std::min(c.width() - 2 * m.edge_x, 720), pad = 40;
+        const int h = pad + head_line + 28 + 12 + 20 + body_line + pad;
+        const Rect panel{(c.width() - w) / 2, (c.height() - h) / 2, w, h};
+        c.fill_rounded(panel, 18, t.surface);
+        const int x = panel.x + pad, inner = w - 2 * pad;
+        int y = panel.y + pad;
+        draw_ticker(c, Face::SansBold, m.head_px, x, y, inner, T("Refreshing the lists\xE2\x80\xA6"), t.text, true);
+        y += head_line + 28;
+        const bool finished = shown_ >= 1.0f;
+        const int percent = std::min(100, (int)(shown_ * 100.0f));
+        draw_progress(c, {x, y, inner, 12}, shown_);
+        y += 12 + 20;
+        gfx::draw_text(c, Face::Sans, m.body_px, x, y, finished ? std::string(T("Done")) : std::to_string(percent) + "%",
+                       finished ? t.accent : t.muted);
+    }
+
+private:
+    static constexpr uint64_t kShowDoneMs = 1200;
+    static constexpr float kCreepMs = 6000.0f;
+    static constexpr float kWholeMs = 15000.0f;
+    uint64_t list_started_ = 0, started_ = 0, done_at_ = 0;
+    int last_done_ = 0;
+    float shown_ = 0.0f;
+};
+
 }
 
+void refresh_lists(const Context& ctx) {
+    if (g_loading || g_refreshing || g_lists_refreshed) return;
+    ctx.app.push(std::make_unique<RefreshScreen>(ctx));
+    reload_catalog(ctx, true);
 }
 
 void apply_saved_settings(const Context& ctx) {
@@ -230,7 +282,7 @@ void apply_saved_settings(const Context& ctx) {
         LOG("app icon: %s", problem.c_str());
 }
 
-void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
+void reload_catalog(const Context& ctx, bool refresh) {
     constexpr uint64_t kRoomForSecondCatalog = 48ull * 1024 * 1024;
     if (g_loading || g_refreshing) return;
     (refresh ? g_refreshing : g_loading) = true;
@@ -249,11 +301,16 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
         ctx.store.set_catalog(waiting);
     }
     auto next = std::make_shared<store::Catalog>();
+    if (refresh) {
+        g_lists_done->store(0);
+        next->report_progress(g_lists_done);
+    }
     lib::async<bool>(
         nullptr, [next, refresh]() { next->load(refresh); return true; },
-        [next, refresh, quiet, put_away, put_away_tab, &ctx = ctx](bool&) {
+        [next, refresh, put_away, put_away_tab, &ctx = ctx](bool&) {
             g_loading = false;
             g_refreshing = false;
+            if (refresh) g_lists_refreshed = true;
             if (next->out_of_memory() && ctx.store.catalog() && ctx.store.catalog()->loaded()) {
                 LOG("catalog: not enough memory for the new lists; the current ones stay");
                 ctx.app.toast(T("Not enough memory to update the lists. The current lists stay."));
@@ -263,14 +320,6 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
                 std::string note;
                 for (const auto& line : next->refresh_notes()) note += (note.empty() ? "" : "\n") + line;
                 LOG("catalog: refreshed: %s", note.c_str());
-                if (quiet) {
-                    if (!next->refresh_changed() && !put_away) return;
-                    std::string changed;
-                    for (const auto& line : next->refresh_changes()) changed += (changed.empty() ? "" : "\n") + line;
-                    ctx.app.toast(changed);
-                } else {
-                    ctx.app.toast(note.empty() ? std::string(T("No lists with a web address to refresh.")) : note);
-                }
             }
             std::string was_on;
             if (ctx.store.catalog() && ctx.store.catalog()->loaded()) {
@@ -300,7 +349,6 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
                 for (int i = 0; i < (int)names.size(); ++i)
                     if (!was_on.empty() && names[i] == was_on) tab = i;
                 ctx.app.switch_tab(tab);
-                check_lists_in_background(ctx, next->config());
             }
         },
         2);
@@ -482,6 +530,11 @@ void open_options_menu(const Context& ctx, store::Category category) {
     clear.stay_open = true;
     clear.shown = [cat, category] { return active_filters(cat->config(), category) > 0; };
     items.push_back(clear);
+
+    items.push_back(menu_heading(N_("Content")));
+    MenuItem update{N_("Update lists now"), nullptr, [&ctx = ctx] { refresh_lists(ctx); }, nullptr};
+    update.disabled = [] { return g_lists_refreshed; };
+    items.push_back(update);
     open_menu(ctx, N_("Sort & filter"), std::move(items));
 }
 

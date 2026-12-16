@@ -10,7 +10,7 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 - **Catalogue tabs:** PS3, PS2, PS1, PSP, DLC, Themes, Avatars and Demos, then Downloads and Settings. The games list is split by platform, and each title is shown in its own platform's case. A tab only appears when its content list has entries.
 - **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter > Regions** (Triangle); the choice is saved at once and kept.
 - **Most popular first:** game tabs are sorted by popularity until you pick another sort in **Sort & filter**; tabs without scores (add-ons, themes, homebrew) stay A-Z.
-- **PKGi lists work as they are:** on first launch PKG Manager imports PKGi-PS3's databases and list addresses. PKGi itself is not changed.
+- **PKGi lists work as they are:** PKG Manager imports PKGi-PS3's databases and list addresses when it starts, each one once, into empty sources only. PKGi itself is not changed.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
 - **Downloads:** resumable downloads with 4 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
 - **Background downloads:** hand a package to the PS3's own Download Manager, as PKGi's background mode does, so it downloads while PKG Manager is closed. See [Background downloads](#background-downloads).
@@ -50,7 +50,7 @@ Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTe
 
 ## Background downloads
 
-**Download in background** (on a title's page) writes a download task for the PS3's own Download Manager, as PKGi's background mode does. It needs a list that gives the content ID (PKGi lists do) and an `http://` link. The Download Manager cannot send [custom HTTP headers](#servers-that-need-a-cookie-or-token), so the option is not offered for a server that `config.json` gives headers for.
+**Download in background** (on a title's page) writes a download task for the PS3's own Download Manager, as PKGi's background mode does. It needs a list that gives the content ID (PKGi lists do) and an `http://` link. The Download Manager cannot send [custom HTTP headers](CONFIG.md#servers-that-need-a-cookie-or-token), so the option is not offered for a server that `config.json` gives headers for.
 
 - As with PKGi, the console only picks up new background downloads when it starts: **restart the PS3** after adding them.
 - It then downloads them without PKG Manager running, and lists each finished one with the other packages waiting to be installed (**Game > ★ Package Manager > ★ PlayStation™Network Content**).
@@ -106,122 +106,7 @@ PKG Manager knows only each key's SHA-256: a value that does not match is ignore
 
 ## Adding content
 
-PKG Manager shows nothing until you give it **content lists**: files that list packages and where to download them. Use any one of these three ways.
-
-### 1. You already use PKGi: nothing to do
-
-The first time PKG Manager starts, it copies PKGi-PS3's lists (`pkgi_games.txt`, `pkgi_dlcs.txt`, `pkgi_demos.txt`, `pkgi_themes.txt` and `pkgi_avatars.txt`) and the web addresses from PKGi's settings. PKGi itself is not changed.
-
-This happens only once. If PKGi's lists change later, copy the new files over yourself (see [way 3](#3-copy-list-files-to-the-console)).
-
-### 2. Download the lists from the web
-
-1. Open **Settings > Content > Content sources**.
-2. Pick a tab and enter the address of its list. The **PS3** entry is the games list: its PS2, PS1 and PSP titles and demos go to their own tabs.
-3. PKG Manager then checks the lists for changes when it starts (at most every 6 hours; **Settings > Content > Update lists now** checks straight away), and uses the last copy when it is offline. A tab with no address uses its local file.
-
-To skip typing the addresses, put them in `pkg-manager-sources.json` at the root of a FAT32 USB drive and choose **Settings > Content > Content sources > Import from USB**. The file may be a whole `config.json`, its `CONTENT_URLS` object, or just the lines inside it:
-
-```
-"games": "http://example.com/PS3_GAMES.tsv",
-"DLC":   "http://example.com/PS3_DLCS.tsv"
-```
-
-Only `http://` and `https://` addresses are taken; categories left out keep the address they have. PKG Manager reads PKGi's title lists (tab- or comma-separated, with a `Title ID` header or a title ID in the first column) and its database format (semicolon- or comma-separated).
-
-### 3. Copy list files to the console
-
-1. Connect to the PS3 over FTP (webMAN MOD's FTP server, for example) and open `/dev_hdd0/game/PKG228000/USRDIR/data/ContentJSONs/`.
-2. Copy your lists there, named like this:
-
-   | File | Tab |
-   | --- | --- |
-   | `pkgi_games.txt` | PS3 (its PS2, PS1 and PSP titles and demos go to their own tabs) |
-   | `pkgi_dlcs.txt` | DLC |
-   | `pkgi_demos.txt` | Demos |
-   | `pkgi_themes.txt` | Themes |
-   | `pkgi_avatars.txt` | Avatars |
-
-3. In PKG Manager, choose **Settings > Content > Content sources > Reload content lists**.
-
-A tab only appears once its list has entries.
-
-### Making your own lists
-
-PKG Manager reads three formats, and works out which one a file is from what is in it, not from its name:
-
-- **PKGi's title-list format**, tab- or comma-separated (the format PKGi-PS3 uses). The `RAP` column gives the licence, and a `RAP URL` or `Download .RAP file` column a separate RAP link.
-- **PKGi-PS3's database format**, semicolon- or comma-separated (content ID; flags; name; description; RAP; URL; size; checksum; date; region). The fifth field is the RAP. With commas or semicolons, a value holding the separator goes in double quotes.
-- **JSON lists** (`DATA` JSON). Each key in `DATA` is the PKG's download URL:
-
-```json
-{
-  "DATA": {
-    "https://example.com/files/MyGame.pkg": {
-      "title_id": "NPUB30000",
-      "content_id": "UP0000-NPUB30000_00-0000000000000000",
-      "rap": "00112233445566778899AABBCCDDEEFF",
-      "name": "My Game",
-      "size": 12345678,
-      "region": "USA",
-      "release": "2026-01-01",
-      "cover_url": "https://example.com/covers/NPUB30000.png"
-    }
-  }
-}
-```
-
-`title_id`, `name` and `size` are required; entries without them, or without a download link, are skipped. `content_id`, `rap` and `rap_url` are optional and used for licences and background downloads. These optional detail fields are also read: `description`, `developer`, `publisher`, `genres`, `players`, `languages`, `rating` and `release_date` (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`).
-
-Homebrew lists can also give:
-
-- `sha256`: the package's SHA-256 (64 hex digits). A finished download that does not match is deleted and reported as damaged or altered.
-- `app_ver`: the package's own PARAM.SFO `APP_VER` (for example `01.30`). When an installed app's `APP_VER` is lower, the title shows **Update available** and offers **Download update**.
-- `homebrew_category`: `Utilities`, `Media`, `Emulators`, `Games` or `Other`.
-
-A Homebrew entry whose URL is a GitHub release file and that has no `release_date` is checked against the repository's latest release on the console (one GitHub API call per repository, at most every 6 hours). An entry with `release_date` counts as already resolved by its list and is not looked up, so a large list such as the built-in catalog makes no GitHub API calls.
-
-A JSON list can also be copied to the console under these names: `GAMES.json`, `DLC.json`, `DEMOS.json`, `THEMES.json` or `AVATARS.json`, and `PS1.json`, `PS2.json` or `PSP.json` for a separate list of those. When a tab has both a `.json` and a `pkgi_*.txt` file, the `.json` file is used.
-
-To add or correct a title's details without editing its list, create `metadata.json` in `/dev_hdd0/game/PKG228000/USRDIR/data/`, keyed by title ID:
-
-```json
-{
-  "NPUB30000": {
-    "description": "A description of the game.",
-    "release_date": "2010-05-04",
-    "developer": "Developer name",
-    "publisher": "Publisher name",
-    "genres": ["Adventure", "Puzzle"],
-    "players": "1 player"
-  }
-}
-```
-
-### Servers that need a cookie or token
-
-If a list server or a package host needs a cookie, a token or another header, add it to `config.json` (in `/dev_hdd0/game/PKG228000/USRDIR/data/`, over FTP) under `PREFERENCES`, then restart PKG Manager or choose **Settings > Content > Content sources > Reload content lists**:
-
-```json
-"PREFERENCES": {
-  "CONTENT_URLS": { ... },
-  "HTTP_HEADERS": {
-    "User-Agent": "PKGManager"
-  },
-  "HTTP_HEADERS_BY_HOST": {
-    "myserver.com": { "Cookie": "session=abc123" },
-    "files.example.org:8080": { "Authorization": "Bearer xyz" }
-  }
-}
-```
-
-- `HTTP_HEADERS` are sent to every server; `HTTP_HEADERS_BY_HOST` only to the host named (any case; add `:port` to match one port only). A host's header replaces an every-server header of the same name.
-- They are sent with content-list downloads, package downloads and a list's separate RAP links. Covers, game details and PKG Manager's own update check do not send them.
-- A cookie is just a `Cookie` header.
-- When a server redirects to another host (a CDN, a mirror), that host gets only its own `HTTP_HEADERS_BY_HOST` entry and the harmless `HTTP_HEADERS`: a cookie, `Authorization` or any header whose name holds "auth", "token", "key", "secret", "session" or "pass" is not passed on. A redirect from `https://` to `http://` drops them as well, even on the same host.
-- A header PKG Manager sets itself (`Range`, `Host`, `Connection` and the like), a value that is not text in quotes, or one with a line break is skipped, and the reason is written to PKG Manager's log.
-- Settings never changes or removes them. They are written to the log by name only, never with their values.
-- **Download in background** is not offered for those servers: the PS3's Download Manager cannot send headers.
+Where lists come from, the settings file, the PKGi import, every list format, `metadata.json` and custom HTTP headers are all in [Lists and settings](CONFIG.md).
 
 ## Controls
 
@@ -276,7 +161,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 
 | Path | Contents |
 | --- | --- |
-| `config.json` | Settings, content-source URLs and [custom HTTP headers](#servers-that-need-a-cookie-or-token) |
+| `config.json` | Settings, content-source URLs and [custom HTTP headers](CONFIG.md#servers-that-need-a-cookie-or-token) |
 | `keys.txt` | The optional [keys file](#keys-file) you supply |
 | `ContentJSONs/` | Local, imported and cached content lists |
 | `Covers/` | Cached cover art, avatar and theme pictures |

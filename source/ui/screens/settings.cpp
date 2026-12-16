@@ -161,7 +161,7 @@ public:
             sound(Sfx::Move);
         }
         Row& r = rows_[index_];
-        if (in.press(kCross) && r.activate) r.activate();
+        if (in.press(kCross) && r.activate && !r.disabled) r.activate();
         const bool right = in.repeat(kRight) && !right_latched_;
         if (r.adjust && (in.repeat(kLeft) || right)) {
             r.adjust(right ? 1 : -1);
@@ -231,17 +231,18 @@ public:
             const Rect row{pane_x, y, pane_w, kRowH - 12};
             const Rect shown = row.intersect(view);
             if (!shown.empty()) ctx.app.add_target(shown, i, shown.h != row.h);
-            const Color ink = on && !classic ? t.accent_text : t.text;
+            const Color ink = r.disabled ? t.faint : on && !classic ? t.accent_text : t.text;
             if (classic) {
                 c.fill_rounded(row, 14, on ? t.surface_hi : gfx::with_alpha(t.surface, 170));
                 if (on) c.stroke_rounded({row.x - 3, row.y - 3, row.w + 6, row.h + 6}, 17, 3, t.focus);
             } else {
-                c.fill_rounded(row, 12, on ? t.accent : gfx::with_alpha(t.surface, in_list_ ? 140 : 200));
+                const Color focus = r.disabled ? gfx::with_alpha(t.text, 30) : t.accent;
+                c.fill_rounded(row, 12, on ? focus : gfx::with_alpha(t.surface, in_list_ ? 140 : 200));
             }
             const int ty = row.y + (row.h - line) / 2;
             const int lw = gfx::text_width(Face::SansSemiBold, body, label);
             gfx::draw_text(c, Face::SansSemiBold, body, row.x + 30, ty, label, ink);
-            if (!r.value.empty() || (r.activate && !r.adjust)) {
+            if (!r.value.empty() || (r.activate && !r.adjust && !r.disabled)) {
                 std::string v = r.value.empty() ? std::string() : std::string(T(r.value));
                 if (r.adjust) v = "\xE2\x80\xB9  " + v + "  \xE2\x80\xBA";
                 else if (r.activate) v += v.empty() ? "\xE2\x80\xBA" : "  \xE2\x80\xBA";
@@ -288,6 +289,7 @@ private:
         std::function<void(int)> adjust;
         bool heading = false;
         float progress = -1;
+        bool disabled = false;
     };
 
     void build() {
@@ -353,8 +355,9 @@ private:
         }
         rows_.push_back({N_("Content"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Content sources"), "", [&ctx = ctx] { open_content_sources(ctx); }, nullptr, false});
-        rows_.push_back({N_("Update lists now"), g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "",
-                         [&ctx = ctx] { reload_catalog(ctx, true); ctx.app.toast(N_("Refreshing the lists\xE2\x80\xA6")); }, nullptr, false});
+        rows_.push_back({N_("Update lists now"),
+                         g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "", [&ctx = ctx] { refresh_lists(ctx); }, nullptr, false});
+        rows_.back().disabled = g_lists_refreshed;
 
         rows_.push_back({N_("Look & sound"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Theme"), theme_label(theme_from_name(cfg.theme)), nullptr,

@@ -105,8 +105,6 @@ TEST(list_refresh_sends_its_version_and_cleans_up) {
     std::string meta;
     CHECK(lib::read_file(lib::join_path(lists, "GAMES.web.meta"), meta) && meta.find("v1") != std::string::npos);
 
-    CHECK(!store::Catalog::lists_changed(first.config(), data));
-
     const int sent = server.bodies_sent;
     store::Catalog same;
     same.load(true);
@@ -116,14 +114,15 @@ TEST(list_refresh_sends_its_version_and_cleans_up) {
 
     server.etag = "\"v2\"";
     server.body = pkgi_list(4);
-    CHECK(store::Catalog::lists_changed(same.config(), data));
     store::Catalog changed;
+    auto lists_done = std::make_shared<std::atomic<int>>(0);
+    changed.report_progress(lists_done);
     changed.load(true);
+    CHECK(lists_done->load() == (int)store::Category::Count);
     CHECK(changed.refresh_changed() && changed.items(store::Category::Games).size() == 4);
     CHECK(changed.refresh_changes().size() == 1 &&
           changed.refresh_changes()[0].find("1 new") != std::string::npos);
     CHECK(lib::read_file(lib::join_path(lists, "GAMES.web.meta"), meta) && meta.find("v2") != std::string::npos);
-    CHECK(!store::Catalog::lists_changed(changed.config(), data));
 
     const std::vector<std::string> expected{"GAMES.web.json", "GAMES.web.meta", "GAMES.web.url"};
     CHECK(names_in(lists) == expected);

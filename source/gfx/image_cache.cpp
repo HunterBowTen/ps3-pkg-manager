@@ -32,6 +32,9 @@ constexpr int kMaxDecode = 1600;
 constexpr uint64_t kOutOfMemoryPauseMs = 30 * 1000;
 constexpr uint64_t kDefaultMaxFileBytes = 64ull * 1024 * 1024;
 std::atomic<uint64_t> g_max_file_bytes{kDefaultMaxFileBytes};
+std::atomic<int> g_net_loads{6};
+std::atomic<int> g_disk_jobs{2};
+std::atomic<int> g_keeping{0};
 std::atomic<size_t> g_decode_room{SIZE_MAX};
 std::atomic<size_t> g_decoding{0};
 bool g_short_of_room = false;
@@ -47,7 +50,6 @@ size_t budget() { return g_budget_set ? g_budget_set : (size_t)pal::limits().ima
 size_t max_entries() { return g_max_entries_set ? g_max_entries_set : (size_t)pal::limits().image_max_entries; }
 int g_inflight = 0;
 std::list<std::string> g_pending;
-constexpr int kMaxLocalInflight = 2;
 int g_local_inflight = 0;
 std::list<std::string> g_local_pending;
 std::atomic<int> g_waiting_count{0};
@@ -96,7 +98,6 @@ struct SizedJob {
     int w = 0, h = 0;
     float density = 1.f;
 };
-constexpr int kMaxSizedInflight = 2;
 int g_sized_inflight = 0;
 std::list<SizedJob> g_sized_pending;
 
@@ -191,7 +192,7 @@ bool waiting_for_room() {
     return g_short_of_room;
 }
 
-int loads_allowed() { return pal::memory().low() ? std::min(2, pal::limits().image_loads) : pal::limits().image_loads; }
+int loads_allowed() { return pal::memory().low() ? std::min(2, g_net_loads.load()) : g_net_loads.load(); }
 
 bool fetch(const std::string& source, std::string& bytes) {
     {
@@ -348,7 +349,7 @@ void pump_sized() {
     }
     auto source_of = [](const SizedJob& j) -> const std::string& { return j.source; };
     while (g_sized_pending.size() > kMaxPending) drop_sized(farthest(g_sized_pending, source_of));
-    while (g_sized_inflight < kMaxSizedInflight && !g_sized_pending.empty()) {
+    while (g_sized_inflight < g_disk_jobs.load() && !g_sized_pending.empty()) {
         auto next = next_to_start(g_sized_pending, source_of);
         SizedJob job = std::move(*next);
         g_sized_pending.erase(next);
@@ -507,7 +508,7 @@ void pump() {
     pump_sized();
     prune_pending(g_local_pending, false);
     prune_pending(g_pending, true);
-    while (!waiting_for_room() && g_local_inflight < kMaxLocalInflight && !g_local_pending.empty()) {
+    while (!waiting_for_room() && g_local_inflight < g_disk_jobs.load() && !g_local_pending.empty()) {
         auto next = next_to_start(g_local_pending, same);
         std::string source = std::move(*next);
         g_local_pending.erase(next);
@@ -742,9 +743,15 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
                     scaled->density = density;
                     work = pal::clock().now_us() - t0;
                     std::string jpeg;
-                    if (!keep.empty() && scaled->opaque && !scaled->empty() && encode_jpeg(*scaled, 90, jpeg)) {
-                        lib::make_dirs(lib::parent_dir(keep));
-                        kept = lib::write_file_atomic(keep, jpeg);
+                    if (!keep.empty() && scaled->opaque && !scaled->empty()) {
+                        struct Turn {
+                            bool mine = g_keeping.fetch_add(1) < g_disk_jobs.load();
+                            ~Turn() { --g_keeping; }
+                        } turn;
+                        if (turn.mine && encode_jpeg(*scaled, 90, jpeg)) {
+                            lib::make_dirs(lib::parent_dir(keep));
+                            kept = lib::write_file_atomic(keep, jpeg);
+                        }
                     }
                 });
                 if (no_memory) {
@@ -896,6 +903,11 @@ void image_set_fetcher(ImageFetcher fetch) {
     g_loader_lock.lock();
     g_fetcher = std::move(fetch);
     g_loader_lock.unlock();
+}
+
+void image_set_load_limits(int net_loads, int disk_jobs) {
+    g_net_loads = net_loads > 0 ? net_loads : 6;
+    g_disk_jobs = disk_jobs > 0 ? disk_jobs : 2;
 }
 
 void image_set_decode_limits(int64_t max_pixels, uint64_t max_file_bytes) {

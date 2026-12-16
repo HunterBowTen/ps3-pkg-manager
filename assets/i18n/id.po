@@ -1098,7 +1098,7 @@ msgstr "Kecepatan unduh"
 msgid "Cancel"
 msgstr "Batal"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Selesai"
 
@@ -2210,12 +2210,12 @@ msgid "Box"
 msgstr "Kotak"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Memori tidak cukup untuk memperbarui daftar. Daftar saat ini tetap dipakai."
+msgid "Refreshing the lists…"
+msgstr "Memperbarui daftar…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Tidak ada daftar beralamat web untuk diperbarui."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Memori tidak cukup untuk memperbarui daftar. Daftar saat ini tetap dipakai."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2264,6 +2264,14 @@ msgstr "Status instalasi"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Hapus filter"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Konten"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Perbarui daftar sekarang"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2383,20 +2391,8 @@ msgid "Download folder"
 msgstr "Folder unduhan"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Konten"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Perbarui daftar sekarang"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Memperbarui…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Memperbarui daftar…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

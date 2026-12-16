@@ -1098,7 +1098,7 @@ msgstr "ダウンロード速度"
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "完了"
 
@@ -2210,12 +2210,12 @@ msgid "Box"
 msgstr "箱"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "リストを更新するためのメモリーが足りません。現在のリストはそのままです。"
+msgid "Refreshing the lists…"
+msgstr "リストを更新しています…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "更新できるWebアドレスのリストがありません。"
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "リストを更新するためのメモリーが足りません。現在のリストはそのままです。"
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2264,6 +2264,14 @@ msgstr "インストール状態"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "絞り込みを解除"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "コンテンツ"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "リストを今すぐ更新"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2383,20 +2391,8 @@ msgid "Download folder"
 msgstr "保存フォルダー"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "コンテンツ"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "リストを今すぐ更新"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "更新中…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "リストを更新しています…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

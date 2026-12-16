@@ -1098,7 +1098,7 @@ msgstr "Download-Tempo"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Fertig"
 
@@ -2213,12 +2213,12 @@ msgid "Box"
 msgstr "Karton"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Nicht genug Arbeitsspeicher, um die Listen zu aktualisieren. Die aktuellen Listen bleiben."
+msgid "Refreshing the lists…"
+msgstr "Listen werden abgerufen…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Keine Listen mit Webadresse zum Aktualisieren."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Nicht genug Arbeitsspeicher, um die Listen zu aktualisieren. Die aktuellen Listen bleiben."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2267,6 +2267,14 @@ msgstr "Installationsstatus"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Inhalte"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Listen jetzt aktualisieren"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2386,20 +2394,8 @@ msgid "Download folder"
 msgstr "Download-Ordner"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Inhalte"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Listen jetzt aktualisieren"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Abruf läuft…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Listen werden abgerufen…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

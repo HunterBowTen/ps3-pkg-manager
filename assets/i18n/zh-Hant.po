@@ -1098,7 +1098,7 @@ msgstr "下載速度"
 msgid "Cancel"
 msgstr "取消"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "完成"
 
@@ -2210,12 +2210,12 @@ msgid "Box"
 msgstr "紙箱"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "記憶體不足，無法更新清單。將保留目前的清單。"
+msgid "Refreshing the lists…"
+msgstr "正在重新整理清單…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "沒有含網址、可重新整理的清單。"
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "記憶體不足，無法更新清單。將保留目前的清單。"
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2264,6 +2264,14 @@ msgstr "安裝狀態"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "清除篩選"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "內容"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "立即更新清單"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2383,20 +2391,8 @@ msgid "Download folder"
 msgstr "下載資料夾"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "內容"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "立即更新清單"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "重新整理中…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "正在重新整理清單…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

@@ -1098,7 +1098,7 @@ msgstr "다운로드 속도"
 msgid "Cancel"
 msgstr "취소"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "완료"
 
@@ -2210,12 +2210,12 @@ msgid "Box"
 msgstr "상자"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "목록을 업데이트할 메모리가 부족합니다. 지금 목록은 그대로 유지됩니다."
+msgid "Refreshing the lists…"
+msgstr "목록을 새로 고치는 중…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "목록을 업데이트할 메모리가 부족합니다. 지금 목록은 그대로 유지됩니다."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2264,6 +2264,14 @@ msgstr "설치 상태"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "필터 지우기"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "콘텐츠"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "지금 목록 업데이트"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2383,20 +2391,8 @@ msgid "Download folder"
 msgstr "다운로드 폴더"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "콘텐츠"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "지금 목록 업데이트"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "새로 고침 중…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "목록을 새로 고치는 중…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

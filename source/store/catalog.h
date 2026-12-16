@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 
+#include <atomic>
 #include <memory>
 #include <map>
 #include <string>
@@ -89,7 +90,6 @@ enum class InstalledFilter { Any, Installed, NotInstalled };
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
-    int64_t lists_checked_at = 0;
     bool debug_log = false;
     std::string theme = "ps3";
     bool theme_chosen = false;
@@ -118,8 +118,6 @@ struct Config {
     std::vector<HttpHeader> http_headers;
 };
 
-constexpr int64_t kListCheckSeconds = 6 * 60 * 60;
-
 std::vector<Config::HttpHeader> parse_http_headers(const lib::Json& preferences, std::vector<std::string>* problems);
 std::vector<std::pair<std::string, std::string>> request_headers(const Config& config, const std::string& url);
 std::vector<std::pair<std::string, std::string>> request_headers(const std::string& url);
@@ -144,7 +142,7 @@ public:
     bool refresh_changed() const { return !refresh_changes_.empty(); }
     const std::vector<std::string>& refresh_changes() const { return refresh_changes_; }
 
-    static bool lists_changed(const Config& config, const std::string& data_root);
+    void report_progress(std::shared_ptr<std::atomic<int>> lists_done) { lists_done_ = std::move(lists_done); }
 
     Config& config() { return config_; }
     void save_config();
@@ -169,6 +167,7 @@ private:
     lib::Json config_json_;
     std::vector<Item> items_[(int)Category::Count];
     std::vector<std::string> problems_;
+    std::shared_ptr<std::atomic<int>> lists_done_;
 };
 
 std::shared_ptr<Catalog> catalog();

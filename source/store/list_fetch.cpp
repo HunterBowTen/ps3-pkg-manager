@@ -81,44 +81,6 @@ std::string file_digest(const std::string& path) {
     return h.hex();
 }
 
-std::string etag_value(const std::string& etag) {
-    return lib::starts_with(etag, "W/") ? etag.substr(2) : etag;
-}
-
-}
-
-bool Catalog::lists_changed(const Config& config, const std::string& data_root) {
-    const std::string dir = lib::join_path(data_root, "ContentJSONs");
-    for (int i = 0; i < (int)Category::Count; ++i) {
-        const Category c = (Category)i;
-        const std::string& url = config.content_urls[i];
-        if (url.empty()) continue;
-        const std::string file = lib::join_path(dir, category_file(c));
-        const std::string web_copy = file.substr(0, file.size() - 5) + ".web.json";
-        std::string saved_url;
-        if (!lib::file_exists(web_copy) || !lib::read_file(web_copy.substr(0, web_copy.size() - 5) + ".url", saved_url) ||
-            lib::trim(saved_url) != url) {
-            LOG("catalog: check: %s list never saved", category_name(c));
-            return true;
-        }
-        const ListVersion saved = read_list_version(web_copy);
-        lib::HttpRequest request = lib::make_request(lib::Fetch::ListCheck, url);
-        request.method = "HEAD";
-        request.scoped_headers = config.http_headers;
-        const lib::HttpResponse head = lib::http_request(request);
-        if (!head.ok()) {
-            LOG("catalog: check: %s list not reached (%s)", category_name(c), lib::describe_failure(head).c_str());
-            continue;
-        }
-        const bool same = !head.etag.empty() && !saved.etag.empty()
-                              ? etag_value(head.etag) == etag_value(saved.etag)
-                              : !head.last_modified.empty() && head.last_modified == saved.last_modified;
-        if (!same) {
-            LOG("catalog: check: %s list changed (or its server gives no version)", category_name(c));
-            return true;
-        }
-    }
-    return false;
 }
 
 void Catalog::load_category(Category c) {

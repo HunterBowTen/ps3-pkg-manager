@@ -277,6 +277,9 @@ void App::draw() {
     if (!decode_limited) {
         decode_limited = true;
         gfx::image_set_decode_limits(ctx_.limits().max_decode_pixels, ctx_.limits().picture_max_bytes);
+        gfx::image_set_load_limits(ctx_.limits().image_loads, ctx_.limits().image_disk_jobs);
+        store::cover_warmer::set_pace(ctx_.limits().cover_warm_threads, ctx_.limits().cover_warm_batch,
+                                      ctx_.limits().cover_warm_pause_ms);
     }
     static bool limited = false;
     if (!limited && sink.pixel_height() > 720) {

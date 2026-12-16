@@ -1098,7 +1098,7 @@ msgstr "Скорость загрузки"
 msgid "Cancel"
 msgstr "Отмена"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Готово"
 
@@ -2216,12 +2216,12 @@ msgid "Box"
 msgstr "Коробка"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Недостаточно памяти для обновления списков. Текущие списки сохранены."
+msgid "Refreshing the lists…"
+msgstr "Обновление списков…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Нет списков с веб-адресом для обновления."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Недостаточно памяти для обновления списков. Текущие списки сохранены."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2270,6 +2270,14 @@ msgstr "Статус установки"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Контент"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Обновить списки сейчас"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2389,20 +2397,8 @@ msgid "Download folder"
 msgstr "Папка загрузок"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Контент"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Обновить списки сейчас"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Обновление…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Обновление списков…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

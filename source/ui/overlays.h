@@ -35,6 +35,7 @@ struct MenuItem {
     bool heading = false;
     // When set, the row is listed only while it returns true.
     std::function<bool()> shown;
+    std::function<bool()> disabled;
 };
 
 inline MenuItem menu_heading(const std::string& label) {

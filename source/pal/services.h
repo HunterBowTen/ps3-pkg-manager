@@ -113,6 +113,10 @@ struct Limits {
     uint64_t image_budget_hd_bytes = 64ull * 1024 * 1024;
     int image_max_entries = 400;
     int image_loads = 6;
+    int image_disk_jobs = 2;
+    int cover_warm_threads = 2;
+    int cover_warm_batch = 24;
+    int cover_warm_pause_ms = 0;
     int cover_decode_px = 800;
     int cover_cached_px = 512;
     uint64_t catalog_budget_bytes = 0;

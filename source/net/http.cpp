@@ -260,6 +260,7 @@ HttpResponse http_request(const HttpRequest& request) {
         response.attempts = attempt;
         if (!repeatable || g_aborting || (request.stop && request.stop())) return response;
         if (response.status == -1 && starts_with(response.error, "The response is larger than")) return response;
+        if (response.status == -1 && starts_with(response.error, "Could not connect to")) return response;
         const int64_t wait = retry_wait_ms(request.retry, request.method, response, attempt + 1,
                                            (int64_t)time(nullptr), jitter_random());
         if (wait < 0) return response;

@@ -1098,7 +1098,7 @@ msgstr "Tốc độ tải"
 msgid "Cancel"
 msgstr "Hủy"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Xong"
 
@@ -2210,12 +2210,12 @@ msgid "Box"
 msgstr "Hộp"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Không đủ bộ nhớ để cập nhật danh sách. Danh sách hiện tại được giữ nguyên."
+msgid "Refreshing the lists…"
+msgstr "Đang làm mới danh sách…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Không có danh sách web nào để làm mới."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Không đủ bộ nhớ để cập nhật danh sách. Danh sách hiện tại được giữ nguyên."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2264,6 +2264,14 @@ msgstr "Trạng thái cài đặt"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Xóa bộ lọc"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Nội dung"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Cập nhật danh sách ngay"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2383,20 +2391,8 @@ msgid "Download folder"
 msgstr "Thư mục tải xuống"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Nội dung"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Cập nhật danh sách ngay"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Đang làm mới…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Đang làm mới danh sách…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

@@ -841,7 +841,11 @@ pal::Limits limits() {
     l.image_budget_bytes = 40ull * 1024 * 1024;
     l.image_budget_hd_bytes = 28ull * 1024 * 1024;
     l.image_max_entries = 400;
-    l.image_loads = 6;
+    l.image_loads = 3;
+    l.image_disk_jobs = 1;
+    l.cover_warm_threads = 1;
+    l.cover_warm_batch = 6;
+    l.cover_warm_pause_ms = 3000;
     l.cover_decode_px = 420;
     l.cover_cached_px = 420;
     l.catalog_budget_bytes = 40ull * 1024 * 1024;

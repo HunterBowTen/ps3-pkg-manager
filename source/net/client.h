@@ -10,7 +10,6 @@ namespace lib {
 enum class Fetch {
     Api,
     List,
-    ListCheck,
     Index,
     Picture,
     Range,

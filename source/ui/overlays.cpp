@@ -348,6 +348,7 @@ public:
         MenuItem* found = focused(shown);
         if (!found) return;
         MenuItem& item = *found;
+        if (item.disabled && item.disabled()) return;
         if (item.adjust) {
             if (in.repeat(kLeft)) item.adjust(-1);
             if (in.repeat(kRight)) item.adjust(1);
@@ -391,9 +392,10 @@ public:
                 continue;
             }
             const bool on = i == nav_.index;
+            const bool off = item.disabled && item.disabled();
             ctx.app.add_target(r, i);
-            if (on) c.fill_rounded(r, 12, t.accent);
-            const gfx::Color fg = on ? t.accent_text : item.destructive ? t.error : t.text;
+            if (on) c.fill_rounded(r, 12, off ? gfx::with_alpha(t.text, 30) : t.accent);
+            const gfx::Color fg = off ? t.faint : on ? t.accent_text : item.destructive ? t.error : t.text;
             const int ty = r.y + (r.h - gfx::font_metrics(Face::Sans, body).line_height) / 2;
             std::string value = item.value ? std::string(T(item.value())) : std::string();
             if (!value.empty()) value = gfx::ellipsize(Face::SansSemiBold, body, value, (r.w - 56) * 11 / 20);

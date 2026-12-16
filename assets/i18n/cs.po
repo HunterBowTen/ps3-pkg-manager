@@ -1098,7 +1098,7 @@ msgstr "Rychlost stahování"
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Hotovo"
 
@@ -2216,12 +2216,12 @@ msgid "Box"
 msgstr "Krabice"
 
 #: source/ui/screens/options.cpp
-msgid "Not enough memory to update the lists. The current lists stay."
-msgstr "Nedostatek paměti k aktualizaci seznamů. Současné seznamy zůstávají."
+msgid "Refreshing the lists…"
+msgstr "Obnovování seznamů…"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Žádné seznamy s webovou adresou k obnovení."
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Nedostatek paměti k aktualizaci seznamů. Současné seznamy zůstávají."
 
 #: source/ui/screens/options.cpp
 msgid "Some lists were left out: not enough memory."
@@ -2270,6 +2270,14 @@ msgstr "Stav instalace"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Zrušit filtry"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Obsah"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Aktualizovat seznamy teď"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2389,20 +2397,8 @@ msgid "Download folder"
 msgstr "Složka stahování"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Obsah"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Aktualizovat seznamy teď"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Obnovování…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Obnovování seznamů…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

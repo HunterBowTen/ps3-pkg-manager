@@ -4,6 +4,8 @@
 #include <dirent.h>
 #include <string.h>
 
+#include <set>
+
 #include "core/fs.h"
 #include "core/i18n.h"
 #include "core/log.h"
@@ -118,41 +120,54 @@ std::string delete_problem(const std::string& system_root, const Item& item, con
     return "";
 }
 
-void import_pkgi_lists(store::Config& config, const std::function<void()>& save_config) {
+void import_pkgi_lists(store::Config& config, const std::function<void()>& save_config, const std::string& pkgi) {
     const std::string marker = lib::join_path(pal::storage().data_root(), "pkgi-imported");
-    if (!lib::file_exists(marker)) {
-        const std::string pkgi = "/dev_hdd0/game/NP00PKGI3/USRDIR";
-        const std::string dest = lib::join_path(pal::storage().data_root(), "ContentJSONs");
-        lib::make_dirs(dest);
-        std::string pkgi_config;
-        lib::read_file(lib::join_path(pkgi, "config.txt"), pkgi_config, 64 * 1024);
-        const std::vector<std::string> config_lines = lib::split(pkgi_config, '\n');
-        bool urls_changed = false;
-        int copied = 0;
-        for (int i = 0; i < (int)Category::Count; ++i) {
-            const char* name = store::category_pkgi_file((Category)i);
-            if (!name) continue;
-            const std::string target = lib::join_path(dest, name);
-            std::string body;
-            if (!lib::file_exists(target) && lib::read_file(lib::join_path(pkgi, name), body, store::kMaxListBytes) &&
-                lib::write_file_atomic(target, body))
+    std::string seen_text;
+    lib::read_file(marker, seen_text, 64 * 1024);
+    std::set<std::string> seen;
+    for (const std::string& line : lib::split(seen_text, '\n'))
+        if (!lib::trim(line).empty()) seen.insert(lib::trim(line));
+    std::string pkgi_config;
+    lib::read_file(lib::join_path(pkgi, "config.txt"), pkgi_config, 64 * 1024);
+    const std::vector<std::string> config_lines = lib::split(pkgi_config, '\n');
+    const std::string dest = lib::join_path(pal::storage().data_root(), "ContentJSONs");
+    std::vector<std::string> taken;
+    bool urls_changed = false;
+    int copied = 0;
+    for (int i = 0; i < (int)Category::Count; ++i) {
+        const char* name = store::category_pkgi_file((Category)i);
+        if (!name) continue;
+        const std::string file_mark = std::string("file ") + name;
+        const std::string target = lib::join_path(dest, name);
+        std::string body;
+        if (!seen.count(file_mark) && !lib::file_exists(target) &&
+            lib::read_file(lib::join_path(pkgi, name), body, store::kMaxListBytes)) {
+            lib::make_dirs(dest);
+            if (lib::write_file_atomic(target, body)) {
                 ++copied;
-            const std::string key = "url_" + std::string(name).substr(5, std::string(name).size() - 9);
-            for (const std::string& raw : config_lines) {
-                const std::string line = lib::trim(raw);
-                if (!lib::starts_with(line, key + " ") && !lib::starts_with(line, key + "\t")) continue;
-                const std::string url = lib::trim(line.substr(key.size()));
-                if (config.content_urls[i].empty() &&
-                    lib::is_web_url(url)) {
-                    config.content_urls[i] = url;
-                    urls_changed = true;
-                }
+                taken.push_back(file_mark);
             }
         }
-        if (urls_changed) save_config();
-        LOG("catalog: PKGi import: %d databases copied%s", copied, urls_changed ? ", list addresses added" : "");
-        lib::write_file_atomic(marker, "PKGi-PS3 lists copied once.\n");
+        const std::string key = "url_" + std::string(name).substr(5, std::string(name).size() - 9);
+        for (const std::string& raw : config_lines) {
+            const std::string line = lib::trim(raw);
+            if (!lib::starts_with(line, key + " ") && !lib::starts_with(line, key + "\t")) continue;
+            const std::string url = lib::trim(line.substr(key.size()));
+            const std::string url_mark = "url " + key + " " + url;
+            if (!lib::is_web_url(url) || seen.count(url_mark)) continue;
+            seen.insert(url_mark);
+            taken.push_back(url_mark);
+            if (config.content_urls[i].empty()) {
+                config.content_urls[i] = url;
+                urls_changed = true;
+            }
+        }
     }
+    if (urls_changed) save_config();
+    if (taken.empty()) return;
+    for (const std::string& line : taken) seen_text += line + "\n";
+    lib::write_file_atomic(marker, seen_text);
+    LOG("catalog: PKGi import: %d databases copied%s", copied, urls_changed ? ", list addresses added" : "");
 }
 
 }
