@@ -69,7 +69,8 @@ struct Cmd {
         method(0x1814, {((count - 1) << 24) | first});
         method(0x1808, {0});
     }
-    void timestamp(uint32_t index) { method(0x1800, {0x10000000u | ((index << 4) & 0x0FFFFFF0u)}); }
+    void timestamp(uint32_t index) { method(0x1800, {0x01000000u | ((index << 4) & 0x00FFFFF0u)}); }
+    void old_timestamp(uint32_t index) { method(0x1800, {0x10000000u | ((index << 4) & 0x0FFFFFF0u)}); }
     void broken_timestamp(uint32_t index, uint32_t stale) {
         w.push_back(0x00041800u);
         w.push_back(stale);
@@ -277,7 +278,7 @@ TEST(rsx_check_stream_good_frame) {
     const Violations v = check_commands(c.w.data(), c.w.size(), 0x0E000000);
     CHECK(!has_errors(v));
     CHECK(rules_known(v));
-    CHECK(v.size() == 1 && has(v, "REPORT-TYPE", Severity::Warning));
+    CHECK(v.empty());
 }
 
 TEST(rsx_check_stream_texture_probes) {
@@ -312,6 +313,10 @@ TEST(rsx_check_stream_timestamp) {
     fixed.timestamp(400);
     v = check_commands(fixed.w.data(), fixed.w.size());
     CHECK(!has_errors(v));
+    Cmd old;
+    old.old_timestamp(400);
+    v = check_commands(old.w.data(), old.w.size());
+    CHECK(has(v, "REPORT-TYPE", Severity::Error));
     Cmd far;
     far.timestamp(4000);
     CHECK(has(check_commands(far.w.data(), far.w.size()), "REPORT-RANGE"));

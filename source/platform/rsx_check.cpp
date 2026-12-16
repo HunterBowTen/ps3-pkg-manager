@@ -85,8 +85,8 @@ const std::vector<Rule> kRules = {
      "RPCS3 nv4097.cpp (\"semaphore using unaligned offset\" -> FIFO recovery); 256 labels x 16 bytes"},
     {"REPORT-RANGE", "Local report index 0..2047: GET_REPORT offset below 0x8000 and a multiple of 16.",
      "RPCS3 gcm_enums.h CELL_GCM_INDEX_RANGE_REPORT_LOCAL_COUNT 2048; rsx_utils.cpp \"Local RSX REPORT offset out of range\""},
-    {"REPORT-TYPE", "GET_REPORT type 1..5 (pixel count, z-cull stats) or 0x10 (PSL1GHT's timestamp, unverified); never 0.",
-     "RPCS3 nv4097.cpp get_report (\"Bad type\"); commands_impl.h rsxSetTimeStamp"},
+    {"REPORT-TYPE", "GET_REPORT type 1..5 (pixel count, z-cull stats); a timestamp is type 1. Type 0x10 (old PSL1GHT rsxSetTimeStamp) and 0 are not valid.",
+     "RPCS3 nv4097.cpp get_report (\"Bad type\"); PS3DK gcm_command_c.h cellGcmSetTimeStamp (type 1); console test for PSL1GHT PR 181: type 0x10 raised graphics exception 0x106 and stopped the RSX"},
     {"SCISSOR", "Scissor x, y 0..4095, width and height 0..4096, inside the render target.", "commands_inc.h viewport ranges (0..4096); 16-bit fields"},
     {"MEM-RANGE", "Local-memory objects end inside the 256 MB of RSX local memory.", "psdevwiki RSX (256 MB GDDR3); RPCS3 rsx_utils.cpp \"Local RSX offset out of range\""},
     {"CMD-HEADER", "A method header has bits 0-1, 16-17, 29 and 31 clear; other forms are jump (old 0x20000000 | offset, new offset | 1), call (offset | 2) or return (0x00020000).",
@@ -640,10 +640,10 @@ void CommandChecker::write(uint32_t m, uint32_t v, uint32_t at, Violations& out)
     }
     case kGetReport: {
         const uint32_t type = v >> 24, offset = v & 0xFFFFFF;
-        if (type == 0 || (type > 5 && type != 0x10))
+        if (type == 0x10)
+            add(out, "REPORT-TYPE", E, at, "GET_REPORT type 0x10 (old rsxSetTimeStamp): graphics exception 0x106 on the console");
+        else if (type == 0 || type > 5)
             add(out, "REPORT-TYPE", E, at, "GET_REPORT argument 0x%08x: type %u", v, type);
-        else if (type == 0x10)
-            add(out, "REPORT-TYPE", W, at, "GET_REPORT type 0x10 (PSL1GHT timestamp, unverified on the console)");
         if (offset >= kLocalReports * 16 || offset % 16)
             add(out, "REPORT-RANGE", E, at, "GET_REPORT offset 0x%06x (multiples of 16 below 0x8000)", offset);
         break;
