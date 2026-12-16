@@ -1134,7 +1134,7 @@ msgstr "符號"
 msgid "Space"
 msgstr "空白"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "關閉"
 
@@ -1319,7 +1319,7 @@ msgstr "無法將 {1} 排入佇列。請檢查其下載位置。"
 msgid "Queued {1}"
 msgstr "已將 {1} 加入佇列"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "正在下載 {1}"

@@ -1134,7 +1134,7 @@ msgstr "Символы"
 msgid "Space"
 msgstr "Пробел"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1319,7 +1319,7 @@ msgstr "Не удалось добавить {1} в очередь. Провер
 msgid "Queued {1}"
 msgstr "В очереди: {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Загрузка: {1}"

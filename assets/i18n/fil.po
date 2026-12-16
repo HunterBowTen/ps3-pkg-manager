@@ -1134,7 +1134,7 @@ msgstr "Simbolo"
 msgid "Space"
 msgstr "Espasyo"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Isara"
 
@@ -1319,7 +1319,7 @@ msgstr "Hindi mailagay sa pila ang {1}. Tingnan kung saan ito ida-download."
 msgid "Queued {1}"
 msgstr "Nakapila ang {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Dina-download ang {1}"

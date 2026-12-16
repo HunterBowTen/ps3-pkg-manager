@@ -535,7 +535,10 @@ void offer_update(const Context& ctx) {
     const std::string where = std::string(ctx.content.update_source().file);
     const std::string installer = ctx.content.strings().update_installer;
     open_menu(ctx, N_("Update available"),
-              {{N_("Download"), nullptr, [&ctx = ctx] { ctx.store.updater().download(); }, nullptr},
+              {{N_("Download"), nullptr, [&ctx = ctx] {
+                   ctx.store.updater().download();
+                   show_update_download(ctx);
+               }, nullptr},
                {N_("Not now"), nullptr, [] {}, nullptr}},
               "PKG Manager " + ctx.store.updater().available_version() + ". " +
               Tf("It is saved to {1} and checked. Then close PKG Manager and install it from {2}. PKG Manager does not "

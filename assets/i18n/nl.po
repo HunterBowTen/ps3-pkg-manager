@@ -1134,7 +1134,7 @@ msgstr "Tekens"
 msgid "Space"
 msgstr "Spatie"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Sluiten"
 
@@ -1319,7 +1319,7 @@ msgstr "Kan {1} niet in de wachtrij zetten. Controleer de downloadlocatie."
 msgid "Queued {1}"
 msgstr "{1} in wachtrij"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1} wordt gedownload"

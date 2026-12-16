@@ -1134,7 +1134,7 @@ msgstr "Symboly"
 msgid "Space"
 msgstr "Mezera"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Zavřít"
 
@@ -1319,7 +1319,7 @@ msgstr "{1} nelze zařadit do fronty. Zkontrolujte cíl stahování."
 msgid "Queued {1}"
 msgstr "Ve frontě: {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Stahuje se {1}"

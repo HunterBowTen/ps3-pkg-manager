@@ -1134,7 +1134,7 @@ msgstr "Ký hiệu"
 msgid "Space"
 msgstr "Dấu cách"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Đóng"
 
@@ -1319,7 +1319,7 @@ msgstr "Không thể đưa {1} vào hàng chờ. Hãy kiểm tra nơi lưu tải
 msgid "Queued {1}"
 msgstr "Đã thêm {1} vào hàng chờ"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Đang tải {1}"

@@ -1134,7 +1134,7 @@ msgstr "기호"
 msgid "Space"
 msgstr "스페이스"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "닫기"
 
@@ -1319,7 +1319,7 @@ msgstr "{1}을(를) 대기열에 추가할 수 없습니다. 다운로드 위치
 msgid "Queued {1}"
 msgstr "{1} 대기 중"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1} 다운로드 중"

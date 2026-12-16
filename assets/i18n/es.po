@@ -1134,7 +1134,7 @@ msgstr "Símbolos"
 msgid "Space"
 msgstr "Espacio"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1319,7 +1319,7 @@ msgstr "No se pudo poner {1} en cola. Compruebe su destino de descarga."
 msgid "Queued {1}"
 msgstr "{1} en cola"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Descargando {1}"

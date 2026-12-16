@@ -1134,7 +1134,7 @@ msgstr "Simbol"
 msgid "Space"
 msgstr "Spasi"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Tutup"
 
@@ -1319,7 +1319,7 @@ msgstr "Gagal mengantrekan {1}. Periksa tujuan unduhannya."
 msgid "Queued {1}"
 msgstr "{1} diantrekan"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Mengunduh {1}"

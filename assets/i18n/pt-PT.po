@@ -1134,7 +1134,7 @@ msgstr "Símbolos"
 msgid "Space"
 msgstr "Espaço"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Fechar"
 
@@ -1319,7 +1319,7 @@ msgstr "Não foi possível pôr {1} na fila. Verifique o destino da transferênc
 msgid "Queued {1}"
 msgstr "{1} na fila"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "A transferir {1}"

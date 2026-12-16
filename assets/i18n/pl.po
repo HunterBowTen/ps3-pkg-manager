@@ -1134,7 +1134,7 @@ msgstr "Symbole"
 msgid "Space"
 msgstr "Spacja"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Zamknij"
 
@@ -1319,7 +1319,7 @@ msgstr "Nie można dodać {1} do kolejki. Sprawdź miejsce pobierania."
 msgid "Queued {1}"
 msgstr "W kolejce: {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Pobieranie {1}"

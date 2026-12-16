@@ -1136,7 +1136,7 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr ""
 
@@ -1321,7 +1321,7 @@ msgstr ""
 msgid "Queued {1}"
 msgstr ""
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr ""

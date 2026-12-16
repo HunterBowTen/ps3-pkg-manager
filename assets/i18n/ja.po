@@ -1134,7 +1134,7 @@ msgstr "記号"
 msgid "Space"
 msgstr "スペース"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "閉じる"
 
@@ -1319,7 +1319,7 @@ msgstr "{1}をキューに追加できませんでした。ダウンロード先
 msgid "Queued {1}"
 msgstr "{1}をキューに追加"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1}をダウンロード中"
