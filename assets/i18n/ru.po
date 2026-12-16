@@ -631,6 +631,10 @@ msgstr "Медиа"
 msgid "Other"
 msgstr "Другое"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Недостаточно памяти для загрузки списков"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Азия"
@@ -882,18 +886,22 @@ msgstr "{1}: ожидание прекращено. Установка не по
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: не обновлен ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Список «{1}»"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "недостаточно памяти"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: без изменений"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: не обновлен ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: новых {2}, изменено {3}, удалено {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: загружен"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "слишком большой для списка JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -1086,7 +1098,7 @@ msgstr "Скорость загрузки"
 msgid "Cancel"
 msgstr "Отмена"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Готово"
 
@@ -1122,7 +1134,7 @@ msgstr "Символы"
 msgid "Space"
 msgstr "Пробел"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1307,7 +1319,7 @@ msgstr "Не удалось добавить {1} в очередь. Провер
 msgid "Queued {1}"
 msgstr "В очереди: {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Загрузка: {1}"
@@ -2204,8 +2216,16 @@ msgid "Box"
 msgstr "Коробка"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Нет списков с веб-адресом для обновления."
+msgid "Refreshing the lists…"
+msgstr "Обновление списков…"
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Недостаточно памяти для обновления списков. Текущие списки сохранены."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Некоторые списки пропущены: недостаточно памяти."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
@@ -2250,6 +2270,14 @@ msgstr "Статус установки"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Контент"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Обновить списки сейчас"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2369,20 +2397,8 @@ msgid "Download folder"
 msgstr "Папка загрузок"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Контент"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Обновить списки сейчас"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Обновление…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Обновление списков…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

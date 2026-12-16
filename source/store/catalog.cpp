@@ -15,6 +15,7 @@
 
 #include "core/fs.h"
 #include "core/log.h"
+#include "core/out_of_memory.h"
 #include "core/sha256.h"
 #include "core/text.h"
 #include "net/url.h"
@@ -309,6 +310,22 @@ size_t item_heap_bytes(const Item& it) {
     return n;
 }
 
+namespace {
+
+constexpr Category kLoadOrder[] = {Category::Games,   Category::Homebrew, Category::PS1,       Category::PS2,
+                                   Category::PSP,     Category::Apps,     Category::Updates,   Category::DLC,
+                                   Category::Demos,   Category::Emulators, Category::Themes,   Category::Avatars};
+static_assert(sizeof kLoadOrder / sizeof kLoadOrder[0] == (size_t)Category::Count, "every category loads once");
+constexpr size_t kLargestShrinkBytes = 4 * 1024 * 1024;
+
+size_t list_bytes(const std::vector<Item>& items) {
+    size_t n = heap_block(items.capacity() * sizeof(Item));
+    for (const Item& item : items) n += item_heap_bytes(item);
+    return n;
+}
+
+}
+
 bool region_shown(const Config& config, const std::string& region) {
     const bool label = region == "USA" || region == "EUR" || region == "JAP" || region == "ASIA" ||
                        region == "ALL" || region == "???";
@@ -330,29 +347,70 @@ Catalog::Catalog() {
 }
 
 void Catalog::load(bool refresh) {
+    if (!lib::ran_out_of_memory([&] { load_lists(refresh); })) return;
+    for (auto& category : items_) std::vector<Item>().swap(category);
+    memory_bytes_ = 0;
+    out_of_memory_ = true;
+    problems_.push_back(N_("Not enough memory to load the lists"));
+    loaded_ = true;
+    LOG("catalog: not enough memory to load the lists (%s)", pal::system().memory_report().c_str());
+}
+
+void Catalog::load_lists(bool refresh) {
     refresh_ = refresh;
     load_config();
     if (config_.download_to_usb) resolve_download_destination(config_, connected_usb_drives());
     content::backend().first_start(config_, [this] { save_config(); });
     const uint64_t lists_started = pal::clock().now_ms();
-    for (int i = 0; i < (int)Category::Count; ++i) load_category((Category)i);
+    const uint64_t budget = pal::limits().catalog_budget_bytes;
+    for (const Category c : kLoadOrder) {
+        const int i = (int)c;
+        list_room_bytes_ = !budget ? SIZE_MAX : memory_bytes_ < budget ? (size_t)(budget - memory_bytes_) : 0;
+        if (list_room_bytes_ < sizeof(Item)) list_room_bytes_ = 0;
+        const bool ran_out = lib::ran_out_of_memory([&] { load_category(c); });
+        if (lists_done_) ++*lists_done_;
+        if (!ran_out) {
+            memory_bytes_ += list_bytes(items_[i]);
+            continue;
+        }
+        std::vector<Item>().swap(items_[i]);
+        out_of_memory_ = true;
+        problems_.push_back(std::string(category_name(c)) + ": not enough memory to load this list");
+        LOG("catalog: %s: not enough memory; the list was left out (%s)", category_name(c),
+            pal::system().memory_report().c_str());
+    }
     LOG("catalog: lists read in %llu ms", (unsigned long long)(pal::clock().now_ms() - lists_started));
     {
         std::vector<Item>& games = items_[(int)Category::Games];
-        std::vector<Item> kept;
-        kept.reserve(games.size());
         size_t moved[(int)Category::Count] = {};
         for (Item& item : games) {
-            const Category to = content::backend().classify_game(item);
-            if (to == Category::Games) {
-                kept.push_back(std::move(item));
+            item.category = content::backend().classify_game(item);
+            if (item.category != Category::Games) ++moved[(int)item.category];
+        }
+        bool stays[(int)Category::Count] = {};
+        for (int i = 0; i < (int)Category::Count; ++i) {
+            const size_t wanted = items_[i].size() + moved[i];
+            if (!moved[i] || wanted <= items_[i].capacity()) continue;
+            if (lib::block_fits(wanted * sizeof(Item)) && !lib::ran_out_of_memory([&] { items_[i].reserve(wanted); }))
+                continue;
+            stays[i] = true;
+            LOG("catalog: games split: no room to move %zu titles to %s; they stay with the PS3 games", moved[i],
+                category_name((Category)i));
+            moved[i] = 0;
+        }
+        for (Item& item : games)
+            if (stays[(int)item.category]) item.category = Category::Games;
+        size_t kept = 0;
+        for (size_t at = 0; at < games.size(); ++at) {
+            Item& item = games[at];
+            if (item.category != Category::Games) {
+                items_[(int)item.category].push_back(std::move(item));
                 continue;
             }
-            item.category = to;
-            items_[(int)to].push_back(std::move(item));
-            ++moved[(int)to];
+            if (kept != at) games[kept] = std::move(item);
+            ++kept;
         }
-        games.swap(kept);
+        games.erase(games.begin() + (std::ptrdiff_t)kept, games.end());
         LOG("catalog: games split: %zu PS3, %zu PS2, %zu PS1, %zu PSP, %zu demos, %zu apps", games.size(),
             moved[(int)Category::PS2], moved[(int)Category::PS1], moved[(int)Category::PSP],
             moved[(int)Category::Demos], moved[(int)Category::Apps]);
@@ -385,7 +443,7 @@ void Catalog::load(bool refresh) {
     }
     std::string metadata;
     lib::Json local_metadata;
-    if (lib::read_file(lib::join_path(pal::storage().data_root(), "metadata.json"), metadata)) {
+    if (lib::read_file(lib::join_path(pal::storage().data_root(), "metadata.json"), metadata, 4 * 1024 * 1024)) {
         bool ok = false;
         const lib::Json root = lib::Json::parse(metadata, &ok);
         if (!ok || !root.is_object()) problems_.push_back("metadata.json: not a JSON object");
@@ -396,7 +454,10 @@ void Catalog::load(bool refresh) {
         }
     }
     set_local_metadata(local_metadata);
-    for (auto& category : items_) category.shrink_to_fit();
+    for (auto& category : items_)
+        if (category.capacity() - category.size() > category.size() / 8 + 64 &&
+            category.size() * sizeof(Item) <= kLargestShrinkBytes && lib::block_fits(category.size() * sizeof(Item)))
+            category.shrink_to_fit();
     {
         size_t titles = 0, in_lists = 0, on_heap = 0;
         for (const auto& category : items_) {
@@ -404,6 +465,7 @@ void Catalog::load(bool refresh) {
             in_lists += heap_block(category.capacity() * sizeof(Item));
             for (const auto& item : category) on_heap += item_heap_bytes(item);
         }
+        memory_bytes_ = in_lists + on_heap;
         LOG("catalog: memory: %zu titles take about %zu KB (Item %zu bytes; %zu KB in the lists, %zu KB on the heap)",
             titles, (in_lists + on_heap) / 1024, sizeof(Item), in_lists / 1024, on_heap / 1024);
     }

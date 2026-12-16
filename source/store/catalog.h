@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 
+#include <atomic>
 #include <memory>
 #include <map>
 #include <string>
@@ -89,7 +90,6 @@ enum class InstalledFilter { Any, Installed, NotInstalled };
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
-    int64_t lists_checked_at = 0;
     bool debug_log = false;
     std::string theme = "ps3";
     bool theme_chosen = false;
@@ -118,8 +118,6 @@ struct Config {
     std::vector<HttpHeader> http_headers;
 };
 
-constexpr int64_t kListCheckSeconds = 6 * 60 * 60;
-
 std::vector<Config::HttpHeader> parse_http_headers(const lib::Json& preferences, std::vector<std::string>* problems);
 std::vector<std::pair<std::string, std::string>> request_headers(const Config& config, const std::string& url);
 std::vector<std::pair<std::string, std::string>> request_headers(const std::string& url);
@@ -134,6 +132,9 @@ public:
     void load(bool refresh = false);
     void read_settings() { load_config(); }
     bool loaded() const { return loaded_; }
+    bool out_of_memory() const { return out_of_memory_; }
+    bool titles_left_out() const { return titles_left_out_; }
+    size_t memory_bytes() const { return memory_bytes_; }
     const std::vector<Item>& items(Category c) const { return items_[(int)c]; }
     size_t total() const;
     const std::vector<std::string>& problems() const { return problems_; }
@@ -141,7 +142,7 @@ public:
     bool refresh_changed() const { return !refresh_changes_.empty(); }
     const std::vector<std::string>& refresh_changes() const { return refresh_changes_; }
 
-    static bool lists_changed(const Config& config, const std::string& data_root);
+    void report_progress(std::shared_ptr<std::atomic<int>> lists_done) { lists_done_ = std::move(lists_done); }
 
     Config& config() { return config_; }
     void save_config();
@@ -151,16 +152,22 @@ private:
     void load_config();
     void resolve_latest_releases();
     void mark_shared_title_ids();
+    void load_lists(bool refresh);
     void load_category(Category c);
 
     uint64_t generation_ = 0;
     bool loaded_ = false;
+    bool out_of_memory_ = false;
+    bool titles_left_out_ = false;
+    size_t list_room_bytes_ = SIZE_MAX;
+    size_t memory_bytes_ = 0;
     bool refresh_ = false;
     std::vector<std::string> refresh_notes_, refresh_changes_;
     Config config_;
     lib::Json config_json_;
     std::vector<Item> items_[(int)Category::Count];
     std::vector<std::string> problems_;
+    std::shared_ptr<std::atomic<int>> lists_done_;
 };
 
 std::shared_ptr<Catalog> catalog();
@@ -171,7 +178,10 @@ int import_content_urls(const std::string& text, Config& config, std::string& pr
 bool offer_homebrew_catalog(Config& config);
 
 constexpr size_t kMaxListTitles = 100000;
-bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem);
+constexpr uint64_t kMaxListBytes = 16ull * 1024 * 1024;
+struct ListRoom;
+bool parse_content(const std::string& json, Category c, std::vector<Item>& out, std::string& problem,
+                   ListRoom* room = nullptr);
 std::string game_date(const std::string& value);
 void apply_metadata(Item& item, const lib::Json& fields);
 std::string metadata_key(const Item& item);
@@ -188,5 +198,14 @@ struct ListDiff {
 ListDiff diff_lists(const std::vector<Item>& before, const std::vector<Item>& after);
 void group_versions(std::vector<Item>& items);
 size_t item_heap_bytes(const Item& item);
+
+struct ListRoom {
+    size_t bytes = SIZE_MAX;
+    size_t used = 0;
+    size_t left_out = 0;
+    bool full() const { return bytes != SIZE_MAX && used >= bytes; }
+    void take(const Item& item) { used += item_heap_bytes(item); }
+    size_t left() const { return bytes == SIZE_MAX ? SIZE_MAX : bytes > used ? bytes - used : 0; }
+};
 
 }

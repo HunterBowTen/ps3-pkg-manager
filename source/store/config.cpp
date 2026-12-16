@@ -193,7 +193,7 @@ void Catalog::load_config() {
                                                                  : InstalledFilter::Any;
         config_.sort_chosen = plus["sortChosen"].boolean(false);
         if (!config_.sort_chosen) {
-            config_.sort = "popularity";
+            config_.sort = "year";
             config_.ascending = false;
         }
         if (config_.sort == "critic" || config_.sort == "user" || config_.sort == "popularity") config_.ascending = false;
@@ -225,7 +225,6 @@ void Catalog::load_config() {
         LOG("catalog: custom HTTP headers: %s", names.c_str());
     }
     const lib::Json& plus = config_json_[kOwnKey];
-    config_.lists_checked_at = plus["listsCheckedAt"].integer(0);
     {
         config_.theme_chosen = plus["themeChosen"].boolean(false);
         const std::string theme = config_.theme_chosen ? plus["theme"].str() : std::string();
@@ -299,7 +298,6 @@ void Catalog::save_config() {
     lib::Json plus = root[kOwnKey].is_object() ? root[kOwnKey] : lib::Json::object();
     plus.set("debugLog", config_.debug_log);
     plus.set("homebrewCatalogOffered", config_.homebrew_catalog_offered);
-    plus.set("listsCheckedAt", config_.lists_checked_at);
     plus.set("theme", config_.theme);
     plus.set("themeChosen", config_.theme_chosen);
     lib::Json pal = lib::Json::object();

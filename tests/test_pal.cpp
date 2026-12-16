@@ -63,6 +63,18 @@ TEST(fs_policy_rename_that_does_not_replace_still_replaces) {
     CHECK(listed);
 }
 
+TEST(read_file_takes_only_the_memory_the_file_needs) {
+    const std::string path = lib::join_path(test::temp_dir(), "read-file-size.bin");
+    const std::string data((1 << 20) + 17, 'x');
+    CHECK(lib::write_file_atomic(path, data));
+    std::string text;
+    CHECK(lib::read_file(path, text) && text == data);
+    CHECK(text.capacity() < data.size() + 64 * 1024);
+    std::string limited;
+    CHECK(!lib::read_file(path, limited, 1000) && limited.empty());
+    CHECK(lib::read_file(path, limited, data.size()) && limited == data);
+}
+
 TEST(fs_policy_free_space_and_call_hook) {
     Restore restore;
     lib::FsPolicy p;

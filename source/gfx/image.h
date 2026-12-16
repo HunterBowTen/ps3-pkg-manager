@@ -78,6 +78,8 @@ public:
     BigDecodeLock& operator=(const BigDecodeLock&) = delete;
 };
 bool image_dimensions(const std::string& data, int& w, int& h);
+void set_max_decode_pixels(int64_t pixels);
+int64_t max_decode_pixels();
 Image scale_image(const Image& src, int w, int h);
 Image cover_image(const Image& src, int w, int h);
 Image fit_image(const Image& src, int w, int h);

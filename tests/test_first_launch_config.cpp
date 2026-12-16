@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "content/ps3/rules_ps3.h"
 #include "core/fs.h"
 #include "pal/services.h"
 #include "platform/services.h"
@@ -64,7 +65,7 @@ TEST(first_launch_matches_the_launches_after_it) {
         printf("  no file: %s\n  {}:      %s\n  broken:  %s\n", first.c_str(), from_empty.c_str(), from_broken.c_str());
     CHECK(first == from_empty);
     CHECK(first == from_broken);
-    CHECK(first.find("sort=popularity asc=0 ") != std::string::npos);
+    CHECK(first.find("sort=year asc=0 ") != std::string::npos);
     CHECK(first.find(" regions=USA,") != std::string::npos || first.find(" regions=Europe,") != std::string::npos ||
           first.find(" regions=Japan,") != std::string::npos || first.find(" regions=Asia,") != std::string::npos);
     CHECK(first.find(" music=off vol=30 ") != std::string::npos);
@@ -109,4 +110,35 @@ TEST(app_icon_is_kept_between_launches) {
         catalog.save_config();
     }
     CHECK(config_in(data).app_icon == "box");
+}
+
+TEST(pkgi_settings_are_taken_when_they_appear_and_a_removed_address_stays_removed) {
+    const std::string data = lib::join_path(test::temp_dir(), "pkgi-import-data");
+    const std::string pkgi = lib::join_path(test::temp_dir(), "pkgi-import-pkgi");
+    lib::make_dirs(data);
+    lib::make_dirs(pkgi);
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    DataIn storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const int games = (int)store::Category::Games;
+    int saves = 0;
+    const auto save = [&saves] { ++saves; };
+
+    store::Config config;
+    content::ps3::import_pkgi_lists(config, save, pkgi);
+    CHECK(config.content_urls[games].empty() && saves == 0);
+
+    lib::write_file_atomic(lib::join_path(pkgi, "config.txt"), "url_games https://example.com/games.csv\nlanguage en\n");
+    content::ps3::import_pkgi_lists(config, save, pkgi);
+    CHECK(config.content_urls[games] == "https://example.com/games.csv" && saves == 1);
+
+    config.content_urls[games].clear();
+    content::ps3::import_pkgi_lists(config, save, pkgi);
+    CHECK(config.content_urls[games].empty() && saves == 1);
+
+    lib::write_file_atomic(lib::join_path(data, "pkgi-imported"), "PKGi-PS3 lists copied once.\n");
+    content::ps3::import_pkgi_lists(config, save, pkgi);
+    CHECK(config.content_urls[games] == "https://example.com/games.csv" && saves == 2);
 }

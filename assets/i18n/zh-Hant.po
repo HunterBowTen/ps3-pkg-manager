@@ -631,6 +631,10 @@ msgstr "媒體"
 msgid "Other"
 msgstr "其他"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "記憶體不足，無法載入清單"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "亞洲"
@@ -882,18 +886,22 @@ msgstr "{1}：已停止等待，安裝未經確認。{2}已下載的 PKG 已保�
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}：未重新整理（{2}）"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "{1} 清單"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "記憶體不足"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}：無變更"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}：未重新整理（{2}）"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}：新增 {2}、變更 {3}、移除 {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}：已下載"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "作為 JSON 清單過大"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -1086,7 +1098,7 @@ msgstr "下載速度"
 msgid "Cancel"
 msgstr "取消"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "完成"
 
@@ -1122,7 +1134,7 @@ msgstr "符號"
 msgid "Space"
 msgstr "空白"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "關閉"
 
@@ -1307,7 +1319,7 @@ msgstr "無法將 {1} 排入佇列。請檢查其下載位置。"
 msgid "Queued {1}"
 msgstr "已將 {1} 加入佇列"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "正在下載 {1}"
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "紙箱"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "沒有含網址、可重新整理的清單。"
+msgid "Refreshing the lists…"
+msgstr "正在重新整理清單…"
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "記憶體不足，無法更新清單。將保留目前的清單。"
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "記憶體不足，部分清單未載入。"
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
@@ -2244,6 +2264,14 @@ msgstr "安裝狀態"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "清除篩選"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "內容"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "立即更新清單"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2363,20 +2391,8 @@ msgid "Download folder"
 msgstr "下載資料夾"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "內容"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "立即更新清單"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "重新整理中…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "正在重新整理清單…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

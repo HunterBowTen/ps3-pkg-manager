@@ -633,6 +633,10 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr ""
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr ""
@@ -884,17 +888,21 @@ msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr ""
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
+msgstr ""
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
 msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
-msgstr ""
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
 msgstr ""
 
 #: source/store/list_fetch.cpp
@@ -905,6 +913,10 @@ msgstr ""
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: downloaded"
+msgstr ""
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
 msgstr ""
 
 #: source/store/metadata.cpp
@@ -1088,7 +1100,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr ""
 
@@ -1124,7 +1136,7 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr ""
 
@@ -1309,7 +1321,7 @@ msgstr ""
 msgid "Queued {1}"
 msgstr ""
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr ""
@@ -2203,7 +2215,15 @@ msgid "Box"
 msgstr ""
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
+msgid "Refreshing the lists…"
+msgstr ""
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr ""
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
 msgstr ""
 
 #: source/ui/screens/options.cpp
@@ -2248,6 +2268,14 @@ msgstr ""
 
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
+msgstr ""
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr ""
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
 msgstr ""
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
@@ -2368,19 +2396,7 @@ msgid "Download folder"
 msgstr ""
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
 msgstr ""
 
 #: source/ui/screens/settings.cpp

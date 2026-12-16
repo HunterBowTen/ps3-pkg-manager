@@ -631,6 +631,10 @@ msgstr "Media"
 msgid "Other"
 msgstr "Lainnya"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Memori tidak cukup untuk memuat daftar"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Asia"
@@ -882,18 +886,22 @@ msgstr "{1}: berhenti menunggu. Instalasi tidak terverifikasi. {2} PKG yang diun
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: tidak diperbarui ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Daftar {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "memori tidak cukup"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: tidak berubah"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: tidak diperbarui ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: {2} baru, {3} berubah, {4} dihapus"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: diunduh"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "terlalu besar untuk daftar JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -1086,7 +1098,7 @@ msgstr "Kecepatan unduh"
 msgid "Cancel"
 msgstr "Batal"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Selesai"
 
@@ -1122,7 +1134,7 @@ msgstr "Simbol"
 msgid "Space"
 msgstr "Spasi"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Tutup"
 
@@ -1307,7 +1319,7 @@ msgstr "Gagal mengantrekan {1}. Periksa tujuan unduhannya."
 msgid "Queued {1}"
 msgstr "{1} diantrekan"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Mengunduh {1}"
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "Kotak"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Tidak ada daftar beralamat web untuk diperbarui."
+msgid "Refreshing the lists…"
+msgstr "Memperbarui daftar…"
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Memori tidak cukup untuk memperbarui daftar. Daftar saat ini tetap dipakai."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Beberapa daftar dilewati: memori tidak cukup."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
@@ -2244,6 +2264,14 @@ msgstr "Status instalasi"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Hapus filter"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Konten"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Perbarui daftar sekarang"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2363,20 +2391,8 @@ msgid "Download folder"
 msgstr "Folder unduhan"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Konten"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Perbarui daftar sekarang"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Memperbarui…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Memperbarui daftar…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

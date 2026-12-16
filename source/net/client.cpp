@@ -15,7 +15,6 @@ constexpr uint64_t kMB = 1024 * 1024;
 const FetchProfile kProfiles[] = {
     {"api", 20, 4 * kMB, {3, 500, 8000, 30}},
     {"list", 20, 16 * kMB, {4, 1000, 15000, 60}},
-    {"list check", 10, 0, {2, 500, 2000, 5}},
     {"index", 30, 8 * kMB, {3, 1000, 8000, 30}},
     {"picture", 20, 16 * kMB, {2, 300, 2000, 5}},
     {"range", 20, 0, {3, 300, 4000, 10}},

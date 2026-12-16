@@ -74,3 +74,84 @@ TEST(downloads_list_only_own_package_names) {
     CHECK(!own_package_file_name("[NPUB30001] Name.zip"));
     CHECK(!own_package_file_name("[NPUB30001] Name.pkg.tmp"));
 }
+
+namespace {
+
+void put_be32(uint8_t* p, uint32_t v) {
+    for (int i = 3; i >= 0; --i) { p[i] = (uint8_t)(v & 0xFF); v >>= 8; }
+}
+
+std::vector<uint8_t> package_header(uint32_t count, uint64_t data_offset, uint64_t data_size) {
+    std::vector<uint8_t> h(data_offset, 0);
+    memcpy(h.data(), "\x7FPKG", 4);
+    h[7] = 1;
+    put_be32(&h[0x14], count);
+    put_be64(&h[0x20], data_offset);
+    put_be64(&h[0x28], data_size);
+    memcpy(&h[0x30], "UP0001-BLUS30000_00-TESTTESTTESTTEST", 36);
+    for (int i = 0; i < 16; ++i) h[0x60 + i] = (uint8_t)(0x31 + i);
+    return h;
+}
+
+store::ps3pkg::Reader reader_of(const std::vector<uint8_t>& file) {
+    return [&file](uint64_t at, size_t n, uint8_t* out) {
+        if (at > file.size() || n > file.size() - at) return false;
+        memcpy(out, &file[at], n);
+        return true;
+    };
+}
+
+}
+
+TEST(package_file_table_past_the_cap_is_refused) {
+    const uint64_t data_offset = 0x100;
+    for (const uint32_t count : {100001u, 100000u}) {
+        std::vector<uint8_t> file = package_header(count, data_offset, (uint64_t)count * 32);
+        file.resize(data_offset + (size_t)count * 32, 0);
+        store::ps3pkg::Info info;
+        std::string problem;
+        CHECK(!store::ps3pkg::read_info(reader_of(file), file.size(), info, problem));
+        const bool too_large = problem.find("too large") != std::string::npos;
+        CHECK(count > 100000 ? too_large : !too_large);
+    }
+}
+
+TEST(package_file_table_is_read_in_chunks) {
+    const uint32_t count = 5000;
+    const uint64_t data_offset = 0x100, table = (uint64_t)count * 32, name_size = 16;
+    const uint64_t data_size = table + count * name_size;
+    std::vector<uint8_t> plain(data_size, 0);
+    for (uint32_t i = 0; i < count; ++i) {
+        uint8_t* e = &plain[(size_t)i * 32];
+        put_be32(e, (uint32_t)(table + i * name_size));
+        put_be32(e + 4, (uint32_t)name_size);
+        put_be64(e + 8, 0);
+        put_be64(e + 16, 0);
+        const std::string name = "f/" + std::to_string(10000 + i) + ".bin";
+        memcpy(&plain[table + i * name_size], name.data(), name.size());
+    }
+    std::vector<uint8_t> file = package_header(count, data_offset, data_size);
+    std::vector<uint8_t> zeros(data_offset + data_size, 0);
+    store::ps3pkg::Info stream_info;
+    stream_info.debug = true;
+    memcpy(stream_info.digest, &file[0x60], 16);
+    stream_info.data_offset = data_offset;
+    store::ps3pkg::Entry whole;
+    whole.size = data_size;
+    std::string stream;
+    CHECK(store::ps3pkg::read_entry_part(reader_of(zeros), stream_info, whole, 0, data_size, stream));
+    CHECK(stream.size() == data_size);
+    file.resize(data_offset + data_size);
+    for (uint64_t i = 0; i < data_size && i < stream.size(); ++i)
+        file[data_offset + i] = plain[i] ^ (uint8_t)stream[i];
+    store::ps3pkg::Info info;
+    std::string problem;
+    CHECK(store::ps3pkg::read_info(reader_of(file), file.size(), info, problem));
+    CHECK(info.entries.size() == count);
+    if (info.entries.size() == count) {
+        CHECK(info.entries[0].name == "f/10000.bin");
+        CHECK(info.entries[4095].name == "f/14095.bin");
+        CHECK(info.entries[4096].name == "f/14096.bin");
+        CHECK(info.entries[count - 1].name == "f/14999.bin");
+    }
+}

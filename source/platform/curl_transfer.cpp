@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include <algorithm>
+#include <new>
 
 #include "core/text.h"
 #include "net/client.h"
@@ -19,11 +20,24 @@ struct Call {
     const std::atomic<bool>* closing;
     bool head_done = false;
     bool stopped = false;
+    bool out_of_memory = false;
+    bool threw = false;
 };
 
-size_t on_header(char* data, size_t size, size_t count, void* user) {
-    Call* c = static_cast<Call*>(user);
-    const size_t length = size * count;
+template <class Work>
+size_t without_exceptions(Call* c, Work work) {
+    try {
+        return work();
+    } catch (const std::bad_alloc&) {
+        c->out_of_memory = true;
+    } catch (...) {
+        c->threw = true;
+    }
+    c->stopped = true;
+    return 0;
+}
+
+size_t header_line(Call* c, char* data, size_t length) {
     std::string line(data, length);
     while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
     HttpRawResult& r = *c->result;
@@ -49,9 +63,7 @@ bool run_head(Call* c) {
     return !*c->head || (*c->head)(r);
 }
 
-size_t on_body(char* data, size_t size, size_t count, void* user) {
-    Call* c = static_cast<Call*>(user);
-    const size_t length = size * count;
+size_t body_chunk(Call* c, char* data, size_t length) {
     if (!c->head_done && !run_head(c)) {
         c->stopped = true;
         return 0;
@@ -61,6 +73,16 @@ size_t on_body(char* data, size_t size, size_t count, void* user) {
         return 0;
     }
     return length;
+}
+
+size_t on_header(char* data, size_t size, size_t count, void* user) {
+    Call* c = static_cast<Call*>(user);
+    return without_exceptions(c, [&] { return header_line(c, data, size * count); });
+}
+
+size_t on_body(char* data, size_t size, size_t count, void* user) {
+    Call* c = static_cast<Call*>(user);
+    return without_exceptions(c, [&] { return body_chunk(c, data, size * count); });
 }
 
 int on_progress(void* user, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
@@ -113,9 +135,15 @@ HttpRawResult curl_transfer(CURL* curl, const std::string& method, const std::st
         if (method != "POST") curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method.c_str());
     }
     outcome.code = curl_easy_perform(curl);
-    if (!call.head_done && outcome.code == CURLE_OK && method != "HEAD") run_head(&call);
+    if (!call.head_done && outcome.code == CURLE_OK && method != "HEAD")
+        without_exceptions(&call, [&] { return (size_t)run_head(&call); });
     outcome.failed = outcome.code != CURLE_OK && !(outcome.code == CURLE_WRITE_ERROR && call.stopped);
     if (outcome.failed) result.status = -1;
+    if (call.out_of_memory || call.threw) {
+        outcome.failed = false;
+        result.status = -1;
+        result.error = call.out_of_memory ? "not enough memory" : "The download ended early.";
+    }
     curl_slist_free_all(list);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, nullptr);
     curl_easy_setopt(curl, CURLOPT_HEADERDATA, nullptr);

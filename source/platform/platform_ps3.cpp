@@ -9,6 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <mutex>
 #include <cstdlib>
@@ -41,7 +42,8 @@
 #endif
 #define PS3_GAME_DIR "/dev_hdd0/game/" PS3_APPID
 
-PS3TC_HEAP_SIZE(UINT64_C(150) * 1024 * 1024);
+constexpr uint64_t kHeapBytes = UINT64_C(150) * 1024 * 1024;
+PS3TC_HEAP_SIZE(kHeapBytes);
 
 namespace platform {
 
@@ -59,6 +61,7 @@ void present();
 uint64_t now_ms();
 std::string data_root();
 std::string memory_report();
+void watch_heap();
 bool emulated();
 
 
@@ -115,6 +118,7 @@ void* watchdog(void*) {
     uint64_t reported_since = 0, next_report = 0;
     for (;;) {
         usleep(250 * 1000);
+        watch_heap();
         const char* stage = g_stage.load();
         const uint64_t since = g_stage_since.load(), now = now_ms();
         if (stage != reported || since != reported_since) {
@@ -137,7 +141,7 @@ void* watchdog(void*) {
             display_since_reported = step_since;
             display_next = 500;
         }
-        if (step != kDisplayResting && step_since && now - step_since >= display_next) {
+        if (step != kDisplayResting && step_since && step_since <= now && now - step_since >= display_next) {
             LOG("watchdog: display thread in \"%s\" for %llu ms", step, (unsigned long long)(now - step_since));
             lib::log_flush();
             display_next = display_next < 4000 ? display_next * 2 : display_next + 10000;
@@ -154,22 +158,26 @@ int system_param(int id, int fallback) {
 }
 
 namespace {
-void* g_memory_reserve = nullptr;
+constexpr uint64_t kReserveBytes = 8 * 1024 * 1024;
+constexpr uint64_t kRoomToRefillReserve = 40 * 1024 * 1024;
+std::atomic<void*> g_memory_reserve{nullptr};
+std::atomic<uint64_t> g_heap_in_use{0};
 
 void on_out_of_memory() {
-    if (g_memory_reserve) {
-        free(g_memory_reserve);
-        g_memory_reserve = nullptr;
+    if (void* reserve = g_memory_reserve.exchange(nullptr)) {
+        free(reserve);
         LOG("memory: EXHAUSTED, 8 MB emergency reserve released (%s)", memory_report().c_str());
         return;
     }
     LOG("memory: EXHAUSTED again, nothing left to release");
     std::set_new_handler(nullptr);
 }
+
+uint64_t heap_room(uint64_t in_use) { return kHeapBytes - std::min(kHeapBytes, in_use); }
 }
 
 bool init() {
-    g_memory_reserve = malloc(8 * 1024 * 1024);
+    g_memory_reserve = malloc(kReserveBytes);
     std::set_new_handler(on_out_of_memory);
     const s32 registered = cellSysutilRegisterCallback(SYSUTIL_EVENT_SLOT0, on_system_event, nullptr);
     sys_ppu_thread_t self;
@@ -738,16 +746,35 @@ bool emulated() {
     return answer;
 }
 
+void watch_heap() {
+    const uint64_t in_use = (uint64_t)mallinfo().uordblks;
+    g_heap_in_use = in_use;
+    if (g_memory_reserve.load() || heap_room(in_use) < kRoomToRefillReserve) return;
+    void* reserve = malloc(kReserveBytes);
+    if (!reserve) return;
+    void* none = nullptr;
+    if (!g_memory_reserve.compare_exchange_strong(none, reserve)) {
+        free(reserve);
+        return;
+    }
+    std::set_new_handler(on_out_of_memory);
+    LOG("memory: emergency reserve refilled (%s)", memory_report().c_str());
+}
+
 uint64_t free_memory_bytes() {
-    Lv2MemoryInfo info{0, 0};
-    return user_memory_size(&info) == 0 ? info.available : UINT64_MAX;
+    const uint64_t sampled = g_heap_in_use.load();
+    return heap_room(sampled ? sampled : (uint64_t)mallinfo().uordblks);
 }
 
 std::string memory_report() {
+    const struct mallinfo heap = mallinfo();
+    const std::string pool = "heap " + std::to_string((uint64_t)heap.uordblks / (1024 * 1024)) + " MB in use, " +
+                             std::to_string((uint64_t)heap.arena / (1024 * 1024)) + " MB of " +
+                             std::to_string(kHeapBytes / (1024 * 1024)) + " MB taken";
     Lv2MemoryInfo info{0, 0};
-    if (user_memory_size(&info) != 0) return "free memory unknown";
+    if (user_memory_size(&info) != 0) return "free memory unknown; " + pool;
     return "free memory " + std::to_string(info.available / (1024 * 1024)) + " MB of " +
-           std::to_string(info.total / (1024 * 1024)) + " MB";
+           std::to_string(info.total / (1024 * 1024)) + " MB; " + pool;
 }
 
 namespace {
@@ -814,9 +841,17 @@ pal::Limits limits() {
     l.image_budget_bytes = 40ull * 1024 * 1024;
     l.image_budget_hd_bytes = 28ull * 1024 * 1024;
     l.image_max_entries = 400;
-    l.image_loads = 6;
+    l.image_loads = 3;
+    l.image_disk_jobs = 1;
+    l.cover_warm_threads = 1;
+    l.cover_warm_batch = 6;
+    l.cover_warm_pause_ms = 3000;
     l.cover_decode_px = 420;
     l.cover_cached_px = 420;
+    l.catalog_budget_bytes = 40ull * 1024 * 1024;
+    l.json_list_max_bytes = 4ull * 1024 * 1024;
+    l.max_decode_pixels = 4 * 1000 * 1000;
+    l.picture_max_bytes = 8ull * 1024 * 1024;
     return l;
 }
 

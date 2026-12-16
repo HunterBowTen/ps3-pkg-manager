@@ -631,6 +631,10 @@ msgstr "미디어"
 msgid "Other"
 msgstr "기타"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "목록을 불러올 메모리가 부족합니다"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "아시아"
@@ -882,18 +886,22 @@ msgstr "{1}: 대기를 중지했습니다. 설치가 확인되지 않았습니�
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: 새로 고치지 못함({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "{1} 목록"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "메모리 부족"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: 변경 없음"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: 새로 고치지 못함({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: 신규 {2}, 변경 {3}, 삭제 {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: 다운로드됨"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "JSON 목록 크기 초과"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -1086,7 +1098,7 @@ msgstr "다운로드 속도"
 msgid "Cancel"
 msgstr "취소"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "완료"
 
@@ -1122,7 +1134,7 @@ msgstr "기호"
 msgid "Space"
 msgstr "스페이스"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "닫기"
 
@@ -1307,7 +1319,7 @@ msgstr "{1}을(를) 대기열에 추가할 수 없습니다. 다운로드 위치
 msgid "Queued {1}"
 msgstr "{1} 대기 중"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "{1} 다운로드 중"
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "상자"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
+msgid "Refreshing the lists…"
+msgstr "목록을 새로 고치는 중…"
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "목록을 업데이트할 메모리가 부족합니다. 지금 목록은 그대로 유지됩니다."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "메모리가 부족해 일부 목록을 불러오지 못했습니다."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
@@ -2244,6 +2264,14 @@ msgstr "설치 상태"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "필터 지우기"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "콘텐츠"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "지금 목록 업데이트"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2363,20 +2391,8 @@ msgid "Download folder"
 msgstr "다운로드 폴더"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "콘텐츠"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "지금 목록 업데이트"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "새로 고침 중…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "목록을 새로 고치는 중…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

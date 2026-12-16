@@ -35,6 +35,7 @@ struct MenuItem {
     bool heading = false;
     // When set, the row is listed only while it returns true.
     std::function<bool()> shown;
+    std::function<bool()> disabled;
 };
 
 inline MenuItem menu_heading(const std::string& label) {
@@ -52,6 +53,7 @@ void open_menu(const Context& ctx, const std::string& title, std::vector<MenuIte
 void offer_update(const Context& ctx);
 // After a new version is downloaded: its changes and how to install it, with Quit to go to the XMB.
 void show_update_ready(const Context& ctx);
+void show_update_download(const Context& ctx);
 void offer_usb_cleanup(const Context& ctx);
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
                          std::vector<std::string> log_lines);

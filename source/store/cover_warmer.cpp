@@ -19,7 +19,7 @@ namespace store::cover_warmer {
 namespace {
 
 constexpr uint64_t kQuietAfterInputMs = 1500;
-constexpr size_t kBatch = 24;
+constexpr int kBatch = 24;
 
 std::mutex g_lock;
 Category g_category = Category::Games;
@@ -31,6 +31,9 @@ Progress g_progress;
 std::atomic<bool> g_started{false};
 std::atomic<bool> g_stopping{false};
 std::atomic<int> g_busy{0};
+std::atomic<int> g_threads{kParallel};
+std::atomic<int> g_batch{kBatch};
+std::atomic<int> g_pause_ms{0};
 
 size_t next_position(size_t focus) {
     const size_t n = g_checked.size();
@@ -65,7 +68,8 @@ bool sources_of(Category category, std::shared_ptr<const std::vector<int>> order
 }
 
 bool quiet() {
-    return pal::clock().now_ms() - prefetch::last_input_ms() >= kQuietAfterInputMs && !pal::memory().low() &&
+    const uint64_t calm = std::max<uint64_t>(kQuietAfterInputMs, (uint64_t)g_pause_ms.load());
+    return pal::clock().now_ms() - prefetch::last_input_ms() >= calm && !pal::memory().low() &&
            !prefetch::progress().running && gfx::images_waiting() == 0;
 }
 
@@ -92,7 +96,8 @@ void run() {
             order = g_order;
             generation = g_view_generation;
             if (order) {
-                for (size_t at; positions.size() < kBatch && (at = next_position(g_focus)) != std::string::npos;) {
+                const size_t batch = (size_t)std::max(1, g_batch.load());
+                for (size_t at; positions.size() < batch && (at = next_position(g_focus)) != std::string::npos;) {
                     g_checked[at] = true;
                     positions.push_back(at);
                 }
@@ -133,8 +138,12 @@ void run() {
                 ++done;
             }
         };
-        static lib::ThreadTeam* team = new lib::ThreadTeam(kParallel);
-        if (team->run(work) == 0) work();
+        if (g_threads.load() <= 1) {
+            work();
+        } else {
+            static lib::ThreadTeam* team = new lib::ThreadTeam(kParallel);
+            if (team->run(work) == 0) work();
+        }
         {
             std::lock_guard<std::mutex> lock(g_lock);
             if (generation == g_view_generation) {
@@ -152,6 +161,7 @@ void run() {
             }
         }
         if (fetched) lib::request_redraw();
+        for (int waited = 0; waited < g_pause_ms.load() && !g_stopping; waited += 100) pal::clock().sleep_ms(100);
     }
 }
 
@@ -174,6 +184,12 @@ void set_view(Category category, std::shared_ptr<const std::vector<int>> order, 
     if (!g_stopping && !g_started.exchange(true)) lib::start_thread(run);
 }
 
+
+void set_pace(int threads, int batch, int pause_ms) {
+    g_threads = threads > 0 ? threads : kParallel;
+    g_batch = batch > 0 ? batch : kBatch;
+    g_pause_ms = std::max(0, pause_ms);
+}
 
 void stop() { g_stopping = true; }
 

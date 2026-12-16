@@ -49,6 +49,7 @@ std::string download_location_name(const std::string& path);
 void open_download_location_menu(const Context& ctx);
 
 extern bool g_refreshing;
+extern bool g_lists_refreshed;
 // The sorts offered, each a sort key with its direction ("Name A-Z", "Newest"), by index.
 std::vector<int> sort_choices();
 std::vector<int> sort_choices(Category c);

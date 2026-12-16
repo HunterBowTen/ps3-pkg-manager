@@ -111,8 +111,62 @@ private:
     int scroll_ = 0, max_scroll_ = 0;
 };
 
+class UpdateDownloadScreen : public Screen {
+public:
+    explicit UpdateDownloadScreen(const Context& context) : Screen(context) {}
+
+    bool overlay() const override { return true; }
+    bool animating() const override { return true; }
+
+    std::vector<Hint> hints() const override { return {{kCircle, N_("Close")}}; }
+
+    void update(const Input& in) override {
+        using S = store::updater::State;
+        const S state = ctx.store.updater().state();
+        if (in.press(kCircle) || (state != S::Downloading && state != S::Available)) {
+            ctx.app.pop();
+            if (state == S::Failed) ctx.app.toast(ctx.store.updater().error());
+            return;
+        }
+        uint64_t done = 0, total = 0;
+        ctx.store.updater().progress(done, total);
+        done_ = done;
+        total_ = total;
+    }
+
+    void draw(Canvas& c) override {
+        const Theme& t = theme();
+        const Metrics& m = ctx.metrics;
+        c.fill({0, 0, c.width(), c.height()}, gfx::with_alpha(gfx::rgb(0x05070B), 210));
+        const int head_line = gfx::font_metrics(Face::SansBold, m.head_px).line_height;
+        const int body_line = gfx::font_metrics(Face::Sans, m.body_px).line_height;
+        const int w = std::min(c.width() - 2 * m.edge_x, 720), pad = 40;
+        const int h = pad + head_line + 28 + 12 + 20 + body_line + pad;
+        const Rect panel{(c.width() - w) / 2, (c.height() - h) / 2, w, h};
+        c.fill_rounded(panel, 18, t.surface);
+        const int x = panel.x + pad, inner = w - 2 * pad;
+        int y = panel.y + pad;
+        draw_ticker(c, Face::SansBold, m.head_px, x, y, inner,
+                    Tf("Downloading {1}", {"PKG Manager " + ctx.store.updater().available_version()}), t.text,
+                    true);
+        y += head_line + 28;
+        const float value = total_ ? (float)done_ / (float)total_ : 0.0f;
+        draw_progress(c, {x, y, inner, 12}, value);
+        y += 12 + 20;
+        const std::string amount = total_ ? std::to_string((int)(done_ * 100 / total_)) + "%  \xC2\xB7  " +
+                                                lib::format_bytes(done_) + " / " + lib::format_bytes(total_)
+                                          : lib::format_bytes(done_);
+        gfx::draw_text(c, Face::Sans, m.body_px, x, y, amount, t.muted);
+    }
+
+private:
+    uint64_t done_ = 0, total_ = 0;
+};
+
 }
 
 void show_update_ready(const Context& ctx) { ctx.app.push(std::make_unique<UpdateReadyScreen>(ctx)); }
+
+void show_update_download(const Context& ctx) { ctx.app.push(std::make_unique<UpdateDownloadScreen>(ctx)); }
 
 }

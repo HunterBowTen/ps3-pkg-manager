@@ -228,7 +228,12 @@ HttpResponse request_once(const HttpRequest& request) {
         }
         body.append(data, size);
         return true;
-    }, nullptr);
+    }, nullptr, [&](const HttpRawResult& head) {
+        if (head.status >= 200 && head.status < 300 && head.content_length && head.content_length <= request.max_bytes &&
+            body.empty())
+            body.reserve((size_t)head.content_length);
+        return true;
+    });
     if (too_big) {
         response.status = -1;
         response.error = "The response is larger than " + format_bytes(request.max_bytes) + ".";
@@ -255,6 +260,7 @@ HttpResponse http_request(const HttpRequest& request) {
         response.attempts = attempt;
         if (!repeatable || g_aborting || (request.stop && request.stop())) return response;
         if (response.status == -1 && starts_with(response.error, "The response is larger than")) return response;
+        if (response.status == -1 && starts_with(response.error, "Could not connect to")) return response;
         const int64_t wait = retry_wait_ms(request.retry, request.method, response, attempt + 1,
                                            (int64_t)time(nullptr), jitter_random());
         if (wait < 0) return response;

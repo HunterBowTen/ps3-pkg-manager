@@ -631,6 +631,10 @@ msgstr "Media"
 msgid "Other"
 msgstr "Inne"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Za mało pamięci, aby wczytać listy"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Azja"
@@ -882,18 +886,22 @@ msgstr "{1}: przestano czekać. Instalacji nie zweryfikowano. {2} Pobrany PKG za
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: nie odświeżono ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Lista: {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "za mało pamięci"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: bez zmian"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: nie odświeżono ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: nowe {2}, zmienione {3}, usunięte {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: pobrano"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "za duża jak na listę JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -1086,7 +1098,7 @@ msgstr "Szybkość pobierania"
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: source/ui/overlays.cpp
+#: source/ui/overlays.cpp source/ui/screens/options.cpp
 msgid "Done"
 msgstr "Gotowe"
 
@@ -1122,7 +1134,7 @@ msgstr "Symbole"
 msgid "Space"
 msgstr "Spacja"
 
-#: source/ui/overlays.cpp source/ui/screens/common.cpp
+#: source/ui/overlays.cpp source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 msgid "Close"
 msgstr "Zamknij"
 
@@ -1307,7 +1319,7 @@ msgstr "Nie można dodać {1} do kolejki. Sprawdź miejsce pobierania."
 msgid "Queued {1}"
 msgstr "W kolejce: {1}"
 
-#: source/ui/screens/common.cpp
+#: source/ui/screens/common.cpp source/ui/screens/update_ready.cpp
 #, c-format
 msgid "Downloading {1}"
 msgstr "Pobieranie {1}"
@@ -2204,8 +2216,16 @@ msgid "Box"
 msgstr "Pudełko"
 
 #: source/ui/screens/options.cpp
-msgid "No lists with a web address to refresh."
-msgstr "Brak list z adresem internetowym do odświeżenia."
+msgid "Refreshing the lists…"
+msgstr "Odświeżanie list…"
+
+#: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Za mało pamięci, aby zaktualizować listy. Obecne listy pozostają."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Pominięto niektóre listy: za mało pamięci."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
@@ -2250,6 +2270,14 @@ msgstr "Stan instalacji"
 #: source/ui/screens/options.cpp
 msgid "Clear filters"
 msgstr "Wyczyść filtry"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Content"
+msgstr "Zawartość"
+
+#: source/ui/screens/options.cpp source/ui/screens/settings.cpp
+msgid "Update lists now"
+msgstr "Aktualizuj listy teraz"
 
 #: source/ui/screens/options.cpp source/ui/screens/store_grid.cpp
 msgid "Sort & filter"
@@ -2369,20 +2397,8 @@ msgid "Download folder"
 msgstr "Folder pobierania"
 
 #: source/ui/screens/settings.cpp
-msgid "Content"
-msgstr "Zawartość"
-
-#: source/ui/screens/settings.cpp
-msgid "Update lists now"
-msgstr "Aktualizuj listy teraz"
-
-#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Odświeżanie…"
-
-#: source/ui/screens/settings.cpp
-msgid "Refreshing the lists…"
-msgstr "Odświeżanie list…"
 
 #: source/ui/screens/settings.cpp
 msgid "Look & sound"

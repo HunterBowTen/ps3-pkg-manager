@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <atomic>
+#include <memory>
+#include <optional>
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_NO_STDIO
@@ -190,8 +192,12 @@ void scale_rows(int sw, int sh, int dw, int dh, bool opaque, Pixel px, Image& ou
 constexpr int64_t kBigPixels = 4 * 1000 * 1000;
 constexpr int64_t kMaxPixels = 16 * 1000 * 1000;
 pthread_mutex_t g_big_decode = PTHREAD_MUTEX_INITIALIZER;
+std::atomic<int64_t> g_max_decode_pixels{kMaxPixels};
 
 }
+
+void set_max_decode_pixels(int64_t pixels) { g_max_decode_pixels = pixels > 0 ? pixels : kMaxPixels; }
+int64_t max_decode_pixels() { return g_max_decode_pixels.load(); }
 
 BigDecodeLock::BigDecodeLock() { pthread_mutex_lock(&g_big_decode); }
 BigDecodeLock::~BigDecodeLock() { pthread_mutex_unlock(&g_big_decode); }
@@ -207,22 +213,24 @@ bool decode_image(const std::string& data, Image& out, int max_w, int max_h) {
     int w = 0, h = 0;
     if (!image_dimensions(data, w, h) || w <= 0 || h <= 0) return false;
     const int64_t pixels_total = (int64_t)w * h;
-    if (pixels_total > kMaxPixels) return false;
-    const bool big = pixels_total > kBigPixels;
-    if (big) pthread_mutex_lock(&g_big_decode);
+    if (pixels_total > g_max_decode_pixels.load()) return false;
+    std::optional<BigDecodeLock> big_turn;
+    if (pixels_total > kBigPixels) big_turn.emplace();
     bool ok = false;
-    const uint32_t* argb = nullptr;
-    stbi_uc* rgba = nullptr;
+    std::unique_ptr<uint32_t, void (*)(uint32_t*)> argb_owner(nullptr, [](uint32_t* p) { WebPFree(p); });
+    std::unique_ptr<stbi_uc, void (*)(stbi_uc*)> rgba_owner(nullptr, [](stbi_uc* p) { stbi_image_free(p); });
     int channels = 4;
     if (is_webp(data)) {
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-        argb = (const uint32_t*)WebPDecodeARGB((const uint8_t*)data.data(), data.size(), &w, &h);
+        argb_owner.reset((uint32_t*)WebPDecodeARGB((const uint8_t*)data.data(), data.size(), &w, &h));
 #else
-        argb = (const uint32_t*)WebPDecodeBGRA((const uint8_t*)data.data(), data.size(), &w, &h);
+        argb_owner.reset((uint32_t*)WebPDecodeBGRA((const uint8_t*)data.data(), data.size(), &w, &h));
 #endif
     } else {
-        rgba = stbi_load_from_memory((const stbi_uc*)data.data(), (int)data.size(), &w, &h, &channels, 4);
+        rgba_owner.reset(stbi_load_from_memory((const stbi_uc*)data.data(), (int)data.size(), &w, &h, &channels, 4));
     }
+    const uint32_t* argb = argb_owner.get();
+    const stbi_uc* rgba = rgba_owner.get();
     if (argb || rgba) {
         const size_t n = (size_t)w * h;
         auto px = [&](int x, int y) -> uint32_t {
@@ -247,9 +255,6 @@ bool decode_image(const std::string& data, Image& out, int max_w, int max_h) {
         }
         ok = true;
     }
-    if (argb) WebPFree((void*)argb);
-    if (rgba) stbi_image_free(rgba);
-    if (big) pthread_mutex_unlock(&g_big_decode);
     return ok;
 }
 
