@@ -631,6 +631,10 @@ msgstr "媒体"
 msgid "Other"
 msgstr "其他"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "内存不足，无法加载列表"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "亚洲"
@@ -882,18 +886,22 @@ msgstr "{1}：已停止等待，安装未经验证。{2}已下载的 PKG 已保�
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}：未刷新（{2}）"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "{1} 列表"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "内存不足"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}：未变化"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}：未刷新（{2}）"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}：新增 {2}，变更 {3}，移除 {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}：已下载"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "作为 JSON 列表过大"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "纸箱"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "内存不足，无法更新列表。将保留当前列表。"
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "没有可刷新的网址列表。"
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "内存不足，部分列表未加载。"
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

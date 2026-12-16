@@ -92,6 +92,12 @@ bool read_file(const std::string& path, std::string& out, uint64_t max_bytes) {
     if (usb_ext::handles(path)) return usb_ext::read_all(path, out, max_bytes);
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return false;
+    const long length = fseek(f, 0, SEEK_END) == 0 ? ftell(f) : -1;
+    if (fseek(f, 0, SEEK_SET) != 0) {
+        fclose(f);
+        return false;
+    }
+    if (length > 0 && (uint64_t)length <= max_bytes) out.reserve((size_t)length);
     constexpr size_t capacity = 64 * 1024;
     std::unique_ptr<char[]> buffer(new (std::nothrow) char[capacity]);
     if (!buffer) { fclose(f); return false; }

@@ -168,3 +168,120 @@ TEST(list_that_does_not_parse_is_not_saved_and_the_old_copy_stays) {
     restart.load();
     CHECK(restart.items(store::Category::Games).size() == 2);
 }
+
+namespace {
+
+struct LocalLists {
+    std::string data, lists;
+    explicit LocalLists(const std::string& name) {
+        data = lib::join_path(test::temp_dir(), name);
+        lists = lib::join_path(data, "ContentJSONs");
+        lib::remove_tree(data);
+        lib::make_dirs(lists);
+        lib::write_file_atomic(lib::join_path(data, "config.json"), "{\"PREFERENCES\":{\"CONTENT_URLS\":{}}}");
+    }
+    void write(const char* file, const std::string& body) const {
+        CHECK(lib::write_file_atomic(lib::join_path(lists, file), body));
+    }
+};
+
+std::string rows(int first, int count) {
+    std::string list = header_row();
+    for (int i = first; i < first + count; ++i) list += title_row(i);
+    return list;
+}
+
+bool has_problem(const store::Catalog& cat, const std::string& part) {
+    for (const auto& p : cat.problems())
+        if (p.find(part) != std::string::npos) return true;
+    return false;
+}
+
+}
+
+TEST(catalog_budget_keeps_ps3_games_and_leaves_out_later_lists) {
+    LocalLists local("catalog-budget-data");
+    local.write("GAMES.json", rows(1, 2000));
+    RestoreLimitServices restore;
+    pal::Services services = platform::services();
+    LimitStorage storage(*services.storage, local.data);
+    services.storage = &storage;
+    pal::Limits limits = pal::limits();
+    services.limits = &limits;
+    pal::install(services);
+
+    store::Catalog games_only;
+    games_only.load();
+    CHECK(games_only.items(store::Category::Games).size() == 2000);
+    const size_t games_bytes = games_only.memory_bytes();
+    CHECK(games_bytes > 0 && !games_only.titles_left_out());
+
+    local.write("PS1.json", rows(10000, 2000));
+    local.write("DLC.json", rows(20000, 2000));
+    limits.catalog_budget_bytes = games_bytes + games_bytes / 4;
+    store::Catalog budgeted;
+    budgeted.load();
+    CHECK(budgeted.items(store::Category::Games).size() == 2000);
+    const size_t ps1 = budgeted.items(store::Category::PS1).size();
+    CHECK(ps1 > 0 && ps1 < 2000);
+    CHECK(budgeted.items(store::Category::DLC).empty());
+    CHECK(budgeted.titles_left_out() && !budgeted.out_of_memory());
+    CHECK(has_problem(budgeted, "PS1: " + std::to_string(2000 - ps1) + " titles left out"));
+    CHECK(has_problem(budgeted, "DLC: left out"));
+    CHECK(budgeted.memory_bytes() <= limits.catalog_budget_bytes + 4096);
+
+    limits.catalog_budget_bytes = 0;
+    store::Catalog unlimited;
+    unlimited.load();
+    CHECK(unlimited.items(store::Category::PS1).size() == 2000 && unlimited.items(store::Category::DLC).size() == 2000);
+    CHECK(!unlimited.titles_left_out());
+}
+
+TEST(json_list_past_the_platform_cap_is_refused) {
+    LocalLists local("json-cap-data");
+    std::string json = "{\"DATA\":{";
+    for (int i = 0; i < 40; ++i)
+        json += std::string(i ? "," : "") + "\"http://127.0.0.1:9/" + std::to_string(i) +
+                ".pkg\":{\"title_id\":\"NPUB3" + std::to_string(1000 + i) + "\",\"name\":\"Json Game\",\"size\":1000}";
+    json += "}}";
+    local.write("DLC.json", json);
+    RestoreLimitServices restore;
+    pal::Services services = platform::services();
+    LimitStorage storage(*services.storage, local.data);
+    services.storage = &storage;
+    pal::Limits limits = pal::limits();
+    limits.json_list_max_bytes = json.size() - 1;
+    services.limits = &limits;
+    pal::install(services);
+    store::Catalog capped;
+    capped.load();
+    CHECK(capped.items(store::Category::DLC).empty());
+    CHECK(has_problem(capped, "too large for a JSON list"));
+    limits.json_list_max_bytes = json.size();
+    store::Catalog fits;
+    fits.load();
+    CHECK(fits.items(store::Category::DLC).size() == 40);
+}
+
+TEST(games_split_appends_classics_after_the_platform_list_in_order) {
+    LocalLists local("games-split-data");
+    local.write("PS1.json", rows(30000, 3));
+    local.write("GAMES.json", header_row() + title_row(1) +
+                                  "NPUJ00143\tUS\tCrash Bandicoot (PSX)\thttp://127.0.0.1:9/c.pkg\t1000\n" +
+                                  title_row(2) + "NPUJ00001\tUS\tFinal Fantasy VII\thttp://127.0.0.1:9/f.pkg\t1000\n");
+    RestoreLimitServices restore;
+    pal::Services services = platform::services();
+    LimitStorage storage(*services.storage, local.data);
+    services.storage = &storage;
+    pal::install(services);
+    store::Catalog cat;
+    cat.load();
+    const auto& games = cat.items(store::Category::Games);
+    const auto& ps1 = cat.items(store::Category::PS1);
+    CHECK(games.size() == 2 && ps1.size() == 5);
+    if (games.size() == 2 && ps1.size() == 5) {
+        CHECK(games[0].title_id == "NPUB00001" && games[1].title_id == "NPUB00002");
+        CHECK(ps1[3].title_id == "NPUJ00143" && ps1[4].title_id == "NPUJ00001");
+        CHECK(ps1[3].category == store::Category::PS1 && games[0].category == store::Category::Games);
+    }
+}

@@ -50,12 +50,18 @@ uint64_t fnv1a(const std::string& s) {
     return h;
 }
 
+lib::HttpRequest picture_request(const std::string& url) {
+    lib::HttpRequest request = lib::make_request(lib::Fetch::Picture, url);
+    if (const uint64_t cap = pal::limits().picture_max_bytes) request.max_bytes = std::min(request.max_bytes, cap);
+    return request;
+}
+
 thread_local bool t_unanswered = false;
 thread_local bool t_provisional = false;
 
 bool fetch(const std::string& url, std::string& bytes) {
     if (lib::is_web_url(url)) {
-        lib::HttpResponse r = lib::http_request(lib::make_request(lib::Fetch::Picture, url));
+        lib::HttpResponse r = lib::http_request(picture_request(url));
         if (r.status <= 0 || (r.status >= 400 && r.status != 404 && r.status != 410)) t_unanswered = true;
         if (!r.ok()) return false;
         bytes = std::move(r.body);
@@ -778,7 +784,7 @@ void sweep_provisional_covers() {
 void covers_init() {
     lib::make_dirs(covers_dir());
     gfx::image_set_fetcher([](const std::string& url, std::string& bytes) {
-        lib::HttpResponse response = lib::http_request(lib::make_request(lib::Fetch::Picture, url));
+        lib::HttpResponse response = lib::http_request(picture_request(url));
         if (!response.ok()) return false;
         bytes = std::move(response.body);
         return true;

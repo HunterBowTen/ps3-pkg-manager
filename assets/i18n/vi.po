@@ -631,6 +631,10 @@ msgstr "Đa phương tiện"
 msgid "Other"
 msgstr "Khác"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Không đủ bộ nhớ để tải danh sách"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Châu Á"
@@ -882,18 +886,22 @@ msgstr "{1}: đã ngừng chờ. Chưa xác minh được việc cài đặt. {2
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: chưa làm mới ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Danh sách {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "không đủ bộ nhớ"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: không đổi"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: chưa làm mới ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: {2} mới, {3} thay đổi, {4} bị gỡ"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: đã tải"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "quá lớn cho danh sách JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "Hộp"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Không đủ bộ nhớ để cập nhật danh sách. Danh sách hiện tại được giữ nguyên."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Không có danh sách web nào để làm mới."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Đã bỏ qua một số danh sách: không đủ bộ nhớ."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

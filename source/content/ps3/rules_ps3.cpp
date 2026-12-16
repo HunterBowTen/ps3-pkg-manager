@@ -134,7 +134,7 @@ void import_pkgi_lists(store::Config& config, const std::function<void()>& save_
             if (!name) continue;
             const std::string target = lib::join_path(dest, name);
             std::string body;
-            if (!lib::file_exists(target) && lib::read_file(lib::join_path(pkgi, name), body, 64ull << 20) &&
+            if (!lib::file_exists(target) && lib::read_file(lib::join_path(pkgi, name), body, store::kMaxListBytes) &&
                 lib::write_file_atomic(target, body))
                 ++copied;
             const std::string key = "url_" + std::string(name).substr(5, std::string(name).size() - 9);

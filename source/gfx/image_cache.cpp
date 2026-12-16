@@ -18,6 +18,7 @@
 #include "core/fs.h"
 #include "core/light_mutex.h"
 #include "core/log.h"
+#include "core/out_of_memory.h"
 #include "core/text.h"
 #include "core/worker.h"
 #include "pal/services.h"
@@ -28,6 +29,12 @@ namespace gfx {
 namespace {
 
 constexpr int kMaxDecode = 1600;
+constexpr uint64_t kOutOfMemoryPauseMs = 30 * 1000;
+constexpr uint64_t kDefaultMaxFileBytes = 64ull * 1024 * 1024;
+std::atomic<uint64_t> g_max_file_bytes{kDefaultMaxFileBytes};
+std::atomic<size_t> g_decode_room{SIZE_MAX};
+std::atomic<size_t> g_decoding{0};
+bool g_short_of_room = false;
 
 bool is_cover(const std::string& source) {
     return lib::starts_with(source, "art:") || lib::starts_with(source, "cover:") ||
@@ -136,11 +143,12 @@ void recount() {
     for (const auto& entry : g_entries) g_bytes += entry.second.bytes();
 }
 
-void evict() {
+void evict(size_t room_wanted = 0) {
     size_t lent = 0;
     for (const auto& entry : g_entries) lent += entry.second.lent();
     for (size_t turns = g_entries.size(); turns > 0; --turns) {
-        if (!((g_bytes + lent > budget() || g_entries.size() > max_entries()) && g_entries.size() > 1)) break;
+        if (!((g_bytes + lent + room_wanted > budget() || g_entries.size() > max_entries()) && g_entries.size() > 1))
+            break;
         auto oldest = g_entries.end();
         bool oldest_spare = false;
         for (auto it = g_entries.begin(); it != g_entries.end(); ++it) {
@@ -159,7 +167,31 @@ void evict() {
         lent -= std::min(lent, oldest->second.lent());
         g_entries.erase(oldest);
     }
+    const size_t held = g_bytes + lent;
+    g_decode_room = budget() > held ? budget() - held : 0;
 }
+
+size_t decode_need(const std::string& data, int max_w, int max_h) {
+    int w = 0, h = 0;
+    if (!image_dimensions(data, w, h) || w <= 0 || h <= 0 || (int64_t)w * h > max_decode_pixels()) return 0;
+    const double s = w > max_w || h > max_h ? std::min((double)max_w / w, (double)max_h / h) : 1.0;
+    return (size_t)w * h * 4 + (size_t)(w * s + 1) * (size_t)(h * s + 1) * 4;
+}
+
+bool book_decode(size_t need) {
+    size_t booked = g_decoding.load();
+    do {
+        if (booked && booked + need > g_decode_room.load()) return false;
+    } while (!g_decoding.compare_exchange_weak(booked, booked + need));
+    return true;
+}
+
+bool waiting_for_room() {
+    if (g_short_of_room && g_decoding.load() == 0) g_short_of_room = false;
+    return g_short_of_room;
+}
+
+int loads_allowed() { return pal::memory().low() ? std::min(2, pal::limits().image_loads) : pal::limits().image_loads; }
 
 bool fetch(const std::string& source, std::string& bytes) {
     {
@@ -176,7 +208,7 @@ bool fetch(const std::string& source, std::string& bytes) {
         g_loader_lock.unlock();
         return fetch && fetch(source, bytes);
     }
-    return lib::read_file(source, bytes, 64 * 1024 * 1024);
+    return lib::read_file(source, bytes, g_max_file_bytes.load());
 }
 
 constexpr uint64_t kStaleAfter = 400;
@@ -324,13 +356,23 @@ void pump_sized() {
         ++g_sized_inflight;
         lib::run_async(
             [job]() {
-                auto image = std::make_shared<Image>();
+                std::shared_ptr<Image> image;
                 std::string bytes;
                 const uint64_t t0 = pal::clock().now_us();
-                const bool ok = lib::read_file(job.path, bytes, 4 * 1024 * 1024) && !bytes.empty() &&
-                                decode_image(bytes, *image, job.w, job.h) && image->w == job.w && image->h == job.h;
+                bool ok = false;
+                const bool no_memory = lib::ran_out_of_memory([&] {
+                    image = std::make_shared<Image>();
+                    ok = lib::read_file(job.path, bytes, 4 * 1024 * 1024) && !bytes.empty() &&
+                         decode_image(bytes, *image, job.w, job.h) && image->w == job.w && image->h == job.h;
+                });
+                if (no_memory) {
+                    ok = false;
+                    image.reset();
+                    std::string().swap(bytes);
+                    LOG("image: not enough memory for %s", job.path.substr(0, 160).c_str());
+                }
                 const uint64_t took = pal::clock().now_us() - t0;
-                lib::post([job, image, ok, took]() {
+                lib::post([job, image, ok, no_memory, took]() {
                     --g_sized_inflight;
                     auto at = g_entries.find(job.source);
                     if (at != g_entries.end()) {
@@ -349,6 +391,9 @@ void pump_sized() {
                             recount();
                             evict();
                             lib::request_redraw();
+                        } else if (no_memory) {
+                            note_missing(job.source, kOutOfMemoryPauseMs);
+                            if (!e.original && !e.loading && e.sized.empty()) e.state = ImageState::Failed;
                         } else {
                             if (misses().no_sized.size() > 20000) misses().no_sized.clear();
                             misses().no_sized.insert(name_hash(job.path));
@@ -367,16 +412,48 @@ void start_local(const std::string& source, uint64_t asked, LocalLoader loader) 
     lib::run_async(
         [source, asked, loader]() {
             std::string bytes;
-            auto image = std::make_shared<Image>();
+            std::shared_ptr<Image> image;
             const int limit = is_cover(source) ? pal::limits().cover_decode_px : kMaxDecode;
             const uint64_t t0 = pal::clock().now_us();
-            const LocalResult found = loader(source, bytes);
-            const uint64_t t1 = pal::clock().now_us();
-            const bool ok = found == LocalResult::Found && decode_image(bytes, *image, limit, limit);
+            LocalResult found = LocalResult::Missing;
+            uint64_t t1 = t0;
+            bool ok = false, no_room = false;
+            size_t need = 0, booked = 0;
+            const bool no_memory = lib::ran_out_of_memory([&] {
+                image = std::make_shared<Image>();
+                found = loader(source, bytes);
+                t1 = pal::clock().now_us();
+                if (found != LocalResult::Found) return;
+                need = decode_need(bytes, limit, limit);
+                if (!book_decode(need)) {
+                    no_room = true;
+                    return;
+                }
+                booked = need;
+                ok = decode_image(bytes, *image, limit, limit);
+            });
             const uint64_t t2 = pal::clock().now_us();
-            if (found == LocalResult::Found && !ok) LOG("image failed: %s", source.substr(0, 160).c_str());
-            lib::post([source, image, ok, found, asked, t0, t1, t2]() {
+            if (no_room) {
+                image.reset();
+                std::string().swap(bytes);
+            } else if (no_memory) {
+                found = LocalResult::Found;
+                ok = false;
+                image.reset();
+                std::string().swap(bytes);
+                LOG("image: not enough memory for %s", source.substr(0, 160).c_str());
+            } else if (found == LocalResult::Found && !ok) {
+                LOG("image failed: %s", source.substr(0, 160).c_str());
+            }
+            lib::post([source, image, ok, no_memory, no_room, need, booked, found, asked, t0, t1, t2]() {
                 --g_local_inflight;
+                if (no_room) {
+                    g_short_of_room = true;
+                    evict(need);
+                    if (waiting(g_entries.find(source))) start_load(source);
+                    pump();
+                    return;
+                }
                 auto at = g_entries.find(source);
                 if (found == LocalResult::NotLocal) {
                     if (waiting(at)) {
@@ -397,12 +474,14 @@ void start_local(const std::string& source, uint64_t asked, LocalLoader loader) 
                         if (!ok) ++st.failed;
                         if (ok && asked) st.ready.add(pal::clock().now_us() - asked);
                     }
-                    if (found == LocalResult::Missing) note_missing(source, 10 * 60 * 1000);
+                    if (no_memory) note_missing(source, kOutOfMemoryPauseMs);
+                    else if (found == LocalResult::Missing) note_missing(source, 10 * 60 * 1000);
                     if (at != g_entries.end()) {
                         finish_load(at->second, ok, image);
                         recount();
-                        evict();
                     }
+                    g_decoding -= booked;
+                    evict();
                     lib::request_redraw();
                 }
                 pump();
@@ -428,7 +507,7 @@ void pump() {
     pump_sized();
     prune_pending(g_local_pending, false);
     prune_pending(g_pending, true);
-    while (g_local_inflight < kMaxLocalInflight && !g_local_pending.empty()) {
+    while (!waiting_for_room() && g_local_inflight < kMaxLocalInflight && !g_local_pending.empty()) {
         auto next = next_to_start(g_local_pending, same);
         std::string source = std::move(*next);
         g_local_pending.erase(next);
@@ -441,7 +520,7 @@ void pump() {
         }
         start_local(source, found->second.asked_us, loader);
     }
-    while (g_inflight < pal::limits().image_loads && !g_pending.empty()) {
+    while (!waiting_for_room() && g_inflight < loads_allowed() && !g_pending.empty()) {
         auto next = next_to_start(g_pending, same);
         std::string source = std::move(*next);
         g_pending.erase(next);
@@ -452,18 +531,48 @@ void pump() {
         lib::run_async(
             [source, asked]() {
                 std::string bytes;
-                auto image = std::make_shared<Image>();
+                std::shared_ptr<Image> image;
                 const int limit = is_cover(source) ? pal::limits().cover_decode_px : kMaxDecode;
                 const uint64_t t0 = pal::clock().now_us();
                 t_from_cache = false;
-                const bool got = fetch(source, bytes);
+                bool got = false, ok = false, no_room = false;
+                size_t need = 0, booked = 0;
+                uint64_t t1 = t0;
+                const bool no_memory = lib::ran_out_of_memory([&] {
+                    image = std::make_shared<Image>();
+                    got = fetch(source, bytes);
+                    t1 = pal::clock().now_us();
+                    if (!got) return;
+                    need = decode_need(bytes, limit, limit);
+                    if (!book_decode(need)) {
+                        no_room = true;
+                        return;
+                    }
+                    booked = need;
+                    ok = decode_image(bytes, *image, limit, limit);
+                });
                 const bool cached = t_from_cache;
-                const uint64_t t1 = pal::clock().now_us();
-                const bool ok = got && decode_image(bytes, *image, limit, limit);
                 const uint64_t t2 = pal::clock().now_us();
-                if (!ok) LOG("image failed: %s", source.substr(0, 160).c_str());
-                lib::post([source, image, ok, got, cached, asked, t0, t1, t2]() {
+                if (no_room) {
+                    image.reset();
+                    std::string().swap(bytes);
+                } else if (no_memory) {
+                    ok = false;
+                    image.reset();
+                    std::string().swap(bytes);
+                    LOG("image: not enough memory for %s", source.substr(0, 160).c_str());
+                } else if (!ok) {
+                    LOG("image failed: %s", source.substr(0, 160).c_str());
+                }
+                lib::post([source, image, ok, got, no_memory, no_room, need, booked, cached, asked, t0, t1, t2]() {
                     --g_inflight;
+                    if (no_room) {
+                        g_short_of_room = true;
+                        evict(need);
+                        if (waiting(g_entries.find(source))) start_load(source);
+                        pump();
+                        return;
+                    }
                     if (g_timing) {
                         LoadStats& st = g_load_stats[source_kind(source) + (cached ? " (disk cache)" : "")];
                         if (asked) st.queued.add(t0 - asked);
@@ -472,13 +581,15 @@ void pump() {
                         if (!ok) ++st.failed;
                         if (ok && asked) st.ready.add(pal::clock().now_us() - asked);
                     }
-                    if (got && !ok) note_missing(source, 60 * 1000);
+                    if (no_memory) note_missing(source, kOutOfMemoryPauseMs);
+                    else if (got && !ok) note_missing(source, 60 * 1000);
                     auto found = g_entries.find(source);
                     if (found != g_entries.end()) {
                         finish_load(found->second, ok, image);
                         recount();
-                        evict();
                     }
+                    g_decoding -= booked;
+                    evict();
                     pump();
                 });
             },
@@ -621,16 +732,24 @@ const Image* lookup(const std::string& source, int lw, int lh, Fit fit, int prio
         lib::run_async(
             [source, original, k, w, h, fit, density, asked, keep]() {
                 const uint64_t t0 = pal::clock().now_us();
-                auto scaled = std::make_shared<Image>(fit == Fit::Cover   ? cover_image(*original, w, h)
-                                                      : fit == Fit::Smart ? smart_image(*original, w, h)
-                                                                          : fit_image(*original, w, h));
-                scaled->density = density;
-                const uint64_t work = pal::clock().now_us() - t0;
-                std::string jpeg;
+                std::shared_ptr<Image> scaled;
+                uint64_t work = 0;
                 bool kept = false;
-                if (!keep.empty() && scaled->opaque && !scaled->empty() && encode_jpeg(*scaled, 90, jpeg)) {
-                    lib::make_dirs(lib::parent_dir(keep));
-                    kept = lib::write_file_atomic(keep, jpeg);
+                const bool no_memory = lib::ran_out_of_memory([&] {
+                    scaled = std::make_shared<Image>(fit == Fit::Cover   ? cover_image(*original, w, h)
+                                                     : fit == Fit::Smart ? smart_image(*original, w, h)
+                                                                         : fit_image(*original, w, h));
+                    scaled->density = density;
+                    work = pal::clock().now_us() - t0;
+                    std::string jpeg;
+                    if (!keep.empty() && scaled->opaque && !scaled->empty() && encode_jpeg(*scaled, 90, jpeg)) {
+                        lib::make_dirs(lib::parent_dir(keep));
+                        kept = lib::write_file_atomic(keep, jpeg);
+                    }
+                });
+                if (no_memory) {
+                    LOG("image: not enough memory to resize %s", source.substr(0, 160).c_str());
+                    return;
                 }
                 const bool see_through = !scaled->opaque;
                 lib::post([source, original, k, scaled, asked, work, kept, keep, see_through]() {
@@ -779,6 +898,13 @@ void image_set_fetcher(ImageFetcher fetch) {
     g_loader_lock.unlock();
 }
 
+void image_set_decode_limits(int64_t max_pixels, uint64_t max_file_bytes) {
+    set_max_decode_pixels(max_pixels);
+    g_max_file_bytes = max_file_bytes ? max_file_bytes : kDefaultMaxFileBytes;
+}
+
+size_t images_decoding() { return g_decoding.load(); }
+
 void image_set_limits(size_t budget_bytes, size_t entries) {
     g_budget_set = budget_bytes;
     g_max_entries_set = entries;
@@ -821,14 +947,14 @@ std::vector<std::string> image_timing_take() {
         snprintf(line, sizeof line,
                  "images drawn: %llu asked for, %llu%% ready at their size, %llu%% another size or not yet, %llu%% "
                  "still loading; %llu sizes made (avg/max %.0f/%.0f ms work, %.0f/%.0f ms asked to ready); %llu "
-                 "waiting loads dropped; %u in memory (%u KB), %d loading, %u queued",
+                 "waiting loads dropped; %u in memory (%u KB), %d loading, %u queued, %u KB decoding",
                  (unsigned long long)asked, (unsigned long long)(asked ? g_lookups_exact * 100 / asked : 0),
                  (unsigned long long)(asked ? g_lookups_near * 100 / asked : 0),
                  (unsigned long long)(asked ? g_lookups_none * 100 / asked : 0), (unsigned long long)g_scale_work.n,
                  g_scale_work.n ? g_scale_work.sum / 1000.0 / g_scale_work.n : 0.0, g_scale_work.max / 1000.0,
                  g_scale_ready.n ? g_scale_ready.sum / 1000.0 / g_scale_ready.n : 0.0, g_scale_ready.max / 1000.0,
                  (unsigned long long)g_dropped, (unsigned)g_entries.size(), (unsigned)(g_bytes / 1024), g_inflight,
-                 (unsigned)g_pending.size());
+                 (unsigned)g_pending.size(), (unsigned)(g_decoding.load() / 1024));
         lines.push_back(line);
         Misses& m = misses();
         snprintf(line, sizeof line,

@@ -633,6 +633,10 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr ""
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr ""
@@ -884,17 +888,21 @@ msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr ""
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
+msgstr ""
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
 msgstr ""
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
-msgstr ""
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
 msgstr ""
 
 #: source/store/list_fetch.cpp
@@ -905,6 +913,10 @@ msgstr ""
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: downloaded"
+msgstr ""
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
 msgstr ""
 
 #: source/store/metadata.cpp
@@ -2203,7 +2215,15 @@ msgid "Box"
 msgstr ""
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr ""
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
+msgstr ""
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
 msgstr ""
 
 #: source/ui/screens/options.cpp

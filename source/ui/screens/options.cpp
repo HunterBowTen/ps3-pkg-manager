@@ -231,20 +231,40 @@ void apply_saved_settings(const Context& ctx) {
 }
 
 void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
+    constexpr uint64_t kRoomForSecondCatalog = 48ull * 1024 * 1024;
     if (g_loading || g_refreshing) return;
     (refresh ? g_refreshing : g_loading) = true;
+    bool put_away = false;
+    std::string put_away_tab;
+    if (const auto current = ctx.store.catalog();
+        current && current->loaded() && ctx.memory().free_bytes() < current->memory_bytes() + kRoomForSecondCatalog) {
+        const auto names = tab_names(ctx);
+        const int tab = ctx.app.root_tab();
+        if (tab >= 0 && tab < (int)names.size()) put_away_tab = names[tab];
+        put_away = true;
+        LOG("catalog: no room for a second catalog of %zu KB (%s); the current lists are put away while the new ones load",
+            current->memory_bytes() / 1024, ctx.system().memory_report().c_str());
+        auto waiting = std::make_shared<store::Catalog>();
+        waiting->read_settings();
+        ctx.store.set_catalog(waiting);
+    }
     auto next = std::make_shared<store::Catalog>();
     lib::async<bool>(
         nullptr, [next, refresh]() { next->load(refresh); return true; },
-        [next, refresh, quiet, &ctx = ctx](bool&) {
+        [next, refresh, quiet, put_away, put_away_tab, &ctx = ctx](bool&) {
             g_loading = false;
             g_refreshing = false;
+            if (next->out_of_memory() && ctx.store.catalog() && ctx.store.catalog()->loaded()) {
+                LOG("catalog: not enough memory for the new lists; the current ones stay");
+                ctx.app.toast(T("Not enough memory to update the lists. The current lists stay."));
+                return;
+            }
             if (refresh) {
                 std::string note;
                 for (const auto& line : next->refresh_notes()) note += (note.empty() ? "" : "\n") + line;
                 LOG("catalog: refreshed: %s", note.c_str());
                 if (quiet) {
-                    if (!next->refresh_changed()) return;
+                    if (!next->refresh_changed() && !put_away) return;
                     std::string changed;
                     for (const auto& line : next->refresh_changes()) changed += (changed.empty() ? "" : "\n") + line;
                     ctx.app.toast(changed);
@@ -267,6 +287,13 @@ void reload_catalog(const Context& ctx, bool refresh, bool quiet) {
             ctx.store.downloads().start();
             LOG("catalog: %zu titles", next->total());
             for (const auto& p : next->problems()) LOG("catalog: %s", p.c_str());
+            if (next->out_of_memory() || next->titles_left_out())
+                ctx.app.toast(T("Some lists were left out: not enough memory."));
+            if (put_away) {
+                const auto names = tab_names(ctx);
+                for (int i = 0; i < (int)names.size(); ++i)
+                    if (names[i] == put_away_tab) ctx.app.switch_tab(i);
+            }
             if (!refresh) {
                 int tab = start_tab(ctx, next->config());
                 const auto names = tab_names(ctx);

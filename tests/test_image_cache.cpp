@@ -331,3 +331,86 @@ TEST(cover_copy_kept_on_disk_drops_its_original) {
     lib::workers_stop();
     gfx::images_forget(prefix);
 }
+
+namespace {
+
+std::string solid_jpeg(int w, int h) {
+    gfx::Image picture;
+    picture.w = w;
+    picture.h = h;
+    picture.opaque = true;
+    picture.px.assign((size_t)w * h, 0xFF336699u);
+    std::string jpeg;
+    gfx::encode_jpeg(picture, 80, jpeg);
+    return jpeg;
+}
+
+}
+
+TEST(decode_refuses_pictures_past_the_platform_pixel_cap) {
+    const std::string big = solid_jpeg(1200, 1000), small = solid_jpeg(900, 900);
+    gfx::image_set_decode_limits(1000 * 1000, 0);
+    gfx::Image out;
+    CHECK(!gfx::decode_image(big, out) && out.empty());
+    CHECK(gfx::decode_image(small, out) && out.w == 900 && out.h == 900);
+    gfx::image_set_decode_limits(0, 0);
+    CHECK(gfx::decode_image(big, out) && out.w == 1200);
+}
+
+TEST(picture_file_past_the_platform_cap_is_not_read) {
+    const std::string path = lib::join_path(test::temp_dir(), "picture-cap.jpg");
+    const std::string jpeg = solid_jpeg(300, 300);
+    CHECK(lib::write_file_atomic(path, jpeg));
+    gfx::image_set_decode_limits(0, jpeg.size() - 1);
+    lib::workers_start(2);
+    for (int f = 0; f < 2000 && gfx::image_state(path) == gfx::ImageState::Loading; ++f) {
+        gfx::image_get(path, 50, 50, gfx::Fit::Cover);
+        for (int i = 0; i < 4 && lib::run_completions(); ++i) {}
+        pal::clock().sleep_ms(1);
+    }
+    CHECK(gfx::image_state(path) == gfx::ImageState::Failed);
+    while (lib::jobs_in_flight() > 0) lib::run_completions();
+    lib::run_completions();
+    lib::workers_stop();
+    gfx::image_set_decode_limits(0, 0);
+}
+
+TEST(decodes_in_flight_stay_inside_the_picture_budget) {
+    const std::string prefix = "unit-room:";
+    const std::string jpeg = solid_jpeg(1000, 1000);
+    const size_t one_picture = (size_t)1000 * 1000 * 4 * 2;
+    const size_t budget = 12ull * 1024 * 1024;
+    gfx::image_register_prefix_loader(prefix, [jpeg](const std::string&, std::string& bytes) {
+        bytes = jpeg;
+        return true;
+    });
+    gfx::image_set_limits(budget, 400);
+    lib::workers_start(4);
+    size_t worst = 0;
+    const int count = 40;
+    std::vector<bool> seen(count, false);
+    int ready = 0;
+    for (int f = 0; f < 20000 && ready < count; ++f) {
+        for (int i = 0; i < count; ++i) {
+            if (seen[i]) continue;
+            const std::string source = prefix + std::to_string(i);
+            if (gfx::image_state(source) == gfx::ImageState::Ready) {
+                seen[i] = true;
+                ++ready;
+                continue;
+            }
+            gfx::image_get(source, 1000, 1000, gfx::Fit::Cover);
+        }
+        for (int i = 0; i < 4 && lib::run_completions(); ++i) {}
+        worst = std::max(worst, gfx::images_memory() + gfx::images_decoding());
+        pal::clock().sleep_ms(1);
+    }
+    CHECK(ready == count);
+    CHECK(worst <= budget + one_picture);
+    CHECK(worst > 0);
+    gfx::images_forget(prefix);
+    for (int i = 0; i < 5000 && (lib::jobs_in_flight() > 0 || lib::run_completions()); ++i) pal::clock().sleep_ms(1);
+    CHECK(gfx::images_decoding() == 0);
+    lib::workers_stop();
+    gfx::image_set_limits(160ull * 1024 * 1024, 400);
+}

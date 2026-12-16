@@ -10,6 +10,7 @@
 
 #include "core/fs.h"
 #include "core/log.h"
+#include "core/out_of_memory.h"
 
 namespace store::ps3pkg {
 
@@ -235,7 +236,11 @@ bool read_info(const std::string& path, Info& info, std::string& problem) {
     return ok;
 }
 
-bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& problem) {
+namespace {
+constexpr uint32_t kMaxPackageEntries = 100000;
+constexpr uint32_t kTableChunkEntries = 4096;
+
+bool read_info_unguarded(const Reader& read, uint64_t file_size, Info& info, std::string& problem) {
     info = Info();
     uint8_t h[0x80];
     bool ok = false;
@@ -254,8 +259,12 @@ bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& 
         memcpy(info.digest, h + 0x60, 16);
         memcpy(info.iv, h + 0x70, 16);
         if (info.data_offset < sizeof h || info.data_size > file_size || info.data_offset > file_size - info.data_size ||
-            (uint64_t)count * 32 > info.data_size || count > 1000000) {
+            (uint64_t)count * 32 > info.data_size) {
             problem = "The package is damaged or incomplete.";
+            break;
+        }
+        if (count > kMaxPackageEntries) {
+            problem = "The package's file table is too large.";
             break;
         }
         if (meta_size && meta_size <= 0x10000 && meta_offset + (uint64_t)meta_size <= file_size) {
@@ -277,16 +286,20 @@ bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& 
             ok = true;
             break;
         }
-        std::vector<uint8_t> table((size_t)count * 32);
-        if (count && !read(info.data_offset, table.size(), table.data())) {
-            problem = "The package is damaged or incomplete.";
-            break;
-        }
-        crypt(info, info.platform == 2, 0, table.data(), table.size());
+        std::vector<uint8_t> table((size_t)std::min(count, kTableChunkEntries) * 32);
         info.entries.reserve(count);
-        bool bad = false;
+        bool bad = false, unreadable = false;
         for (uint32_t i = 0; i < count && !bad; ++i) {
-            const uint8_t* e = &table[(size_t)i * 32];
+            const uint32_t in_chunk = i % kTableChunkEntries;
+            if (in_chunk == 0) {
+                const size_t bytes = (size_t)std::min(kTableChunkEntries, count - i) * 32;
+                if (!read(info.data_offset + (uint64_t)i * 32, bytes, table.data())) {
+                    unreadable = true;
+                    break;
+                }
+                crypt(info, info.platform == 2, (uint64_t)i * 32, table.data(), bytes);
+            }
+            const uint8_t* e = &table[(size_t)in_chunk * 32];
             Entry entry;
             const uint32_t name_offset = be32(e), name_size = be32(e + 4);
             entry.offset = be64(e + 8);
@@ -308,12 +321,27 @@ bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& 
             if (valid_name(entry.name)) info.entries.push_back(std::move(entry));
             else ++info.outside_entries;
         }
+        if (unreadable) {
+            problem = "The package is damaged or incomplete.";
+            break;
+        }
         if (bad) {
             problem = "The package's file list could not be read (damaged, or an unsupported package).";
             break;
         }
         ok = true;
     } while (false);
+    return ok;
+}
+}
+
+bool read_info(const Reader& read, uint64_t file_size, Info& info, std::string& problem) {
+    bool ok = false;
+    if (lib::ran_out_of_memory([&] { ok = read_info_unguarded(read, file_size, info, problem); })) {
+        info = Info();
+        problem = "Not enough memory to read the package.";
+        return false;
+    }
     return ok;
 }
 

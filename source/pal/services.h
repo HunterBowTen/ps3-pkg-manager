@@ -115,6 +115,10 @@ struct Limits {
     int image_loads = 6;
     int cover_decode_px = 800;
     int cover_cached_px = 512;
+    uint64_t catalog_budget_bytes = 0;
+    uint64_t json_list_max_bytes = 0;
+    int64_t max_decode_pixels = 0;
+    uint64_t picture_max_bytes = 0;
 };
 
 class AudioOut {

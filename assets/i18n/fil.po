@@ -631,6 +631,10 @@ msgstr "Media"
 msgid "Other"
 msgstr "Iba pa"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Kulang ang memory para i-load ang mga list"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Asya"
@@ -882,18 +886,22 @@ msgstr "{1}: hindi na hinintay. Hindi na-verify ang installation. {2} Itinabi an
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: hindi na-refresh ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "List ng {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "kulang ang memory"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: walang pagbabago"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: hindi na-refresh ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: {2} bago, {3} binago, {4} tinanggal"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: na-download"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "masyadong malaki para sa JSON list"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2201,8 +2213,16 @@ msgid "Box"
 msgstr "Kahon"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Kulang ang memory para i-update ang mga list. Mananatili ang kasalukuyang mga list."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Walang list na may web address na ire-refresh."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "May mga list na hindi naisama: kulang ang memory."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

@@ -629,6 +629,10 @@ msgstr "Медіа"
 msgid "Other"
 msgstr "Інше"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Недостатньо пам’яті, щоб завантажити списки"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Азія"
@@ -880,18 +884,22 @@ msgstr "{1}: очікування припинено. Встановлення �
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: не оновлено ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Список «{1}»"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "недостатньо пам’яті"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: без змін"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: не оновлено ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -902,6 +910,10 @@ msgstr "{1}: нових {2}, змінено {3}, видалено {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: завантажено"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "завеликий для списку JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2202,8 +2214,16 @@ msgid "Box"
 msgstr "Коробка"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Недостатньо пам’яті, щоб оновити списки. Поточні списки залишаються."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Немає списків із веб-адресою для оновлення."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Деякі списки пропущено: недостатньо пам’яті."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

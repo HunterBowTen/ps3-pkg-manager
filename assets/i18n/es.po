@@ -631,6 +631,10 @@ msgstr "Multimedia"
 msgid "Other"
 msgstr "Otros"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "No hay memoria suficiente para cargar las listas"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Asia"
@@ -882,18 +886,22 @@ msgstr "{1}: se dejó de esperar. La instalación no se verificó. {2} Se conser
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: no actualizada ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Lista de {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "no hay memoria suficiente"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: sin cambios"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: no actualizada ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: {2} nuevos, {3} cambiados, {4} eliminados"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: descargada"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "demasiado grande para una lista JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2201,8 +2213,16 @@ msgid "Box"
 msgstr "Caja"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "No hay memoria suficiente para actualizar las listas. Se mantienen las listas actuales."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "No hay listas con dirección web para actualizar."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Se omitieron algunas listas: no hay memoria suficiente."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

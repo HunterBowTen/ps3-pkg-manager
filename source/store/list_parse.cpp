@@ -10,8 +10,10 @@
 #include <string>
 #include <vector>
 
+#include "core/out_of_memory.h"
 #include "core/text.h"
 #include "net/url.h"
+#include "pal/services.h"
 #include "store/catalog_detail.h"
 #include "store/endpoints.h"
 #include "store/metadata.h"
@@ -204,11 +206,34 @@ static size_t likely_rows(const std::string& body) {
     return rows;
 }
 
+static size_t rows_to_reserve(const std::string& body, const ListRoom& room) {
+    const size_t rows = likely_rows(body);
+    if (room.bytes == SIZE_MAX || rows == 0) return rows;
+    const size_t left = room.bytes > room.used ? room.bytes - room.used : 0;
+    return std::min(rows, left / (sizeof(Item) + body.size() / rows));
+}
+
+static void reserve_what_fits(std::vector<Item>& out, size_t wanted) {
+    const size_t have = out.size();
+    size_t n = wanted;
+    while (n > have && n > out.capacity()) {
+        if (lib::block_fits(n * sizeof(Item)) && !lib::ran_out_of_memory([&] { out.reserve(n); })) return;
+        n = have + (n - have) / 2;
+    }
+}
+
+static bool room_for_one_more(std::vector<Item>& out) {
+    if (out.size() < out.capacity()) return true;
+    const size_t grown = out.capacity() + std::max<size_t>(out.capacity() / 4, 256);
+    return lib::block_fits(grown * sizeof(Item)) && !lib::ran_out_of_memory([&] { out.reserve(grown); });
+}
+
 static std::string limit_note(size_t dropped) {
     return std::to_string(dropped) + " entries past the limit of " + std::to_string(kMaxListTitles) + " were left out";
 }
 
-static bool parse_pkgi(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem) {
+static bool parse_pkgi(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem,
+                       ListRoom& room) {
     using sv = std::string_view;
     auto trim_sv = [](sv s) {
         while (!s.empty() && (s.front() == ' ' || s.front() == '\r')) s.remove_prefix(1);
@@ -217,7 +242,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     };
     constexpr int kMaxColumns = 16;
     int col_id = 0, col_region = 1, col_name = 2, col_url = 3, col_rap = 4, col_content = 5, col_date = 6, col_rap_url = 7, col_size = 8;
-    out.reserve(out.size() + likely_rows(body));
+    reserve_what_fits(out, out.size() + rows_to_reserve(body, room));
     size_t skipped = 0, dropped = 0, at = 0;
     bool first = true;
     sv fields[kMaxColumns];
@@ -265,6 +290,10 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
             ++dropped;
             continue;
         }
+        if (room.full() || !room_for_one_more(out)) {
+            ++room.left_out;
+            continue;
+        }
         out.emplace_back();
         Item& item = out.back();
         item.url.assign(url);
@@ -279,6 +308,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
             item.edit_details().rap_url = rap_url;
         item.release.assign(field(col_date).substr(0, 10));
         item.category = c;
+        room.take(item);
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
@@ -293,7 +323,8 @@ static char pkgi_db_separator(const std::string& body) {
     return 0;
 }
 
-static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem) {
+static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem,
+                          ListRoom& room) {
     using sv = std::string_view;
     auto trim_sv = [](sv s) {
         while (!s.empty() && (s.front() == ' ' || s.front() == '\r' || s.front() == '\t')) s.remove_prefix(1);
@@ -301,7 +332,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         return s;
     };
     constexpr int kColumns = 10;
-    out.reserve(out.size() + likely_rows(body));
+    reserve_what_fits(out, out.size() + rows_to_reserve(body, room));
     size_t skipped = 0, dropped = 0, at = lib::starts_with(body, "\xEF\xBB\xBF") ? 3 : 0;
     sv f[kColumns];
     while (at < body.size()) {
@@ -327,6 +358,10 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
             ++dropped;
             continue;
         }
+        if (room.full() || !room_for_one_more(out)) {
+            ++room.left_out;
+            continue;
+        }
         out.emplace_back();
         Item& item = out.back();
         item.url.assign(url);
@@ -344,17 +379,27 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         item.region = region_label(region);
         item.release.assign(strip_quotes(f[8]).substr(0, 10));
         item.category = c;
+        room.take(item);
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
 
-bool parse_content(const std::string& text, Category c, std::vector<Item>& out, std::string& problem) {
+bool parse_content(const std::string& text, Category c, std::vector<Item>& out, std::string& problem, ListRoom* room) {
+    ListRoom unlimited;
+    ListRoom& space = room ? *room : unlimited;
     bool ok = false;
-    const std::string body = lib::starts_with(text, "\xEF\xBB\xBF") ? text.substr(3) : text;
-    if (const char sep = pkgi_separator(body)) return parse_pkgi(body, sep, c, out, problem);
-    if (const char sep = pkgi_db_separator(body)) return parse_pkgi_db(body, sep, c, out, problem);
+    const bool bom = lib::starts_with(text, "\xEF\xBB\xBF");
+    const std::string stripped = bom ? text.substr(3) : std::string();
+    const std::string& body = bom ? stripped : text;
+    if (const char sep = pkgi_separator(body)) return parse_pkgi(body, sep, c, out, problem, space);
+    if (const char sep = pkgi_db_separator(body)) return parse_pkgi_db(body, sep, c, out, problem, space);
+    const uint64_t json_cap = pal::limits().json_list_max_bytes;
+    if (json_cap && body.size() > json_cap) {
+        problem = N_("too large for a JSON list");
+        return false;
+    }
     const lib::Json root = lib::Json::parse(body, &ok);
     if (!ok) {
         problem = N_("not valid JSON");
@@ -424,7 +469,12 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
             ++dropped;
             continue;
         }
+        if (space.full()) {
+            ++space.left_out;
+            continue;
+        }
         out.push_back(std::move(item));
+        space.take(out.back());
     }
     if (skipped) problem = std::to_string(skipped) + " entries without a title ID, name or size were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);

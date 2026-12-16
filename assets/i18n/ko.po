@@ -631,6 +631,10 @@ msgstr "미디어"
 msgid "Other"
 msgstr "기타"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "목록을 불러올 메모리가 부족합니다"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "아시아"
@@ -882,18 +886,22 @@ msgstr "{1}: 대기를 중지했습니다. 설치가 확인되지 않았습니�
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: 새로 고치지 못함({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "{1} 목록"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "메모리 부족"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: 변경 없음"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: 새로 고치지 못함({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: 신규 {2}, 변경 {3}, 삭제 {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: 다운로드됨"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "JSON 목록 크기 초과"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2198,8 +2210,16 @@ msgid "Box"
 msgstr "상자"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "목록을 업데이트할 메모리가 부족합니다. 지금 목록은 그대로 유지됩니다."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "새로 고칠 웹 주소가 있는 목록이 없습니다."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "메모리가 부족해 일부 목록을 불러오지 못했습니다."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"

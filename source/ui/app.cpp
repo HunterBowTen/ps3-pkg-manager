@@ -273,6 +273,11 @@ void App::draw() {
     sync_profile();
     tickers_new_frame();
     gfx::FrameSink& sink = ctx_.display().sink();
+    static bool decode_limited = false;
+    if (!decode_limited) {
+        decode_limited = true;
+        gfx::image_set_decode_limits(ctx_.limits().max_decode_pixels, ctx_.limits().picture_max_bytes);
+    }
     static bool limited = false;
     if (!limited && sink.pixel_height() > 720) {
         limited = true;

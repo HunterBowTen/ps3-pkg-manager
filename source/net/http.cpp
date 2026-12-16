@@ -228,7 +228,12 @@ HttpResponse request_once(const HttpRequest& request) {
         }
         body.append(data, size);
         return true;
-    }, nullptr);
+    }, nullptr, [&](const HttpRawResult& head) {
+        if (head.status >= 200 && head.status < 300 && head.content_length && head.content_length <= request.max_bytes &&
+            body.empty())
+            body.reserve((size_t)head.content_length);
+        return true;
+    });
     if (too_big) {
         response.status = -1;
         response.error = "The response is larger than " + format_bytes(request.max_bytes) + ".";

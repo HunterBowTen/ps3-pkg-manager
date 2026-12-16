@@ -631,6 +631,10 @@ msgstr "Média"
 msgid "Other"
 msgstr "Ostatní"
 
+#: source/store/catalog.cpp
+msgid "Not enough memory to load the lists"
+msgstr "Nedostatek paměti k načtení seznamů"
+
 #: source/store/catalog.h source/store/metadata.cpp source/ui/screens/options.cpp
 msgid "Asia"
 msgstr "Asie"
@@ -882,18 +886,22 @@ msgstr "{1}: čekání ukončeno. Instalace nebyla ověřena. {2} Stažený PKG 
 
 #: source/store/list_fetch.cpp
 #, c-format
+msgid "{1}: not refreshed ({2})"
+msgstr "{1}: neobnoveno ({2})"
+
+#: source/store/list_fetch.cpp
+#, c-format
 msgid "{1} list"
 msgstr "Seznam {1}"
+
+#: source/store/list_fetch.cpp
+msgid "not enough memory"
+msgstr "nedostatek paměti"
 
 #: source/store/list_fetch.cpp
 #, c-format
 msgid "{1}: unchanged"
 msgstr "{1}: beze změn"
-
-#: source/store/list_fetch.cpp
-#, c-format
-msgid "{1}: not refreshed ({2})"
-msgstr "{1}: neobnoveno ({2})"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -904,6 +912,10 @@ msgstr "{1}: nové {2}, změněné {3}, odebrané {4}"
 #, c-format
 msgid "{1}: downloaded"
 msgstr "{1}: staženo"
+
+#: source/store/list_parse.cpp
+msgid "too large for a JSON list"
+msgstr "příliš velký pro seznam JSON"
 
 #: source/store/metadata.cpp
 msgid "That game is no longer listed on the PlayStation Store."
@@ -2204,8 +2216,16 @@ msgid "Box"
 msgstr "Krabice"
 
 #: source/ui/screens/options.cpp
+msgid "Not enough memory to update the lists. The current lists stay."
+msgstr "Nedostatek paměti k aktualizaci seznamů. Současné seznamy zůstávají."
+
+#: source/ui/screens/options.cpp
 msgid "No lists with a web address to refresh."
 msgstr "Žádné seznamy s webovou adresou k obnovení."
+
+#: source/ui/screens/options.cpp
+msgid "Some lists were left out: not enough memory."
+msgstr "Některé seznamy byly vynechány: nedostatek paměti."
 
 #: source/ui/screens/options.cpp
 msgid "Not installed"
