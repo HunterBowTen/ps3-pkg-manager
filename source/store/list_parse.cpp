@@ -213,19 +213,27 @@ static size_t rows_to_reserve(const std::string& body, const ListRoom& room) {
     return std::min(rows, left / (sizeof(Item) + body.size() / rows));
 }
 
-static void reserve_what_fits(std::vector<Item>& out, size_t wanted) {
+static bool grow_to(std::vector<Item>& out, size_t n, ListRoom& room) {
+    const size_t before = out.capacity();
+    if (!lib::block_fits(n * sizeof(Item)) || lib::ran_out_of_memory([&] { out.reserve(n); })) return false;
+    room.used += (out.capacity() - before) * sizeof(Item);
+    return true;
+}
+
+static void reserve_what_fits(std::vector<Item>& out, size_t wanted, ListRoom& room) {
     const size_t have = out.size();
-    size_t n = wanted;
+    size_t n = std::min(wanted, out.capacity() + room.left() / sizeof(Item));
     while (n > have && n > out.capacity()) {
-        if (lib::block_fits(n * sizeof(Item)) && !lib::ran_out_of_memory([&] { out.reserve(n); })) return;
+        if (grow_to(out, n, room)) return;
         n = have + (n - have) / 2;
     }
 }
 
-static bool room_for_one_more(std::vector<Item>& out) {
+static bool room_for_one_more(std::vector<Item>& out, ListRoom& room) {
     if (out.size() < out.capacity()) return true;
-    const size_t grown = out.capacity() + std::max<size_t>(out.capacity() / 4, 256);
-    return lib::block_fits(grown * sizeof(Item)) && !lib::ran_out_of_memory([&] { out.reserve(grown); });
+    const size_t grown = std::min(out.capacity() + std::max<size_t>(out.capacity() / 4, 256),
+                                  out.capacity() + room.left() / sizeof(Item));
+    return grown > out.capacity() && grow_to(out, grown, room);
 }
 
 static std::string limit_note(size_t dropped) {
@@ -242,7 +250,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     };
     constexpr int kMaxColumns = 16;
     int col_id = 0, col_region = 1, col_name = 2, col_url = 3, col_rap = 4, col_content = 5, col_date = 6, col_rap_url = 7, col_size = 8;
-    reserve_what_fits(out, out.size() + rows_to_reserve(body, room));
+    reserve_what_fits(out, out.size() + rows_to_reserve(body, room), room);
     size_t skipped = 0, dropped = 0, at = 0;
     bool first = true;
     sv fields[kMaxColumns];
@@ -290,7 +298,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
             ++dropped;
             continue;
         }
-        if (room.full() || !room_for_one_more(out)) {
+        if (room.full() || !room_for_one_more(out, room)) {
             ++room.left_out;
             continue;
         }
@@ -332,7 +340,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         return s;
     };
     constexpr int kColumns = 10;
-    reserve_what_fits(out, out.size() + rows_to_reserve(body, room));
+    reserve_what_fits(out, out.size() + rows_to_reserve(body, room), room);
     size_t skipped = 0, dropped = 0, at = lib::starts_with(body, "\xEF\xBB\xBF") ? 3 : 0;
     sv f[kColumns];
     while (at < body.size()) {
@@ -358,7 +366,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
             ++dropped;
             continue;
         }
-        if (room.full() || !room_for_one_more(out)) {
+        if (room.full() || !room_for_one_more(out, room)) {
             ++room.left_out;
             continue;
         }
@@ -469,7 +477,7 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
             ++dropped;
             continue;
         }
-        if (space.full()) {
+        if (space.full() || !room_for_one_more(out, space)) {
             ++space.left_out;
             continue;
         }

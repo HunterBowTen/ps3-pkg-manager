@@ -141,7 +141,7 @@ void* watchdog(void*) {
             display_since_reported = step_since;
             display_next = 500;
         }
-        if (step != kDisplayResting && step_since && now - step_since >= display_next) {
+        if (step != kDisplayResting && step_since && step_since <= now && now - step_since >= display_next) {
             LOG("watchdog: display thread in \"%s\" for %llu ms", step, (unsigned long long)(now - step_since));
             lib::log_flush();
             display_next = display_next < 4000 ? display_next * 2 : display_next + 10000;

@@ -204,7 +204,8 @@ struct ListRoom {
     size_t used = 0;
     size_t left_out = 0;
     bool full() const { return bytes != SIZE_MAX && used >= bytes; }
-    void take(const Item& item) { used += sizeof(Item) + item_heap_bytes(item); }
+    void take(const Item& item) { used += item_heap_bytes(item); }
+    size_t left() const { return bytes == SIZE_MAX ? SIZE_MAX : bytes > used ? bytes - used : 0; }
 };
 
 }

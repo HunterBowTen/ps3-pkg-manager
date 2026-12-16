@@ -366,6 +366,7 @@ void Catalog::load_lists(bool refresh) {
     for (const Category c : kLoadOrder) {
         const int i = (int)c;
         list_room_bytes_ = !budget ? SIZE_MAX : memory_bytes_ < budget ? (size_t)(budget - memory_bytes_) : 0;
+        if (list_room_bytes_ < sizeof(Item)) list_room_bytes_ = 0;
         const bool ran_out = lib::ran_out_of_memory([&] { load_category(c); });
         if (lists_done_) ++*lists_done_;
         if (!ran_out) {
