@@ -1,6 +1,6 @@
-# Lists and settings: every format PKG Manager reads
+# Lists and settings
 
-PKG Manager comes with no content: each tab shows the list you give it. This page covers where lists come from, the settings file, and every list format.
+The Homebrew tab includes a [catalog of free apps](https://github.com/HunterBowTen/ps3-homebrew-catalog). Use this guide to add your own lists, import existing sources or edit the settings file.
 
 All files below live in PKG Manager's data folder on the console, `/dev_hdd0/game/PKG228000/USRDIR/data/`. Reach it over FTP, for example with webMAN MOD's FTP server.
 

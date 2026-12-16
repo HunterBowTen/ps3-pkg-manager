@@ -18,8 +18,12 @@ VERSIONED = re.compile(r"^(\d+\.\d+\.\d+):\s+(.+)$")
 INSTALL = """
 ### Install
 
-- **PS3:** copy `{pkg}` to a USB drive (or `/dev_hdd0/packages`) and install it from the XMB: Game > Package Manager > Install Package Files. Once installed, later versions are offered in Settings > System > Software update.
-- **RPCS3:** File > Install Packages/Raps/Edats, then choose `{pkg}`. The same package works in the emulator.
+Already using PKG Manager on PS3? Open **Settings → System → Software update**.
+
+For a fresh install, download `{pkg}` from **Assets** below.
+
+- **PS3** — Copy the file to a FAT32 USB drive or `/dev_hdd0/packages/`. On the XMB, open **Game → Package Manager → Install Package Files**. Launch PKG Manager from **Network**.
+- **RPCS3** — Choose **File → Install Packages/Raps/Edats** and select the file.
 """
 
 

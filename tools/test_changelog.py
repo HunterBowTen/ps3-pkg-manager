@@ -55,7 +55,12 @@ class Notes(unittest.TestCase):
             "### Changes\n\n"
             "* Stop one server holding up others\n"
             "* Fix `icon` on **Downloads**\n"))
-        self.assertIn("`P.pkg`", notes)
+        changes, install = notes.split("### Install")
+        self.assertNotIn("`P.pkg`", changes)
+        self.assertIn("`P.pkg`", install)
+        self.assertIn("Software update", install)
+        self.assertIn("Install Package Files", install)
+        self.assertIn("Install Packages/Raps/Edats", install)
 
     def test_refuses_no_changes(self):
         with self.assertRaises(changelog.Error):

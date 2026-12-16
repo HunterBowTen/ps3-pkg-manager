@@ -10,8 +10,7 @@ PKG Manager is a PS3-only homebrew app (C++17, PSL1GHT), written from scratch. T
 - Older projects are named only in the README, in its "Inspired by" line under the intro and in
   its Credits section: FPKGi+ (whose interface layout PKG Manager keeps) and PKGi (which inspired
   it). Nowhere else (code, data, other docs, in-app
-  text). PKGi-PS3 also appears as a list format and as the app whose lists are copied on first
-  launch.
+  text). PKGi-PS3 also appears as a list format and as the app whose lists can be imported.
   Third-party licences stay in `NOTICE` and `licenses/`.
 - The code must build with Mbed TLS 2.28 (Ubuntu, used by CI's desktop jobs) and 3.x (the Mac and
   the PS3 build), and tests must not depend on the machine's timezone, locale or file system case.
@@ -19,8 +18,17 @@ PKG Manager is a PS3-only homebrew app (C++17, PSL1GHT), written from scratch. T
 ## Changes, versions and release notes
 
 Every change is one small commit with one purpose. A change that alters the package also gets
-its own version in that same commit. There is no changelog file: the release notes and the
-app's update log are made from commit subjects.
+its own version in that same commit. Write release notes in `changelog/<version>.md` for GitHub and the in-app update log.
+
+### Writing for players
+
+- Lead with changes that require action. Use the button and menu names players see on screen.
+- Keep each change on one `* ` line. Aim for fewer than 150 words for a routine release.
+- Use plain language. Skip promotional labels, implementation details and absolute promises.
+- Reserve bold for controls and settings. Keep setup details in the guides.
+- The generator adds Changes and Install. The updater reads the Changes section, so keep
+  those headings intact. Preview both outputs with `tools/release-notes.sh <version>` and
+  `python3 -I tools/changelog.py app-log`.
 
 ### Does it need a version?
 
@@ -46,16 +54,13 @@ Never reuse, skip or lower a version, and never reword a commit that was already
 ### Steps for a versioned change
 
 1. Make the change, with a test where practical.
-2. Set the new version in `version.json`.
-3. Run the checks below.
-4. Commit the change together with `version.json`. Subject: `<version>: <what changed>`, for
-   example `0.0.2: Fix the Downloads tab after a USB drive is unplugged`. The subject is the
-   release note players read, in the release and in Settings > About: write what they see or
-   can now do, in one sentence, with no file, function or internal names.
-5. Push that commit on its own and let the release workflow finish before pushing the next
-   version. Every push to `main` with a new version publishes `v<version>` with its package and
-   the versioned subjects since the previous release as notes. A push that carries several new
-   versions publishes only the last one's package; the earlier versions' notes go into it.
+2. Set the new version in `version.json` and write `changelog/<version>.md`.
+3. Run the checks below and `python3 -I tools/changelog.py check-notes <version>`.
+4. When asked to commit, include the change, version and notes together. Use the subject
+   `<version>: <what changed>`, for example `0.0.2: Fix the Downloads tab after a USB drive is unplugged`.
+5. Push only when asked. Pull requests preview the notes. A push to `main` updates the nightly build.
+   The owner publishes a stable release with **Actions → release → Run workflow** on `main`.
+   Running it on another branch creates a pre-release for testers.
 
 Do not tag, create, edit or delete releases by hand; the workflow does that.
 
@@ -64,7 +69,8 @@ Do not tag, create, edit or delete releases by hand; the workflow does that.
 ```sh
 tools/check-layers.sh --check
 make host tests && build/host/tests
-python3 -I tools/test_changelog.py && python3 -I tools/test_i18n.py && python3 -I tools/i18n.py check
+python3 -I tools/test_changelog.py && python3 -I tools/test_site.py
+python3 -I tools/test_i18n.py && python3 -I tools/i18n.py check
 tools/build-ps3.sh pkg          # for versioned changes
 tools/smoke.sh --ps3            # when PS3 code, the toolchain or the package changed
 ```

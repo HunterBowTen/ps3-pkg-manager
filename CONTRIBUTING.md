@@ -9,7 +9,7 @@ Thanks for helping. Bug reports, translations, fixes and ideas are all welcome.
 - **Security problems** are reported privately: see [SECURITY.md](SECURITY.md).
 - For a larger change, open an issue first so we can agree on it before you write the code.
 
-PKG Manager ships no content, no list addresses and no keys. Do not add any, and do not post links to packages or lists in issues or pull requests.
+The built-in Homebrew catalog is the only default source. Keep packages, keys and additional list addresses out of the repository. Leave package and list links out of issues and pull requests.
 
 ## Ground rules
 
@@ -30,7 +30,8 @@ Run these before you open a pull request:
 ```sh
 tools/check-layers.sh --check
 make host tests && build/host/tests
-python3 -I tools/test_changelog.py && python3 -I tools/test_i18n.py && python3 -I tools/i18n.py check
+python3 -I tools/test_changelog.py && python3 -I tools/test_site.py
+python3 -I tools/test_i18n.py && python3 -I tools/i18n.py check
 tools/build-ps3.sh pkg          # when you change what ships in the package
 ```
 
@@ -39,7 +40,8 @@ New or changed interface text needs `python3 -I tools/i18n.py extract` and `upda
 ## Pull requests
 
 - One pull request, one purpose. Keep it small.
-- Pull requests are squash-merged, so the **title** becomes the commit subject and, for a versioned change, the release note players read. Write what players see or can now do, in one sentence, with no file or function names.
+- The pull request title becomes the squash commit subject. Describe the change in one sentence.
+- For a versioned change, write [release notes](docs/DEVELOPMENT.md#releases) in `changelog/<version>.md`. Each bullet appears on GitHub and in the app.
 - A change to what ships in the package (`source/`, `assets/`, `third_party/`, `Makefile.ps3`, `mk/`, `sfo.xml`) also sets the next version in `version.json` and starts its title with that version, for example `1.0.1: Fix the Downloads tab after a USB drive is unplugged`. A fix bumps `PATCH`, a new feature or visible change bumps `MINOR`. Tests, tools, CI and docs alone need no version.
 - If you can, say how you tested it: the desktop build, RPCS3 or a real PS3, and which firmware.
 - The first workflow run of a pull request from outside the repository waits for the owner's approval.

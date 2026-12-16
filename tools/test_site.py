@@ -71,7 +71,7 @@ class Release(Build):
 
     def test_order(self):
         marks = ['class="hero"', 'id="new"', 'id="video"', 'id="download"', 'id="whats-new"', 'id="screenshots"',
-                 'id="features"', 'id="runs-everywhere-ps3-and-rpcs3"', 'id="install"', 'id="add-your-lists"', "<footer>"]
+                 'id="install"', 'id="features"', 'id="add-your-lists"', "<footer>"]
         positions = [self.page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
 
@@ -270,6 +270,14 @@ class Units(unittest.TestCase):
                    "<ul><li>b</li></ul>")
         self.assertEqual(site.strip_section(wrapped, "Install"), "<p>x</p>")
         self.assertEqual(site.strip_section("<p>only</p>", "Install"), "<p>only</p>")
+
+    def test_published_sections_exist_in_current_readme(self):
+        with open(os.path.join(site.ROOT, "README.md"), encoding="utf-8") as f:
+            markdown = f.read()
+        headings = re.findall(r"^## (.+)$", markdown, re.MULTILINE)
+        for section in site.SECTIONS:
+            self.assertEqual(headings.count(section), 1, section)
+        self.assertTrue(site.readme_description(markdown))
 
     def test_sections_missing(self):
         with self.assertRaises(site.Error):

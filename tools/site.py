@@ -16,7 +16,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or "HunterBowTen/ps3-pkg-manager"
 
 TITLE = "PKG Manager for PS3"
 PAGE_TITLE = "PKG Manager for PS3: homebrew package manager and PKG installer"
-SECTIONS = ("Features", "Runs everywhere: PS3 and RPCS3", "Install", "Add your lists")
+SECTIONS = ("Install", "Features", "Add your lists")
 NEW_VERSION = "2.0"
 NEW_NAME = "Homebrew edition"
 NEW_LEAD = ("A major update. The Homebrew tab now comes with a catalog of its own, the homebrew you have gets "

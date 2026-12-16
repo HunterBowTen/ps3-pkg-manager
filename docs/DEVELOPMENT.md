@@ -1,16 +1,15 @@
 # PKG Manager for PS3: developer guide
 
-The detailed reference for PKG Manager: every feature, licences, list formats, custom HTTP headers, files on the console, and building from source. The short page for users is the [README](../README.md); how downloads, installs, licences, game pages and connections work inside is in [DETAILS.md](DETAILS.md).
+Start with the [README](../README.md) for installation and controls. See [Lists and settings](CONFIG.md) for configuration examples and [DETAILS.md](DETAILS.md) for implementation details.
 
-> [!IMPORTANT]
-> PKG Manager ships with no content lists. Its one built-in list address is the homebrew catalog (`kHomebrewCatalog` in `source/store/endpoints.h`), set once on the Homebrew tab when that tab has no address: free homebrew from the authors' own GitHub releases, built by the [ps3-homebrew-catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) repository. Everything else comes from lists the user adds.
+The Homebrew tab uses the [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) by default. The address is defined in `source/store/endpoints.h` as `kHomebrewCatalog`. Other tabs use lists supplied by the user.
 
 ## Features
 
 - **Catalogue tabs:** PS3, PS2, PS1, PSP, DLC, Themes, Avatars and Demos, then Downloads and Settings. The games list is split by platform, and each title is shown in its own platform's case. A tab only appears when its content list has entries.
 - **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter > Regions** (Triangle); the choice is saved at once and kept.
-- **Most popular first:** game tabs are sorted by popularity until you pick another sort in **Sort & filter**; tabs without scores (add-ons, themes, homebrew) stay A-Z.
-- **PKGi lists work as they are:** PKG Manager imports PKGi-PS3's databases and list addresses when it starts, each one once, into empty sources only. PKGi itself is not changed.
+- **Sorting** defaults to **Newest** until you select another order in **Sort & filter**.
+- **PKGi-PS3 import** checks for existing lists on startup. See [import rules](CONFIG.md#pkgi-ps3-import) for how saved sources and removals are handled.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
 - **Downloads:** resumable downloads with 4 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.
 - **Background downloads:** hand a package to the PS3's own Download Manager, as PKGi's background mode does, so it downloads while PKG Manager is closed. See [Background downloads](#background-downloads).
@@ -30,9 +29,9 @@ The detailed reference for PKG Manager: every feature, licences, list formats, c
 
 ## Installing
 
-1. Download `UP0001-PKG228000_00-PKGMANAGERPS3001.pkg` from the [releases](https://github.com/HunterBowTen/ps3-pkg-manager/releases), or build it (see [Building from source](#building-from-source)).
-2. Copy it to a USB drive or to `/dev_hdd0/packages/` over FTP, and install it from **Game > Package Manager > Install Package Files**.
-3. Start **PKG Manager** from the XMB's **Network** column, next to PKGi.
+1. Download [PKGManager.pkg](https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest/download/PKGManager.pkg) or [build it from source](#building-from-source).
+2. Copy it to a FAT32 USB drive or to `/dev_hdd0/packages/` over FTP. On the XMB, open **Game → Package Manager → Install Package Files**.
+3. Launch **PKG Manager** from **Network**.
 
 ## Updating PKG Manager
 
@@ -234,11 +233,30 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 ### Releases
 
-[.github/workflows/release.yml](../.github/workflows/release.yml) publishes a [GitHub release](https://github.com/HunterBowTen/ps3-pkg-manager/releases) only when it is run by hand: Actions > release > Run workflow, with the branch chosen under "Use workflow from". Merging into `main` publishes nothing. To release, bump `app_version` (within the limits above) in your pull request, add its notes as `changelog/<version>.md`, merge it, then run the workflow on `main`. Run on `main`, it publishes the full release `v<version>`, marked Latest, which consoles are offered as an update. Run on any other branch, it publishes a pre-release tagged `v<version>-pre.<commit>` for testers: the app's update check reads only the Latest release, so no console is offered it, and the site is not updated. A version that already has its `v<version>` tag is refused: bump it. The release runs the unit tests, builds the package with `DEBUG_LOG=0`, tags the commit and attaches `PKGManager-<version>.pkg`, its `.sha256` file and the same package as `PKGManager.pkg` (GitHub shows each file's sha256). `PKGManager.pkg` gives the README a download address that always points to the newest release: `releases/latest/download/PKGManager.pkg`. `EBOOT.BIN`, for testers, is only in the `nightly` pre-release. Nothing is committed to `main`.
+1. Set `app_version` in `version.json` and add `changelog/<version>.md`. Use a version without an existing release tag. For updated ratings, merge the ratings workflow's pull request first.
+2. Preview the notes locally. Use the version from `version.json`.
 
-Each release's notes are written by hand in `changelog/<version>.md`, for the people who install it: one line per change they will notice, each starting with `* `, in plain words (what they can now do or what no longer goes wrong, not how the code changed). The file may start with one `# <name>` line to name the release (`# Homebrew edition`): the release is then titled `PKG Manager v2.0.0 — Homebrew edition`, its notes start with that name, and the app's update log shows it beside the version. The release workflow will not publish a version without that file, and refuses a file with no `* ` lines or with other text in it (`tools/changelog.py check-notes <version>`). The notes on the release page (`tools/release-notes.sh`) are those lines followed by how to install. The app's update log (Settings > About, `changelog.txt` in the package's `USRDIR/assets`) is made when the package is built (`tools/changelog.py app-log`): one page per version up to the one in `version.json`, newest first, from its `changelog/` file, dated by its tag; versions from before these files come from their versioned commit subjects (`<version>: <what changed>`), and it ends with the first release's notes from `tools/changelog-0.0.1.txt`. The app log needs the whole git history: a shallow clone stops the build. Optionally run the ratings workflow first and merge its pull request, so the package has fresh scores.
+   ```sh
+   version=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["app_version"])' < version.json)
+   python3 -I tools/changelog.py check-notes "$version"
+   tools/release-notes.sh "$version"
+   python3 -I tools/changelog.py app-log
+   ```
 
-On a pull request into `main` the release workflow only does a dry run: its summary says whether running the release on `main` after merging would publish, and with which notes, and when it would, it also posts those notes as a comment on the pull request (updated on each push), so you read the published text before you merge. A version bump without its notes file fails this check. To retry a release that failed, run the workflow again.
+3. Review the dry run on the pull request. The [release workflow](../.github/workflows/release.yml) posts the draft notes and blocks a version bump with missing or invalid notes.
+4. After merging, open **Actions → release → Run workflow**. Choose `main` to publish `v<version>` as **Latest**. Consoles and the website use this release. Any other branch produces a tester pre-release tagged `v<version>-pre.<commit>`. To retry a failed run, run the workflow again.
+
+The workflow runs tests, builds with `DEBUG_LOG=0` and attaches `PKGManager-<version>.pkg`, its `.sha256` file and an identical copy named `PKGManager.pkg` for the permanent download link.
+
+#### Writing release notes
+
+Write one `* ` bullet per change. Lead with any action players need to take, using the exact button or menu label. Keep routine releases under 150 words when practical. An optional first line such as `# Homebrew edition` names the release on GitHub and in the app.
+
+The generator adds **Changes** and **Install**. Keep those headings intact so existing updaters can extract the changes. The same bullets appear in **Settings → System → About PKG Manager** without bold or inline code formatting.
+
+Building `USRDIR/assets/changelog.txt` requires the full Git history. The log includes one page per version through the current version, newest first. Release tags supply dates. Older entries use versioned commit subjects and `tools/changelog-0.0.1.txt`.
+
+#### Nightly builds and website
 
 Every push to `main` also replaces the [`nightly` pre-release](https://github.com/HunterBowTen/ps3-pkg-manager/releases/tag/nightly) (the build workflow): that commit's package (debug log on) and `EBOOT.BIN` as direct downloads, with the commit subjects since the last release as notes. Every build workflow run, pull requests included, keeps the same files as a zipped artifact on the run's page for one day.
 

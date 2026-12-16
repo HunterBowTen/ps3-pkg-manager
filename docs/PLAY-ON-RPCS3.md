@@ -9,7 +9,7 @@ RPCS3 0.0.44 for macOS (Apple silicon); the steps are the same on Windows and Li
 - RPCS3 with the PS3 system software installed (**File > Install Firmware**).
 - PKG Manager installed in RPCS3: **File > Install Packages/Raps/Edats**, then pick the PKG Manager
   `.pkg`. It appears in RPCS3's game list.
-- A content list added in PKG Manager (see [Add your lists](../README.md#add-your-lists)).
+- The built-in Homebrew catalog or [your own list](../README.md#add-your-lists).
 
 RPCS3's keyboard pad, as it comes:
 
