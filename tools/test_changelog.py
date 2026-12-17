@@ -125,8 +125,8 @@ class ReleaseNames(unittest.TestCase):
             changelog.read_release("2.0.0", self.dir.name)
 
     def test_the_name_goes_into_the_title_the_notes_and_the_app_log(self):
-        self.assertEqual(changelog.release_title("2.0.0", "Homebrew edition"), "PKG Manager v2.0.0 — Homebrew edition")
-        self.assertEqual(changelog.release_title("2.0.1"), "PKG Manager v2.0.1")
+        self.assertEqual(changelog.release_title("2.0.0", "Homebrew edition"), "PKG Manager 2.0.0 — Homebrew edition")
+        self.assertEqual(changelog.release_title("2.0.1"), "PKG Manager 2.0.1")
         self.assertTrue(changelog.release_notes(["A"], "P.pkg", "Homebrew edition").startswith(
             "## Homebrew edition\n\n### Changes\n\n* A\n"))
         self.assertTrue(changelog.release_notes(["A"], "P.pkg").startswith("### Changes\n\n* A\n"))

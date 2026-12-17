@@ -18,12 +18,12 @@ VERSIONED = re.compile(r"^(\d+\.\d+\.\d+):\s+(.+)$")
 INSTALL = """
 ### Install
 
-Already using PKG Manager on PS3? Open **Settings → System → Software update**.
+To update on PS3, open **Settings → System → Software update** and follow the on-screen instructions.
 
-For a fresh install, download `{pkg}` from **Assets** below.
+For a fresh install, download `{pkg}` from Assets below.
 
-- **PS3** — Copy the file to a FAT32 USB drive or `/dev_hdd0/packages/`. On the XMB, open **Game → Package Manager → Install Package Files**. Launch PKG Manager from **Network**.
-- **RPCS3** — Choose **File → Install Packages/Raps/Edats** and select the file.
+- **PS3** — Copy the package to the root of a FAT32 USB drive or to `/dev_hdd0/packages/`. On the XMB, select **Game → Package Manager → Install Package Files** and choose the package. Launch PKG Manager from **Network**.
+- **RPCS3** — Choose **File → Install Packages/Raps/Edats** and select the package.
 """
 
 
@@ -84,7 +84,7 @@ def read_notes(version, notes_dir=NOTES_DIR):
 
 
 def release_title(version, name=""):
-    return f"PKG Manager v{version}" + (f" — {name}" if name else "")
+    return f"PKG Manager {version}" + (f" — {name}" if name else "")
 
 
 def app_log(commits, current, first_release="", notes=None):
