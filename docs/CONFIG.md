@@ -45,13 +45,15 @@ Each tab has one source. These are its names in `config.json` and in the USB imp
 | `demos` | Demos | `DEMOS.json` or `pkgi_demos.txt` | `pkgi_demos.txt`, `url_demos` |
 | `themes` | Themes | `THEMES.json` or `pkgi_themes.txt` | `pkgi_themes.txt`, `url_themes` |
 | `avatars` | Avatars | `AVATARS.json` or `pkgi_avatars.txt` | `pkgi_avatars.txt`, `url_avatars` |
+| `tools` | Tools | `TOOLS.json` or `pkgi_tools.txt` | `pkgi_tools.txt`, `url_tools` |
+| `other` | None: its titles join the games list and go to the PS3, PS2, PS1, PSP, demo and app tabs | `OTHER.json` or `pkgi.txt` | `pkgi.txt`, `url` |
 | `PS1` | PS1 | `PS1.json` | |
 | `PS2` | PS2 | `PS2.json` | |
 | `PSP` | PSP | `PSP.json` | |
-| `apps` | Apps | `APPS.json` | |
-| `updates` | Updates | `UPDATES.json` | |
+| `apps` | Apps | `APPS.json` or `pkgi_apps.txt` | `pkgi_apps.txt`, `url_apps` |
+| `updates` | Updates | `UPDATES.json` or `pkgi_updates.txt` | `pkgi_updates.txt`, `url_updates` |
 | `homebrew` | Homebrew (the built-in catalog unless you set your own) | `HOMEBREW.json` | |
-| `emulators` | Emulators | `EMULATORS.json` | |
+| `emulators` | Emulators | `EMULATORS.json` or `pkgi_emulators.txt` | `pkgi_emulators.txt`, `url_emulators` |
 
 ## The settings file: config.json
 
@@ -102,7 +104,7 @@ Only `http://` and `https://` addresses are taken. Sources left out keep the add
 
 When PKGi-PS3 is installed (`/dev_hdd0/game/NP00PKGI3/USRDIR/`), PKG Manager takes from it, each time it starts:
 
-- the list addresses in PKGi's `config.txt` (`url_games`, `url_dlcs`, `url_demos`, `url_themes`, `url_avatars`), but only into sources that have no address yet;
+- the list addresses in PKGi's `config.txt` (`url_games`, `url_dlcs`, `url_demos`, `url_themes`, `url_avatars`, `url_updates`, `url_apps`, `url_emulators`, `url_tools`, and `url`, PKGi's list of titles with no type), but only into sources that have no address yet;
 - PKGi's list files (`pkgi_games.txt` and the others in the [table above](#source-names)), copied once to `ContentJSONs/` when there is no file of that name.
 
 Each address and file is taken only once: one you remove in PKG Manager is not added back. The record is `pkgi-imported` in the data folder; delete it to import from PKGi again. PKGi itself is never changed.

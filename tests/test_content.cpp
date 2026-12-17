@@ -100,8 +100,13 @@ TEST(content_ps3_games_list_is_split_into_tabs) {
     CHECK(classify_game(titled("Castle Crashers (Trial to Full)", "NPUB30002")) == Category::Games);
     CHECK(classify_game(titled("YouTube", "NPUP10028")) == Category::Apps);
     CHECK(classify_game(titled("Journey", "NPUA80069")) == Category::Games);
+    CHECK(classify_game(titled("Spyro The Dragon", "NPEE00076")) == Category::PS1);
+    CHECK(classify_game(titled("Driver", "NPEF00021")) == Category::PS1);
+    CHECK(classify_game(titled("Dungeon Explorer (TurboGrafx-16)", "NPUF30011")) == Category::Games);
+    CHECK(classify_game(titled("Killzone: Liberation", "NPEG00007")) == Category::PSP);
+    CHECK(classify_game(titled("Rock Band Unplugged", "NPEH00012")) == Category::PSP);
     const auto& tabs = content::ps3::tab_order();
-    CHECK(tabs.size() == 12 && tabs[0] == Category::Games && tabs[1] == Category::PS2 && tabs[2] == Category::PS1);
+    CHECK(tabs.size() == (size_t)Category::Count - 1 && tabs[0] == Category::Homebrew && tabs[1] == Category::Games && tabs[2] == Category::PS2 && tabs[3] == Category::PS1);
     CHECK(content::ps3::box(titled("Crash Bandicoot (PSX)", "NPUJ00143")) == content::Box::PS1);
     CHECK(content::ps3::box(titled("Okage (PS2 Classic)", "NPUD20001")) == content::Box::PS2);
     CHECK(content::ps3::box(titled("Journey", "NPUA80069")) == content::Box::PS3);
@@ -195,8 +200,8 @@ TEST(content_desktop_backend_has_the_ps3_tabs) {
     DesktopFixture f;
     CHECK(f.backend->tab_order() == content::ps3::tab_order());
     const auto& tabs = f.backend->tab_order();
-    CHECK(tabs.size() == 12 && tabs[0] == Category::Games && tabs[1] == Category::PS2 && tabs[2] == Category::PS1 &&
-          tabs[3] == Category::PSP);
+    CHECK(tabs.size() == (size_t)Category::Count - 1 && tabs[0] == Category::Homebrew && tabs[1] == Category::Games && tabs[2] == Category::PS2 && tabs[3] == Category::PS1 &&
+          tabs[4] == Category::PSP);
     CHECK(f.backend->classify_game(titled("Crash Bandicoot (PSX)", "NPUJ00143")) == Category::PS1);
     CHECK(f.backend->classify_game(titled("Infamous demo", "NPUA80001")) == Category::Demos);
     CHECK(f.backend->classify_game(titled("Flower", "NPUA80083")) == Category::Games);

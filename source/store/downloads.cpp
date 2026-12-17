@@ -339,7 +339,8 @@ void run_one(uint64_t id) {
     }
     lib::make_dirs(lib::parent_dir(path));
     const uint64_t saved_before = lib::http_partial_bytes(path);
-    LOG("downloads: %s (%s)", item.title_id.c_str(), lib::format_bytes(item.size).c_str());
+    LOG("downloads: %s (%s)", item.title_id.c_str(),
+        item.size ? lib::format_bytes(item.size).c_str() : "size unknown until the server answers");
 
     content::LicenseResult licence{true, licence_message};
     if (!licence_ready) {

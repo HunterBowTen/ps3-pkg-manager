@@ -14,7 +14,7 @@
 
 namespace store {
 
-enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew, Emulators, Themes, Avatars, Count };
+enum class Category { PS1, PS2, PSP, Games, Apps, Updates, DLC, Demos, Homebrew, Emulators, Themes, Avatars, Tools, Other, Count };
 
 const char* category_name(Category c);
 const char* category_file(Category c);

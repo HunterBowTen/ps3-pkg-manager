@@ -285,3 +285,37 @@ TEST(games_split_appends_classics_after_the_platform_list_in_order) {
         CHECK(ps1[3].category == store::Category::PS1 && games[0].category == store::Category::Games);
     }
 }
+
+TEST(pkgi_rows_without_a_size_are_kept_with_an_unknown_size) {
+    const std::string db = "UP0001-NPUB90001_00-0000000000000000;0;No Size;;;http://127.0.0.1:9/a.pkg;0;\n"
+                           "UP0001-NPUB90002_00-0000000000000000;0;Sized;;;http://127.0.0.1:9/b.pkg;1000;\n"
+                           "UP0001-NPUB90003_00-0000000000000000;0;No Link;;;MISSING;1000;\n";
+    std::vector<store::Item> items;
+    std::string problem;
+    CHECK(store::parse_content(db, store::Category::Games, items, problem));
+    CHECK(items.size() == 2);
+    CHECK(items[0].size == 0 && !items[0].size_exact);
+    CHECK(items[1].size == 1000 && items[1].size_exact);
+    CHECK(problem.find("1 entries") != std::string::npos);
+
+    std::vector<store::Item> tsv;
+    CHECK(store::parse_content(header_row() + "NPUB90004\tUS\tNo Size\thttp://127.0.0.1:9/c.pkg\t\n",
+                               store::Category::Games, tsv, problem));
+    CHECK(tsv.size() == 1 && tsv[0].size == 0 && !tsv[0].size_exact);
+}
+
+TEST(pkgi_rows_with_no_name_or_a_banner_id_are_skipped) {
+    const std::string db = "EP0002-NPEB00964_00-????????????????;0;(no name found) EP0002-NPEB00964_00;;;http://127.0.0.1:9/a.pkg;0;\n"
+                           "AR9999-\x01" "Banner\x01_00-BANNERPINNEDMSG0;0;\x01 WELCOME;;;http://\x01;0;\n"
+                           "EP9000-NPEE00004_00-GWIPEOUTPSG00001;0;WipEout;;;http://127.0.0.1:9/b.pkg;0;\n"
+                           "EP9000-NPEA00004_00-????????????????;0;Lemming Full Game;;;http://127.0.0.1:9/c.pkg;0;\n";
+    std::vector<store::Item> items;
+    std::string problem;
+    CHECK(store::parse_content(db, store::Category::Other, items, problem));
+    CHECK(items.size() == 2 && items[0].name == "WipEout" && items[1].name == "Lemming Full Game");
+    CHECK(problem.find("2 entries") != std::string::npos);
+
+    std::vector<store::Item> games;
+    CHECK(store::parse_content(db, store::Category::Games, games, problem));
+    CHECK(games.size() == 3);
+}

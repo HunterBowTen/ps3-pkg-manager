@@ -615,6 +615,14 @@ msgstr "Tema"
 msgid "Avatars"
 msgstr "Avatar"
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr "Alat"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Lainnya"
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr "Semua"
@@ -626,10 +634,6 @@ msgstr "Utilitas"
 #: source/store/catalog.cpp
 msgid "Media"
 msgstr "Media"
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
-msgstr "Lainnya"
 
 #: source/store/catalog.cpp
 msgid "Not enough memory to load the lists"
@@ -2549,6 +2553,10 @@ msgstr "Buka · dijeda"
 #, c-format
 msgid "Open · download ({1})"
 msgstr "Buka · unduh ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
+msgstr "Buka · unduh"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Search"

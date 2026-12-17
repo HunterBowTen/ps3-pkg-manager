@@ -231,6 +231,10 @@ bool package_png(const ps3pkg::Reader& read, uint64_t package_size, const char* 
                  std::string& problem) {
     ps3pkg::Info info;
     if (!ps3pkg::read_info(read, package_size, info, problem)) return false;
+    if (!info.files_known) {
+        problem = "the package's file list needs the keys file";
+        return false;
+    }
     const ps3pkg::Entry* entry = nullptr;
     for (const auto& e : info.entries)
         if (!e.folder() && lib::iequals(e.name, name)) entry = &e;

@@ -617,6 +617,14 @@ msgstr ""
 msgid "Avatars"
 msgstr ""
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr ""
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr ""
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr ""
@@ -627,10 +635,6 @@ msgstr ""
 
 #: source/store/catalog.cpp
 msgid "Media"
-msgstr ""
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
 msgstr ""
 
 #: source/store/catalog.cpp
@@ -2553,6 +2557,10 @@ msgstr ""
 #: source/ui/screens/store_grid.cpp
 #, c-format
 msgid "Open · download ({1})"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
 msgstr ""
 
 #: source/ui/screens/store_grid.cpp

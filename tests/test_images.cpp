@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include "gfx/image.h"
+#include "content/ps3/rules_ps3.h"
 #include "store/catalog.h"
 #include "test.h"
 #include "ui/stub_glyphs.h"
@@ -75,7 +76,7 @@ TEST(homebrew_stub_glyphs_decode_with_transparency) {
 
 TEST(every_tab_has_its_own_glyph_with_transparency) {
     std::vector<std::string> names{"store", "downloads", "settings"};
-    for (int c = 0; c < (int)store::Category::Count; ++c) names.push_back(store::category_key((store::Category)c));
+    for (store::Category c : content::ps3::tab_order()) names.push_back(store::category_key(c));
     for (const std::string& name : names) {
         gfx::Image glyph;
         CHECK(gfx::decode_image(ui::tab_glyph_png(name), glyph));

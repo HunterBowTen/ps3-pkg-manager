@@ -1,6 +1,7 @@
 #include "store/catalog.h"
 #include "core/i18n.h"
 #include "store/catalog_detail.h"
+#include "store/covers.h"
 #include "store/metadata.h"
 
 #include <ctype.h>
@@ -31,18 +32,20 @@ const CategoryInfo kCategories[] = {
     {"PS2", "PS2.json", "ps2", nullptr},
     {"PSP", "PSP.json", "psp", nullptr},
     {N_("Games"), "GAMES.json", "games", "pkgi_games.txt"},
-    {N_("Apps"), "APPS.json", "apps", nullptr},
-    {N_("Updates"), "UPDATES.json", "updates", nullptr},
+    {N_("Apps"), "APPS.json", "apps", "pkgi_apps.txt"},
+    {N_("Updates"), "UPDATES.json", "updates", "pkgi_updates.txt"},
     {"DLC", "DLC.json", "dlc", "pkgi_dlcs.txt"},
     {N_("Demos"), "DEMOS.json", "demos", "pkgi_demos.txt"},
     {"Homebrew", "HOMEBREW.json", "homebrew", nullptr},
-    {N_("Emulators"), "EMULATORS.json", "emulators", nullptr},
+    {N_("Emulators"), "EMULATORS.json", "emulators", "pkgi_emulators.txt"},
     {N_("Themes"), "THEMES.json", "themes", "pkgi_themes.txt"},
     {N_("Avatars"), "AVATARS.json", "avatars", "pkgi_avatars.txt"},
+    {N_("Tools"), "TOOLS.json", "tools", "pkgi_tools.txt"},
+    {N_("Other"), "OTHER.json", "other", "pkgi.txt"},
 };
 static_assert(sizeof kCategories / sizeof kCategories[0] == (size_t)Category::Count, "one entry per category");
 const char* const kConfigSpelling[] = {"PS1", "PS2", "PSP", "games", "apps", "updates", "DLC", "demos",
-                                 "homebrew", "emulators", "themes", "avatars"};
+                                 "homebrew", "emulators", "themes", "avatars", "tools", "other"};
 
 }
 
@@ -314,7 +317,8 @@ namespace {
 
 constexpr Category kLoadOrder[] = {Category::Games,   Category::Homebrew, Category::PS1,       Category::PS2,
                                    Category::PSP,     Category::Apps,     Category::Updates,   Category::DLC,
-                                   Category::Demos,   Category::Emulators, Category::Themes,   Category::Avatars};
+                                   Category::Demos,   Category::Emulators, Category::Themes,   Category::Avatars,
+                                   Category::Tools,   Category::Other};
 static_assert(sizeof kLoadOrder / sizeof kLoadOrder[0] == (size_t)Category::Count, "every category loads once");
 constexpr size_t kLargestShrinkBytes = 4 * 1024 * 1024;
 
@@ -382,6 +386,21 @@ void Catalog::load_lists(bool refresh) {
     LOG("catalog: lists read in %llu ms", (unsigned long long)(pal::clock().now_ms() - lists_started));
     {
         std::vector<Item>& games = items_[(int)Category::Games];
+        std::vector<Item>& other = items_[(int)Category::Other];
+        if (!other.empty()) {
+            const size_t wanted = games.size() + other.size();
+            if (wanted <= games.capacity() || (lib::block_fits(wanted * sizeof(Item)) &&
+                                                !lib::ran_out_of_memory([&] { games.reserve(wanted); }))) {
+                for (Item& item : other) {
+                    item.category = Category::Games;
+                    games.push_back(std::move(item));
+                }
+                LOG("catalog: %zu titles of the Other list joined the games", other.size());
+            } else {
+                LOG("catalog: no room to add the %zu titles of the Other list to the games", other.size());
+            }
+            std::vector<Item>().swap(other);
+        }
         size_t moved[(int)Category::Count] = {};
         for (Item& item : games) {
             item.category = content::backend().classify_game(item);
@@ -426,6 +445,7 @@ void Catalog::load_lists(bool refresh) {
     }
     if (content::backend().caps().github_releases) resolve_latest_releases();
     mark_shared_title_ids();
+    index_region_twins(items_, (size_t)Category::Count);
     {
         const uint64_t ratings_started = pal::clock().now_ms();
         const std::vector<RatingRow> rows = load_ratings_file();

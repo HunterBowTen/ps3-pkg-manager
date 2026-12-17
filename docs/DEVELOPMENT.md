@@ -8,7 +8,7 @@ The Homebrew tab uses the [homebrew catalog](https://github.com/HunterBowTen/ps3
 
 - **Catalogue tabs:** PS3, PS2, PS1, PSP, DLC, Themes, Avatars and Demos, then Downloads and Settings. The games list is split by platform, and each title is shown in its own platform's case. A tab only appears when its content list has entries.
 - **One region by default:** a store tab shows only your console's region (Japan when the system language is Japanese, otherwise by its time zone: USA, Europe or Asia), so a game is not listed three times as EU, US and JP copies. Turn other regions on in **Sort & filter > Regions** (Triangle); the choice is saved at once and kept.
-- **Sorting** defaults to **Newest** until you select another order in **Sort & filter**.
+- **Sorting** defaults to **Most popular** until you select another order in **Sort & filter**.
 - **PKGi-PS3 import** checks for existing lists on startup. See [import rules](CONFIG.md#pkgi-ps3-import) for how saved sources and removals are handled.
 - **Every PlayStation format the PS3 installs:** PS3, PS2, PS1 Classic and PSP (games and minis) packages, DLC, themes and avatars. PS1 and PSP titles come in the PSP's own package format, which PKG Manager reads too.
 - **Downloads:** resumable downloads with 4 connections each, to the console or a USB drive (FAT32, NTFS or exFAT). Move downloads up and down the queue with L2 / R2: one moved above the running download starts in its place, and the other continues later from where it stopped. The queue survives closing the app. The free space of the destination (and of the console) is shown, and checked before each download starts.

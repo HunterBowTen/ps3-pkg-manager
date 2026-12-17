@@ -18,6 +18,7 @@ const Glyph kGlyphs[] = {
     {"demos", &tab_glyphs::demos},
     {"updates", &tab_glyphs::updates},
     {"apps", &tab_glyphs::apps},
+    {"tools", &tab_glyphs::tools},
     {"homebrew", &tab_glyphs::homebrew},
     {"emulators", &tab_glyphs::emulators},
     {"downloads", &tab_glyphs::downloads},

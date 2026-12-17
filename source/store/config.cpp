@@ -193,7 +193,7 @@ void Catalog::load_config() {
                                                                  : InstalledFilter::Any;
         config_.sort_chosen = plus["sortChosen"].boolean(false);
         if (!config_.sort_chosen) {
-            config_.sort = "year";
+            config_.sort = "popularity";
             config_.ascending = false;
         }
         if (config_.sort == "critic" || config_.sort == "user" || config_.sort == "popularity") config_.ascending = false;

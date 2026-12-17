@@ -21,9 +21,10 @@ using store::Item;
 
 namespace {
 
-const std::vector<Category> kTabOrder = {Category::Games,   Category::PS2,     Category::PS1,      Category::PSP,
-                                         Category::DLC,     Category::Themes,  Category::Avatars,  Category::Demos,
-                                         Category::Updates, Category::Apps,    Category::Homebrew, Category::Emulators};
+const std::vector<Category> kTabOrder = {Category::Homebrew, Category::Games,   Category::PS2,     Category::PS1,
+                                         Category::PSP,      Category::DLC,     Category::Themes,  Category::Avatars,
+                                         Category::Demos,    Category::Updates, Category::Apps,    Category::Tools,
+                                         Category::Emulators};
 
 bool is_demo_name(const std::string& name) {
     const std::string n = lib::lower(name);
@@ -51,10 +52,10 @@ Category classic_platform(const Item& item) {
     if (item.title_id.size() == 9 && item.title_id[0] == 'U' && (item.title_id[1] == 'L' || item.title_id[1] == 'C'))
         return Category::PSP;
     if (item.title_id.size() == 9 && lib::starts_with(item.title_id, "NP")) {
-        const char kind = item.title_id[3];
-        if (kind == 'J' || kind == 'I') return Category::PS1;
+        const char kind = item.title_id[3], region = item.title_id[2];
+        if (kind == 'J' || kind == 'I' || kind == 'E' || (kind == 'F' && region == 'E')) return Category::PS1;
         if (kind == 'D' || kind == 'C') return Category::PS2;
-        if (kind == 'Z') return Category::PSP;
+        if (kind == 'Z' || kind == 'G' || kind == 'H') return Category::PSP;
     }
     return Category::Games;
 }
@@ -148,7 +149,8 @@ void import_pkgi_lists(store::Config& config, const std::function<void()>& save_
                 taken.push_back(file_mark);
             }
         }
-        const std::string key = "url_" + std::string(name).substr(5, std::string(name).size() - 9);
+        const std::string file(name);
+        const std::string key = file == "pkgi.txt" ? std::string("url") : "url_" + file.substr(5, file.size() - 9);
         for (const std::string& raw : config_lines) {
             const std::string line = lib::trim(raw);
             if (!lib::starts_with(line, key + " ") && !lib::starts_with(line, key + "\t")) continue;

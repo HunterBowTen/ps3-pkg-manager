@@ -175,6 +175,14 @@ static std::string unquote_csv(std::string s) {
     return s;
 }
 
+// Rows a list holds for show only: banners pinned to its top (control characters in the ID) and, in the
+// Other list (titles with no type), titles the list has no name for ("(no name found) ...").
+static bool placeholder_row(std::string_view id, std::string_view name, Category c) {
+    for (char ch : id)
+        if ((unsigned char)ch < 0x20) return true;
+    return c == Category::Other && name.substr(0, 15) == "(no name found)";
+}
+
 static bool is_title_id(std::string_view s) {
     if (s.size() != 9) return false;
     for (int i = 0; i < 9; ++i)
@@ -289,8 +297,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
             if (ch < '0' || ch > '9') { bytes = 0; break; }
             bytes = bytes * 10 + (uint64_t)(ch - '0');
         }
-        if (id.empty() || name.empty() || bytes == 0 ||
-            !lib::is_web_url(url)) {
+        if (id.empty() || name.empty() || !lib::is_web_url(url) || placeholder_row(id, name, c)) {
             ++skipped;
             continue;
         }
@@ -308,6 +315,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         item.title_id.assign(id);
         item.name = lib::collapse_space(lib::to_utf8(unquote_csv(std::string(name))));
         item.size = bytes;
+        item.size_exact = bytes != 0;
         item.region = region_label(std::string(field(col_region)));
         if (field(col_content).size() == 36) item.content_id.assign(field(col_content));
         item.rap.assign(field(col_rap));
@@ -318,7 +326,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         item.category = c;
         room.take(item);
     }
-    if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
+    if (skipped) problem = std::to_string(skipped) + " entries without a download link or a name were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
@@ -357,8 +365,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
             if (ch < '0' || ch > '9') { bytes = 0; break; }
             bytes = bytes * 10 + (uint64_t)(ch - '0');
         }
-        if (content_id.size() < 16 || name.empty() || bytes == 0 ||
-            !lib::is_web_url(url)) {
+        if (content_id.size() < 16 || name.empty() || !lib::is_web_url(url) || placeholder_row(content_id, name, c)) {
             ++skipped;
             continue;
         }
@@ -378,6 +385,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         item.rap = unquote_csv(std::string(f[4]));
         item.name = lib::collapse_space(lib::to_utf8(unquote_csv(std::string(name))));
         item.size = bytes;
+        item.size_exact = bytes != 0;
         std::string region(strip_quotes(f[9]));
         if (region.empty()) {
             const sv prefix = content_id.substr(0, 2);
@@ -389,7 +397,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         item.category = c;
         room.take(item);
     }
-    if (skipped) problem = std::to_string(skipped) + " entries without a download link or size were skipped";
+    if (skipped) problem = std::to_string(skipped) + " entries without a download link or a name were skipped";
     if (dropped) problem += (problem.empty() ? "" : "; ") + limit_note(dropped);
     return true;
 }
