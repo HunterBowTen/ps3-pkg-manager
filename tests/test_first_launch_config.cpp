@@ -65,7 +65,7 @@ TEST(first_launch_matches_the_launches_after_it) {
         printf("  no file: %s\n  {}:      %s\n  broken:  %s\n", first.c_str(), from_empty.c_str(), from_broken.c_str());
     CHECK(first == from_empty);
     CHECK(first == from_broken);
-    CHECK(first.find("sort=year asc=0 ") != std::string::npos);
+    CHECK(first.find("sort=popularity asc=0 ") != std::string::npos);
     CHECK(first.find(" regions=USA,") != std::string::npos || first.find(" regions=Europe,") != std::string::npos ||
           first.find(" regions=Japan,") != std::string::npos || first.find(" regions=Asia,") != std::string::npos);
     CHECK(first.find(" music=off vol=30 ") != std::string::npos);
@@ -141,4 +141,34 @@ TEST(pkgi_settings_are_taken_when_they_appear_and_a_removed_address_stays_remove
     lib::write_file_atomic(lib::join_path(data, "pkgi-imported"), "PKGi-PS3 lists copied once.\n");
     content::ps3::import_pkgi_lists(config, save, pkgi);
     CHECK(config.content_urls[games] == "https://example.com/games.csv" && saves == 2);
+}
+
+TEST(pkgi_import_takes_every_list_pkgi_has) {
+    const std::string data = lib::join_path(test::temp_dir(), "pkgi-all-data");
+    const std::string pkgi = lib::join_path(test::temp_dir(), "pkgi-all-pkgi");
+    lib::make_dirs(data);
+    lib::make_dirs(pkgi);
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    DataIn storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const char* const keys[] = {"games", "dlcs", "themes", "avatars", "demos", "updates", "emulators", "apps", "tools"};
+    std::string text;
+    for (const char* key : keys) text += std::string("url_") + key + " https://example.com/" + key + ".txt\n";
+    text += "url https://example.com/unknown.txt\n";
+    lib::write_file_atomic(lib::join_path(pkgi, "config.txt"), text);
+    lib::write_file_atomic(lib::join_path(pkgi, "pkgi_tools.txt"), "tools list\n");
+
+    store::Config config;
+    content::ps3::import_pkgi_lists(config, [] {}, pkgi);
+    using store::Category;
+    CHECK(config.content_urls[(int)Category::DLC] == "https://example.com/dlcs.txt");
+    CHECK(config.content_urls[(int)Category::Updates] == "https://example.com/updates.txt");
+    CHECK(config.content_urls[(int)Category::Emulators] == "https://example.com/emulators.txt");
+    CHECK(config.content_urls[(int)Category::Apps] == "https://example.com/apps.txt");
+    CHECK(config.content_urls[(int)Category::Tools] == "https://example.com/tools.txt");
+    CHECK(config.content_urls[(int)Category::Games] == "https://example.com/games.txt");
+    CHECK(config.content_urls[(int)Category::Other] == "https://example.com/unknown.txt");
+    CHECK(lib::file_exists(lib::join_path(lib::join_path(data, "ContentJSONs"), "pkgi_tools.txt")));
 }

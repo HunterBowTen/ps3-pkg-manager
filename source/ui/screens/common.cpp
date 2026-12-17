@@ -165,7 +165,7 @@ std::vector<Category> visible_categories(const Context& ctx) {
     return out;
 }
 
-std::string size_text(uint64_t bytes) { return lib::format_bytes(bytes); }
+std::string size_text(uint64_t bytes) { return bytes ? lib::format_bytes(bytes) : std::string(); }
 
 std::string titles_text(uint64_t n) { return Tn(n, "{1} title", "{1} titles", {lib::format_count(n)}); }
 

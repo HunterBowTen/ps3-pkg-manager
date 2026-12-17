@@ -615,6 +615,14 @@ msgstr "主題"
 msgid "Avatars"
 msgstr "頭像"
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr "工具"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "其他"
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr "全部"
@@ -626,10 +634,6 @@ msgstr "工具"
 #: source/store/catalog.cpp
 msgid "Media"
 msgstr "媒體"
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
-msgstr "其他"
 
 #: source/store/catalog.cpp
 msgid "Not enough memory to load the lists"
@@ -2549,6 +2553,10 @@ msgstr "開啟 · 已暫停"
 #, c-format
 msgid "Open · download ({1})"
 msgstr "開啟 · 下載（{1}）"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
+msgstr "開啟 · 下載"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Search"

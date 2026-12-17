@@ -163,3 +163,25 @@ TEST(ps2_icon_gives_its_case) {
     CHECK(store::ps2_case_from_icon(square).empty());
     CHECK(store::ps2_case_from_icon(gfx::Image()).empty());
 }
+
+TEST(region_twin_lends_the_us_cover_to_the_same_game_in_another_region) {
+    std::vector<store::Item> lists[(int)store::Category::Count];
+    auto add = [&](store::Category c, const std::string& name, const std::string& content_id) {
+        store::Item it;
+        it.category = c;
+        it.name = name;
+        it.content_id = content_id;
+        it.title_id = content_id.substr(7, 9);
+        lists[(int)c].push_back(it);
+    };
+    add(store::Category::Games, "Shakedown: Hawaii", "UP2077-NPUB31877_00-SHAKEDOWNHAWAII0");
+    add(store::Category::Games, "Shakedown: Hawaii", "EP2077-NPEB02471_00-GSHAKEDOWN000001");
+    add(store::Category::Demos, "Rainbow Skies", "UP1234-NPUB99999_00-RAINBOWSKIESDEMO");
+    store::index_region_twins(lists, (size_t)store::Category::Count);
+    CHECK(store::region_twin(store::Category::Games, "Shakedown Hawaii (EU)") == "UP2077-NPUB31877_00-SHAKEDOWNHAWAII0");
+    CHECK(store::region_twin(store::Category::Games, "Rainbow Skies").empty());
+    CHECK(store::region_twin(store::Category::Demos, "Rainbow Skies™") == "UP1234-NPUB99999_00-RAINBOWSKIESDEMO");
+    CHECK(store::region_twin(store::Category::Games, "Unknown Game").empty());
+    store::index_region_twins(lists, 0);
+    CHECK(store::region_twin(store::Category::Games, "Shakedown: Hawaii").empty());
+}

@@ -26,7 +26,8 @@ std::string action_text(const Context& ctx, const Item& it, const StatusInfo& s)
         case Status::Queued:
         case Status::Downloading: return T("Open \xC2\xB7 downloading");
         case Status::Paused: return T("Open \xC2\xB7 paused");
-        default: return Tf("Open \xC2\xB7 download ({1})", {size_text(it.size)});
+        default:
+            return it.size ? Tf("Open \xC2\xB7 download ({1})", {size_text(it.size)}) : T("Open \xC2\xB7 download");
     }
 }
 

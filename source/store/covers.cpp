@@ -12,6 +12,7 @@
 #include <mutex>
 #include <deque>
 #include <map>
+#include <memory>
 #include <vector>
 
 #include "core/fs.h"
@@ -58,6 +59,23 @@ lib::HttpRequest picture_request(const std::string& url) {
 
 thread_local bool t_unanswered = false;
 thread_local bool t_provisional = false;
+
+struct RegionTwin {
+    uint64_t key;
+    char content_id[36];
+};
+std::mutex g_twins_lock;
+std::shared_ptr<const std::vector<RegionTwin>> g_twins;
+
+uint64_t twin_key(Category c, const std::string& name) {
+    const std::string words = version_key(name);
+    return words.empty() ? 0 : fnv1a(std::to_string((int)c) + "|" + words);
+}
+
+bool takes_region_twin(Category c) {
+    return c == Category::Games || c == Category::PS1 || c == Category::PS2 || c == Category::PSP ||
+           c == Category::Demos || c == Category::Apps;
+}
 
 bool fetch(const std::string& url, std::string& bytes) {
     if (lib::is_web_url(url)) {
@@ -433,6 +451,18 @@ bool load_twin_cover(const Item& item, std::string& bytes, bool& answered) {
     return false;
 }
 
+bool load_region_twin_cover(const Item& item, std::string& bytes) {
+    if (!takes_region_twin(item.category) || lib::starts_with(item.content_id, "UP")) return false;
+    Item twin;
+    twin.content_id = region_twin(item.category, item.name);
+    if (twin.content_id.empty() || twin.content_id == item.content_id) return false;
+    const std::string url = store_cover_image_url(twin, cached_size());
+    if (url.empty() || !fetch(url, bytes)) return false;
+    LOG("covers: %s has the cover of the same game in another region, %s", item.content_id.c_str(),
+        twin.content_id.c_str());
+    return true;
+}
+
 bool load_cover_with_fallbacks(const std::string& key, std::string& bytes) {
     const auto parts = lib::split(key, '\x01');
     Item item;
@@ -454,6 +484,7 @@ bool load_cover_with_fallbacks(const std::string& key, std::string& bytes) {
     if (psn && !case_first) {
         const std::string direct = store_cover_image_url(item, cached_size());
         if (!direct.empty() && fetch(direct, bytes)) return true;
+        if (parts.size() >= 5 && load_region_twin_cover(item, bytes)) return true;
     }
     if (!psn && load_gametdb_cover(key, bytes)) return true;
     if (parts.size() < 5) return psn && load_gametdb_cover(key, bytes, kGameTdbSmall);
@@ -505,7 +536,7 @@ std::string cache_key(const std::string& url) {
     return id + (rematched_title(url) ? kRetroCoverVersion : kTitleCoverVersion);
 }
 constexpr int64_t kRetryMissing = 7 * 24 * 3600;
-std::string missing_path(const std::string& cached) { return cached + ".none"; }
+std::string missing_path(const std::string& cached) { return cached + ".missing"; }
 
 constexpr int64_t kRetryProvisional = 24 * 3600;
 std::mutex g_provisional_lock;
@@ -818,6 +849,44 @@ std::string cover_source(const Item& item) {
                item.region + '\x01' + item.name + '\x01' + item.content_id + '\x01' + item.url;
     if (item.category != Category::Homebrew || item.title_id.empty()) return cover_source(item.cover_url);
     return std::string(kPrefix) + kAppIcon + item.title_id + '\x01' + item.version + '\x01' + item.url + '\x01' + item.cover_url;
+}
+
+void index_region_twins(const std::vector<Item>* lists, size_t count) {
+    auto twins = std::make_shared<std::vector<RegionTwin>>();
+    for (size_t i = 0; i < count; ++i)
+        for (const Item& it : lists[i]) {
+            if (!takes_region_twin(it.category) || it.content_id.size() != 36 ||
+                !lib::starts_with(it.content_id, "UP") || !lib::starts_with(it.title_id, "NP"))
+                continue;
+            const uint64_t key = twin_key(it.category, it.name);
+            if (!key) continue;
+            RegionTwin twin{key, {}};
+            memcpy(twin.content_id, it.content_id.data(), sizeof twin.content_id);
+            twins->push_back(twin);
+        }
+    std::stable_sort(twins->begin(), twins->end(), [](const RegionTwin& a, const RegionTwin& b) { return a.key < b.key; });
+    twins->erase(std::unique(twins->begin(), twins->end(),
+                             [](const RegionTwin& a, const RegionTwin& b) { return a.key == b.key; }),
+                 twins->end());
+    twins->shrink_to_fit();
+    LOG("covers: %zu US titles can lend their cover to another region (%zu KB)", twins->size(),
+        twins->size() * sizeof(RegionTwin) / 1024);
+    std::lock_guard<std::mutex> hold(g_twins_lock);
+    g_twins = std::move(twins);
+}
+
+std::string region_twin(Category c, const std::string& name) {
+    std::shared_ptr<const std::vector<RegionTwin>> twins;
+    {
+        std::lock_guard<std::mutex> hold(g_twins_lock);
+        twins = g_twins;
+    }
+    const uint64_t key = twin_key(c, name);
+    if (!twins || !key) return "";
+    const auto at = std::lower_bound(twins->begin(), twins->end(), key,
+                                     [](const RegionTwin& t, uint64_t k) { return t.key < k; });
+    if (at == twins->end() || at->key != key) return "";
+    return std::string(at->content_id, sizeof at->content_id);
 }
 
 }

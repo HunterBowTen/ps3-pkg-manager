@@ -615,6 +615,14 @@ msgstr "Chủ đề"
 msgid "Avatars"
 msgstr "Avatar"
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr "Công cụ"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Khác"
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr "Tất cả"
@@ -626,10 +634,6 @@ msgstr "Tiện ích"
 #: source/store/catalog.cpp
 msgid "Media"
 msgstr "Đa phương tiện"
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
-msgstr "Khác"
 
 #: source/store/catalog.cpp
 msgid "Not enough memory to load the lists"
@@ -2549,6 +2553,10 @@ msgstr "Mở · tạm dừng"
 #, c-format
 msgid "Open · download ({1})"
 msgstr "Mở · tải xuống ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
+msgstr "Mở · tải xuống"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Search"

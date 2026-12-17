@@ -613,6 +613,14 @@ msgstr "Теми"
 msgid "Avatars"
 msgstr "Аватари"
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr "Інструменти"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Інше"
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr "Усі"
@@ -624,10 +632,6 @@ msgstr "Утиліти"
 #: source/store/catalog.cpp
 msgid "Media"
 msgstr "Медіа"
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
-msgstr "Інше"
 
 #: source/store/catalog.cpp
 msgid "Not enough memory to load the lists"
@@ -2553,6 +2557,10 @@ msgstr "Відкрити · призупинено"
 #, c-format
 msgid "Open · download ({1})"
 msgstr "Відкрити · завантажити ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
+msgstr "Відкрити · завантажити"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Search"

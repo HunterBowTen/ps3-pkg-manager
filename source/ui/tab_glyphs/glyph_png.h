@@ -16,6 +16,7 @@ extern const GlyphPng avatars;
 extern const GlyphPng demos;
 extern const GlyphPng updates;
 extern const GlyphPng apps;
+extern const GlyphPng tools;
 extern const GlyphPng homebrew;
 extern const GlyphPng emulators;
 extern const GlyphPng downloads;

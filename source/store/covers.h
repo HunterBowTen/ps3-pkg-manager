@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 
 #include "gfx/image.h"
 #include "store/catalog.h"
@@ -22,5 +23,9 @@ std::string thumbnail_source(const std::string& picture, int w, int h);
 bool package_has_background(const std::string& url);
 bool cache_picture(const std::string& source);
 bool cover_cached(const std::string& source);
+
+// A cover for a title whose own region has none: the same game (same tab, same name) on the US store.
+void index_region_twins(const std::vector<Item>* lists, size_t count);
+std::string region_twin(Category c, const std::string& name);
 
 }

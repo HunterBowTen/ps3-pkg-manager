@@ -615,6 +615,14 @@ msgstr "Motivy"
 msgid "Avatars"
 msgstr "Avatary"
 
+#: source/store/catalog.cpp
+msgid "Tools"
+msgstr "Nástroje"
+
+#: source/store/catalog.cpp source/store/catalog.h
+msgid "Other"
+msgstr "Ostatní"
+
 #: source/store/catalog.cpp source/store/catalog.h
 msgid "All"
 msgstr "Vše"
@@ -626,10 +634,6 @@ msgstr "Nástroje"
 #: source/store/catalog.cpp
 msgid "Media"
 msgstr "Média"
-
-#: source/store/catalog.cpp source/store/catalog.h
-msgid "Other"
-msgstr "Ostatní"
 
 #: source/store/catalog.cpp
 msgid "Not enough memory to load the lists"
@@ -2555,6 +2559,10 @@ msgstr "Otevřít · pozastaveno"
 #, c-format
 msgid "Open · download ({1})"
 msgstr "Otevřít · stáhnout ({1})"
+
+#: source/ui/screens/store_grid.cpp
+msgid "Open · download"
+msgstr "Otevřít · stáhnout"
 
 #: source/ui/screens/store_grid.cpp
 msgid "Search"
