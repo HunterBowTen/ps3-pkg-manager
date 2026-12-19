@@ -113,6 +113,19 @@ class ReleaseNames(unittest.TestCase):
         self.write("2.0.1", "* One change\n")
         self.assertEqual(changelog.read_release("2.0.1", self.dir.name), ("", ["One change"]))
 
+    def test_sections_group_changes(self):
+        self.write("2.0.0", "## Added\n* A\n## Fixed\n* B\n")
+        self.assertEqual(changelog.read_notes("2.0.0", self.dir.name), ["## Added", "A", "## Fixed", "B"])
+        notes = changelog.release_notes(["## Added", "A", "## Fixed", "B"], "P.pkg")
+        self.assertTrue(notes.startswith("### Added\n\n* A\n\n### Fixed\n\n* B\n"))
+        self.assertNotIn("### Changes", notes)
+        log = changelog.app_log([], "2.0.0", notes={"2.0.0": ("2026-01-01", ["## Added", "A"], "")})
+        self.assertEqual(log, "# 2.0.0 · 2026-01-01\nAdded\n- A\n")
+        for text in ("## Added\n", "## Added\n## Fixed\n* B\n"):
+            self.write("2.0.0", text)
+            with self.assertRaises(changelog.Error):
+                changelog.read_release("2.0.0", self.dir.name)
+
     def test_a_heading_anywhere_else_is_refused(self):
         self.write("2.0.0", "* One change\n# Late name\n")
         with self.assertRaises(changelog.Error):

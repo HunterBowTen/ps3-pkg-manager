@@ -317,6 +317,7 @@ void App::draw_frame(gfx::Canvas& c) {
     if (stack_.size() - 1 > first) draw_footer(c, m, stack_.back()->hints(), this);
 
     if (diagnostics_mode() == DiagnosticsMode::Full) draw_diagnostics_panel(c, ctx_);
+    if (dim_shown_) c.fill({0, 0, m.w, m.h}, gfx::with_alpha(gfx::rgb(0x000000), FramePacer::kDimAlpha));
 
     if (!toast_.empty() && ctx_.clock().now_ms() < toast_until_) {
         const Theme& t = theme();
@@ -502,6 +503,9 @@ void App::run() {
     uint64_t stats_since = ctx_.clock().now_ms(), draw_ms = 0, present_ms = 0, worst_ms = 0;
     int frames = 0;
     uint64_t busy_since = ctx_.clock().now_ms(), slept_ms = 0;
+    pacer_.note_activity(ctx_.clock().now_ms());
+    bool dim_logged = false;
+    uint64_t dimmed_frames_before = 0;
     while (!quit_) {
         if (ctx_.system().exit_requested()) break;
         if (ctx_.clock().now_ms() - busy_since >= 10000) {
@@ -522,6 +526,13 @@ void App::run() {
         }
         const Input in = input_.read();
         lib::fs_calls_take();
+        pacer_.set_dim_after_ms((uint64_t)ctx_.store.catalog()->config().idle_dim_minutes * 60000);
+        const bool was_dimmed = pacer_.dimmed(ctx_.clock().now_ms());
+        bool woke = false;
+        if (in.pressed || in.repeated || in.held || in.rx || in.ry || in.lx || in.ly) {
+            pacer_.note_activity(ctx_.clock().now_ms());
+            woke = was_dimmed;
+        }
         const uint64_t frame_start = ctx_.clock().now_ms();
         const bool profiling = lib::log_debug();
         gfx::image_timing_enable(profiling);
@@ -565,12 +576,25 @@ void App::run() {
         }
         lap(kWork);
 
-        if (pending_push_.empty()) handle(in);
-        else apply_pending();
         bool pointed = false;
         for (pal::PointerEvent e; ctx_.services.input->next_pointer(e);) {
+            pacer_.note_activity(ctx_.clock().now_ms());
+            if (was_dimmed) {
+                woke = true;
+                continue;
+            }
             pointer(e);
             pointed = true;
+        }
+        if (woke) {
+            LOG("idle: woken by input; %llu frames drawn while dimmed",
+                (unsigned long long)(pacer_.dimmed_frames() - dimmed_frames_before));
+            dim_logged = false;
+            lib::request_redraw();
+        } else if (pending_push_.empty()) {
+            handle(in);
+        } else {
+            apply_pending();
         }
         lap(kUpdate);
 
@@ -609,11 +633,25 @@ void App::run() {
         bool dirty = input || lib::take_redraw() || worked || sampled || stack_.back()->animating() || tickers_animating() || cache_moved ||
                      toast_now != toast_visible || lib::jobs_in_flight() > 0 || progress;
         static uint64_t last_drawn = 0;
+        const bool dim_now = !woke && pacer_.dimmed(ctx_.clock().now_ms());
+        if (dim_now && !dim_logged) {
+            dim_logged = true;
+            dimmed_frames_before = pacer_.dimmed_frames();
+            LOG("idle: no input for %llu s; screen dimmed, at most one frame a second",
+                (unsigned long long)(pacer_.idle_ms(ctx_.clock().now_ms()) / 1000));
+        }
         const int spacing = ctx_.display().sink().animation_interval_ms();
         const bool paced = ctx_.display().sink().gpu();
         const bool moving = stack_.back()->moving() || tickers_animating() || motion_noted();
         int early_ms = 0;
-        if (paced) {
+        if (dim_now) {
+            if (last_drawn < pacer_.dim_started_ms()) {
+                dirty = true;
+            } else if (dirty && ctx_.clock().now_ms() - last_drawn < (uint64_t)FramePacer::kDimmedIntervalMs) {
+                dirty = false;
+                lib::request_redraw();
+            }
+        } else if (paced) {
             pacer_.set_vblank_ms(spacing);
             const int interval = (input || pointed) && !moving ? pacer_.input_interval_ms() : pacer_.interval_ms(moving);
             const uint64_t since = ctx_.clock().now_ms() - last_drawn;
@@ -644,6 +682,9 @@ void App::run() {
                         gfx::draw_stats::g_trace_min = min;
                     }
             const uint64_t draw_start_us = ctx_.clock().now_us();
+            if (dim_shown_ != dim_now) ctx_.display().sink().set_resting(dim_now);
+            dim_shown_ = dim_now;
+            if (dim_now) pacer_.note_dimmed_frame();
             draw();
             const uint64_t draw_us = ctx_.clock().now_us() - draw_start_us;
             diagnostics_.note_frame(draw_us);
@@ -674,7 +715,7 @@ void App::run() {
                 lib::startup_step::finish();
                 lib::log_set_immediate(false);
             }
-            if (paced) {
+            if (paced && !dim_now) {
                 std::string change;
                 if (moving && pacer_.note_draw(draw_us, change)) LOG("video: %s", change.c_str());
                 pacer_.note_shown(ctx_.clock().now_us(), moving);
@@ -704,7 +745,7 @@ void App::run() {
         } else {
             ctx_.display().sink().idle();
             ctx_.system().mark("sleep");
-            const int nap = early_ms > 0 ? std::min(early_ms, 8) : 8;
+            const int nap = dim_now ? kDimmedNapMs : early_ms > 0 ? std::min(early_ms, 8) : 8;
             ctx_.clock().sleep_ms(nap);
             slept_ms += nap;
         }

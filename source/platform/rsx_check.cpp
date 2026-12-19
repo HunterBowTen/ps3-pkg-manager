@@ -532,6 +532,16 @@ Violations check_scissor(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_
     return out;
 }
 
+TextureFilter texture_filter(uint32_t display_width) {
+    if (display_width && display_width < kGaussianBelowWidth)
+        return {kFilterConvolutionMin, kFilterLinear, kConvolutionGaussian};
+    return {kFilterLinear, kFilterLinear, kConvolutionQuincunx};
+}
+
+const char* texture_filter_name(const TextureFilter& f) {
+    return f.min == kFilterConvolutionMin ? "Gaussian convolution when shrinking" : "linear";
+}
+
 CommandChecker::CommandChecker() { reset(); }
 
 void CommandChecker::reset() {

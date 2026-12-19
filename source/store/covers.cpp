@@ -108,6 +108,14 @@ bool load_gametdb_cover(const std::string& key, std::string& bytes, int sizes = 
     const std::string id = key.substr(strlen(kGameTdb), key.find('\x01') == std::string::npos ? std::string::npos
                                                                                                : key.find('\x01') - strlen(kGameTdb));
     if (id.size() != 9) return false;
+    static std::mutex missed_lock;
+    static std::map<std::string, uint64_t> missed_until;
+    const uint64_t now = (uint64_t)time(nullptr);
+    {
+        std::lock_guard<std::mutex> l(missed_lock);
+        auto at = missed_until.find(id);
+        if (at != missed_until.end() && now < at->second) return false;
+    }
     const char region = id[2];
     std::vector<const char*> order = region == 'E' ? std::vector<const char*>{"EN", "US"}
                                    : region == 'J' ? std::vector<const char*>{"JA", "US", "EN"}
@@ -121,6 +129,9 @@ bool load_gametdb_cover(const std::string& key, std::string& bytes, int sizes = 
             fetch(endpoints::gametdb_cover(lang, id, false), bytes))
             return true;
     }
+    std::lock_guard<std::mutex> l(missed_lock);
+    if (missed_until.size() > 4000) missed_until.clear();
+    missed_until[id] = now + 30 * 60;
     return false;
 }
 

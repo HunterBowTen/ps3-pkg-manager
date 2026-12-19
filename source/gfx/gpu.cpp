@@ -471,7 +471,7 @@ void GpuLink::layers(size_t first, size_t end) {
             if (atlas_pieces(q, n, pieces_)) {
                 close_group(n);
                 if (q.op == Op::Fill || q.op == Op::Gradient) ++stats_.solids;
-                add_direct(pieces_, clip);
+                add_direct(clip);
                 continue;
             }
             if (q.op == Op::Glyph && q.i[3] && q.mask) ++stats_.atlas_fallbacks;
@@ -480,9 +480,7 @@ void GpuLink::layers(size_t first, size_t end) {
             q.op == Op::Gradient || (q.op == Op::Fill && q.i[4] == kSolidFill)) {
             close_group(n);
             ++stats_.solids;
-            list_->push_clip(q.op == Op::Clear ? frame : clip);
-            list_->add(q, q.r);
-            list_->pop_clip();
+            list_->add_clipped(q, q.op == Op::Clear ? frame : clip);
             continue;
         }
         if (n > start) {
@@ -503,10 +501,6 @@ void GpuLink::layers(size_t first, size_t end) {
 }
 
 namespace {
-bool contains(const Rect& outer, const Rect& inner) {
-    return inner.x >= outer.x && inner.y >= outer.y && inner.right() <= outer.right() && inner.bottom() <= outer.bottom();
-}
-
 void crop_span(uint16_t& a, uint16_t& b, int head, int tail) {
     if (a == b) return;
     if (a < b) {
@@ -528,21 +522,19 @@ bool cropped(Quad& o, const Rect& clip) {
 }
 }
 
-void GpuLink::add_direct(const std::vector<Quad>& pieces, const Rect& clip) {
-    const Rect frame{0, 0, list_->pixel_width(), list_->pixel_height()};
-    for (Quad o : pieces) {
-        if (o.op != Op::Gradient && !contains(clip, o.r) && !cropped(o, clip)) continue;
-        Rect use = clip;
-        if (contains(clip, o.r)) {
-            const auto& batches = list_->batches();
-            use = !batches.empty() && contains(batches.back().clip, o.r) ? batches.back().clip : frame;
+void GpuLink::add_direct(const Rect& clip) {
+    for (Quad& o : pieces_) {
+        if (o.r.empty()) continue;
+        if (clip.contains(o.r)) {
+            list_->add_visible(o);
+        } else if (o.op == Op::Gradient) {
+            if (!list_->add_clipped(o, clip)) continue;
+        } else {
+            if (!cropped(o, clip)) continue;
+            list_->add_visible(o);
         }
-        list_->push_clip(use);
-        if (list_->add(o, o.r)) {
-            list_->count_direct();
-            ++stats_.direct;
-        }
-        list_->pop_clip();
+        list_->count_direct();
+        ++stats_.direct;
     }
 }
 
@@ -694,10 +686,7 @@ bool GpuLink::shape_piece(const Quad& q, std::vector<Quad>& out) {
         Rect parts[8];
         int n = 0;
         if (q.op == Op::RoundedStroke) {
-            parts[n++] = {r.x + radius, r.y, r.w - 2 * radius, t};
-            parts[n++] = {r.x + radius, r.bottom() - t, r.w - 2 * radius, t};
-            parts[n++] = {r.x, r.y + radius, t, r.h - 2 * radius};
-            parts[n++] = {r.right() - t, r.y + radius, t, r.h - 2 * radius};
+            for (const Rect& side : stroke_sides(r, radius, t)) parts[n++] = side;
         }
         if (q.op == Op::RoundedStroke || interior)
             for (int k = 0; k < 4; ++k)
@@ -744,9 +733,7 @@ void GpuLink::rounded_picture(const Quad& q, const Rect& clip) {
     o.shape[1] = q.r.h * 0.5f;
     o.shape[2] = (float)std::max(0, q.i[0]);
     o.shape[3] = 0;
-    list_->push_clip(clip);
-    list_->add(o, o.r);
-    list_->pop_clip();
+    list_->add_clipped(o, clip);
 }
 
 bool GpuLink::atlas_pieces(const Quad& q, size_t index, std::vector<Quad>& out) {
@@ -792,10 +779,7 @@ bool GpuLink::atlas_pieces(const Quad& q, size_t index, std::vector<Quad>& out) 
         const UiAtlas::Sprite* s = radius > 0 ? atlas_shape(Op::RoundedStroke, radius, t) : nullptr;
         if (radius > 0 && !s) return false;
         if (!atlas_id_ && !make_atlas_texture()) return false;
-        push_white(out, {r.x + radius, r.y, r.w - 2 * radius, t}, q.color, atlas_id_);
-        push_white(out, {r.x + radius, r.bottom() - t, r.w - 2 * radius, t}, q.color, atlas_id_);
-        push_white(out, {r.x, r.y + radius, t, r.h - 2 * radius}, q.color, atlas_id_);
-        push_white(out, {r.right() - t, r.y + radius, t, r.h - 2 * radius}, q.color, atlas_id_);
+        for (const Rect& side : stroke_sides(r, radius, t)) push_white(out, side, q.color, atlas_id_);
         if (s) push_corners(out, Op::RoundedStroke, r, radius, *s, q.color, atlas_id_);
         ++stats_.shapes;
         return true;
@@ -1055,9 +1039,7 @@ void GpuLink::picture(const Quad& q, const Image& img) {
     o.tex = id;
     o.image = nullptr;
     const auto& clips = scratch_.clips();
-    list_->push_clip(q.clip < clips.size() ? clips[q.clip] : Rect{});
-    list_->add(o, o.r);
-    list_->pop_clip();
+    list_->add_clipped(o, q.clip < clips.size() ? clips[q.clip] : Rect{});
 }
 
 std::string GpuLink::take_miss_report(int top) {

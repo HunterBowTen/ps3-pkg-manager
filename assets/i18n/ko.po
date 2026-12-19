@@ -54,6 +54,16 @@ msgstr "PSL1GHT로 제작되었습니다."
 msgid "This file is not a PS3 package."
 msgstr "이 파일은 PS3 패키지가 아닙니다."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "{1}을(를) 삭제했습니다."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "{1}을(를) 삭제할 수 없습니다."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "XMB로 보내기"
@@ -71,11 +81,6 @@ msgstr "설정, 콘텐츠 목록, 메타데이터는 {1}에 있습니다."
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "앱 아이콘을 바꾸지 못했습니다."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "XMB에서 삭제하십시오. 게임에서 {1}을(를) 선택하고 △ 버튼을 누른 다음 [삭제]를 선택합니다. 게임과 업데이트, 추가 콘텐츠, XMB 항목이 모두 삭제됩니다. (PKG Manager에서 파일만 삭제하면 XMB 항목이 남습니다.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "XMB의 다운로드에서 {1}을(를) 모두 제거하지 못했습니�
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "설치를 XMB에 넘겼습니다."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "XMB의 게임에서 {1}을(를) 시작하십시오."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "{1}을(를) 시작할 수 없습니다."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "XMB에서 {1}을(를) 삭제하십시오. 게임에서 선택하고 △ 버튼을 누른 다음 [삭제]를 선택합니다."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "목록에서 제공"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "목록에서 잘못됨"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "네트워크"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "비디오"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "음악"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "포토"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "TV"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "게임"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,16 +755,11 @@ msgstr "파일을 삭제하기 전에 이 다운로드를 중지하고 완전히
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "설치 프로그램이 아직 이 PKG를 사용 중입니다. 설치가 끝날 때까지 기다리십시오."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "{1}을(를) 삭제할 수 없습니다."
-
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "이 앱의 타이틀 ID가 올바르지 않습니다."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1}분"
@@ -929,7 +938,7 @@ msgstr "이 게임은 더 이상 PlayStation Store에 없습니다."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store가 지금은 요청을 거부하고 있습니다. 몇 분 후에 다시 시도하십시오."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: PKG Manager가 읽을 수 없는 응답입니다. 나중에 다시 시도하십시오."
 
@@ -1014,10 +1023,6 @@ msgstr "전략"
 msgid "Simulation"
 msgstr "시뮬레이션"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "음악"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "파티"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "여유 메모리"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "네트워크"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "다운로드 속도"
 
@@ -1118,7 +1119,7 @@ msgstr "커서"
 msgid "Caps"
 msgstr "대문자"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "삭제"
 
@@ -1282,6 +1283,10 @@ msgstr "유리 주황"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "유리 초록"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "사용자 지정"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1643,6 +1648,11 @@ msgstr "소스"
 msgid "Pictures"
 msgstr "그림"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "{1} 삭제 중..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "확인"
@@ -1651,32 +1661,17 @@ msgstr "확인"
 msgid "Find game info"
 msgstr "게임 정보 찾기"
 
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "설치된 게임 삭제"
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "확인 중…"
 
 #: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "{1} 삭제"
+msgid "Check for update"
+msgstr "업데이트 확인"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "설치된 앱 삭제"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "{1}을(를) 삭제하시겠습니까?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "설치된 타이틀 {1}을(를) 삭제합니다. 다운로드한 PKG 파일은 유지됩니다."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "앱 삭제"
+msgid "Download again"
+msgstr "다시 다운로드"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1736,6 +1731,30 @@ msgid "Download files deleted."
 msgstr "다운로드 파일을 삭제했습니다."
 
 #: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony에 {1}의 업데이트가 없습니다."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "최신 버전({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "업데이트 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Sony 업데이트"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "{1}용. 오래된 것부터 순서대로 설치하세요. 설치된 버전: {2}."
+
+#: source/ui/screens/details.cpp
 msgid "Could not save game information."
 msgstr "게임 정보를 저장할 수 없습니다."
 
@@ -1764,17 +1783,31 @@ msgid "Resolve installation"
 msgstr "설치 문제 해결"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "실행"
+msgid "How to start"
+msgstr "실행 방법"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "{1}을(를) 실행하시겠습니까?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "XMB에서 {1}을(를) 실행하세요. {2}을(를) 열고 선택하면 됩니다."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "실행하려면 본체가 PKG Manager를 닫습니다. 대기열은 저장됩니다. 진행 중이던 다운로드는 다음에 PKG Manager를 열 때 일시 정지 상태로 돌아오며 바로 재개할 수 있습니다."
+#, c-format
+msgid "Delete {1}?"
+msgstr "{1}을(를) 삭제하시겠습니까?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "설치된 타이틀 {1}을(를) 삭제합니다. 다운로드한 PKG 파일은 유지됩니다."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "설치된 게임 삭제"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "설치된 앱 삭제"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -1875,11 +1908,6 @@ msgstr "같은 게임이 여러 번 등록되어 있습니다. 스토어에는 �
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "업데이트·추가 콘텐츠({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "업데이트 {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2476,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "새 해상도를 적용하려면 PKG Manager를 다시 시작하십시오."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "유휴 시 어둡게"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "효과음"
 
@@ -2474,15 +2506,6 @@ msgstr "디버그 로그"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "지금 확인"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "확인 중…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "최신 버전({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

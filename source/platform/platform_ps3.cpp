@@ -34,6 +34,7 @@
 #include "core/usb_ext.h"
 #include "gfx/canvas.h"
 #include "gfx/gpu.h"
+#include "platform/live_log.h"
 #include "platform/rsx_renderer.h"
 #include "platform/rsxutil.h"
 
@@ -58,6 +59,7 @@ constexpr const char* kFullResolutionFile = "render-1080";
 int frame_width();
 int frame_height();
 void present();
+void set_display_resting(bool resting);
 uint64_t now_ms();
 std::string data_root();
 std::string memory_report();
@@ -83,6 +85,7 @@ uint64_t g_last_present = 0;
 std::mutex g_display_lock;
 std::atomic<bool> g_display_running{false};
 std::atomic<bool> g_display_exited{false};
+std::atomic<bool> g_display_resting{false};
 pthread_t g_display_thread;
 
 std::atomic<bool> g_overlay_menu{false}, g_overlay_draw{false};
@@ -207,6 +210,8 @@ void mark(const char* stage) {
 }
 
 void shutdown() {
+    mark("closing the display: live log");
+    stop_live_log();
     mark("closing the display: sound");
     lib::audio::stop();
     mark("closing the display: USB drives");
@@ -341,7 +346,7 @@ void* display_main(void*) {
         LOG("threads: display priority %d (0x%08x)", (int)priority, (unsigned)set);
     }
     uint64_t flips = 0, waiting_since = 0, longest_wait = 0, next_report = now_ms() + 10000;
-    uint64_t next_shot_check = 0, total_flips = 0;
+    uint64_t next_shot_check = 0, total_flips = 0, rested = 0;
     uint64_t next_second = now_ms() + 1000;
     u32 flips_second = 0;
     bool stall_reported = false;
@@ -375,7 +380,11 @@ void* display_main(void*) {
             std::lock_guard<std::mutex> l(g_display_lock);
             timed("waiting for present() to finish copying", lock_start);
             display_step("flip status");
-            if (ps3video::flip_done()) {
+            const bool nothing_new = g_display_resting && !g_exit && !system_overlay() && g_rsx_renderer && total_flips > 0 &&
+                                     g_shots.taken >= g_shots.count && !rsx_renderer::list_waiting();
+            if (nothing_new) {
+                ++rested;
+            } else if (ps3video::flip_done()) {
                 if (g_shots.taken < g_shots.count && now >= g_shots.next && total_flips > 0) {
                     display_step("debug screenshot (the PPU reads RSX memory: slow)");
                     shot = capture_half(ps3video::color_buffer[ps3video::current ^ 1]);
@@ -423,10 +432,11 @@ void* display_main(void*) {
             next_second = now + 1000;
         }
         if (now >= next_report) {
-            LOG("display: %llu flips in 10 s, longest %llu ms%s; %s", (unsigned long long)flips,
+            LOG("display: %llu flips in 10 s, longest %llu ms%s%s; %s", (unsigned long long)flips,
                 (unsigned long long)longest_wait, system_overlay() ? " (system menu up)" : "",
-                memory_report().c_str());
+                rested ? ", resting (nothing new to draw)" : "", memory_report().c_str());
             flips = 0;
+            rested = 0;
             longest_wait = 0;
             next_report = now + 10000;
         }
@@ -450,6 +460,12 @@ void* display_main(void*) {
 
 void idle_frame() {
     mark("idle");
+}
+
+void set_display_resting(bool resting) {
+    if (g_display_resting.exchange(resting) != resting)
+        LOG("display: %s", resting ? "resting: the RSX draws and flips only when a new frame comes"
+                                   : "drawing every vblank again");
 }
 
 namespace {
@@ -993,6 +1009,7 @@ public:
     }
     void idle() override { platform::idle_frame(); }
     int animation_interval_ms() const override { return platform::animation_interval_ms(); }
+    void set_resting(bool resting) override { platform::set_display_resting(resting); }
 };
 
 class Ps3Display final : public pal::Display {
@@ -1050,6 +1067,15 @@ pal::Services services() {
     g_limits_service = limits();
     s.limits = &g_limits_service;
     return s;
+}
+
+}
+
+namespace platform {
+
+void request_remote_exit() {
+    g_exit = true;
+    lib::request_redraw();
 }
 
 }

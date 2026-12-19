@@ -424,6 +424,14 @@ private:
                              },
                              false});
         }
+        rows_.push_back({N_("Dim when idle"),
+                         cfg.idle_dim_minutes ? Tf("{1} min", {std::to_string(cfg.idle_dim_minutes)}) : std::string(N_("Off")), nullptr,
+                         [cat](int step) {
+                             auto& c = cat->config();
+                             c.idle_dim_minutes = store::next_idle_dim(c.idle_dim_minutes, step);
+                             cat->save_config();
+                         },
+                         false});
         rows_.push_back({N_("Sound effects"), onoff(cfg.sound_effects), nullptr,
                          [cat](int) {
                              cat->config().sound_effects = !cat->config().sound_effects;

@@ -87,6 +87,11 @@ const std::vector<std::string>& homebrew_categories();
 
 enum class InstalledFilter { Any, Installed, NotInstalled };
 
+constexpr int kDefaultIdleDimMinutes = 10;
+constexpr int kIdleDimChoices[] = {0, 2, 5, 10, 30};
+int idle_dim_choice(int minutes);
+int next_idle_dim(int minutes, int step);
+
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
@@ -102,6 +107,7 @@ struct Config {
     bool sound_effects = true;
     std::string music = "off";
     int music_volume = 30;
+    int idle_dim_minutes = kDefaultIdleDimMinutes;
     std::string app_icon = "gamepad-box";
     std::string homebrew_category = N_("All");
     std::string sort = "name";

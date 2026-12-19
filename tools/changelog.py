@@ -58,12 +58,27 @@ def parse_release(text, where):
             if not name or "·" in name:
                 raise Error(f"{where}:{n}: the release name after '# ' must be text without '·'")
             continue
+        if line.startswith("## ") and line[3:].strip():
+            if lines and is_section(lines[-1]):
+                raise Error(f"{where}:{n}: the section '{lines[-1][3:]}' has no changes under it")
+            lines.append("## " + line[3:].strip())
+            continue
         if not line.startswith(("* ", "- ")) or not line[2:].strip():
             raise Error(f"{where}:{n}: write each change on its own line, starting with '* '")
         lines.append(line[2:].strip())
+    if lines and is_section(lines[-1]):
+        raise Error(f"{where}: the section '{lines[-1][3:]}' has no changes under it")
     if not lines:
         raise Error(f"{where}: no changes in it: add a '* ' line for each change users will notice")
     return name, lines
+
+
+def is_section(line):
+    return line.startswith("## ")
+
+
+def app_line(line):
+    return line[3:] if is_section(line) else f"- {line}"
 
 
 def parse_notes(text, where):
@@ -99,12 +114,13 @@ def app_log(commits, current, first_release="", notes=None):
         if version_key(version) <= version_key(current):
             releases[version] = {"date": date, "name": name[0] if name else "",
                                  "lines": [line.replace("`", "").replace("**", "") for line in lines]}
+
     out = []
     for version in sorted(releases, key=version_key, reverse=True):
         entry = releases[version]
         name = f" · {entry['name']}" if entry.get("name") else ""
         out.append(f"# {version}{name} · {entry['date']}")
-        out += [f"- {line}" for line in entry["lines"]]
+        out += [app_line(line) for line in entry["lines"]]
     text = "\n".join(out) + ("\n" if out else "")
     return text + first_release
 
@@ -112,7 +128,11 @@ def app_log(commits, current, first_release="", notes=None):
 def release_notes(lines, pkg, name=""):
     if not lines:
         raise Error("no changes to publish")
-    return (f"## {name}\n\n" if name else "") + "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
+    head = f"## {name}\n\n" if name else ""
+    if not any(is_section(line) for line in lines):
+        return head + "### Changes\n\n" + "\n".join(f"* {line}" for line in lines) + "\n" + INSTALL.format(pkg=pkg)
+    body = "\n".join(f"\n### {line[3:]}\n" if is_section(line) else f"* {line}" for line in lines)
+    return head + body.lstrip("\n") + "\n" + INSTALL.format(pkg=pkg)
 
 
 def git(*args):

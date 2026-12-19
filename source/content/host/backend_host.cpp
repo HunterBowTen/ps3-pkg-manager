@@ -43,7 +43,6 @@ std::string task_key(const Item& item) { return item.content_id.size() == 36 ? i
 class HostBackend final : public Ps3PackageBackend {
 public:
     HostBackend() {
-        caps_.delete_in_app = false;
         caps_.github_releases = false;
         caps_.title_id_covers = getenv("PKGM_PS3_COVERS") != nullptr;
         caps_.self_update = false;
@@ -117,22 +116,15 @@ public:
         return true;
     }
 
-    bool launchable(const Item& item) override {
-        return item.category != Category::Updates && item.category != Category::DLC && item.category != Category::Themes &&
-               item.category != Category::Avatars;
-    }
-    InstallResult launch(const Item& item) override {
-        LOG("launch (host): %s", item.title_id.c_str());
-        return {true, "Starting " + item.name + " (host test)."};
-    }
+    const char* start_place(const Item& item) override { return ps3::start_place(item, installed_sfo(item)); }
+    std::string installed_content_id(const Item& item) override { return ps3::installed_content_id(system_root(), item); }
     InstallResult remove(const Item& item) override {
-        store::refresh_installed(true);
         InstallResult r;
         r.message = store::app_delete_problem(item);
         if (!r.message.empty()) return r;
         r.ok = lib::remove_tree(lib::join_path(system_root(), "game/" + item.title_id));
-        r.message = r.ok ? "Deleted " + item.name + " (host test)." : "Could not remove the simulated title.";
-        store::refresh_installed(true);
+        LOG("delete (host): %s %s", item.title_id.c_str(), r.ok ? "removed" : "not removed");
+        r.message = r.ok ? lib::Tf("Deleted {1}.", {item.name}) : lib::Tf("Could not delete {1}.", {item.name});
         return r;
     }
 
@@ -154,7 +146,6 @@ private:
         "Package Manager > Install Package Files > Standard",
         "Game > Package Manager > Install Package Files",
         store::ps3::kXmbInstallPlace,
-        "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete.",
     };
     UpdateSource update_{"HunterBowTen/ps3-pkg-manager", "", ""};
     int32_t next_task_ = 1;

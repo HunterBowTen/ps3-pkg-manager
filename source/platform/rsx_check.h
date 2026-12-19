@@ -101,6 +101,17 @@ Violations check_report(uint32_t index);
 
 Violations check_scissor(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t target_w, uint32_t target_h);
 
+constexpr uint32_t kFilterLinear = 2;
+constexpr uint32_t kFilterConvolutionMin = 7;
+constexpr uint32_t kConvolutionQuincunx = 1;
+constexpr uint32_t kConvolutionGaussian = 2;
+constexpr uint32_t kGaussianBelowWidth = 1280;
+struct TextureFilter {
+    uint32_t min, mag, convolution;
+};
+TextureFilter texture_filter(uint32_t display_width);
+const char* texture_filter_name(const TextureFilter& f);
+
 class CommandChecker {
 public:
     CommandChecker();

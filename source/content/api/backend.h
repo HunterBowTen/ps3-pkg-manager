@@ -17,7 +17,6 @@ struct Capabilities {
     bool pending_tasks = false;
     bool background_download = false;
     bool licenses = false;
-    bool delete_in_app = true;
     bool copy_from_ext_drives = false;
     bool github_releases = true;
     bool title_id_covers = false;
@@ -33,7 +32,6 @@ struct Strings {
     const char* installer_menu = "";
     const char* update_installer = "";
     const char* pending_place = "";
-    const char* delete_help = "";
     const char* emulator_install_steps = nullptr;
     const char* emulator_waiting = nullptr;
 };
@@ -103,8 +101,8 @@ public:
     virtual store::InstallResult install_local(const std::string& file, const store::Item& item) = 0;
     virtual store::InstallTaskProgress query_task(int32_t task) = 0;
     virtual bool release_task(int32_t task, bool stop, std::string& problem) = 0;
-    virtual bool launchable(const store::Item& item) = 0;
-    virtual store::InstallResult launch(const store::Item& item) = 0;
+    virtual const char* start_place(const store::Item& item) = 0;
+    virtual std::string installed_content_id(const store::Item& item) = 0;
     virtual store::InstallResult remove(const store::Item& item) = 0;
 
     virtual bool waiting_install(const store::Item& item) { return false; }

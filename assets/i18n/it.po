@@ -54,6 +54,16 @@ msgstr "Realizzato con PSL1GHT."
 msgid "This file is not a PS3 package."
 msgstr "Questo file non è un pacchetto PS3."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "{1} eliminato."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "Impossibile eliminare {1}."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "Invia all'XMB"
@@ -71,11 +81,6 @@ msgstr "Impostazioni, liste di contenuti e metadati si trovano in {1}."
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "Impossibile cambiare l’icona dell’app."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "Eliminarlo dall'XMB: in Gioco selezionare {1}, premere il tasto Triangolo e scegliere Elimina. Vengono così rimossi il gioco, le sue patch, i DLC e la sua voce nell'XMB. (Eliminando solo i file da PKG Manager, la voce resterebbe nell'XMB.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "Impossibile rimuovere completamente {1} dai download dell'XMB."
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "L'installazione è stata affidata all'XMB."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "Avviare {1} dall'XMB (Gioco)."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "Impossibile avviare {1}."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "Eliminare {1} dall'XMB: in Gioco selezionarlo, premere il tasto Triangolo e scegliere Elimina."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "Fornita dalla lista"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "Non valida nella lista"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Rete"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "Video"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Musica"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "Foto"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "TV"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "Gioco"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,16 +755,11 @@ msgstr "Interrompere il download e attendere che si fermi del tutto prima di eli
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "L'installer sta ancora usando questo PKG. Attendere il termine dell'installazione."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "Impossibile eliminare {1}."
-
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Questa app ha un ID titolo non valido."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +938,7 @@ msgstr "Il gioco non è più presente nel PlayStation Store."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "Al momento il PlayStation Store rifiuta le richieste. Riprovare tra qualche minuto."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: risposta non leggibile. Riprovare più tardi."
 
@@ -1014,10 +1023,6 @@ msgstr "Strategia"
 msgid "Simulation"
 msgstr "Simulazione"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "Musica"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "Party"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "Memoria libera"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "Rete"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "Velocità di download"
 
@@ -1118,7 +1119,7 @@ msgstr "Cursore"
 msgid "Caps"
 msgstr "Maiusc"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Elimina"
 
@@ -1282,6 +1283,10 @@ msgstr "Vetro arancio"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Vetro verde"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Personalizzato"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1646,6 +1651,11 @@ msgstr "Fonte"
 msgid "Pictures"
 msgstr "Immagini"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "Eliminazione di {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1654,32 +1664,17 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Trova info gioco"
 
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Elimina gioco installato"
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Verifica…"
 
 #: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "Elimina {1}"
+msgid "Check for update"
+msgstr "Cerca aggiornamento"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Elimina app installata"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Eliminare {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Il titolo installato {1} viene rimosso. I file PKG scaricati vengono mantenuti."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "Elimina app"
+msgid "Download again"
+msgstr "Scarica di nuovo"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1739,6 +1734,30 @@ msgid "Download files deleted."
 msgstr "File del download eliminati."
 
 #: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony non elenca aggiornamenti per {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Aggiornato ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Patch {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Aggiornamenti di Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Per {1}. Installali in ordine, dal più vecchio. Versione installata: {2}."
+
+#: source/ui/screens/details.cpp
 msgid "Could not save game information."
 msgstr "Impossibile salvare le informazioni del gioco."
 
@@ -1767,17 +1786,31 @@ msgid "Resolve installation"
 msgstr "Risolvi installazione"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Avvia"
+msgid "How to start"
+msgstr "Come avviare"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "Avviare {1}?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "Avvia {1} dalla XMB: apri {2} e selezionalo."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "La console chiude PKG Manager per avviarlo. La coda viene salvata: il download in corso tornerà in pausa, pronto a riprendere, alla prossima apertura di PKG Manager."
+#, c-format
+msgid "Delete {1}?"
+msgstr "Eliminare {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Il titolo installato {1} viene rimosso. I file PKG scaricati vengono mantenuti."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "Elimina gioco installato"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "Elimina app installata"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -1878,11 +1911,6 @@ msgstr "Lo stesso gioco compare più volte. Nello store viene mostrato il primo.
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Patch e DLC ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Patch {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2451,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Riavviare PKG Manager per usare la nuova risoluzione."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Oscura se inattivo"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Effetti sonori"
 
@@ -2477,15 +2509,6 @@ msgstr "Log di debug"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Verifica ora"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Verifica…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Aggiornato ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format
