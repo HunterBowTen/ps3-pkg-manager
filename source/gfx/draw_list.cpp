@@ -56,9 +56,13 @@ void DrawList::drop_quads() {
 
 void DrawList::push_clip(const Rect& real_px) {
     clip_stack_.push_back(clip_);
-    const Rect r = clips_[clip_].intersect(real_px);
+    clip_ = store_clip(clips_[clip_].intersect(real_px));
+}
+
+uint32_t DrawList::store_clip(const Rect& r) {
+    if (same_rect(clips_.front(), r)) return 0;
     if (!same_rect(clips_.back(), r)) clips_.push_back(r);
-    clip_ = (uint32_t)clips_.size() - 1;
+    return (uint32_t)clips_.size() - 1;
 }
 
 void DrawList::pop_clip() {
@@ -68,37 +72,55 @@ void DrawList::pop_clip() {
 }
 
 bool DrawList::add(Quad q, const Rect& bounds) {
-    const bool textured = q.op == Op::Image || q.op == Op::ImageRounded || (q.tex && q.op != Op::Clear);
-    q.program = textured && q.tex ? (q.op == Op::ImageRounded ? Program::TexturedRounded : Program::Textured)
-                                  : program_of(q.op);
     q.clip = q.op == Op::Clear ? 0 : clip_;
     if (q.op != Op::Clear && bounds.intersect(clips_[q.clip]).empty()) return false;
-    const Image* image = textured && !q.tex ? q.image : nullptr;
-    const TextureId tex = textured ? q.tex : kNoTexture;
-    if (reorder_ && merge_back(q, image, tex)) return true;
-    const uint32_t index = (uint32_t)quads_.size();
-    quads_.push_back(q);
-    if (!batches_.empty()) {
-        Batch& last = batches_.back();
-        if (last.program == q.program && last.tex == tex && last.image == image && same_rect(last.clip, clips_[q.clip]) &&
-            last.first + last.count == index) {
-            ++last.count;
-            return true;
-        }
-    }
-    batches_.push_back({q.program, tex, image, clips_[q.clip], q.clip, index, 1});
+    batch(q);
     return true;
 }
 
-bool DrawList::merge_back(const Quad& q, const Image* image, TextureId tex) {
-    if (batches_.size() < 2) return false;
+bool DrawList::add_clipped(Quad q, const Rect& clip) {
+    q.clip = q.op == Op::Clear ? 0 : store_clip(clips_.front().intersect(clip));
+    if (q.op != Op::Clear && q.r.intersect(clips_[q.clip]).empty()) return false;
+    batch(q);
+    return true;
+}
+
+void DrawList::add_visible(Quad& q) {
+    q.clip = 0;
+    if (!batches_.empty() && batches_.back().clip_index && batches_.back().clip.contains(q.r))
+        q.clip = batches_.back().clip_index;
+    batch(q);
+}
+
+void DrawList::record(const Quad& q, const Rect& bounds) {
+    if (q.op != Op::Clear && bounds.intersect(clip()).empty()) return;
+    quads_.push_back(q);
+    quads_.back().clip = q.op == Op::Clear ? 0 : clip_;
+}
+
+void DrawList::batch(Quad& q) {
+    const bool textured = q.op == Op::Image || q.op == Op::ImageRounded || (q.tex && q.op != Op::Clear);
+    q.program = textured && q.tex ? (q.op == Op::ImageRounded ? Program::TexturedRounded : Program::Textured)
+                                  : program_of(q.op);
+    const Image* image = textured && !q.tex ? q.image : nullptr;
+    const TextureId tex = textured ? q.tex : kNoTexture;
+    const auto matches = [&](const Batch& b) {
+        return b.program == q.program && b.tex == tex && b.image == image &&
+               (b.clip_index == q.clip || same_rect(b.clip, clips_[q.clip]));
+    };
+    if (!batches_.empty() && matches(batches_.back())) {
+        ++batches_.back().count;
+    } else if (reorder_ && batches_.size() >= 2 && matches(batches_[batches_.size() - 2]) && merge_back(q)) {
+        return;
+    } else {
+        batches_.push_back({q.program, tex, image, clips_[q.clip], q.clip, (uint32_t)quads_.size(), 1});
+    }
+    quads_.push_back(q);
+}
+
+bool DrawList::merge_back(const Quad& q) {
     Batch& last = batches_.back();
     Batch& before = batches_[batches_.size() - 2];
-    if (last.program == q.program && last.tex == tex && last.image == image && same_rect(last.clip, clips_[q.clip]))
-        return false;
-    if (before.program != q.program || before.tex != tex || before.image != image ||
-        !same_rect(before.clip, clips_[q.clip]))
-        return false;
     for (uint32_t i = last.first; i < last.first + last.count; ++i)
         if (!quads_[i].r.intersect(q.r).empty()) return false;
     quads_.insert(quads_.begin() + last.first, q);
@@ -114,28 +136,20 @@ void quad_vertices(const Quad& q, Vertex out[4]) {
     const Color top = picture ? ((uint32_t)std::min(255, std::max(0, opacity)) << 24) | 0xFFFFFF : q.color;
     const Color bottom = q.op == Op::Gradient ? q.color2 : top;
     const float x0 = (float)q.r.x, y0 = (float)q.r.y, x1 = (float)q.r.right(), y1 = (float)q.r.bottom();
-    const float xs[4] = {x0, x1, x1, x0}, ys[4] = {y0, y0, y1, y1};
-    float u0 = 0, v0 = 0, u1 = 1, v1 = 1;
-    if (q.u1 || q.v1) {
-        u0 = q.u0 / (float)kAtlasSize;
-        v0 = q.v0 / (float)kAtlasSize;
-        u1 = q.u1 / (float)kAtlasSize;
-        v1 = q.v1 / (float)kAtlasSize;
-    }
-    const float us[4] = {u0, u1, u1, u0}, vs[4] = {v0, v0, v1, v1};
-    for (int k = 0; k < 4; ++k) {
-        Vertex& v = out[k];
-        v.x = xs[k];
-        v.y = ys[k];
-        v.u = us[k];
-        v.v = vs[k];
-        const Color c = k >= 2 ? bottom : top;
+    const bool atlas = q.u1 || q.v1;
+    const float u0 = atlas ? q.u0 / (float)kAtlasSize : 0, v0 = atlas ? q.v0 / (float)kAtlasSize : 0;
+    const float u1 = atlas ? q.u1 / (float)kAtlasSize : 1, v1 = atlas ? q.v1 / (float)kAtlasSize : 1;
+    const auto row = [&](int left, int right, float y, float v, Color c) {
         const uint32_t a = q.op == Op::Clear ? 255u : c >> 24;
-        v.rgba[0] = (uint8_t)((((c >> 16) & 255) * a + 127) / 255);
-        v.rgba[1] = (uint8_t)((((c >> 8) & 255) * a + 127) / 255);
-        v.rgba[2] = (uint8_t)(((c & 255) * a + 127) / 255);
-        v.rgba[3] = (uint8_t)a;
-    }
+        const auto channel = [a](uint32_t value) { return (uint8_t)(((value & 255) * a + 127) / 255); };
+        Vertex vertex{x0, y, u0, v, {channel(c >> 16), channel(c >> 8), channel(c), (uint8_t)a}};
+        out[left] = vertex;
+        vertex.x = x1;
+        vertex.u = u1;
+        out[right] = vertex;
+    };
+    row(0, 1, y0, v0, top);
+    row(3, 2, y1, v1, bottom);
 }
 
 bool shape_program(Program p) { return p == Program::Shape || p == Program::TexturedRounded; }

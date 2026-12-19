@@ -1390,3 +1390,28 @@ TEST(backdrop_on_the_gpu_cross_fades_like_two_bakes) {
         CHECK(worst_difference(want, got) <= (part == 0 || part == 255 ? 3 : 4));
     }
 }
+
+TEST(gpu_batches_only_final_quads_and_preserves_clips) {
+    FakeRsx rsx;
+    {
+        gfx::Canvas c(rsx.link, 320, 180, 320, 180);
+        c.push_clip({20, 30, 80, 60});
+        c.fill_vgradient({0, 0, 200, 100}, gfx::rgb(0), gfx::rgb(0xFFFFFF));
+        c.fill({30, 40, 10, 10}, gfx::rgb(1));
+        c.fill({0, 0, 10, 10}, gfx::rgb(2));
+        c.pop_clip();
+        c.fill({0, 0, 10, 10}, gfx::rgb(3));
+        CHECK(c.list().quads().size() == 3);
+        CHECK(c.list().batches().empty());
+    }
+    rsx.link.publish();
+    int index;
+    bool fresh;
+    const auto* list = rsx.exchange.take(&index, &fresh);
+    CHECK(list && fresh && list->batches().size() == 2);
+    if (!list || list->batches().size() != 2) return;
+    const auto& first = list->batches()[0];
+    CHECK(first.clip.x == 20 && first.clip.y == 30 && first.clip.w == 80 && first.clip.h == 60);
+    CHECK(list->quads().front().r.y == 0 && list->quads().front().r.h == 100);
+    CHECK(list->batches()[1].clip_index == 0 && list->batches()[1].count == 1);
+}

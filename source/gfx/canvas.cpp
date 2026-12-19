@@ -69,6 +69,7 @@ void Canvas::flush() {
 }
 
 void Canvas::add(const Quad& q, const Rect& bounds) {
+    if (gpu_) return list_->record(q, bounds);
     if (!list_->add(q, bounds)) return;
     if (immediate_) {
         flush();
@@ -158,11 +159,7 @@ void Canvas::stroke_rounded(const Rect& logical, int radius, int t, Color c) {
             list_->pop_clip();
             flush();
         }
-        const Rect sides[4] = {{r.x + radius, r.y, r.w - 2 * radius, t},
-                               {r.x + radius, r.bottom() - t, r.w - 2 * radius, t},
-                               {r.x, r.y + radius, t, r.h - 2 * radius},
-                               {r.right() - t, r.y + radius, t, r.h - 2 * radius}};
-        for (const Rect& sr : sides) {
+        for (const Rect& sr : stroke_sides(r, radius, t)) {
             Quad f;
             f.op = Op::Fill;
             f.r = sr;
@@ -173,9 +170,10 @@ void Canvas::stroke_rounded(const Rect& logical, int radius, int t, Color c) {
         flush();
         return;
     }
-    Rect bounds = join(join(Rect{r.x + radius, r.y, r.w - 2 * radius, t}, Rect{r.x + radius, r.bottom() - t, r.w - 2 * radius, t}),
-                       join(Rect{r.x, r.y + radius, t, r.h - 2 * radius}, Rect{r.right() - t, r.y + radius, t, r.h - 2 * radius}));
-    if (radius > 0) bounds = join(bounds, r);
+    Rect bounds = r;
+    if (t > std::min(r.w, r.h)) {
+        for (const Rect& side : stroke_sides(r, radius, t)) bounds = join(bounds, side);
+    }
     add(q, bounds);
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 
+#include <array>
 #include <vector>
 
 #include "gfx/texture.h"
@@ -17,8 +18,18 @@ struct Rect {
     int right() const { return x + w; }
     int bottom() const { return y + h; }
     bool empty() const { return w <= 0 || h <= 0; }
+    bool contains(const Rect& r) const {
+        return r.x >= x && r.y >= y && r.right() <= right() && r.bottom() <= bottom();
+    }
     Rect intersect(const Rect& o) const;
 };
+
+inline std::array<Rect, 4> stroke_sides(const Rect& r, int radius, int t) {
+    return {{{r.x + radius, r.y, r.w - 2 * radius, t},
+             {r.x + radius, r.bottom() - t, r.w - 2 * radius, t},
+             {r.x, r.y + radius, t, r.h - 2 * radius},
+             {r.right() - t, r.y + radius, t, r.h - 2 * radius}}};
+}
 
 struct Image;
 
@@ -121,7 +132,14 @@ private:
     std::vector<Batch> batches_;
     std::vector<Rect> clips_{Rect{}};
     std::vector<uint32_t> clip_stack_;
-    bool merge_back(const Quad& q, const Image* image, TextureId tex);
+    friend class GpuLink;
+    friend class Canvas;
+    bool add_clipped(Quad q, const Rect& clip);
+    void add_visible(Quad& q);
+    void record(const Quad& q, const Rect& bounds);
+    uint32_t store_clip(const Rect& clip);
+    void batch(Quad& q);
+    bool merge_back(const Quad& q);
 
     uint32_t clip_ = 0, direct_ = 0, reordered_ = 0;
     bool reorder_ = false;
