@@ -84,6 +84,8 @@ private:
     std::string toast_;
     uint64_t toast_until_ = 0;
     bool quit_ = false;
+    bool dim_shown_ = false;
+    static constexpr int kDimmedNapMs = 32;
     InputReader input_;
     std::vector<Target> targets_;
     int target_layer_ = kHeaderLayer;

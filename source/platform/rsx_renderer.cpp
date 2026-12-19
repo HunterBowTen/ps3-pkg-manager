@@ -588,6 +588,8 @@ void draw() {
     if (took > g_draw_max_us) g_draw_max_us = took;
 }
 
+bool list_waiting() { return g_ready && g_exchange.pending(); }
+
 void poll() {
     if (!g_ready || !g_frame) return;
     const u32 done = *(volatile u32*)gcmGetLabelAddress(kFrameLabel);

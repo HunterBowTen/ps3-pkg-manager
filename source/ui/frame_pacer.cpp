@@ -83,4 +83,16 @@ std::string FramePacer::take_report() {
     return text;
 }
 
+bool FramePacer::note_activity(uint64_t now_ms) {
+    const bool was_dimmed = dimmed(now_ms);
+    last_activity_ms_ = now_ms;
+    activity_seen_ = true;
+    return was_dimmed;
+}
+
+bool FramePacer::dimmed(uint64_t now_ms) const {
+    if (!dim_after_ms_ || !activity_seen_) return false;
+    return now_ms >= last_activity_ms_ && now_ms - last_activity_ms_ >= dim_after_ms_;
+}
+
 }

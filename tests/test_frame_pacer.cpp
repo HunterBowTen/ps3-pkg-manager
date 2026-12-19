@@ -1,5 +1,6 @@
 #include <string>
 
+#include "store/catalog.h"
 #include "test.h"
 #include "ui/frame_pacer.h"
 
@@ -87,4 +88,28 @@ TEST(frame_pacer_reports_moving_frames_and_the_99th_percentile) {
     CHECK(r.find("1 calm frames") != std::string::npos);
     const std::string empty = p.take_report();
     CHECK(empty.find("0 frames, 0.0 a second") != std::string::npos);
+}
+
+TEST(frame_pacer_dims_after_the_idle_time_and_wakes_on_input) {
+    ui::FramePacer p;
+    p.note_activity(1000);
+    CHECK(!p.dimmed(1000 + 600000));
+    p.set_dim_after_ms(120000);
+    CHECK(!p.dimmed(1000 + 119999));
+    CHECK(p.dimmed(1000 + 120000));
+    CHECK(p.dim_started_ms() == 121000);
+    CHECK(p.note_activity(200000));
+    CHECK(!p.dimmed(200001));
+    CHECK(!p.note_activity(200002));
+    p.set_dim_after_ms(0);
+    CHECK(!p.dimmed(10000000));
+}
+
+TEST(idle_dim_choices_cycle_and_unknown_values_fall_back) {
+    CHECK(store::idle_dim_choice(5) == 5);
+    CHECK(store::idle_dim_choice(7) == store::kDefaultIdleDimMinutes);
+    CHECK(store::next_idle_dim(0, 1) == 2);
+    CHECK(store::next_idle_dim(30, 1) == 0);
+    CHECK(store::next_idle_dim(0, -1) == 30);
+    CHECK(store::next_idle_dim(10, -1) == 5);
 }
