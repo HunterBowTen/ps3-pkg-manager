@@ -23,9 +23,7 @@
 #include "pal/services.h"
 #include "core/redraw.h"
 #include "platform/rsxutil.h"
-#if PKGM_RSX_CHECK
 #include "platform/rsx_check.h"
-#endif
 
 extern "C" {
 extern const u8 ui_vpo[];
