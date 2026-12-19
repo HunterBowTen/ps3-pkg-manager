@@ -45,6 +45,7 @@ Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTe
 - Until it is installed, the package stays on the **Downloads** tab as **Waiting in XMB**. **Options > Delete PKG waiting in the XMB** removes it.
 - A PKG on an NTFS or exFAT drive is first copied to `/dev_hdd0/packages/` (the XMB cannot read those drives). The copy on the drive stays.
 - Installed titles are recognised by their folder in `/dev_hdd0/game/`, and get a tick in the catalogue. Installed PSN titles can be launched from PKG Manager (CFW).
+- **Options > Check for update** on an installed PS3 game asks Sony's update server which official updates the game has, and lists the ones newer than the installed version, oldest first, to download and install in that order. Sony's server uses its own certificate, so this one request is made without a certificate check; the console checks each update package when it installs it.
 - Installed games are deleted from the XMB (select the game, **Triangle > Delete**): the XMB keeps its own record of what it installed, and only its Delete removes that record with the files. **Options > Delete installed game** in PKG Manager explains this.
 
 ## Background downloads

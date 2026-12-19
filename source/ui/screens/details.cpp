@@ -1,6 +1,7 @@
 #include "ui/screens/common.h"
 #include "core/i18n.h"
 #include "ui/screens/backdrop.h"
+#include "store/updater.h"
 #include "ui/sound.h"
 
 namespace ui {
@@ -589,6 +590,7 @@ private:
     bool info_loaded_ = false;
     std::string automatic_key_;
     bool background_busy_ = false;
+    bool patch_check_busy_ = false;
 
     static std::set<std::string>& metadata_attempts() {
         static std::set<std::string> attempted;
@@ -619,6 +621,9 @@ private:
         std::vector<MenuItem> options;
         if (item.category != Category::Homebrew)
             options.push_back({N_("Find game info"), nullptr, [this] { find_metadata(); }, nullptr});
+        if (title_updates_checkable(item))
+            options.push_back({patch_check_busy_ ? N_("Checking…") : N_("Check for update"), nullptr,
+                               [this] { check_title_update(); }, nullptr});
         content::Backend& backend = ctx.content;
         if (!backend.caps().delete_in_app) {
             if (store::app_delete_problem(item).empty()) {
@@ -686,6 +691,61 @@ private:
             remove.destructive = true; options.push_back(remove);
         }
         return options;
+    }
+
+    bool title_updates_checkable(const Item& item) const {
+        if (item.category != Category::Games && item.category != Category::Demos && item.category != Category::Apps)
+            return false;
+        return ctx.content.box(item) == content::Box::PS3 && store::app_delete_problem(item).empty() &&
+               store::is_installed(item);
+    }
+
+    void check_title_update() {
+        if (patch_check_busy_) return;
+        patch_check_busy_ = true;
+        const Item item = item_;
+        ctx.app.toast(N_("Checking…"));
+        lib::async<store::updater::TitlePatchCheck>(
+            metadata_token_, [item] { return store::updater::check_title_patches(item.title_id); },
+            [this, item, &ctx = ctx](store::updater::TitlePatchCheck& check) {
+                patch_check_busy_ = false;
+                if (!check.ok) {
+                    ctx.app.toast(T(check.problem));
+                    return;
+                }
+                const std::string installed = store::installed_package_version(item);
+                if (check.patches.empty()) {
+                    message(ctx, N_("Check for update"), Tf("Sony lists no update for {1}.", {item.name}));
+                    return;
+                }
+                const auto newer = store::updater::newer_patches(check.patches, installed);
+                if (newer.empty()) {
+                    message(ctx, N_("Check for update"), Tf("Up to date ({1})", {installed}));
+                    return;
+                }
+                std::vector<MenuItem> rows;
+                for (const auto& patch : newer) {
+                    const Item update = store::updater::title_patch_item(item, patch);
+                    rows.push_back({Tf("Update {1}", {patch.version}),
+                                    [update, &ctx = ctx] {
+                                        const StatusInfo st = full_status(ctx, update, ctx.store.downloads().snapshot());
+                                        const bool told_by_title = st.status == Status::Installed || st.status == Status::UpdateAvailable;
+                                        if (told_by_title && store::Downloads::file_state(update) == store::Downloads::FileState::Complete)
+                                            return std::string(status_label(Status::Downloaded));
+                                        if (told_by_title || st.status == Status::None) return size_text(update.size);
+                                        return std::string(status_label(st.status));
+                                    },
+                                    [update, &ctx = ctx] {
+                                        if (store::Downloads::file_state(update) == store::Downloads::FileState::Complete)
+                                            run_install(ctx, store::package_path(update), update);
+                                        else get_item_direct(ctx, update);
+                                    },
+                                    nullptr, true});
+                }
+                open_menu(ctx, N_("Updates from Sony"), std::move(rows),
+                          Tf("For {1}. Install them in order, oldest first. Installed version: {2}.",
+                             {item.name, installed.empty() ? std::string("-") : installed}));
+            });
     }
 
     static store::MetadataResult with_saved_metadata(const Item& item, store::MetadataResult found) {
