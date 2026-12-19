@@ -616,7 +616,8 @@ void tick_second(u32 flips) {
             (unsigned)(errors - g_gfx_reported), (unsigned)g_gfx_value.load(), (int)gcmDumpGraphicsError());
         g_gfx_reported = errors;
     }
-    if (flips == 0) ++g_stalled_seconds;
+    const bool idle = get == put && *(volatile u32*)gcmGetLabelAddress(kFrameLabel) == g_frame;
+    if (flips == 0 && !idle) ++g_stalled_seconds;
     else g_stalled_seconds = 0;
     if (g_stalled_seconds > 0 && (g_stalled_seconds <= 5 || g_stalled_seconds % 10 == 0))
         LOG("rsx: %u flips in 1 s; RSX GET 0x%08x PUT 0x%08x; frame %u, label %u", (unsigned)flips, (unsigned)get,
