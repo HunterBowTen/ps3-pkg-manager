@@ -222,7 +222,7 @@ public:
         const std::string art = store::cover_source(item_);
         backdrop_.draw(ctx, c, art, classic ? 0 : 1);
         const auto jobs = ctx.store.downloads().snapshot();
-        const StatusInfo s = full_status(ctx, item_, jobs);
+        const StatusInfo s = page_status(jobs);
 
         const Metrics& m = ctx.metrics;
         int x, y = m.details_top;
@@ -591,10 +591,69 @@ private:
     std::string automatic_key_;
     bool background_busy_ = false;
     bool patch_check_busy_ = false;
+    size_t version_scan_ = (size_t)-1;
+    int version_shown_ = -1;
 
     static std::set<std::string>& metadata_attempts() {
         static std::set<std::string> attempted;
         return attempted;
+    }
+
+    static std::set<std::string>& deleting() {
+        static std::set<std::string> titles;
+        return titles;
+    }
+
+    static void delete_title(const Context& ctx, const Item& item) {
+        if (!deleting().insert(item.title_id).second) return;
+        ctx.app.toast(Tf("Deleting {1}...", {item.name}));
+        lib::async<store::InstallResult>(nullptr, [item, &ctx = ctx] { return ctx.content.remove(item); },
+            [item, &ctx = ctx](store::InstallResult& result) {
+                deleting().erase(item.title_id);
+                store::refresh_installed(true);
+                forget_file_states();
+                ctx.app.toast(result.message);
+            });
+    }
+
+    StatusInfo page_status(const std::vector<store::Job>& jobs) const {
+        StatusInfo s = full_status(ctx, item_, jobs);
+        if (s.status != Status::Installed || store::is_installed_version(item_)) return s;
+        const auto file = file_state(ctx, item_);
+        s.status = file == store::Downloads::FileState::Complete ? Status::Downloaded
+                   : file == store::Downloads::FileState::Partial ? Status::Partial : Status::None;
+        return s;
+    }
+
+    std::vector<int> version_indexes() {
+        const store::ItemDetails& d = item_.details();
+        if (!item_.other_version) {
+            std::vector<int> indexes;
+            if (d.versions.empty()) return indexes;
+            indexes.push_back(-1);
+            indexes.insert(indexes.end(), d.versions.begin(), d.versions.end());
+            return indexes;
+        }
+        const auto cat = ctx.store.catalog();
+        const auto& items = cat->items(item_.category);
+        const int count = (int)items.size();
+        if (version_scan_ != items.size()) {
+            version_scan_ = items.size();
+            version_shown_ = -1;
+            for (int i = 0; i < count && version_shown_ < 0; ++i) {
+                if (!items[i].has_details()) continue;
+                for (int member : items[i].details().versions)
+                    if (member >= 0 && member < count && items[member].url == item_.url) {
+                        version_shown_ = i;
+                        break;
+                    }
+            }
+        }
+        if (version_shown_ < 0 || version_shown_ >= count) return {};
+        std::vector<int> indexes{version_shown_};
+        const auto& members = items[version_shown_].details().versions;
+        indexes.insert(indexes.end(), members.begin(), members.end());
+        return indexes;
     }
 
     static void message(const Context& ctx, const std::string& title, const std::string& text) {
@@ -619,28 +678,18 @@ private:
     std::vector<MenuItem> title_options() {
         const Item item = item_;
         std::vector<MenuItem> options;
-        if (item.category != Category::Homebrew)
+        if (item.category != Category::Homebrew && store::needs_game_metadata(item))
             options.push_back({N_("Find game info"), nullptr, [this] { find_metadata(); }, nullptr});
         if (title_updates_checkable(item))
             options.push_back({patch_check_busy_ ? N_("Checking…") : N_("Check for update"), nullptr,
                                [this] { check_title_update(); }, nullptr});
         content::Backend& backend = ctx.content;
-        if (!backend.caps().delete_in_app) {
-            if (store::app_delete_problem(item).empty()) {
-                const std::string help = backend.strings().delete_help;
-                options.push_back({N_("Delete installed game"), nullptr, [item, help, &ctx = ctx] {
-                    message(ctx, Tf("Delete {1}", {item.name}), Tf(help, {item.name}));
-                }, nullptr});
-            }
-        } else if (store::app_delete_problem(item).empty()) {
-            MenuItem remove{item.category == Category::Games ? N_("Delete installed game") : N_("Delete installed app"), nullptr, [item, &ctx = ctx] {
-                confirm(ctx, Tf("Delete {1}?", {item.name}),
-                    Tf("Remove installed title {1}. Downloaded PKG files are kept.", {item.title_id}), N_("Delete app"), [item, &ctx = ctx] {
-                        const auto result = ctx.content.remove(item);
-                        forget_file_states(); ctx.app.toast(result.message);
-                    });
-            }, nullptr};
-            remove.destructive = true; options.push_back(remove);
+        if (page_status(ctx.store.downloads().snapshot()).status == Status::Installed) {
+            if (file_state(ctx, item) == store::Downloads::FileState::Complete)
+                options.push_back({install_label(ctx, true), nullptr,
+                                   [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }, nullptr});
+            else
+                options.push_back({N_("Download again"), nullptr, [item, &ctx = ctx] { get_item_direct(ctx, item); }, nullptr});
         }
         if (backend.caps().pending_tasks && backend.waiting_install(item)) {
             MenuItem waiting{N_("Delete PKG waiting in the XMB"), nullptr, [item, &ctx = ctx] {
@@ -680,7 +729,9 @@ private:
         for (const auto& path : paths) {
             const std::string label = std::string(T(lib::file_exists(path) ? N_("Delete downloaded PKG") : N_("Delete partial download"))) +
                 (paths.size() > 1 ? " (" + download_location_name(path) + ")" : "");
-            MenuItem remove{label, [path] { return lib::format_bytes(lib::file_size(path)); }, [item, path, &ctx = ctx] {
+            MenuItem remove{label, [path] {
+                return lib::format_bytes(lib::file_exists(path) ? lib::file_size(path) : lib::http_partial_bytes(path));
+            }, [item, path, &ctx = ctx] {
                 confirm(ctx, N_("Delete download files?"), item.name + "\n" + path + "\n" +
                     T("Partial files and resume data are also deleted. The installed game or app is kept."), N_("Delete download"), [path, &ctx = ctx] {
                         std::string problem;
@@ -828,7 +879,7 @@ private:
         std::vector<Action> out;
         const Item item = item_;
         const auto jobs = ctx.store.downloads().snapshot();
-        const StatusInfo s = full_status(ctx, item, jobs);
+        const StatusInfo s = page_status(jobs);
         const std::string install_path = item_install_path(item, jobs);
         if (store::installation_uses_file(install_path)) {
             const auto attention = store::installation_progress(install_path).attention;
@@ -843,16 +894,22 @@ private:
                 return out;
             }
         }
-        const auto add_launch = [&ctx = ctx](std::vector<Action>& actions, const Item& item) {
-            if (!ctx.content.launchable(item)) return;
-            actions.push_back({N_("Launch"), [item, &ctx = ctx] {
-                                   const auto start = [item, &ctx = ctx] { ctx.app.toast(ctx.content.launch(item).message); };
-                                   if (ctx.store.downloads().active() > 0)
-                                       confirm(ctx, Tf("Launch {1}?", {item.name}),
-                                               N_("The console closes PKG Manager to run it. The queue is saved: the running "
-                                               "download comes back paused, ready to resume, the next time PKG Manager is opened."),
-                                               N_("Launch"), start);
-                                   else start();
+        const auto add_installed = [&ctx = ctx](std::vector<Action>& actions, const Item& item) {
+            if (deleting().count(item.title_id)) return;
+            if (const char* place = ctx.content.start_place(item))
+                actions.push_back({N_("How to start"), [item, place, &ctx = ctx] {
+                                       message(ctx, item.name, Tf("Start {1} from the XMB: open {2} and select it.", {item.name, T(place)}));
+                                   }});
+        };
+        const auto add_delete = [&ctx = ctx](std::vector<Action>& actions, const Item& item, const std::string& install_path) {
+            if (deleting().count(item.title_id) || !store::app_delete_problem(item).empty() ||
+                store::installation_uses_file(install_path))
+                return;
+            actions.push_back({N_("Delete"), [item, &ctx = ctx] {
+                                   confirm(ctx, Tf("Delete {1}?", {item.name}),
+                                           Tf("Remove installed title {1}. Downloaded PKG files are kept.", {item.title_id}),
+                                           item.category == Category::Games ? N_("Delete installed game") : N_("Delete installed app"),
+                                           [item, &ctx = ctx] { delete_title(ctx, item); });
                                }});
         };
         if (s.status == Status::Downloading || s.status == Status::Queued) {
@@ -875,7 +932,10 @@ private:
                            }});
         } else if (s.status == Status::Downloaded) {
             out.push_back({install_label(ctx), [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
-            if (store::is_installed(item)) add_launch(out, item);
+            if (store::is_installed_version(item)) {
+                add_installed(out, item);
+                add_delete(out, item, install_path);
+            }
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {
             out.push_back({N_("How to install"), [item, &ctx = ctx] {
                                show_install_help(ctx, item);
@@ -890,7 +950,7 @@ private:
         } else {
             const bool partial = s.status == Status::Partial;
             const bool installed = s.status == Status::Installed || s.status == Status::UpdateAvailable;
-            if (installed) add_launch(out, item);
+            if (installed) add_installed(out, item);
             if (s.status != Status::Installed) {
                 out.push_back({partial ? N_("Continue download")
                                : s.status == Status::UpdateAvailable ? N_("Download update") : N_("Download"),
@@ -918,6 +978,7 @@ private:
                                            });
                                    }});
             }
+            if (installed) add_delete(out, item, install_path);
 
         }
         const store::ItemDetails& d = item.details();
@@ -926,10 +987,9 @@ private:
             out.push_back({Tf("Pictures ({1})", {std::to_string(pictures)}), [item, &ctx = ctx] {
                                ctx.app.push(std::make_unique<GalleryScreen>(ctx, item, 0));
                            }});
-        if (!d.versions.empty()) {
+        const std::vector<int> indexes = version_indexes();
+        if (!indexes.empty()) {
             const Category category = item.category;
-            std::vector<int> indexes{-1};
-            indexes.insert(indexes.end(), d.versions.begin(), d.versions.end());
             out.push_back({Tf("Versions ({1})", {std::to_string(indexes.size())}), [item, category, indexes, &ctx = ctx] {
                                const auto cat = ctx.store.catalog();
                                const auto& items = cat->items(category);
@@ -939,8 +999,15 @@ private:
                                    const Item v = index < 0 ? item : items[index];
                                    std::string label = v.name + "  \xC2\xB7  " + v.title_id;
                                    if (!v.release.empty()) label += "  \xC2\xB7  " + v.release;
-                                   rows.push_back({label, [v] { return size_text(v.size); },
-                                                   index < 0 ? std::function<void()>([] {})
+                                   rows.push_back({label,
+                                                   [v, &ctx = ctx] {
+                                                       Status st = full_status(ctx, v, ctx.store.downloads().snapshot()).status;
+                                                       if (st == Status::Installed && !store::is_installed_version(v)) st = Status::None;
+                                                       const std::string size = size_text(v.size);
+                                                       if (st == Status::None) return size;
+                                                       return std::string(status_label(st)) + (size.empty() ? "" : "  \xC2\xB7  " + size);
+                                                   },
+                                                   v.url == item.url ? std::function<void()>([] {})
                                                              : std::function<void()>([v, &ctx = ctx] {
                                                                    ctx.app.push(make_details_screen(ctx, v));
                                                                }),

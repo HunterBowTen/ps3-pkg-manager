@@ -33,7 +33,6 @@ public:
         caps_.pending_tasks = true;
         caps_.background_download = true;
         caps_.licenses = true;
-        caps_.delete_in_app = false;
         caps_.copy_from_ext_drives = true;
         caps_.github_releases = false;
         caps_.title_id_covers = true;
@@ -97,11 +96,8 @@ public:
     bool release_task(int32_t task, bool stop, std::string& problem) override {
         return store::ps3::release_install_task(task, stop, problem);
     }
-    bool launchable(const Item& item) override {
-        return !store::ps3::launch_path(item).empty() && item.category != Category::DLC && item.category != Category::Themes &&
-               item.category != Category::Avatars && item.category != Category::Updates;
-    }
-    InstallResult launch(const Item& item) override { return store::ps3::launch_title(item); }
+    const char* start_place(const Item& item) override { return ps3::start_place(item, installed_sfo(item)); }
+    std::string installed_content_id(const Item& item) override { return ps3::installed_content_id(system_root(), item); }
     InstallResult remove(const Item& item) override { return store::ps3::delete_app(item); }
 
     bool waiting_install(const Item& item) override { return store::ps3::waiting_for_xmb(item); }
@@ -140,9 +136,6 @@ private:
         "Package Manager > Install Package Files > Standard",
         "Game > Package Manager > Install Package Files",
         store::ps3::kXmbInstallPlace,
-        N_("Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes "
-        "the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from "
-        "PKG Manager would leave the XMB entry behind.)"),
         N_("In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, "
            "select \xE2\x98\x85 Install with this title and press X, then leave with Emulation > Stop."),
         N_("Waiting in XMB - in RPCS3: File > Boot VSH/XMB, then Game > \xE2\x98\x85 Install"),

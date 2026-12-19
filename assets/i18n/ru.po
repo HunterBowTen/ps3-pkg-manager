@@ -54,6 +54,16 @@ msgstr "Собрано с PSL1GHT."
 msgid "This file is not a PS3 package."
 msgstr "Этот файл не является пакетом PS3."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "{1} удалено."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "Не удалось удалить {1}."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "Передать в XMB"
@@ -71,11 +81,6 @@ msgstr "Настройки, списки контента и метаданны�
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "Не удалось сменить значок приложения."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "Удалите ее через XMB: в разделе «Игра» выделите {1}, нажмите кнопку «треугольник» и выберите «Удалить». Так будут удалены игра, ее обновления и дополнения, а также ее значок в XMB. (Если удалить только файлы через PKG Manager, значок в XMB останется.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "Не удалось полностью убрать {1} из загру�
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "Установка передана XMB."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "Запустите {1} из XMB (раздел «Игра»)."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "Не удалось запустить {1}."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "Удалите {1} через XMB: в разделе «Игра» выделите значок, нажмите кнопку «треугольник» и выберите «Удалить»."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "Из списка"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "Недействительна в списке"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Сеть"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "Видео"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Музыка"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "Фото"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "ТВ"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "Игра"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,11 +755,6 @@ msgstr "Остановите эту загрузку и дождитесь ос�
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "Установщик еще использует этот PKG. Дождитесь окончания установки."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "Не удалось удалить {1}."
-
 #: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "У этой программы неверный ID."
@@ -1014,10 +1023,6 @@ msgstr "Стратегия"
 msgid "Simulation"
 msgstr "Симулятор"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "Музыка"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "Вечеринка"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "Свободная память"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "Сеть"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "Скорость загрузки"
 
@@ -1118,7 +1119,7 @@ msgstr "Курсор"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1653,6 +1654,11 @@ msgstr "Источник"
 msgid "Pictures"
 msgstr "Изображения"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "Удаление {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1670,31 +1676,8 @@ msgid "Check for update"
 msgstr "Проверить обновление"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Удалить установленную игру"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "Удалить {1}"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Удалить установленную программу"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Удалить {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Будет удален установленный контент: {1}. Загруженные файлы PKG сохранятся."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "Удалить программу"
+msgid "Download again"
+msgstr "Скачать снова"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1806,17 +1789,31 @@ msgid "Resolve installation"
 msgstr "Исправить установку"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Запустить"
+msgid "How to start"
+msgstr "Как запустить"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "Запустить {1}?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "Запустите {1} из XMB: откройте {2} и выберите её."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Для запуска консоль закроет PKG Manager. Очередь сохранится: при следующем запуске PKG Manager текущая загрузка будет на паузе и готова к продолжению."
+#, c-format
+msgid "Delete {1}?"
+msgstr "Удалить {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Будет удален установленный контент: {1}. Загруженные файлы PKG сохранятся."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "Удалить установленную игру"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "Удалить установленную программу"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"

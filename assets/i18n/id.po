@@ -54,6 +54,16 @@ msgstr "Dibuat dengan PSL1GHT."
 msgid "This file is not a PS3 package."
 msgstr "File ini bukan paket PS3."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "{1} dihapus."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "Gagal menghapus {1}."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "Kirim ke XMB"
@@ -71,11 +81,6 @@ msgstr "Pengaturan, daftar konten, dan metadatanya disimpan di {1}."
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "Tidak dapat mengubah ikon aplikasi."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "Hapus dari XMB: di Game, pilih {1}, tekan Segitiga, lalu pilih Delete. Ini menghapus game, pembaruan dan add-on-nya, serta entrinya di XMB. (Jika hanya filenya yang dihapus dari PKG Manager, entrinya di XMB akan tertinggal.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "Tidak semua bagian {1} dapat dihapus dari unduhan XMB."
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "Instalasi diserahkan ke XMB."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "Jalankan {1} dari XMB (Game)."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "Gagal menjalankan {1}."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "Hapus {1} dari XMB: di Game, pilih item tersebut, tekan Segitiga, lalu pilih Delete."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "Dari daftar"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "Tidak valid di daftar"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Jaringan"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "Video"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Musik"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "Foto"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "TV"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "Game"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,11 +755,6 @@ msgstr "Hentikan unduhan ini dan tunggu hingga benar-benar berhenti sebelum meng
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "Penginstal masih memakai PKG ini. Tunggu hingga instalasi selesai."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "Gagal menghapus {1}."
-
 #: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "ID judul aplikasi ini tidak valid."
@@ -1014,10 +1023,6 @@ msgstr "Strategi"
 msgid "Simulation"
 msgstr "Simulasi"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "Musik"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "Pesta"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "Memori kosong"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "Jaringan"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "Kecepatan unduh"
 
@@ -1118,7 +1119,7 @@ msgstr "Kursor"
 msgid "Caps"
 msgstr "Kapital"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Hapus"
 
@@ -1647,6 +1648,11 @@ msgstr "Sumber"
 msgid "Pictures"
 msgstr "Gambar"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "Menghapus {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1664,31 +1670,8 @@ msgid "Check for update"
 msgstr "Periksa pembaruan"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Hapus game terinstal"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "Hapus {1}"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Hapus aplikasi terinstal"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Hapus {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Hapus judul terinstal {1}. File PKG yang diunduh tetap disimpan."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "Hapus aplikasi"
+msgid "Download again"
+msgstr "Unduh lagi"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1800,17 +1783,31 @@ msgid "Resolve installation"
 msgstr "Selesaikan instalasi"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Jalankan"
+msgid "How to start"
+msgstr "Cara memulai"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "Jalankan {1}?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "Mulai {1} dari XMB: buka {2} lalu pilih judulnya."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Konsol menutup PKG Manager untuk menjalankannya. Antrean disimpan: unduhan yang berjalan akan kembali dalam keadaan dijeda, siap dilanjutkan, saat PKG Manager dibuka lagi."
+#, c-format
+msgid "Delete {1}?"
+msgstr "Hapus {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Hapus judul terinstal {1}. File PKG yang diunduh tetap disimpan."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "Hapus game terinstal"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "Hapus aplikasi terinstal"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"

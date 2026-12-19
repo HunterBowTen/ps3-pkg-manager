@@ -44,9 +44,10 @@ Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTe
 - **Send to XMB** (Cross on a finished download) moves the PKG into the console's internal package folder and adds an install task. The XMB then lists it as **★ Install "name"** under **Game > ★ Package Manager > ★ PlayStation™Network Content**. Install it from there; the title then appears under **Game**.
 - Until it is installed, the package stays on the **Downloads** tab as **Waiting in XMB**. **Options > Delete PKG waiting in the XMB** removes it.
 - A PKG on an NTFS or exFAT drive is first copied to `/dev_hdd0/packages/` (the XMB cannot read those drives). The copy on the drive stays.
-- Installed titles are recognised by their folder in `/dev_hdd0/game/`, and get a tick in the catalogue. Installed PSN titles can be launched from PKG Manager (CFW).
+- Installed titles are recognised by their folder in `/dev_hdd0/game/`, and get a tick in the catalogue. Installed titles are started from the XMB: **How to start** on the details page names the XMB column the title is in.
 - **Options > Check for update** on an installed PS3 game asks Sony's update server which official updates the game has, and lists the ones newer than the installed version, oldest first, to download and install in that order. Sony's server uses its own certificate, so this one request is made without a certificate check; the console checks each update package when it installs it.
-- Installed games are deleted from the XMB (select the game, **Triangle > Delete**): the XMB keeps its own record of what it installed, and only its Delete removes that record with the files. **Options > Delete installed game** in PKG Manager explains this.
+- **Delete** on the details page removes the title's folder in `/dev_hdd0/game/` after a confirmation. Downloaded PKG files, saves and licences are kept. PKG Manager itself cannot be deleted this way.
+- An installed title can be downloaded again with **Options > Download again**, and **Versions** is offered on the page of every version of a game, so another version can be downloaded while one is installed. When versions share a title ID, the installed one is found by the content ID in its `EBOOT.BIN`.
 
 ## Background downloads
 
@@ -118,7 +119,7 @@ Where lists come from, the settings file, the PKGi import, every list format, `m
 | | Square | Search |
 | | Triangle | Sort and filter |
 | | Circle | Quit |
-| Title details | Cross | The selected button: Download, Download in background, Launch |
+| Title details | Cross | The selected button: Download, Download in background, How to start, Delete |
 | | Start | Title options: find game info, delete the installed title, delete the downloaded PKG or the one waiting in the XMB |
 | | Up / Down | Scroll the details |
 | Downloads | Cross | Pause or resume the selected download; Send to XMB a finished one |

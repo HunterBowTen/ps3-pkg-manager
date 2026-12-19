@@ -54,6 +54,16 @@ msgstr "使用 PSL1GHT 建置。"
 msgid "This file is not a PS3 package."
 msgstr "此檔案不是 PS3 套件。"
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "已刪除 {1}。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "無法刪除 {1}。"
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "傳送至 XMB"
@@ -71,11 +81,6 @@ msgstr "其設定、內容清單與詮釋資料存放於 {1}。"
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "無法變更應用程式圖示。"
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "請從 XMB 刪除：在「遊戲」中選擇 {1}，按 △ 按鈕後選擇「刪除」。這樣會一併移除遊戲本體、更新、追加內容及 XMB 上的圖示。（若只在 PKG Manager 中刪除檔案，XMB 上的圖示會殘留。）"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "無法從 XMB 的下載項目完全移除 {1}。"
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "已將安裝交由 XMB 處理。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "請從 XMB 的「遊戲」啟動 {1}。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "無法啟動 {1}。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "請從 XMB 刪除 {1}：在「遊戲」中選擇它，按 △ 按鈕後選擇「刪除」。"
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "由清單提供"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "清單中無效"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "網路"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "影像"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "音樂"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "相片"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "電視"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "遊戲"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,11 +755,6 @@ msgstr "請先停止此下載，待完全停止後再刪除其檔案。"
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "安裝程式仍在使用此 PKG。請等待安裝完成。"
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "無法刪除 {1}。"
-
 #: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "此應用程式的遊戲 ID 無效。"
@@ -1014,10 +1023,6 @@ msgstr "策略"
 msgid "Simulation"
 msgstr "模擬"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "音樂"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "派對"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "可用記憶體"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "網路"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "下載速度"
 
@@ -1118,7 +1119,7 @@ msgstr "游標"
 msgid "Caps"
 msgstr "大寫"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "刪除"
 
@@ -1647,6 +1648,11 @@ msgstr "來源"
 msgid "Pictures"
 msgstr "圖片"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "正在刪除 {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "確定"
@@ -1664,31 +1670,8 @@ msgid "Check for update"
 msgstr "檢查更新"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "刪除已安裝的遊戲"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "刪除 {1}"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "刪除已安裝的應用程式"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "要刪除 {1} 嗎？"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "將移除已安裝的 {1}。已下載的 PKG 檔案會保留。"
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "刪除應用程式"
+msgid "Download again"
+msgstr "重新下載"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1800,17 +1783,31 @@ msgid "Resolve installation"
 msgstr "處理安裝"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "啟動"
+msgid "How to start"
+msgstr "如何啟動"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "要啟動 {1} 嗎？"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "請從 XMB 啟動 {1}：開啟 {2} 並選擇它。"
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "主機會關閉 PKG Manager 再執行它。佇列會保存下來：下次開啟 PKG Manager 時，進行中的下載會以暫停狀態恢復，可隨時繼續。"
+#, c-format
+msgid "Delete {1}?"
+msgstr "要刪除 {1} 嗎？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "將移除已安裝的 {1}。已下載的 PKG 檔案會保留。"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "刪除已安裝的遊戲"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "刪除已安裝的應用程式"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
