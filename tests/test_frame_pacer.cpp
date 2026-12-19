@@ -29,6 +29,18 @@ TEST(frame_pacer_ignores_a_single_slow_draw) {
     CHECK(p.interval_ms(true) == 15);
 }
 
+TEST(frame_pacer_keeps_scrolling_smooth_through_spaced_out_cover_loads) {
+    FramePacer p;
+    p.set_vblank_ms(16);
+    std::string change;
+    for (int i = 0; i < 180; ++i) CHECK(!p.note_draw(i % 10 == 0 ? 24000 : 5000, change));
+    CHECK(p.smooth());
+    for (int i = 0; i < 60; ++i) p.note_draw(i % 3 == 0 ? 15000 : 5000, change);
+    CHECK(!p.smooth());
+    for (int i = 0; i < 12; ++i) p.note_draw(5000, change);
+    CHECK(p.smooth());
+}
+
 TEST(frame_pacer_falls_back_to_30_and_says_why) {
     FramePacer p;
     p.set_vblank_ms(16);

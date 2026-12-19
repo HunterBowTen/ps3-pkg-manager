@@ -10,7 +10,7 @@ class FramePacer {
 public:
     static constexpr int kCalmMs = 33;
     static constexpr uint64_t kDrawLimitUs = 10000;
-    static constexpr int kRecentFrames = 60;
+    static constexpr int kRecentFrames = 12;
     static constexpr int kSlowFramesToFallBack = 3;
     static constexpr uint64_t kLongestGapUs = 250000;
     static constexpr int kVblankLeadMs = 1;
@@ -40,7 +40,7 @@ private:
     int vblank_ms_ = 0;
     bool smooth_ = true;
     uint64_t recent_[kRecentFrames] = {};
-    int recent_count_ = 0, recent_next_ = 0, since_change_ = 0;
+    int recent_count_ = 0, recent_next_ = 0;
 
     uint64_t last_shown_us_ = 0;
     bool last_moving_ = false;
