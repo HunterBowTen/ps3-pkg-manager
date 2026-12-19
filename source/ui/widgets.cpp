@@ -32,13 +32,13 @@ using namespace pal::buttons;
 
 namespace {
 pal::Clock* g_clock = nullptr;
-pal::System* g_system = nullptr;
+pal::LocaleInfo g_clock_locale;
 pal::Input* g_input = nullptr;
 }
 
 void bind_widgets(pal::Clock& clock, pal::System& system, pal::Input& input) {
     g_clock = &clock;
-    g_system = &system;
+    g_clock_locale = system.locale();
     g_input = &input;
 }
 
@@ -74,12 +74,11 @@ gfx::Color background_at(int y, int height) {
 }
 
 std::string clock_text() {
-    const pal::LocaleInfo locale = g_system->locale();
-    const time_t now = time(nullptr) + locale.utc_offset_s;
+    const time_t now = time(nullptr) + g_clock_locale.utc_offset_s;
     tm t{};
     gmtime_r(&now, &t);
     char text[16];
-    if (locale.clock_24h) snprintf(text, sizeof text, "%02d:%02d", t.tm_hour, t.tm_min);
+    if (g_clock_locale.clock_24h) snprintf(text, sizeof text, "%02d:%02d", t.tm_hour, t.tm_min);
     else snprintf(text, sizeof text, "%d:%02d %s", (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? "AM" : "PM");
     return text;
 }
