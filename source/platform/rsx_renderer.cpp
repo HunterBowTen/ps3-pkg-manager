@@ -197,6 +197,13 @@ u32 remap() {
            (r << GCM_TEXTURE_REMAP_COLOR_R_SHIFT) | (a << GCM_TEXTURE_REMAP_COLOR_A_SHIFT);
 }
 
+static_assert(rsx_check::kFilterLinear == GCM_TEXTURE_LINEAR, "linear filter value");
+static_assert(rsx_check::kFilterConvolutionMin == GCM_TEXTURE_CONVOLUTION_MIN, "convolution min filter value");
+static_assert(rsx_check::kConvolutionQuincunx == GCM_TEXTURE_CONVOLUTION_QUINCUNX, "quincunx value");
+static_assert(rsx_check::kConvolutionGaussian == GCM_TEXTURE_CONVOLUTION_GAUSSIAN, "Gaussian value");
+
+rsx_check::TextureFilter g_texture_filter = rsx_check::texture_filter(0);
+
 bool bind_texture(gcmContextData* ctx, u32 unit, u32 offset, u32 w, u32 h, u32 pitch) {
     const u32 format = GCM_TEXTURE_FORMAT_A8R8G8B8 | GCM_TEXTURE_FORMAT_LIN;
     if (!RSX_CHECK("texture", check_texture(offset, GCM_LOCATION_RSX, format, w, h, pitch, 1, false))) return false;
@@ -215,7 +222,7 @@ bool bind_texture(gcmContextData* ctx, u32 unit, u32 offset, u32 w, u32 h, u32 p
     tex.offset = offset;
     rsxLoadTexture(ctx, (u8)unit, &tex);
     rsxTextureControl(ctx, (u8)unit, GCM_TRUE, 0 << 8, 12 << 8, GCM_TEXTURE_MAX_ANISO_1);
-    rsxTextureFilter(ctx, (u8)unit, 0, GCM_TEXTURE_LINEAR, GCM_TEXTURE_LINEAR, GCM_TEXTURE_CONVOLUTION_QUINCUNX);
+    rsxTextureFilter(ctx, (u8)unit, 0, (u8)g_texture_filter.min, (u8)g_texture_filter.mag, (u8)g_texture_filter.convolution);
     rsxTextureWrapMode(ctx, (u8)unit, GCM_TEXTURE_CLAMP_TO_EDGE, GCM_TEXTURE_CLAMP_TO_EDGE, GCM_TEXTURE_CLAMP_TO_EDGE,
                        0, GCM_TEXTURE_ZFUNC_LESS, 0);
     return true;
@@ -403,6 +410,9 @@ bool init(void* host_region, u32 region_size, bool shape_program) {
 #if PKGM_RSX_CHECK
     LOG("rsx: command check on (PKGM_RSX_CHECK): every call and every frame's commands");
 #endif
+    g_texture_filter = rsx_check::texture_filter(ps3video::display_width);
+    LOG("rsx: texture filter %s for a %u px wide screen", rsx_check::texture_filter_name(g_texture_filter),
+        (unsigned)ps3video::display_width);
     gcmSetGraphicsHandler(on_graphics_exception);
     if (gcmContextData* ctx = ps3video::context()) rsxAddressToOffset(ctx->begin, &g_cmd_io);
     LOG("rsx: renderer ready: %ux%u, vertex buffers 3 x %u KB (%u quads each), staging %u MB, texture budget %u MB; "
