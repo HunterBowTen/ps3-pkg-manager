@@ -746,11 +746,11 @@ msgstr "O instalador ainda está usando este PKG. Aguarde o fim da instalação.
 msgid "Could not delete {1}."
 msgstr "Não foi possível excluir {1}."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Este app tem um ID de título inválido."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +929,7 @@ msgstr "Esse jogo não está mais na PlayStation Store."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "A PlayStation Store está recusando solicitações no momento. Tente novamente em alguns minutos."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: o PKG Manager não conseguiu ler a resposta. Tente novamente mais tarde."
 
@@ -1282,6 +1282,10 @@ msgstr "Vidro laranja"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Vidro verde"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Personalizado"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1654,6 +1658,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Buscar info"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Verificando…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Procurar atualização"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "Excluir jogo instalado"
@@ -1737,6 +1749,30 @@ msgstr "Excluir download"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Arquivos do download excluídos."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "A Sony não tem atualizações para {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Atualizado ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Atualização {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Atualizações da Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Para {1}. Instale na ordem, a mais antiga primeiro. Versão instalada: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1878,11 +1914,6 @@ msgstr "O mesmo jogo, listado mais de uma vez. O primeiro é exibido na loja."
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Atualizações e complementos ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Atualização {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2451,6 +2482,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Reinicie o PKG Manager para usar a nova resolução."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Escurecer quando ocioso"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Efeitos sonoros"
 
@@ -2477,15 +2512,6 @@ msgstr "Log de depuração"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Verificar"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Verificando…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Atualizado ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

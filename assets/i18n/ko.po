@@ -746,11 +746,11 @@ msgstr "설치 프로그램이 아직 이 PKG를 사용 중입니다. 설치가 
 msgid "Could not delete {1}."
 msgstr "{1}을(를) 삭제할 수 없습니다."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "이 앱의 타이틀 ID가 올바르지 않습니다."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1}분"
@@ -929,7 +929,7 @@ msgstr "이 게임은 더 이상 PlayStation Store에 없습니다."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store가 지금은 요청을 거부하고 있습니다. 몇 분 후에 다시 시도하십시오."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: PKG Manager가 읽을 수 없는 응답입니다. 나중에 다시 시도하십시오."
 
@@ -1282,6 +1282,10 @@ msgstr "유리 주황"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "유리 초록"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "사용자 지정"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1651,6 +1655,14 @@ msgstr "확인"
 msgid "Find game info"
 msgstr "게임 정보 찾기"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "확인 중…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "업데이트 확인"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "설치된 게임 삭제"
@@ -1734,6 +1746,30 @@ msgstr "다운로드 삭제"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "다운로드 파일을 삭제했습니다."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony에 {1}의 업데이트가 없습니다."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "최신 버전({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "업데이트 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Sony 업데이트"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "{1}용. 오래된 것부터 순서대로 설치하세요. 설치된 버전: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1875,11 +1911,6 @@ msgstr "같은 게임이 여러 번 등록되어 있습니다. 스토어에는 �
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "업데이트·추가 콘텐츠({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "업데이트 {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "새 해상도를 적용하려면 PKG Manager를 다시 시작하십시오."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "유휴 시 어둡게"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "효과음"
 
@@ -2474,15 +2509,6 @@ msgstr "디버그 로그"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "지금 확인"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "확인 중…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "최신 버전({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

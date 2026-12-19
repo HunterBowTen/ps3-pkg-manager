@@ -748,11 +748,11 @@ msgstr ""
 msgid "Could not delete {1}."
 msgstr ""
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr ""
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr ""
@@ -931,7 +931,7 @@ msgstr ""
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr ""
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr ""
 
@@ -1283,6 +1283,10 @@ msgstr ""
 
 #: source/ui/theme.cpp
 msgid "Glass green"
+msgstr ""
+
+#: source/ui/theme.cpp
+msgid "Custom"
 msgstr ""
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
@@ -1656,6 +1660,14 @@ msgstr ""
 msgid "Find game info"
 msgstr ""
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr ""
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr ""
@@ -1738,6 +1750,30 @@ msgstr ""
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
+msgstr ""
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr ""
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr ""
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
 msgstr ""
 
 #: source/ui/screens/details.cpp
@@ -1879,11 +1915,6 @@ msgstr ""
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Updates & add-ons ({1})"
-msgstr ""
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
 msgstr ""
 
 #: source/ui/screens/details.cpp
@@ -2453,6 +2484,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr ""
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr ""
 
@@ -2478,15 +2513,6 @@ msgstr ""
 
 #: source/ui/screens/settings.cpp
 msgid "Check now"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
 msgstr ""
 
 #: source/ui/screens/settings.cpp

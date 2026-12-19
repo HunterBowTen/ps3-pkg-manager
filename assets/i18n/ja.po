@@ -746,11 +746,11 @@ msgstr "インストーラーがまだこのPKGを使用しています。イン
 msgid "Could not delete {1}."
 msgstr "{1}を削除できませんでした。"
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "このアプリのタイトルIDが無効です。"
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1}分"
@@ -929,7 +929,7 @@ msgstr "そのゲームはPlayStation Storeにもう掲載されていません�
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Storeが現在リクエストを拒否しています。数分後にもう一度お試しください。"
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store：PKG Managerが読み取れない応答がありました。しばらくしてからお試しください。"
 
@@ -1282,6 +1282,10 @@ msgstr "橙ガラス"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "緑ガラス"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "カスタム"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1651,6 +1655,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "ゲーム情報を検索"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "確認中…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "アップデートを確認"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "ゲーム本体を削除"
@@ -1734,6 +1746,30 @@ msgstr "ダウンロードを削除"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "ダウンロードファイルを削除しました。"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sonyには{1}のアップデートがありません。"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "最新です（{1}）"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "アップデート {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Sonyのアップデート"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "{1}用。古いものから順にインストールしてください。インストール済みのバージョン：{2}。"
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1875,11 +1911,6 @@ msgstr "同じゲームが複数回掲載されています。ストアには最
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "アップデート・追加コンテンツ（{1}）"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "アップデート {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "新しい解像度を使用するには、PKG Managerを再起動してください。"
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "無操作時に暗くする"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "効果音"
 
@@ -2474,15 +2509,6 @@ msgstr "デバッグログ"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "今すぐ確認"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "確認中…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "最新です（{1}）"
 
 #: source/ui/screens/settings.cpp
 #, c-format

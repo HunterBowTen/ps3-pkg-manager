@@ -744,11 +744,11 @@ msgstr "Інсталятор ще використовує цей PKG. Доче�
 msgid "Could not delete {1}."
 msgstr "Не вдалося видалити {1}."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "У цієї програми недійсний ідентифікатор."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} хв"
@@ -927,7 +927,7 @@ msgstr "Цієї гри більше немає в PlayStation Store."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store поки відхиляє запити. Спробуйте за кілька хвилин."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: відповідь, яку PKG Manager не зміг прочитати. Спробуйте пізніше."
 
@@ -1280,6 +1280,10 @@ msgstr "Помаранчеве скло"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Зелене скло"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Власні"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1655,6 +1659,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Знайти інформацію про гру"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Перевірка…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Перевірити оновлення"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "Видалити встановлену гру"
@@ -1738,6 +1750,30 @@ msgstr "Видалити завантаження"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Файли завантаження видалено."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony не має оновлень для {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Актуальна ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Оновлення {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Оновлення від Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Для {1}. Встановлюйте по черзі, починаючи з найстарішого. Встановлена версія: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1879,11 +1915,6 @@ msgstr "Та сама гра в списку кілька разів. У маг�
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Оновлення й доповнення ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Оновлення {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2452,6 +2483,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Перезапустіть PKG Manager, щоб застосувати нову роздільність."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Затемнення в простої"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Звукові ефекти"
 
@@ -2478,15 +2513,6 @@ msgstr "Журнал налагодження"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Перевірити"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Перевірка…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Актуальна ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

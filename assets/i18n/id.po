@@ -746,11 +746,11 @@ msgstr "Penginstal masih memakai PKG ini. Tunggu hingga instalasi selesai."
 msgid "Could not delete {1}."
 msgstr "Gagal menghapus {1}."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "ID judul aplikasi ini tidak valid."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} mnt"
@@ -929,7 +929,7 @@ msgstr "Game itu sudah tidak tercantum di PlayStation Store."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store sedang menolak permintaan. Coba lagi dalam beberapa menit."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: PKG Manager tidak dapat membaca jawabannya. Coba lagi nanti."
 
@@ -1282,6 +1282,10 @@ msgstr "Kaca oranye"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Kaca hijau"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Kustom"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1651,6 +1655,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Cari info game"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Memeriksa…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Periksa pembaruan"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "Hapus game terinstal"
@@ -1734,6 +1746,30 @@ msgstr "Hapus unduhan"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "File unduhan dihapus."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony tidak punya pembaruan untuk {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Terbaru ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Pembaruan {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Pembaruan dari Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Untuk {1}. Pasang berurutan, yang terlama dulu. Versi terpasang: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1875,11 +1911,6 @@ msgstr "Game yang sama, tercantum lebih dari sekali. Yang pertama ditampilkan di
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Pembaruan & add-on ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Pembaruan {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Mulai ulang PKG Manager untuk memakai resolusi baru."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Redupkan saat diam"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Efek suara"
 
@@ -2474,15 +2509,6 @@ msgstr "Log debug"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Periksa"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Memeriksa…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Terbaru ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

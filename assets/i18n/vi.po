@@ -746,11 +746,11 @@ msgstr "Trình cài đặt vẫn đang dùng PKG này. Hãy chờ cài xong."
 msgid "Could not delete {1}."
 msgstr "Không thể xóa {1}."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Ứng dụng này có ID tựa không hợp lệ."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} phút"
@@ -929,7 +929,7 @@ msgstr "Trò chơi đó không còn trên PlayStation Store."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store đang tạm từ chối yêu cầu. Hãy thử lại sau vài phút."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: PKG Manager không đọc được phản hồi. Hãy thử lại sau."
 
@@ -1282,6 +1282,10 @@ msgstr "Kính cam"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Kính lục"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Tùy chỉnh"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1651,6 +1655,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Tìm thông tin"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Đang kiểm tra…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Kiểm tra cập nhật"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "Xóa trò chơi đã cài"
@@ -1734,6 +1746,30 @@ msgstr "Xóa lượt tải"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Đã xóa tệp tải xuống."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony không có bản cập nhật cho {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Đã mới nhất ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Cập nhật {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Bản cập nhật từ Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Cho {1}. Cài theo thứ tự, bản cũ nhất trước. Phiên bản đã cài: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1875,11 +1911,6 @@ msgstr "Cùng một trò chơi, có trong danh sách nhiều lần. Cửa hàng 
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Cập nhật & DLC ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Cập nhật {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Hãy khởi động lại PKG Manager để dùng độ phân giải mới."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Làm tối khi không dùng"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Hiệu ứng âm thanh"
 
@@ -2474,15 +2509,6 @@ msgstr "Nhật ký gỡ lỗi"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Kiểm tra ngay"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Đang kiểm tra…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Đã mới nhất ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

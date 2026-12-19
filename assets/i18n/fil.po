@@ -746,11 +746,11 @@ msgstr "Ginagamit pa ng installer ang PKG na ito. Hintaying matapos ang installa
 msgid "Could not delete {1}."
 msgstr "Hindi ma-delete ang {1}."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Invalid ang title ID ng app na ito."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +929,7 @@ msgstr "Wala na sa PlayStation Store ang game na iyon."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "Tumatanggi muna sa mga request ang PlayStation Store. Subukan ulit pagkalipas ng ilang minuto."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: may sagot na hindi mabasa ng PKG Manager. Subukan ulit mamaya."
 
@@ -1282,6 +1282,10 @@ msgstr "Orange na salamin"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Berdeng salamin"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Custom"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1654,6 +1658,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Hanapin ang game info"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Tinitingnan…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Tingnan kung may update"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "I-delete ang naka-install na game"
@@ -1737,6 +1749,30 @@ msgstr "I-delete ang download"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Na-delete ang mga download file."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Walang update ang Sony para sa {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Updated na ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Update {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Mga update mula sa Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Para sa {1}. I-install nang sunod-sunod, mula sa pinakaluma. Naka-install na bersyon: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1878,11 +1914,6 @@ msgstr "Iisang game, nakalista nang higit sa isang beses. Ang una ang ipinapakit
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Mga update at add-on ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Update {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2451,6 +2482,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "I-restart ang PKG Manager para magamit ang bagong resolution."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Padilimin kapag idle"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Mga sound effect"
 
@@ -2477,15 +2512,6 @@ msgstr "Debug logging"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Tingnan ngayon"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Tinitingnan…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Updated na ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

@@ -746,11 +746,11 @@ msgstr "Instalátor tento PKG stále používá. Počkejte na dokončení instal
 msgid "Could not delete {1}."
 msgstr "{1} nelze smazat."
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Tato aplikace má neplatné ID titulu."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +929,7 @@ msgstr "Tato hra už v PlayStation Store není."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store momentálně odmítá požadavky. Zkuste to znovu za několik minut."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store vrátil odpověď, kterou nelze přečíst. Zkuste to později."
 
@@ -1282,6 +1282,10 @@ msgstr "Oranžové sklo"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Zelené sklo"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Vlastní"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1657,6 +1661,14 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Najít info o hře"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Ověřování…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "Zkontrolovat aktualizaci"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "Smazat nainstalovanou hru"
@@ -1740,6 +1752,30 @@ msgstr "Smazat stažení"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "Stažené soubory smazány."
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony pro {1} nenabízí žádnou aktualizaci."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Aktuální ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Aktualizace {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Aktualizace od Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Pro {1}. Instalujte postupně, od nejstarší. Nainstalovaná verze: {2}."
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1881,11 +1917,6 @@ msgstr "Stejná hra uvedená vícekrát. V obchodě se zobrazuje první."
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Aktualizace a doplňky ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Aktualizace {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2454,6 +2485,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Pro použití nového rozlišení restartujte PKG Manager."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Ztmavit při nečinnosti"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Zvukové efekty"
 
@@ -2480,15 +2515,6 @@ msgstr "Ladicí protokol"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Ověřit"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Ověřování…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Aktuální ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

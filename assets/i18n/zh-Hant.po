@@ -746,11 +746,11 @@ msgstr "安裝程式仍在使用此 PKG。請等待安裝完成。"
 msgid "Could not delete {1}."
 msgstr "無法刪除 {1}。"
 
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "此應用程式的遊戲 ID 無效。"
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} 分鐘"
@@ -929,7 +929,7 @@ msgstr "該遊戲已不在 PlayStation Store 上架。"
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store 暫時拒絕要求。請過幾分鐘再試。"
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store：PKG Manager 無法解讀回應內容。請稍後再試。"
 
@@ -1282,6 +1282,10 @@ msgstr "玻璃橘"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "玻璃綠"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "自訂"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1651,6 +1655,14 @@ msgstr "確定"
 msgid "Find game info"
 msgstr "尋找遊戲資訊"
 
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "正在檢查…"
+
+#: source/ui/screens/details.cpp
+msgid "Check for update"
+msgstr "檢查更新"
+
 #: source/ui/screens/details.cpp
 msgid "Delete installed game"
 msgstr "刪除已安裝的遊戲"
@@ -1734,6 +1746,30 @@ msgstr "刪除下載"
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Download files deleted."
 msgstr "已刪除下載檔案。"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony 沒有 {1} 的更新。"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "已是最新版本（{1}）"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "更新 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "來自 Sony 的更新"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "適用於 {1}。請依序安裝，最舊的先裝。已安裝版本：{2}。"
 
 #: source/ui/screens/details.cpp
 msgid "Could not save game information."
@@ -1875,11 +1911,6 @@ msgstr "同一款遊戲在清單中出現多次。商店只顯示第一筆。"
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "更新與追加內容（{1}）"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "更新 {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "請重新啟動 PKG Manager 以套用新解析度。"
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "閒置時變暗"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "音效"
 
@@ -2474,15 +2509,6 @@ msgstr "除錯記錄"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "立即檢查"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "正在檢查…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "已是最新版本（{1}）"
 
 #: source/ui/screens/settings.cpp
 #, c-format
