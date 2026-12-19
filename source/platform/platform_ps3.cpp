@@ -34,6 +34,7 @@
 #include "core/usb_ext.h"
 #include "gfx/canvas.h"
 #include "gfx/gpu.h"
+#include "platform/live_log.h"
 #include "platform/rsx_renderer.h"
 #include "platform/rsxutil.h"
 
@@ -209,6 +210,8 @@ void mark(const char* stage) {
 }
 
 void shutdown() {
+    mark("closing the display: live log");
+    stop_live_log();
     mark("closing the display: sound");
     lib::audio::stop();
     mark("closing the display: USB drives");
@@ -1064,6 +1067,15 @@ pal::Services services() {
     g_limits_service = limits();
     s.limits = &g_limits_service;
     return s;
+}
+
+}
+
+namespace platform {
+
+void request_remote_exit() {
+    g_exit = true;
+    lib::request_redraw();
 }
 
 }
