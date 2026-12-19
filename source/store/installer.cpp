@@ -109,6 +109,19 @@ std::string app_delete_problem(const Item& item) {
     return content::backend().delete_problem(item);
 }
 
+bool is_installed_version(const Item& item) {
+    if (!is_installed(item)) return false;
+    static uint32_t generation = 0;
+    static std::map<std::string, std::string> known;
+    if (generation != g_installed_generation || known.size() > 1024) {
+        known.clear();
+        generation = g_installed_generation;
+    }
+    auto found = known.find(item.title_id);
+    if (found == known.end()) found = known.emplace(item.title_id, content::backend().installed_content_id(item)).first;
+    return found->second.empty() || item.content_id.size() != 36 || found->second == item.content_id;
+}
+
 std::string installed_app_sfo(const Item& item) {
     if (item.title_id.size() != 9 || item.title_id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != std::string::npos)
         return "";

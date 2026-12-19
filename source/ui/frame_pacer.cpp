@@ -19,7 +19,6 @@ bool FramePacer::note_draw(uint64_t draw_us, std::string& change) {
     recent_[recent_next_] = draw_us;
     recent_next_ = (recent_next_ + 1) % kRecentFrames;
     recent_count_ = std::min(recent_count_ + 1, kRecentFrames);
-    ++since_change_;
     int slow = 0;
     uint64_t longest = 0;
     for (int i = 0; i < recent_count_; ++i) {
@@ -29,7 +28,6 @@ bool FramePacer::note_draw(uint64_t draw_us, std::string& change) {
     char text[200];
     if (smooth_ && slow >= kSlowFramesToFallBack) {
         smooth_ = false;
-        since_change_ = 0;
         ++fallbacks_;
         snprintf(text, sizeof text,
                  "30 fps while moving: drawing took over %d ms in %d of the last %d frames (longest %.1f ms)",
@@ -37,9 +35,8 @@ bool FramePacer::note_draw(uint64_t draw_us, std::string& change) {
         change = text;
         return true;
     }
-    if (!smooth_ && slow == 0 && since_change_ >= kRecentFrames) {
+    if (!smooth_ && slow == 0) {
         smooth_ = true;
-        since_change_ = 0;
         snprintf(text, sizeof text, "60 fps while moving again: the last %d frames each drew in under %d ms (longest %.1f ms)",
                  kRecentFrames, (int)(kDrawLimitUs / 1000), longest / 1000.0);
         change = text;
@@ -81,6 +78,18 @@ std::string FramePacer::take_report() {
              (unsigned long long)fallbacks_);
     moving_frames_ = calm_frames_ = moving_us_ = slow_frames_ = fallbacks_ = draw_max_us_ = 0;
     return text;
+}
+
+bool FramePacer::note_activity(uint64_t now_ms) {
+    const bool was_dimmed = dimmed(now_ms);
+    last_activity_ms_ = now_ms;
+    activity_seen_ = true;
+    return was_dimmed;
+}
+
+bool FramePacer::dimmed(uint64_t now_ms) const {
+    if (!dim_after_ms_ || !activity_seen_) return false;
+    return now_ms >= last_activity_ms_ && now_ms - last_activity_ms_ >= dim_after_ms_;
 }
 
 }

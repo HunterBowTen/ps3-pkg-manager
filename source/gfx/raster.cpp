@@ -120,10 +120,7 @@ struct Raster {
     void stroke_rounded(const Rect& r, int radius, int t, Color c) {
         radius = std::min(radius, std::min(r.w, r.h) / 2);
         const float ro = (float)radius, ri = (float)std::max(0, radius - t);
-        fill_raw({r.x + radius, r.y, r.w - 2 * radius, t}, c);
-        fill_raw({r.x + radius, r.bottom() - t, r.w - 2 * radius, t}, c);
-        fill_raw({r.x, r.y + radius, t, r.h - 2 * radius}, c);
-        fill_raw({r.right() - t, r.y + radius, t, r.h - 2 * radius}, c);
+        for (const Rect& side : stroke_sides(r, radius, t)) fill_raw(side, c);
         for (int i = 0; i < radius; ++i) {
             for (int j = 0; j < radius; ++j) {
                 const float dx = radius - j - 0.5f, dy = radius - i - 0.5f;

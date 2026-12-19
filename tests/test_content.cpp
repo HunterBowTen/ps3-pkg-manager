@@ -13,6 +13,7 @@
 #include "platform/services.h"
 #include "store/catalog.h"
 #include "store/installer.h"
+#include "store/sfo.h"
 #include "test.h"
 
 namespace {
@@ -59,7 +60,7 @@ TEST(content_backend_is_installed_for_the_tests) {
 TEST(content_host_backend_plays_the_ps3) {
     const content::Backend& backend = content::backend();
     const content::Capabilities& caps = backend.caps();
-    CHECK(caps.installs && !caps.delete_in_app);
+    CHECK(caps.installs);
     CHECK(!caps.pending_tasks && !caps.background_download && !caps.licenses && !caps.copy_from_ext_drives);
     CHECK(!caps.github_releases && !caps.self_update);
     const content::Strings& words = backend.strings();
@@ -150,14 +151,15 @@ TEST(content_host_backend_installs_lists_and_deletes) {
     CHECK(!refused.ok && refused.message == "This file is not a PS3 package.");
 
     CHECK(backend.pending_installs().empty());
-    CHECK(backend.launchable(item) && !backend.launchable(titled("Patch", "NPUB30001", Category::Updates)));
-    CHECK(backend.launch(item).ok);
+    CHECK(std::string(backend.start_place(item)) == "Game");
+    CHECK(backend.start_place(titled("Patch", "NPUB30001", Category::Updates)) == nullptr);
 
     CHECK(!store::app_delete_problem(titled("PKG Manager", "PKG228000", Category::Games)).empty());
     CHECK(!store::app_delete_problem(titled("Pack", "NPUB30001", Category::DLC)).empty());
     CHECK(store::app_delete_problem(item).empty());
     const store::InstallResult removed = content::backend().remove(item);
     CHECK(removed.ok);
+    store::refresh_installed(true);
     CHECK(!store::is_installed(item));
     CHECK(store::app_delete_problem(item) == "This title is not installed.");
 }
@@ -212,11 +214,40 @@ TEST(content_desktop_backend_has_the_ps3_tabs) {
     CHECK(header.content_id == "UP9000-NPUA80083_00-FLOWER0000000001");
 }
 
+TEST(content_installed_titles_name_their_xmb_column_and_content_id) {
+    const auto sfo = [](const std::string& category) {
+        const auto le = [](uint32_t value, int bytes) {
+            std::string out;
+            for (int i = 0; i < bytes; ++i) out += (char)(value >> (8 * i));
+            return out;
+        };
+        const std::string key("CATEGORY\0", 9), value = category + std::string(1, '\0');
+        const uint32_t keys = 36, data = keys + 12;
+        return std::string("\0PSF", 4) + le(0x101, 4) + le(keys, 4) + le(data, 4) + le(1, 4) + le(0, 2) + le(0x0204, 2) +
+               le((uint32_t)value.size(), 4) + le(4, 4) + le(0, 4) + key + std::string(3, '\0') + value;
+    };
+    const Item tool = titled("Tool", "BLES80608");
+    CHECK(std::string(content::ps3::start_place(tool, sfo("HG"))) == "Game");
+    CHECK(std::string(content::ps3::start_place(tool, sfo("CB"))) == "Network");
+    CHECK(std::string(content::ps3::start_place(tool, "")) == "Game");
+    CHECK(content::ps3::start_place(titled("Pack", "BLES80608", Category::DLC), sfo("HG")) == nullptr);
+
+    const std::string root = lib::join_path(pal::storage().data_root(), "content-id-root");
+    lib::remove_tree(root);
+    CHECK(lib::make_dirs(lib::join_path(root, "game/BLES80608/USRDIR")));
+    CHECK(content::ps3::installed_content_id(root, tool).empty());
+    CHECK(lib::write_file_atomic(lib::join_path(root, "game/BLES80608/USRDIR/EBOOT.BIN"),
+                                 std::string(1072, '\0') + "UP0001-BLES80608_00-MULTIMANAGER0470" + std::string(64, '\0')));
+    CHECK(content::ps3::installed_content_id(root, tool) == "UP0001-BLES80608_00-MULTIMANAGER0470");
+    CHECK(content::ps3::installed_content_id(root, titled("Other", "NPUB30001")).empty());
+    lib::remove_tree(root);
+}
+
 TEST(content_desktop_backend_installs_nothing_and_shows_the_folder) {
     DesktopFixture f;
     const Item item = titled("Flower", "NPUA80083");
     CHECK(f.backend->scan_installed().apps.empty());
-    CHECK(!f.backend->launchable(item));
+    CHECK(f.backend->start_place(item) == nullptr);
     CHECK(!f.backend->delete_problem(item).empty());
     CHECK(!f.backend->install_local(lib::join_path(f.folder, "x.pkg"), item).ok);
     CHECK(f.backend->installed_sfo(item).empty());

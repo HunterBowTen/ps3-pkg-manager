@@ -493,3 +493,18 @@ TEST(rsx_check_stream_program_link) {
     v = check_commands(reloaded.w.data(), reloaded.w.size());
     CHECK(!has(v, "VP-OUTPUT") && has(v, "VTX-INPUT", Severity::Warning));
 }
+
+TEST(rsx_texture_filter_by_screen_width) {
+    for (uint32_t width : {720u, 1024u, 1279u}) {
+        const TextureFilter f = texture_filter(width);
+        CHECK(f.min == kFilterConvolutionMin);
+        CHECK(f.convolution == kConvolutionGaussian);
+        CHECK(f.mag == kFilterLinear);
+    }
+    for (uint32_t width : {0u, 1280u, 1920u}) {
+        const TextureFilter f = texture_filter(width);
+        CHECK(f.min == kFilterLinear);
+        CHECK(f.convolution == kConvolutionQuincunx);
+        CHECK(f.mag == kFilterLinear);
+    }
+}

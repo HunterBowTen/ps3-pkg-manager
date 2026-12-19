@@ -16,6 +16,7 @@ void draw();
 void tick_second(u32 flips);
 
 void poll();
+bool list_waiting();
 
 void shutdown();
 

@@ -44,8 +44,10 @@ Releases come from [HunterBowTen/ps3-pkg-manager](https://github.com/HunterBowTe
 - **Send to XMB** (Cross on a finished download) moves the PKG into the console's internal package folder and adds an install task. The XMB then lists it as **★ Install "name"** under **Game > ★ Package Manager > ★ PlayStation™Network Content**. Install it from there; the title then appears under **Game**.
 - Until it is installed, the package stays on the **Downloads** tab as **Waiting in XMB**. **Options > Delete PKG waiting in the XMB** removes it.
 - A PKG on an NTFS or exFAT drive is first copied to `/dev_hdd0/packages/` (the XMB cannot read those drives). The copy on the drive stays.
-- Installed titles are recognised by their folder in `/dev_hdd0/game/`, and get a tick in the catalogue. Installed PSN titles can be launched from PKG Manager (CFW).
-- Installed games are deleted from the XMB (select the game, **Triangle > Delete**): the XMB keeps its own record of what it installed, and only its Delete removes that record with the files. **Options > Delete installed game** in PKG Manager explains this.
+- Installed titles are recognised by their folder in `/dev_hdd0/game/`, and get a tick in the catalogue. Installed titles are started from the XMB: **How to start** on the details page names the XMB column the title is in.
+- **Options > Check for update** on an installed PS3 game asks Sony's update server which official updates the game has, and lists the ones newer than the installed version, oldest first, to download and install in that order. Sony's server uses its own certificate, so this one request is made without a certificate check; the console checks each update package when it installs it.
+- **Delete** on the details page removes the title's folder in `/dev_hdd0/game/` after a confirmation. Downloaded PKG files, saves and licences are kept. PKG Manager itself cannot be deleted this way.
+- An installed title can be downloaded again with **Options > Download again**, and **Versions** is offered on the page of every version of a game, so another version can be downloaded while one is installed. When versions share a title ID, the installed one is found by the content ID in its `EBOOT.BIN`.
 
 ## Background downloads
 
@@ -117,7 +119,7 @@ Where lists come from, the settings file, the PKGi import, every list format, `m
 | | Square | Search |
 | | Triangle | Sort and filter |
 | | Circle | Quit |
-| Title details | Cross | The selected button: Download, Download in background, Launch |
+| Title details | Cross | The selected button: Download, Download in background, How to start, Delete |
 | | Start | Title options: find game info, delete the installed title, delete the downloaded PKG or the one waiting in the XMB |
 | | Up / Down | Scroll the details |
 | Downloads | Cross | Pause or resume the selected download; Send to XMB a finished one |
@@ -138,6 +140,8 @@ Where lists come from, the settings file, the PKGi import, every list format, `m
 | Update lists now | Downloads the lists' changes. |
 | App icon | PKG Manager's XMB icon: Gamepad box (default), Gear or Box. The XMB shows a new choice after you quit PKG Manager. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
+| Colours | The theme's colour sets, and **Custom** when the data folder has a [colours.json](CONFIG.md#your-own-colours-coloursjson). |
+| Dim when idle | After 2, 5, 10 (default) or 30 minutes without a button press the screen dims and is redrawn at most once a second, so the RSX and the console rest. Any button wakes it; that press does nothing else. Off keeps it lit. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
 | Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |
 | Debug logging | Writes more detail to the log file (always on in pre-release builds). |
@@ -165,6 +169,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | `ContentJSONs/` | Local, imported and cached content lists |
 | `Covers/` | Cached cover art, avatar and theme pictures |
 | `metadata.json` | Your own title details (optional) |
+| `colours.json` | Your own colours (optional, see [CONFIG.md](CONFIG.md#your-own-colours-coloursjson)) |
 | `Info/` | Cached game details and picture links, by content ID (256 zlib-compressed files) |
 | `Screenshots/` | Cached pictures: thumbnails, and full-screen copies of pictures you opened |
 | `OpenMedia/` | libretro-thumbnails name lists with their match keys (`.idx`, kept 30 days) |
@@ -246,7 +251,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 3. Review the dry run on the pull request. The [release workflow](../.github/workflows/release.yml) posts the draft notes and blocks a version bump with missing or invalid notes.
 4. After merging, open **Actions → release → Run workflow**. Choose `main` to publish `v<version>` as **Latest**. Consoles and the website use this release. Any other branch produces a tester pre-release tagged `v<version>-pre.<commit>`. To retry a failed run, run the workflow again.
 
-The workflow runs tests, builds with `DEBUG_LOG=0` and attaches `PKGManager-<version>.pkg`, its `.sha256` file and an identical copy named `PKGManager.pkg` for the permanent download link.
+The workflow runs tests, builds with `DEBUG_LOG=0` and attaches `PKGManager.pkg` and its `.sha256` file. The fixed name keeps the permanent download link working and puts all of a release's downloads on one counter.
 
 #### Writing release notes
 
@@ -288,7 +293,7 @@ The PS3's hard disk is far slower than a computer's: `PKGM_SLOW_FS=28` adds 28 m
 
 `APP=sdl tools/mac-run.sh` runs the windowed SDL build (`make sdl`) with the same script instead; with `PKGM_RENDERER=gpu` it draws through the GPU path (`gpu_sdl.cpp`), and `PKGM_CONSOLE_LIMITS=1` there also paces frames like the console: one 60 Hz vblank (a fixed 16.7 ms grid, whatever the Mac's display runs at) while something moves, 33 ms otherwise (`PKGM_VBLANK_MS=33` emulates a 30 Hz vblank instead). Without `PKGM_RENDERER=gpu` it keeps a fixed 33 ms. `debugToolChain/rsx-scenario.sh desktop` (or `rpcs3`, in RPCS3 in Docker) runs the RSX drawing scenario: about 40 presses on the store grid, a download from a throttled local server, the Downloads tab, the details screen, back; `debugToolChain/rsx-numbers.py <log>` prints its numbers (UI draw stage, layers rasterised, batches per list, flips, direct quads and atlas uploads, frames a second while moving and the 99th percentile frame interval, the backdrop's bakes and drawing time). `debugToolChain/rsx-scenario.sh rpcs3 --fps 60` lifts the emulator's frame limit for frame timings; `--covers` gives every synthetic title a cover from the local server (so the details screen and Downloads rows draw rounded covers) and `--flag NAME` installs with a data flag file such as `gpu_shape_program` or `renderer_cpu`; `--blur` picks the Ember theme, whose store grid shows the focused title's blurred cover behind it (with `--covers` every move makes a new backdrop; the numbers then include `backdrop_bake`); `SCENARIO_RENDERER=cpu` runs the desktop scenario on the CPU path; `SCENARIO_THEME=tide` (or any theme id) picks the theme; `debugToolChain/rsx-scenario.sh speed` (also with `--covers --blur`) compares a fast download's speed on the desktop while the store grid moves at 60 and at 30 fps.
 
-On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. A guard keeps it honest: when drawing a frame takes over 10 ms in 3 of the last 60 frames, moving screens drop to 30 fps until 60 frames in a row draw in under 10 ms; both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
+On the GPU paths the UI thread paces itself (`ui::FramePacer`): one vblank (16 ms at 60 Hz, 20 ms at 50 Hz, read from the video mode on the PS3) while the screen moves (store grid scrolling and focus zoom, tickers, the backdrop's cross-fade), 33 ms for everything else (download progress, spinners, clocks), so the PPU keeps time for downloads and installs. When 3 of the last 12 moving frames take over 10 ms each to draw, the app drops to 30 fps. It returns to full speed after 12 consecutive moving frames take 10 ms or less each. Both changes are logged (`video: 30 fps while moving: ...`), and every 10 s a `pacing:` line gives frames a second while moving, the frame interval (average, 99th percentile, longest) and the frames that missed a vblank.
 
 On the GPU paths (RSX and `gpu_sdl.cpp`) text and shapes are drawn from a UI atlas (`source/gfx/ui_atlas.cpp`): each glyph is rasterised once into a 1024 × 1024 texture and drawn as a textured quad; fills and gradients are quads on the atlas's white texel; rounded rectangles, rounded strokes, circles and rings are quarter-corner or disc sprites (made once by the rasteriser, mirrored by their texture coordinates) plus white quads. All of them use one program and texture, so a screen is a few batches, and new or moving text and shapes rasterise no layer. Lines, rounded images and shapes past the size caps (corner radius 128, disc radius 64) stay layers. An empty file `gpu_layers_only` in the data folder (PS3 and desktop) turns this off and draws text and shapes into layers as before, for comparing pictures and numbers during the RSX drawing experiment.
 
@@ -336,7 +341,7 @@ Not translated: game names, paths, sizes, the log, product names, and the XMB's 
 1. Add it to `kLanguages` in [source/core/i18n.cpp](../source/core/i18n.cpp) (its code and its name in itself), and its console setting to `system_language()` in [source/platform/platform_ps3.cpp](../source/platform/platform_ps3.cpp) if the PS3 has one.
 2. Copy the template to `assets/i18n/<code>.po` and fill its header: `Language: <code>` and the language's `Plural-Forms` (the [CLDR / gettext rules](https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html); a C expression of `n`).
 3. Add its expected plural forms to `i18n_plural_rules` in [tests/test_i18n.cpp](../tests/test_i18n.cpp).
-4. Its script must be in the fonts: Latin (Vietnamese included), Greek and Cyrillic are in Noto Sans, cut down by `tools/latin-fonts.sh` to those scripts and common symbols, without hinting (the renderer does not use it); Japanese, Korean and Chinese in Noto Sans JP, KR, SC and TC, cut down by `tools/cjk-fonts.sh` to the characters their translation files use. Any other Japanese, Korean or Chinese character, as in game names, is drawn with the console's own fonts in `/dev_flash/data/font` (`SCE-PS3-NR-R-JPN.TTF`, `SCE-PS3-YG-R-KOR.TTF`, `SCE-PS3-DH-R-CGB.TTF`), loaded on first use; desktop builds show those characters as boxes. After a Japanese, Korean or Chinese file changes, run `tools/cjk-fonts.sh` (Docker) to cut them again; the unit test `i18n_every_glyph_draws` names any character a font lacks.
+4. Its script must be in the fonts: Latin (Vietnamese included), Greek and Cyrillic are in Noto Sans, cut down by `tools/latin-fonts.sh` to those scripts and common symbols, without hinting (the renderer does not use it); Japanese, Korean and Chinese in Noto Sans JP, KR, SC and TC, cut down by `tools/cjk-fonts.sh` to the characters their translation files use. Any other Japanese, Korean or Chinese character, as in game names, is drawn with the console's own fonts in `/dev_flash/data/font` (`SCE-PS3-NR-R-JPN.TTF`, `SCE-PS3-YG-R-KOR.TTF`, `SCE-PS3-DH-R-CGB.TTF`), loaded in the background as needed. Until a font is ready, the app reserves space for its characters and redraws the text when loading finishes. Desktop builds without system fonts show those characters as boxes. After a Japanese, Korean or Chinese file changes, run `tools/cjk-fonts.sh` (Docker) to cut them again; the unit test `i18n_every_glyph_draws` names any character a font lacks.
 5. Check every screen on the desktop build (`PKGM_LANG=<code> tools/mac-run.sh`) and in RPCS3: the texts must fit their buttons, tabs and rows.
 
 ### Contributing a translation

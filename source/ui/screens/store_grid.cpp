@@ -831,16 +831,13 @@ private:
                                   {r.x + radius, r.y + radius, r.w - 2 * radius, r.h - 2 * radius});
             c.stroke_rounded({r.x - 7, r.y - 7, r.w + 14, r.h + 14}, 12, 4, t.focus);
         }
-        if (c.gpu()) c.flush();
         draw_game_box(c, r, cover_of(it), it.name, box_style(ctx, it), !focused, box_tag(it), art_box_w);
         if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, std::max(4, r.w / 28));
         draw_badge(c, r.right() - 14, r.y + 14 + r.w * 135 / 1000, 14, s.status);
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
-        if (c.gpu()) c.flush();
         draw_score_chip(c, r, it, r.y + r.w * 135 / 1000 + 10);
         draw_region_chip(c, r, it, r.bottom() - (s.status == Status::Downloading || s.status == Status::Queued ? 26 : 12));
-        if (c.gpu()) c.flush();
         const int px = focused ? 24 : 22;
         const Face face = focused ? Face::SansBold : Face::SansSemiBold;
         const int ty = r.bottom() + (focused ? 14 : 12);
@@ -855,12 +852,10 @@ private:
         const Theme& t = theme();
         const Style& st = style();
         const bool on_art = focused && st.title_on_art;
-        if (c.gpu()) c.flush();
         const BoxStyle platform = box_style(ctx, it);
         draw_cover(c, r, cover_of(it), it.name, art_w, on_art ? 220 : 0, false, &platform,
                    it.category == Category::Homebrew ? &it.details().homebrew_category : nullptr);
         if (needs_real_ps3(ctx, it)) draw_real_ps3_shade(c, r, st.cover_radius);
-        if (c.gpu()) c.flush();
         if (focused) {
             const int out = st.ring + st.ring_gap;
             const Rect inner{r.x - out, r.y - out, r.w + 2 * out, r.h + 2 * out};
@@ -871,14 +866,12 @@ private:
             draw_focus_ring(c, r, st.cover_radius);
         }
         draw_badge(c, r.right() - 24, r.y + 24, 14, s.status);
-        if (c.gpu()) c.flush();
         draw_score_chip(c, r, it, r.y + 12);
         if (!on_art)
             draw_region_chip(c, r, it, r.bottom() - (s.status == Status::Downloading || s.status == Status::Queued ? 28 : 12));
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 12, r.bottom() - (on_art ? 16 : 20), r.w - 24, 6}, s.progress);
         if (on_art) {
-            if (c.gpu()) c.flush();
             const int pad = 18;
             draw_ticker(c, Face::SansSemiBold, 26, r.x + pad, r.bottom() - 84, r.w - 2 * pad, it.name, t.text, true);
             draw_meta_line(c, Face::Sans, 22, r.x + pad, r.bottom() - 46, r.w - 2 * pad,
@@ -886,7 +879,6 @@ private:
             return;
         }
         if (!st.captions) return;
-        if (c.gpu()) c.flush();
         const int out = focused ? st.ring + st.ring_gap : 0;
         const int px = focused ? 24 : 22;
         const Face face = focused ? Face::SansSemiBold : Face::Sans;
@@ -932,7 +924,6 @@ private:
         const int top = m.strip_top;
         c.fill({0, top, c.width(), m.footer_top - 12 - top}, t.surface);
         c.fill({0, top, c.width(), 1}, t.divider);
-        if (c.gpu()) c.flush();
         const int line = gfx::font_metrics(Face::SansBold, 28).line_height;
         const int y = top + (m.footer_top - 12 - top - line) / 2;
         const int name_max = std::min(820, m.content_w / 2);

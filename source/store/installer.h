@@ -44,6 +44,7 @@ std::vector<UsbCopy> take_installed_usb_copies();
 
 bool is_installed(const Item& item);
 std::string app_delete_problem(const Item& item);
+bool is_installed_version(const Item& item);
 void refresh_installed(bool force = false);
 uint32_t installed_generation();
 std::string installed_package_version(const Item& item);

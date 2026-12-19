@@ -32,13 +32,13 @@ using namespace pal::buttons;
 
 namespace {
 pal::Clock* g_clock = nullptr;
-pal::System* g_system = nullptr;
+pal::LocaleInfo g_clock_locale;
 pal::Input* g_input = nullptr;
 }
 
 void bind_widgets(pal::Clock& clock, pal::System& system, pal::Input& input) {
     g_clock = &clock;
-    g_system = &system;
+    g_clock_locale = system.locale();
     g_input = &input;
 }
 
@@ -74,12 +74,11 @@ gfx::Color background_at(int y, int height) {
 }
 
 std::string clock_text() {
-    const pal::LocaleInfo locale = g_system->locale();
-    const time_t now = time(nullptr) + locale.utc_offset_s;
+    const time_t now = time(nullptr) + g_clock_locale.utc_offset_s;
     tm t{};
     gmtime_r(&now, &t);
     char text[16];
-    if (locale.clock_24h) snprintf(text, sizeof text, "%02d:%02d", t.tm_hour, t.tm_min);
+    if (g_clock_locale.clock_24h) snprintf(text, sizeof text, "%02d:%02d", t.tm_hour, t.tm_min);
     else snprintf(text, sizeof text, "%d:%02d %s", (t.tm_hour + 11) % 12 + 1, t.tm_min, t.tm_hour < 12 ? "AM" : "PM");
     return text;
 }
@@ -575,11 +574,9 @@ void draw_scrollbar(Canvas& c, const Rect& track, int first, int visible, int to
     if (total <= visible || total <= 0) return;
     const Theme& t = theme();
     c.fill_rounded(track, track.w / 2, gfx::with_alpha(t.text, 30));
-    if (c.gpu()) c.flush();
     const int h = std::max(track.w * 3, track.h * visible / total);
     const int y = track.y + (int)((int64_t)(track.h - h) * first / std::max(1, total - visible));
     c.fill_rounded({track.x, y, track.w, h}, track.w / 2, gfx::with_alpha(t.text, 140));
-    if (c.gpu()) c.flush();
 }
 
 int chip_width(const std::string& text, int px) { return gfx::text_width(Face::SansSemiBold, px, text) + px; }
@@ -729,14 +726,11 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
         c.draw_image(*img, window.x + (window.w - img->lw()) / 2, window.y + (window.h - img->lh()) / 2);
         c.pop_clip();
     } else if (const gfx::Image* preview = gfx::preview_get(art)) {
-        if (c.gpu()) c.flush();
         c.draw_image_in(*preview, window);
     } else {
         gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
         const CoverStub stub = cover_stub(style);
-        if (c.gpu()) c.flush();
         c.fill_vgradient(window, stub.top, stub.bottom);
-        if (c.gpu()) c.flush();
         const int px = std::max(14, window.w / 9);
         const int pad = window.w / 10;
         if (!g_covers_passing)
@@ -744,7 +738,6 @@ void draw_game_box(Canvas& c, const Rect& r, const std::string& art, const std::
                               stub.text, 4);
     }
     if (img) gfx::preview_note(art, *img);
-    if (!img && c.gpu()) c.flush();
     c.fill({r.x + f / 2, r.y + radius, std::max(1, f / 2), r.h - 2 * radius}, gfx::with_alpha(gfx::rgb(0xFFFFFF), look.shine));
 }
 
@@ -758,9 +751,7 @@ void draw_generated_cover(Canvas& c, const Rect& window, const std::string& titl
     const CoverStub stub = platform ? cover_stub(*platform)
                                  : CoverStub{gfx::mix(palette[hash % 8], gfx::rgb(0xFFFFFF), 24), palette[hash % 8],
                                              gfx::rgb(0xF2F4F8)};
-    if (c.gpu()) c.flush();
     c.fill_vgradient(window, stub.top, stub.bottom);
-    if (c.gpu()) c.flush();
     const int px = std::max(22, window.w / 9);
     const int pad = window.w / 10;
     if (with_title && (!g_covers_passing || !style().captions))
@@ -773,7 +764,6 @@ void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, cons
                         bool with_title) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
     const uint32_t hash = fnv1a(title);
-    if (c.gpu()) c.flush();
     c.fill_vgradient(r, gfx::rgb(0x1B3A60), gfx::rgb(0x0E1F36));
     const float phase = (float)(hash % 628) / 100.f;
     const int step = std::max(2, r.w / 80), thick = std::max(1, r.w / 110);
@@ -853,7 +843,6 @@ void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::str
             return;
         }
         if (const gfx::Image* preview = gfx::preview_get(art)) {
-            if (c.gpu()) c.flush();
             c.draw_image_in(*preview, r);
         } else {
             draw_generated_cover(c, r, title, stub, shade == 0);
@@ -890,7 +879,6 @@ void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::str
         const int k = st.cover_radius / 2 + 2;
         const int cr = std::min(st.cover_radius, std::min(r.w, r.h) / 2);
         const int side = 2 * (st.cover_radius + k) + 2;
-        if (c.gpu()) c.flush();
         const Color top = st.grid_backdrop ? t.bg : background_at(r.y / 32 * 32 + 8, c.height());
         const Color bottom = st.grid_backdrop ? t.bg : background_at(r.bottom() / 32 * 32 + 24, c.height());
         auto corner = [&](bool right, bool lower) {
@@ -899,7 +887,6 @@ void draw_cover(Canvas& c, const Rect& r, const std::string& art, const std::str
             c.push_clip({cx, cy, cr, cr});
             c.stroke_rounded({rx, ry, side, side}, st.cover_radius + k, k, lower ? bottom : top);
             c.pop_clip();
-            if (c.gpu()) c.flush();
         };
         corner(false, false);
         corner(true, false);

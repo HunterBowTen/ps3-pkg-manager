@@ -197,7 +197,7 @@ private:
     bool atlas_pieces(const Quad& q, size_t index, std::vector<Quad>& out);
     bool shape_piece(const Quad& q, std::vector<Quad>& out);
     void rounded_picture(const Quad& q, const Rect& clip);
-    void add_direct(const std::vector<Quad>& pieces, const Rect& clip);
+    void add_direct(const Rect& clip);
     bool make_atlas_texture();
     bool reset_atlas();
     void flush_atlas();

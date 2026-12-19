@@ -54,6 +54,16 @@ msgstr "Ginawa gamit ang PSL1GHT."
 msgid "This file is not a PS3 package."
 msgstr "Hindi PS3 package ang file na ito."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "Nabura ang {1}."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "Hindi ma-delete ang {1}."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "Ipadala sa XMB"
@@ -71,11 +81,6 @@ msgstr "Nasa {1} ang settings, mga content list at metadata nito."
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "Hindi mapalitan ang icon ng app."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "I-delete ito mula sa XMB: sa ilalim ng Game, piliin ang {1}, pindutin ang Triangle at piliin ang Delete. Matatanggal nito ang game, ang mga update at add-on nito, at ang entry nito sa XMB. (Kung ang mga file lang nito ang ide-delete mula sa PKG Manager, maiiwan ang entry sa XMB.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "Hindi matanggal nang buo ang {1} sa mga download ng XMB."
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "Ipinasa na sa XMB ang install."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "Simulan ang {1} mula sa XMB (Game)."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "Hindi masimulan ang {1}."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "I-delete ang {1} mula sa XMB: sa ilalim ng Game, piliin ito, pindutin ang Triangle at piliin ang Delete."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "Mula sa listahan"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "Hindi valid sa listahan"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Network"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "Video"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Musika"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "Photo"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "TV"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "Game"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,16 +755,11 @@ msgstr "Ihinto ang download na ito at hintaying tuluyang huminto bago i-delete a
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "Ginagamit pa ng installer ang PKG na ito. Hintaying matapos ang installation."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "Hindi ma-delete ang {1}."
-
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Invalid ang title ID ng app na ito."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +938,7 @@ msgstr "Wala na sa PlayStation Store ang game na iyon."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "Tumatanggi muna sa mga request ang PlayStation Store. Subukan ulit pagkalipas ng ilang minuto."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store: may sagot na hindi mabasa ng PKG Manager. Subukan ulit mamaya."
 
@@ -1014,10 +1023,6 @@ msgstr "Strategy"
 msgid "Simulation"
 msgstr "Simulasyon"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "Musika"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "Party"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "Bakanteng memory"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "Network"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "Bilis ng download"
 
@@ -1118,7 +1119,7 @@ msgstr "Cursor"
 msgid "Caps"
 msgstr "Caps"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "I-delete"
 
@@ -1282,6 +1283,10 @@ msgstr "Orange na salamin"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Berdeng salamin"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Custom"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1646,6 +1651,11 @@ msgstr "Source"
 msgid "Pictures"
 msgstr "Mga larawan"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "Binubura ang {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1654,32 +1664,17 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Hanapin ang game info"
 
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "I-delete ang naka-install na game"
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Tinitingnan…"
 
 #: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "I-delete ang {1}"
+msgid "Check for update"
+msgstr "Tingnan kung may update"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "I-delete ang naka-install na app"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "I-delete ang {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Tatanggalin ang naka-install na title na {1}. Itatabi ang mga na-download na PKG file."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "I-delete ang app"
+msgid "Download again"
+msgstr "I-download muli"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1739,6 +1734,30 @@ msgid "Download files deleted."
 msgstr "Na-delete ang mga download file."
 
 #: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Walang update ang Sony para sa {1}."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Updated na ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Update {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Mga update mula sa Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Para sa {1}. I-install nang sunod-sunod, mula sa pinakaluma. Naka-install na bersyon: {2}."
+
+#: source/ui/screens/details.cpp
 msgid "Could not save game information."
 msgstr "Hindi ma-save ang game info."
 
@@ -1767,17 +1786,31 @@ msgid "Resolve installation"
 msgstr "Ayusin ang install"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "I-launch"
+msgid "How to start"
+msgstr "Paano simulan"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "I-launch ang {1}?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "Simulan ang {1} mula sa XMB: buksan ang {2} at piliin ito."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Isasara ng console ang PKG Manager para patakbuhin ito. Naka-save ang pila: sa susunod na pagbukas ng PKG Manager, babalik na naka-pause ang kasalukuyang download, handang i-resume."
+#, c-format
+msgid "Delete {1}?"
+msgstr "I-delete ang {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Tatanggalin ang naka-install na title na {1}. Itatabi ang mga na-download na PKG file."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "I-delete ang naka-install na game"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "I-delete ang naka-install na app"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -1878,11 +1911,6 @@ msgstr "Iisang game, nakalista nang higit sa isang beses. Ang una ang ipinapakit
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Mga update at add-on ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Update {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2451,6 +2479,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "I-restart ang PKG Manager para magamit ang bagong resolution."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Padilimin kapag idle"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Mga sound effect"
 
@@ -2477,15 +2509,6 @@ msgstr "Debug logging"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Tingnan ngayon"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Tinitingnan…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Updated na ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

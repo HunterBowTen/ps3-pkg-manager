@@ -5,6 +5,8 @@
 #include <vector>
 
 #include "core/fs.h"
+#include "core/worker.h"
+#include "pal/services.h"
 #include "gfx/font.h"
 #include "test.h"
 #include "ui/i18n.h"
@@ -327,8 +329,39 @@ TEST(i18n_game_names_use_the_console_fonts) {
         return;
     }
     CHECK(gfx::fonts_init("third_party/fonts", system_fonts));
+    for (const char* code : {"ja", "ko", "zh-Hans"}) gfx::fonts_preload_system(code);
     InLanguage in("en");
     for (uint32_t cp : code_points("龍が如く 鉄拳 魔界戦記ディスガイア 테일즈 오브 베스페리아 仙剑奇侠传 軒轅劍 섬의 궤적Ⅱ ①"))
         if (cp != ' ') CHECK(gfx::has_glyph(cp));
+    CHECK(gfx::fonts_init("third_party/fonts"));
+}
+
+TEST(i18n_system_font_loads_once_without_blocking_a_frame) {
+    const auto dir = lib::join_path(test::temp_dir(), "fallback-font");
+    CHECK(lib::make_dirs(dir));
+    std::string data;
+    for (const char* file : {"NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Bold.ttf"}) {
+        CHECK(lib::read_file(lib::join_path("third_party/fonts", file), data));
+        CHECK(lib::write_file_atomic(lib::join_path(dir, file), data));
+    }
+    CHECK(lib::read_file("third_party/fonts/NotoSansJP-Subset.otf", data));
+    CHECK(lib::write_file_atomic(lib::join_path(dir, "SCE-PS3-NR-R-JPN.TTF"), data));
+    CHECK(gfx::fonts_init(dir, dir));
+    InLanguage in("en");
+    gfx::DrawList list;
+    const auto draw = [&] {
+        gfx::Canvas canvas(list, nullptr, 128, 64, 128, 64);
+        return gfx::draw_text(canvas, gfx::Face::Sans, 24, 0, 0, "日本", gfx::rgb(0xFFFFFF));
+    };
+    lib::workers_start(0);
+    CHECK(draw() == 48);
+    CHECK(list.quads().empty());
+    CHECK(gfx::text_width(gfx::Face::Sans, 24, "日本") == 48);
+    CHECK(lib::jobs_in_flight() == 1);
+    lib::workers_start(1);
+    for (int i = 0; i < 1000 && lib::jobs_in_flight(); ++i) pal::clock().sleep_ms(2);
+    lib::workers_stop();
+    CHECK(draw() == gfx::text_width(gfx::Face::Sans, 24, "日本"));
+    CHECK(list.quads().size() == 2);
     CHECK(gfx::fonts_init("third_party/fonts"));
 }

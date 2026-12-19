@@ -29,6 +29,20 @@ using detail::kCategories;
 using detail::kConfigSpelling;
 using detail::proper_url;
 
+int idle_dim_choice(int minutes) {
+    for (int choice : kIdleDimChoices)
+        if (choice == minutes) return minutes;
+    return kDefaultIdleDimMinutes;
+}
+
+int next_idle_dim(int minutes, int step) {
+    constexpr int n = (int)(sizeof kIdleDimChoices / sizeof kIdleDimChoices[0]);
+    int at = 0;
+    for (int i = 0; i < n; ++i)
+        if (kIdleDimChoices[i] == idle_dim_choice(minutes)) at = i;
+    return kIdleDimChoices[((at + (step < 0 ? -1 : 1)) % n + n) % n];
+}
+
 namespace {
 
 constexpr const char* kOwnKey = "PKGMANAGER";
@@ -257,6 +271,7 @@ void Catalog::load_config() {
         config_.music = lib::audio::track_name(lib::audio::track_from_name(music));
         config_.music_volume = (int)((std::max<int64_t>(10, std::min<int64_t>(100, plus["musicVolume"].integer(30))) + 5) / 10 * 10);
     }
+    config_.idle_dim_minutes = idle_dim_choice((int)plus["dimWhenIdle"].integer(kDefaultIdleDimMinutes));
     {
         const std::string icon = plus["appIcon"].str();
         config_.app_icon = icon.empty() ? std::string("gamepad-box") : icon;
@@ -311,6 +326,7 @@ void Catalog::save_config() {
     plus.set("soundEffects", config_.sound_effects);
     plus.set("music", config_.music);
     plus.set("musicVolume", (int64_t)config_.music_volume);
+    plus.set("dimWhenIdle", (int64_t)config_.idle_dim_minutes);
     plus.set("appIcon", config_.app_icon);
     plus.set("homebrewCategory", config_.homebrew_category);
     plus.set("regionsChosen", config_.regions_chosen);

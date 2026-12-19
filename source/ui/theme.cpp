@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "core/i18n.h"
+#include "core/json.h"
 
 namespace ui {
 
@@ -102,6 +103,41 @@ const Palette kPsp[] = {
 #undef T14
 #undef C
 
+struct CustomColours {
+    bool loaded = false;
+    std::string name;
+    std::vector<std::pair<int, gfx::Color>> theme;
+    bool has_cta = false, has_cta_text = false;
+    gfx::Color cta = 0, cta_text = 0;
+    uint64_t generation = 0;
+};
+CustomColours g_custom;
+
+struct ThemeKey { const char* key; gfx::Color Theme::*field; };
+const ThemeKey kThemeKeys[] = {
+    {"bg", &Theme::bg},           {"bg_top", &Theme::bg_top},   {"surface", &Theme::surface},
+    {"surface_hi", &Theme::surface_hi}, {"text", &Theme::text}, {"muted", &Theme::muted},
+    {"faint", &Theme::faint},     {"accent", &Theme::accent},   {"accent_text", &Theme::accent_text},
+    {"divider", &Theme::divider}, {"focus", &Theme::focus},     {"error", &Theme::error},
+    {"success", &Theme::success}, {"warning", &Theme::warning},
+};
+constexpr int kThemeKeyCount = sizeof kThemeKeys / sizeof kThemeKeys[0];
+
+bool parse_colour(const std::string& text, gfx::Color& out) {
+    const size_t start = !text.empty() && text[0] == '#' ? 1 : 0;
+    if (text.size() - start != 6) return false;
+    uint32_t v = 0;
+    for (size_t i = start; i < text.size(); ++i) {
+        const char ch = text[i];
+        const int digit = ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10
+                        : ch >= 'A' && ch <= 'F' ? ch - 'A' + 10 : -1;
+        if (digit < 0) return false;
+        v = v << 4 | (uint32_t)digit;
+    }
+    out = rgb(v);
+    return true;
+}
+
 struct Palettes { const Palette* list; int count; };
 template <int N>
 constexpr Palettes all(const Palette (&p)[N]) { return {p, N}; }
@@ -116,8 +152,25 @@ Palettes palettes_of(ThemeId id) {
     default: return all(kPs3);
     }
 }
+const Palette& custom_palette(const Palette& base) {
+    static Palette built;
+    static const Palette* built_from = nullptr;
+    static uint64_t built_generation = ~0ull;
+    if (built_from != &base || built_generation != g_custom.generation) {
+        built = base;
+        built.name = g_custom.name.empty() ? N_("Custom") : g_custom.name.c_str();
+        for (const auto& colour : g_custom.theme) built.t.*kThemeKeys[colour.first].field = colour.second;
+        if (g_custom.has_cta) built.cta = g_custom.cta;
+        if (g_custom.has_cta_text) built.cta_text = g_custom.cta_text;
+        built_from = &base;
+        built_generation = g_custom.generation;
+    }
+    return built;
+}
+
 const Palette& current_palette() {
     const Palettes p = palettes_of(g_theme);
+    if (g_custom.loaded && g_palette == p.count) return custom_palette(p.list[0]);
     return p.list[g_palette >= 0 && g_palette < p.count ? g_palette : 0];
 }
 
@@ -156,10 +209,68 @@ ThemeId next_theme(ThemeId id, int step) {
     return kThemes[(i + kThemeCount) % kThemeCount].id;
 }
 
-int palette_count(ThemeId id) { return palettes_of(id).count; }
+int palette_count(ThemeId id) { return palettes_of(id).count + (g_custom.loaded ? 1 : 0); }
 const char* palette_label(ThemeId id, int index) {
     const Palettes p = palettes_of(id);
+    if (g_custom.loaded && index == p.count) return g_custom.name.empty() ? N_("Custom") : g_custom.name.c_str();
     return p.list[index >= 0 && index < p.count ? index : 0].name;
+}
+
+bool is_custom_palette(ThemeId id, int index) { return g_custom.loaded && index == palettes_of(id).count; }
+bool custom_colours_loaded() { return g_custom.loaded; }
+
+void clear_custom_colours() {
+    if (!g_custom.loaded) return;
+    const uint64_t generation = g_custom.generation + 1;
+    g_custom = CustomColours();
+    g_custom.generation = generation;
+}
+
+int load_custom_colours(const std::string& json, std::vector<std::string>& problems) {
+    bool ok = false;
+    const lib::Json root = lib::Json::parse(json, &ok);
+    if (!ok || !root.is_object()) {
+        problems.push_back("not a JSON object");
+        clear_custom_colours();
+        return 0;
+    }
+    CustomColours next;
+    next.generation = g_custom.generation + 1;
+    for (const auto& member : root.members()) {
+        const std::string& key = member.first;
+        if (key == "name") {
+            next.name = member.second.str().substr(0, 40);
+            continue;
+        }
+        gfx::Color colour = 0;
+        if (!parse_colour(member.second.str(), colour)) {
+            problems.push_back(key + ": not a colour like \"#1A4E8C\"");
+            continue;
+        }
+        if (key == "cta") {
+            next.has_cta = true;
+            next.cta = colour;
+            continue;
+        }
+        if (key == "cta_text") {
+            next.has_cta_text = true;
+            next.cta_text = colour;
+            continue;
+        }
+        int found = -1;
+        for (int i = 0; i < kThemeKeyCount; ++i)
+            if (key == kThemeKeys[i].key) found = i;
+        if (found < 0) {
+            problems.push_back(key + ": unknown colour name");
+            continue;
+        }
+        next.theme.push_back({found, colour});
+    }
+    const int count = (int)next.theme.size() + next.has_cta + next.has_cta_text;
+    next.loaded = count > 0;
+    if (!next.loaded) problems.push_back("no colours");
+    g_custom = std::move(next);
+    return count;
 }
 void set_palette(int index) { g_palette = index; }
 int palette_index() { return g_palette; }
@@ -198,8 +309,9 @@ const Style& style() {
     static const Style* made_from = nullptr;
     static int made_cols = 0;
     static const Palette* made_palette = nullptr;
+    static uint64_t made_generation = 0;
     const Palette& pal = current_palette();
-    if (made_from != base || made_cols != g_columns || made_palette != &pal) {
+    if (made_from != base || made_cols != g_columns || made_palette != &pal || made_generation != g_custom.generation) {
         current = *base;
         if (current.layout == StoreLayout::Grid && !current.classic) fit_columns(current, g_columns);
         current.cases = false;
@@ -208,6 +320,7 @@ const Style& style() {
         made_from = base;
         made_cols = g_columns;
         made_palette = &pal;
+        made_generation = g_custom.generation;
     }
     return current;
 }

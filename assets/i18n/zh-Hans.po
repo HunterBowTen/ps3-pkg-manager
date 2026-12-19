@@ -54,6 +54,16 @@ msgstr "使用 PSL1GHT 构建。"
 msgid "This file is not a PS3 package."
 msgstr "此文件不是 PS3 软件包。"
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "已删除 {1}。"
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "无法删除 {1}。"
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "发送到 XMB"
@@ -71,11 +81,6 @@ msgstr "其设置、内容列表和元数据保存在 {1}。"
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "无法更改应用图标。"
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "请在 XMB 中删除：在“游戏”中选择 {1}，按△按钮并选择“删除”。这样会移除游戏及其更新、追加内容，以及它在 XMB 中的图标。（如果只在 PKG Manager 中删除文件，XMB 中的图标会残留。）"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "无法将 {1} 从 XMB 的下载列表中完全移除。"
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "安装已交由 XMB 处理。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "请从 XMB 的“游戏”中启动 {1}。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "无法启动 {1}。"
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "请在 XMB 中删除 {1}：在“游戏”中选中它，按△按钮并选择“删除”。"
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "由列表提供"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "列表中无效"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "网络"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "视频"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "音乐"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "照片"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "电视"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "游戏"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,16 +755,11 @@ msgstr "请先停止此下载，并等待其完全停止后再删除文件。"
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "安装程序仍在使用此 PKG。请等待安装完成。"
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "无法删除 {1}。"
-
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "此应用的游戏 ID 无效。"
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1}分钟"
@@ -929,7 +938,7 @@ msgstr "该游戏已不在 PlayStation Store 上架。"
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store 暂时拒绝请求。请几分钟后重试。"
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store 返回了 PKG Manager 无法读取的应答。请稍后重试。"
 
@@ -1014,10 +1023,6 @@ msgstr "策略"
 msgid "Simulation"
 msgstr "模拟"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "音乐"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "派对"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "可用内存"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "网络"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "下载速度"
 
@@ -1118,7 +1119,7 @@ msgstr "光标"
 msgid "Caps"
 msgstr "大写"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "删除"
 
@@ -1282,6 +1283,10 @@ msgstr "玻璃橙"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "玻璃绿"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "自定义"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1643,6 +1648,11 @@ msgstr "来源"
 msgid "Pictures"
 msgstr "图片"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "正在删除 {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "确定"
@@ -1651,32 +1661,17 @@ msgstr "确定"
 msgid "Find game info"
 msgstr "查找游戏信息"
 
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "删除已安装的游戏"
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "正在检查…"
 
 #: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "删除 {1}"
+msgid "Check for update"
+msgstr "检查更新"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "删除已安装的应用"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "删除 {1}？"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "将移除已安装的 {1}。已下载的 PKG 文件会保留。"
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "删除应用"
+msgid "Download again"
+msgstr "重新下载"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1736,6 +1731,30 @@ msgid "Download files deleted."
 msgstr "下载文件已删除。"
 
 #: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony 没有 {1} 的更新。"
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "已是最新（{1}）"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "更新 {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "来自 Sony 的更新"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "适用于 {1}。请按顺序安装，最旧的先装。已安装版本：{2}。"
+
+#: source/ui/screens/details.cpp
 msgid "Could not save game information."
 msgstr "无法保存游戏信息。"
 
@@ -1764,17 +1783,31 @@ msgid "Resolve installation"
 msgstr "解决安装问题"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "启动"
+msgid "How to start"
+msgstr "如何启动"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "启动 {1}？"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "请从 XMB 启动 {1}：打开 {2} 并选择它。"
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "主机将关闭 PKG Manager 来启动它。队列会被保存：下次打开 PKG Manager 时，正在进行的下载将处于暂停状态，可随时恢复。"
+#, c-format
+msgid "Delete {1}?"
+msgstr "删除 {1}？"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "将移除已安装的 {1}。已下载的 PKG 文件会保留。"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "删除已安装的游戏"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "删除已安装的应用"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -1875,11 +1908,6 @@ msgstr "同一游戏被多次列出。商店中只显示第一个。"
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "更新和追加内容（{1}）"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "更新 {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2448,6 +2476,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "重启 PKG Manager 以使用新分辨率。"
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "闲置时变暗"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "音效"
 
@@ -2474,15 +2506,6 @@ msgstr "调试日志"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "立即检查"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "正在检查…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "已是最新（{1}）"
 
 #: source/ui/screens/settings.cpp
 #, c-format

@@ -24,8 +24,6 @@ InstallResult download_in_background(const Item& item);
 bool in_xmb_downloads(const Item& item);
 bool remove_from_xmb_downloads(const Item& item, std::string& message);
 
-std::string launch_path(const Item& item);
-InstallResult launch_title(const Item& item);
 InstallResult delete_app(const Item& item);
 
 }

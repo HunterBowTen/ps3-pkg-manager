@@ -14,6 +14,7 @@
 #include "core/i18n.h"
 #include "core/log.h"
 #include "core/text.h"
+#include "core/worker.h"
 
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb/stb_truetype.h"
@@ -46,7 +47,7 @@ struct Fallback {
     const char* file;
     bool system;
     FontFile font;
-    bool tried = false;
+    bool tried = false, loading = false;
 };
 std::string g_system_font_dir;
 enum {
@@ -63,6 +64,24 @@ Fallback g_cjk[kFallbacks] = {{"NotoSansJP-Subset.otf", false, {}},  {"NotoSansK
                               {"NotoSansSC-Subset.otf", false, {}},  {"NotoSansTC-Subset.otf", false, {}},
                               {"SCE-PS3-NR-R-JPN.TTF", true, {}},    {"SCE-PS3-YG-R-KOR.TTF", true, {}},
                               {"SCE-PS3-DH-R-CGB.TTF", true, {}}};
+
+lib::LightMutex g_lock;
+std::atomic<int32_t> g_layout_revision{0};
+uint32_t g_font_session = 0;
+
+void read_fallback(int i, const std::string& path, uint32_t session) {
+    std::string data;
+    const bool read = lib::read_file(path, data);
+    std::lock_guard<lib::LightMutex> lock(g_lock);
+    Fallback& f = g_cjk[i];
+    if (session != g_font_session || f.tried) return;
+    f.loading = false;
+    f.tried = true;
+    f.font.data = std::move(data);
+    f.font.ok = read && stbtt_InitFont(&f.font.info, (const unsigned char*)f.font.data.data(), 0) != 0;
+    if (f.system) ++g_layout_revision;
+    LOG("font: %s %s in the background (%zu KB)", f.file, f.font.ok ? "loaded" : "missing", f.font.data.size() / 1024);
+}
 
 void load_fallback(Fallback& f) {
     f.tried = true;
@@ -88,6 +107,16 @@ bool hangul(uint32_t cp) {
 
 const FontFile* try_fallback(int i, uint32_t cp, int& glyph_index) {
     Fallback& f = g_cjk[i];
+    if (!f.tried && f.system && !g_system_font_dir.empty()) {
+        if (!f.loading) {
+            f.loading = true;
+            lib::run_async([i, path = lib::join_path(g_system_font_dir, f.file), session = g_font_session] {
+                read_fallback(i, path, session);
+            }, 0);
+        }
+        glyph_index = -1;
+        return nullptr;
+    }
     if (!f.tried) load_fallback(f);
     if (f.font.ok && (glyph_index = stbtt_FindGlyphIndex(&f.font.info, (int)cp)) != 0) return &f.font;
     return nullptr;
@@ -104,11 +133,12 @@ const FontFile* fallback_for(uint32_t cp, int preferred, int& glyph_index) {
     const int* order = hangul(cp) || preferred == kKorean                                      ? korean_first
                        : preferred == kChineseSimplified || preferred == kChineseTraditional ? chinese_first
                                                                                               : japanese_first;
-    for (int k = 0; k < 3; ++k)
+    for (int k = 0; k < 3; ++k) {
         if (const FontFile* f = try_fallback(order[k], cp, glyph_index)) return f;
+        if (glyph_index < 0) break;
+    }
     return nullptr;
 }
-lib::LightMutex g_lock;
 std::unordered_map<uint64_t, Glyph> g_glyphs;
 std::unordered_map<uint64_t, int> g_kerning;
 int g_glyph_holds = 0;
@@ -121,8 +151,10 @@ const FontFile* font_for(Face face, uint32_t cp, int preferred, int& glyph_index
         glyph_index = stbtt_FindGlyphIndex(&font.info, (int)cp);
         if (glyph_index) return &font;
     }
-    if (cp >= 0x2000)
+    if (cp >= 0x2000) {
         if (const FontFile* f = fallback_for(cp, preferred, glyph_index)) return f;
+        if (glyph_index < 0) return nullptr;
+    }
     const FontFile& font = g_fonts[(int)face].ok ? g_fonts[(int)face] : g_fonts[0];
     glyph_index = 0;
     return font.ok ? &font : nullptr;
@@ -139,6 +171,11 @@ Glyph& glyph(Face face, int px, uint32_t cp, bool need_bitmap) {
     if (g.advance == 0 && !g.rendered) {
         int index = 0;
         const FontFile* font = font_for(face, cp, preferred, index);
+        if (index < 0) {
+            static Glyph pending;
+            pending.advance = px;
+            return pending;
+        }
         if (font) {
             const float scale = stbtt_ScaleForMappingEmToPixels(&font->info, (float)px);
             int advance = 0, lsb = 0;
@@ -205,35 +242,29 @@ void fonts_preload_system(const std::string& language) {
     else if (language == "ko") wanted.push_back(kSystemKorean);
     else if (language == "zh-Hans" || language == "zh-Hant") wanted.push_back(kSystemChinese);
     for (int i : wanted) {
-        const std::string& dir = g_cjk[i].system ? g_system_font_dir : g_font_dir;
-        if (dir.empty()) continue;
-        g_lock.lock();
-        const bool wanted = !g_cjk[i].tried;
-        g_lock.unlock();
-        if (!wanted) continue;
-        std::string data;
-        const bool read = lib::read_file(lib::join_path(dir, g_cjk[i].file), data);
         g_lock.lock();
         Fallback& f = g_cjk[i];
-        if (!f.tried) {
-            f.tried = true;
-            f.font.data = std::move(data);
-            f.font.ok = read && stbtt_InitFont(&f.font.info, (const unsigned char*)f.font.data.data(), 0) != 0;
-            LOG("font: %s %s in the background (%zu KB)", f.file, f.font.ok ? "loaded" : "missing", f.font.data.size() / 1024);
-        }
+        const std::string& dir = f.system ? g_system_font_dir : g_font_dir;
+        const bool start = !dir.empty() && !f.tried && !f.loading;
+        if (start) f.loading = true;
+        const auto session = g_font_session;
+        const std::string path = lib::join_path(dir, f.file);
         g_lock.unlock();
+        if (start) read_fallback(i, path, session);
     }
 }
 
 bool fonts_init(const std::string& directory, const std::string& system_directory) {
     bool all = true;
     size_t bytes = 0;
+    g_lock.lock();
+    ++g_font_session;
+    ++g_layout_revision;
     g_font_dir = directory;
     g_system_font_dir = system_directory;
-    g_lock.lock();
     for (Fallback& f : g_cjk) {
         f.font = FontFile{};
-        f.tried = false;
+        f.tried = f.loading = false;
     }
     g_glyphs.clear();
     g_kerning.clear();
@@ -299,10 +330,12 @@ std::unordered_map<std::string, std::vector<std::string>> g_wrapped;
 constexpr size_t kTextCacheMax = 4096;
 
 std::string text_key(Face face, int px, int extra, std::string_view text) {
-    char head[48];
-    snprintf(head, sizeof head, "%d|%d|%d|%d|", (int)face, px, extra, (int)lroundf(render_scale() * 1000));
-    std::string key(head);
-    key.append(text.data(), text.size());
+    const int32_t layout[] = {(int32_t)face, px, extra, (int32_t)lroundf(render_scale() * 1000),
+                              g_layout_revision.load(std::memory_order_relaxed)};
+    std::string key;
+    key.reserve(sizeof layout + text.size());
+    key.append(reinterpret_cast<const char*>(layout), sizeof layout);
+    key.append(text);
     return key;
 }
 

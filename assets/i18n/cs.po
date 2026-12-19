@@ -54,6 +54,16 @@ msgstr "Vytvořeno pomocí PSL1GHT."
 msgid "This file is not a PS3 package."
 msgstr "Tento soubor není balíček PS3."
 
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Deleted {1}."
+msgstr "Odstraněno: {1}."
+
+#: source/content/host/backend_host.cpp source/content/ps3/installer_ps3.cpp source/store/downloads.cpp
+#, c-format
+msgid "Could not delete {1}."
+msgstr "{1} nelze smazat."
+
 #: source/content/host/backend_host.cpp source/content/ps3/backend_ps3.cpp
 msgid "Send to XMB"
 msgstr "Poslat do XMB"
@@ -71,11 +81,6 @@ msgstr "Nastavení, seznamy obsahu a metadata aplikace jsou uloženy v {1}."
 #: source/content/ps3/backend_ps3.cpp source/ui/screens/options.cpp
 msgid "Could not change the app icon."
 msgstr "Ikonu aplikace se nepodařilo změnit."
-
-#: source/content/ps3/backend_ps3.cpp
-#, c-format
-msgid "Delete it from the XMB: under Game, select {1}, press Triangle and choose Delete. That removes the game, its updates and add-ons, and its entry on the XMB. (Deleting only its files from PKG Manager would leave the XMB entry behind.)"
-msgstr "Odstraňte ji z XMB: ve sloupci Game vyberte {1}, stiskněte tlačítko Trojúhelník a zvolte Delete. Tím se odstraní hra, její aktualizace a doplňky i její položka v XMB. (Kdybyste v aplikaci PKG Manager smazali jen její soubory, položka v XMB by zůstala.)"
 
 #: source/content/ps3/backend_ps3.cpp
 msgid "In RPCS3: quit PKG Manager, choose File > Boot VSH/XMB and press the PS button once. In the Game column, select ★ Install with this title and press X, then leave with Emulation > Stop."
@@ -183,21 +188,6 @@ msgstr "{1} se nepodařilo ze stahování XMB odebrat úplně."
 #: source/content/ps3/installer_ps3.cpp
 msgid "The install was handed to the XMB."
 msgstr "Instalace byla předána XMB."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Start {1} from the XMB (Game)."
-msgstr "Spusťte {1} z XMB (sloupec Game)."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Could not start {1}."
-msgstr "{1} nelze spustit."
-
-#: source/content/ps3/installer_ps3.cpp
-#, c-format
-msgid "Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete."
-msgstr "Odstraňte {1} z XMB: ve sloupci Game položku vyberte, stiskněte tlačítko Trojúhelník a zvolte Delete."
 
 #: source/content/ps3/installer_ps3.h
 msgid "Game > ★ Package Manager > ★ PlayStation™Network Content"
@@ -364,6 +354,30 @@ msgstr "Ze seznamu"
 #: source/content/ps3/rules_ps3.cpp
 msgid "Invalid in list"
 msgstr "Neplatná v seznamu"
+
+#: source/content/ps3/rules_ps3.cpp source/ui/diagnostics.cpp
+msgid "Network"
+msgstr "Síť"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Video"
+msgstr "Video"
+
+#: source/content/ps3/rules_ps3.cpp source/store/ratings.cpp source/ui/screens/settings.cpp
+msgid "Music"
+msgstr "Hudba"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Photo"
+msgstr "Foto"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "TV"
+msgstr "TV"
+
+#: source/content/ps3/rules_ps3.cpp
+msgid "Game"
+msgstr "Hra"
 
 #: source/content/ps3/rules_ps3.cpp
 msgid "This title cannot be removed from PKG Manager."
@@ -741,16 +755,11 @@ msgstr "Zastavte toto stahování a před smazáním jeho souborů počkejte, a�
 msgid "The installer is still using this PKG. Wait for installation to finish."
 msgstr "Instalátor tento PKG stále používá. Počkejte na dokončení instalace."
 
-#: source/store/downloads.cpp
-#, c-format
-msgid "Could not delete {1}."
-msgstr "{1} nelze smazat."
-
-#: source/store/installer.cpp
+#: source/store/installer.cpp source/store/updater.cpp
 msgid "This app has an invalid title ID."
 msgstr "Tato aplikace má neplatné ID titulu."
 
-#: source/store/installer.cpp source/ui/screens/common.cpp
+#: source/store/installer.cpp source/ui/screens/common.cpp source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} min"
 msgstr "{1} min"
@@ -929,7 +938,7 @@ msgstr "Tato hra už v PlayStation Store není."
 msgid "The PlayStation Store is refusing requests for now. Try again in a few minutes."
 msgstr "PlayStation Store momentálně odmítá požadavky. Zkuste to znovu za několik minut."
 
-#: source/store/metadata.cpp
+#: source/store/metadata.cpp source/store/updater.cpp
 msgid "PlayStation Store: an answer PKG Manager could not read. Try again later."
 msgstr "PlayStation Store vrátil odpověď, kterou nelze přečíst. Zkuste to později."
 
@@ -1014,10 +1023,6 @@ msgstr "Strategie"
 msgid "Simulation"
 msgstr "Simulace"
 
-#: source/store/ratings.cpp source/ui/screens/settings.cpp
-msgid "Music"
-msgstr "Hudba"
-
 #: source/store/ratings.cpp
 msgid "Party"
 msgstr "Party"
@@ -1091,10 +1096,6 @@ msgid "Free memory"
 msgstr "Volná paměť"
 
 #: source/ui/diagnostics.cpp
-msgid "Network"
-msgstr "Síť"
-
-#: source/ui/diagnostics.cpp
 msgid "Download speed"
 msgstr "Rychlost stahování"
 
@@ -1118,7 +1119,7 @@ msgstr "Kurzor"
 msgid "Caps"
 msgstr "Velká"
 
-#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1282,6 +1283,10 @@ msgstr "Oranžové sklo"
 #: source/ui/theme.cpp
 msgid "Glass green"
 msgstr "Zelené sklo"
+
+#: source/ui/theme.cpp
+msgid "Custom"
+msgstr "Vlastní"
 
 #: source/ui/screens/about.cpp source/ui/screens/update_ready.cpp
 #, c-format
@@ -1649,6 +1654,11 @@ msgstr "Zdroj"
 msgid "Pictures"
 msgstr "Obrázky"
 
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Deleting {1}..."
+msgstr "Odstraňuje se {1}..."
+
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1657,32 +1667,17 @@ msgstr "OK"
 msgid "Find game info"
 msgstr "Najít info o hře"
 
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Smazat nainstalovanou hru"
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+msgid "Checking…"
+msgstr "Ověřování…"
 
 #: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}"
-msgstr "Smazat {1}"
+msgid "Check for update"
+msgstr "Zkontrolovat aktualizaci"
 
 #: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Smazat nainstalovanou aplikaci"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Smazat {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Nainstalovaný titul {1} bude odebrán. Stažené soubory PKG zůstanou."
-
-#: source/ui/screens/details.cpp
-msgid "Delete app"
-msgstr "Smazat aplikaci"
+msgid "Download again"
+msgstr "Stáhnout znovu"
 
 #: source/ui/screens/details.cpp
 msgid "Delete PKG waiting in the XMB"
@@ -1742,6 +1737,30 @@ msgid "Download files deleted."
 msgstr "Stažené soubory smazány."
 
 #: source/ui/screens/details.cpp
+#, c-format
+msgid "Sony lists no update for {1}."
+msgstr "Sony pro {1} nenabízí žádnou aktualizaci."
+
+#: source/ui/screens/details.cpp source/ui/screens/settings.cpp
+#, c-format
+msgid "Up to date ({1})"
+msgstr "Aktuální ({1})"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Update {1}"
+msgstr "Aktualizace {1}"
+
+#: source/ui/screens/details.cpp
+msgid "Updates from Sony"
+msgstr "Aktualizace od Sony"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "For {1}. Install them in order, oldest first. Installed version: {2}."
+msgstr "Pro {1}. Instalujte postupně, od nejstarší. Nainstalovaná verze: {2}."
+
+#: source/ui/screens/details.cpp
 msgid "Could not save game information."
 msgstr "Informace o hře nelze uložit."
 
@@ -1770,17 +1789,31 @@ msgid "Resolve installation"
 msgstr "Vyřešit instalaci"
 
 #: source/ui/screens/details.cpp
-msgid "Launch"
-msgstr "Spustit"
+msgid "How to start"
+msgstr "Jak spustit"
 
 #: source/ui/screens/details.cpp
 #, c-format
-msgid "Launch {1}?"
-msgstr "Spustit {1}?"
+msgid "Start {1} from the XMB: open {2} and select it."
+msgstr "Spusťte {1} z XMB: otevřete {2} a vyberte ji."
 
 #: source/ui/screens/details.cpp
-msgid "The console closes PKG Manager to run it. The queue is saved: the running download comes back paused, ready to resume, the next time PKG Manager is opened."
-msgstr "Kvůli spuštění konzole zavře PKG Manager. Fronta se uloží: probíhající stahování bude při příštím otevření aplikace PKG Manager pozastavené a připravené pokračovat."
+#, c-format
+msgid "Delete {1}?"
+msgstr "Smazat {1}?"
+
+#: source/ui/screens/details.cpp
+#, c-format
+msgid "Remove installed title {1}. Downloaded PKG files are kept."
+msgstr "Nainstalovaný titul {1} bude odebrán. Stažené soubory PKG zůstanou."
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed game"
+msgstr "Smazat nainstalovanou hru"
+
+#: source/ui/screens/details.cpp
+msgid "Delete installed app"
+msgstr "Smazat nainstalovanou aplikaci"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -1881,11 +1914,6 @@ msgstr "Stejná hra uvedená vícekrát. V obchodě se zobrazuje první."
 #, c-format
 msgid "Updates & add-ons ({1})"
 msgstr "Aktualizace a doplňky ({1})"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Update {1}"
-msgstr "Aktualizace {1}"
 
 #: source/ui/screens/details.cpp
 msgid "Updates & add-ons"
@@ -2454,6 +2482,10 @@ msgid "Restart PKG Manager to use the new resolution."
 msgstr "Pro použití nového rozlišení restartujte PKG Manager."
 
 #: source/ui/screens/settings.cpp
+msgid "Dim when idle"
+msgstr "Ztmavit při nečinnosti"
+
+#: source/ui/screens/settings.cpp
 msgid "Sound effects"
 msgstr "Zvukové efekty"
 
@@ -2480,15 +2512,6 @@ msgstr "Ladicí protokol"
 #: source/ui/screens/settings.cpp
 msgid "Check now"
 msgstr "Ověřit"
-
-#: source/ui/screens/settings.cpp
-msgid "Checking…"
-msgstr "Ověřování…"
-
-#: source/ui/screens/settings.cpp
-#, c-format
-msgid "Up to date ({1})"
-msgstr "Aktuální ({1})"
 
 #: source/ui/screens/settings.cpp
 #, c-format

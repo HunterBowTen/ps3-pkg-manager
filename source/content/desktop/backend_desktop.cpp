@@ -36,7 +36,6 @@ public:
         caps_.pending_tasks = false;
         caps_.background_download = false;
         caps_.licenses = false;
-        caps_.delete_in_app = true;
         caps_.copy_from_ext_drives = false;
         caps_.github_releases = true;
         caps_.title_id_covers = true;
@@ -84,8 +83,8 @@ public:
         problem.clear();
         return true;
     }
-    bool launchable(const Item&) override { return false; }
-    InstallResult launch(const Item&) override { return {false, kNoInstalls}; }
+    const char* start_place(const Item&) override { return nullptr; }
+    std::string installed_content_id(const Item&) override { return ""; }
     InstallResult remove(const Item&) override { return {false, kNoInstalls}; }
 
     bool show_in_folder(const std::string& path, std::string& problem) override {
@@ -112,7 +111,6 @@ private:
         "PS3",
         N_("Show in folder"),
         "a PS3: Package Manager > Install Package Files",
-        "",
         "",
         "",
     };

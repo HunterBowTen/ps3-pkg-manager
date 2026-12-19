@@ -21,6 +21,7 @@ public:
     virtual void show() = 0;
     virtual void idle() {}
     virtual int animation_interval_ms() const { return 0; }
+    virtual void set_resting(bool resting) {}
 };
 
 class FrameSink {
@@ -33,6 +34,7 @@ public:
     virtual int pixel_width() const = 0;
     virtual int pixel_height() const = 0;
     virtual bool gpu() const = 0;
+    virtual void set_resting(bool resting) {}
 };
 
 class SoftwareSink final : public FrameSink {
@@ -45,6 +47,7 @@ public:
     int pixel_width() const override { return out_.pixel_width(); }
     int pixel_height() const override { return out_.pixel_height(); }
     bool gpu() const override { return false; }
+    void set_resting(bool resting) override { out_.set_resting(resting); }
 
 private:
     FramePresenter& out_;
@@ -63,6 +66,7 @@ public:
     int pixel_width() const override { return out_.pixel_width(); }
     int pixel_height() const override { return out_.pixel_height(); }
     bool gpu() const override { return true; }
+    void set_resting(bool resting) override { out_.set_resting(resting); }
 
 private:
     FramePresenter& out_;

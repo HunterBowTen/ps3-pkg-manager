@@ -1,9 +1,4 @@
-#include <lv2/process.h>
 #include <ppu-lv2.h>
-#include <sys/process.h>
-#include <sysmodule/sysmodule.h>
-#include <cell/np/drm.h>
-#include <cell/np/init.h>
 
 #include <stdlib.h>
 
@@ -209,47 +204,14 @@ bool release_install_task(int32_t, bool, std::string& problem) {
     return true;
 }
 
-std::string launch_path(const Item& item) {
-    if (item.title_id.size() != 9 || !lib::starts_with(item.title_id, "NP")) return "";
-    static std::map<std::string, std::pair<uint32_t, std::string>> known;
-    const uint32_t generation = store::installed_generation();
-    auto at = known.find(item.title_id);
-    if (at != known.end() && at->second.first == generation) return at->second.second;
-    const std::string eboot = "/dev_hdd0/game/" + item.title_id + "/USRDIR/EBOOT.BIN";
-    std::string path = lib::file_exists(eboot) ? eboot : "";
-    known[item.title_id] = {generation, path};
-    return path;
-}
-
-InstallResult launch_title(const Item& item) {
-    InstallResult r;
-    const std::string eboot = launch_path(item);
-    if (eboot.empty()) {
-        r.message = Tf("Start {1} from the XMB (Game).", {item.name});
-        return r;
-    }
-    static uint8_t np_pool[128 * 1024];
-    const int module = sysModuleLoad(SYSMODULE_SYSUTIL_NP);
-    int np = -1, licensed = -1;
-    if (module == 0) {
-        np = sceNpInit(sizeof(np_pool), np_pool);
-        if (np == 0 || np == (int)SCE_NP_ERROR_ALREADY_INITIALIZED)
-            licensed = sceNpDrmIsAvailable2(nullptr, eboot.c_str());
-    }
-    LOG("launch: %s (%s); NP module 0x%x, init 0x%x, licence check 0x%x", item.title_id.c_str(), eboot.c_str(),
-        (unsigned)module, (unsigned)np, (unsigned)licensed);
-    downloads().stop();
-    pal::system().shutdown();
-    if (licensed == 0)
-        sceNpDrmProcessExitSpawn2(nullptr, eboot.c_str(), nullptr, nullptr, 0, 0, 1001, SYS_PROCESS_SPAWN_STACK_SIZE_1M);
-    sysProcessExitSpawn2(eboot.c_str(), nullptr, nullptr, nullptr, 0, 1001, SYS_PROCESS_SPAWN_STACK_SIZE_1M);
-    r.message = Tf("Could not start {1}.", {item.name});
-    return r;
-}
-
 InstallResult delete_app(const Item& item) {
     InstallResult r;
-    r.message = Tf("Delete {1} from the XMB: under Game, select it, press Triangle and choose Delete.", {item.name});
+    r.message = store::app_delete_problem(item);
+    if (!r.message.empty()) return r;
+    const std::string folder = "/dev_hdd0/game/" + item.title_id;
+    r.ok = lib::remove_tree(folder);
+    LOG("delete: %s %s", folder.c_str(), r.ok ? "removed" : "not fully removed");
+    r.message = r.ok ? Tf("Deleted {1}.", {item.name}) : Tf("Could not delete {1}.", {item.name});
     return r;
 }
 

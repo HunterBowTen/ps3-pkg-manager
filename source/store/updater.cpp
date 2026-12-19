@@ -14,6 +14,7 @@
 #include "core/sha256.h"
 #include "core/text.h"
 #include "core/worker.h"
+#include "net/url.h"
 #include "net/client.h"
 #include "net/http.h"
 #include "store/github.h"
@@ -318,6 +319,110 @@ void shutdown() {
     if (g_joinable && (g_state == State::Checking || g_state == State::Downloading)) pthread_detach(g_thread);
     else if (g_joinable) pthread_join(g_thread, nullptr);
     g_joinable = false;
+}
+
+namespace {
+
+std::string xml_attribute(const std::string& tag, const char* name) {
+    const std::string key = std::string(" ") + name + "=";
+    size_t at = tag.find(key);
+    if (at == std::string::npos) return "";
+    at += key.size();
+    if (at >= tag.size() || (tag[at] != '"' && tag[at] != '\'')) return "";
+    const char quote = tag[at];
+    const size_t end = tag.find(quote, at + 1);
+    if (end == std::string::npos) return "";
+    return tag.substr(at + 1, end - at - 1);
+}
+
+bool plain_title_id(const std::string& id) {
+    return id.size() == 9 && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos;
+}
+
+}
+
+std::string title_patch_list_url(const std::string& title_id) {
+    return "https://a0.ww.np.dl.playstation.net/tpl/np/" + title_id + "/" + title_id + "-ver.xml";
+}
+
+bool parse_title_patches(const std::string& xml, const std::string& title_id, std::vector<TitlePatch>& out) {
+    out.clear();
+    const std::string trimmed = lib::trim(xml);
+    if (trimmed.empty()) return true;
+    const size_t head = trimmed.find("<titlepatch");
+    if (head == std::string::npos) return false;
+    const size_t head_end = trimmed.find('>', head);
+    if (head_end == std::string::npos) return false;
+    const std::string said = xml_attribute(trimmed.substr(head, head_end - head), "titleid");
+    if (!said.empty() && said != title_id) return false;
+    for (size_t at = trimmed.find("<package", head_end); at != std::string::npos; at = trimmed.find("<package", at + 1)) {
+        const size_t end = trimmed.find('>', at);
+        if (end == std::string::npos) return false;
+        const std::string tag = trimmed.substr(at, end - at);
+        TitlePatch p;
+        p.version = xml_attribute(tag, "version");
+        p.url = xml_attribute(tag, "url");
+        p.sha1 = xml_attribute(tag, "sha1sum");
+        p.system_version = xml_attribute(tag, "ps3_system_ver");
+        p.size = strtoull(xml_attribute(tag, "size").c_str(), nullptr, 10);
+        if (p.version.empty() || !lib::is_web_url(p.url)) continue;
+        out.push_back(std::move(p));
+    }
+    std::stable_sort(out.begin(), out.end(),
+                     [](const TitlePatch& a, const TitlePatch& b) { return compare_app_versions(a.version, b.version) < 0; });
+    return true;
+}
+
+TitlePatchCheck check_title_patches(const std::string& title_id) {
+    TitlePatchCheck check;
+    if (!plain_title_id(title_id)) {
+        check.problem = N_("This app has an invalid title ID.");
+        return check;
+    }
+    lib::HttpRequest r = lib::make_request(lib::Fetch::Api, title_patch_list_url(title_id));
+    r.verify_certificate = false;
+    const lib::HttpResponse resp = lib::http_request(r);
+    if (resp.status == 404 || (resp.ok() && lib::trim(resp.body).empty())) {
+        LOG("title update: %s: Sony lists no update", title_id.c_str());
+        check.ok = true;
+        return check;
+    }
+    if (!resp.ok()) {
+        LOG("title update: %s: status %d %s", title_id.c_str(), resp.status, resp.error.c_str());
+        check.problem = lib::describe_failure(resp);
+        return check;
+    }
+    if (!parse_title_patches(resp.body, title_id, check.patches)) {
+        LOG("title update: %s: the answer is not a patch list (%zu bytes)", title_id.c_str(), resp.body.size());
+        check.problem = N_("PlayStation Store: an answer PKG Manager could not read. Try again later.");
+        return check;
+    }
+    check.ok = true;
+    LOG("title update: %s: %zu updates listed, newest %s", title_id.c_str(), check.patches.size(),
+        check.patches.empty() ? "none" : check.patches.back().version.c_str());
+    return check;
+}
+
+std::vector<TitlePatch> newer_patches(const std::vector<TitlePatch>& patches, const std::string& installed) {
+    std::vector<TitlePatch> out;
+    for (const TitlePatch& p : patches)
+        if (installed.empty() || compare_app_versions(p.version, installed) > 0) out.push_back(p);
+    return out;
+}
+
+Item title_patch_item(const Item& title, const TitlePatch& patch) {
+    Item item;
+    item.url = patch.url;
+    item.title_id = title.title_id;
+    item.region = title.region;
+    item.name = title.name + " v" + patch.version;
+    item.version = patch.version;
+    item.size = patch.size;
+    item.size_exact = patch.size > 0;
+    item.category = Category::Updates;
+    const std::string file = lib::file_name(patch.url);
+    if (file.size() >= 36 && file[6] == '-' && file[16] == '_' && file[19] == '-') item.content_id = file.substr(0, 36);
+    return item;
 }
 
 }

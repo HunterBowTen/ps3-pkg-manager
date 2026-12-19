@@ -72,3 +72,38 @@ TEST(theme_styles) {
     CHECK(std::strcmp(ui::palette_label(ThemeId::Ps3, 2), "Gold") == 0);
     ui::set_theme(saved);
 }
+
+TEST(custom_colours_add_one_palette_to_every_theme) {
+    using namespace ui;
+    const ThemeId before = theme_id();
+    const int before_palette = palette_index();
+    const int wave = palette_count(ThemeId::Ps3);
+    std::vector<std::string> problems;
+    CHECK(load_custom_colours(R"({"name": "Night", "bg": "#010203", "accent": "A0B0C0", "cta": "#112233",
+                                  "glow": "#FFFFFF", "text": "white"})", problems) == 3);
+    CHECK(problems.size() == 2);
+    CHECK(custom_colours_loaded());
+    CHECK(palette_count(ThemeId::Ps3) == wave + 1);
+    CHECK(std::string(palette_label(ThemeId::Ps3, wave)) == "Night");
+    CHECK(is_custom_palette(ThemeId::Ps3, wave));
+    CHECK(!is_custom_palette(ThemeId::Ps3, 0));
+    set_theme(ThemeId::Ps3);
+    set_palette(0);
+    const Theme base = theme();
+    set_palette(wave);
+    CHECK(theme().bg == gfx::rgb(0x010203));
+    CHECK(theme().accent == gfx::rgb(0xA0B0C0));
+    CHECK(theme().text == base.text);
+    CHECK(style().cta == gfx::rgb(0x112233));
+    problems.clear();
+    CHECK(load_custom_colours(R"({"bg": "#FF0000"})", problems) == 1);
+    CHECK(std::string(palette_label(ThemeId::Ps3, wave)) == "Custom");
+    CHECK(theme().bg == gfx::rgb(0xFF0000));
+    CHECK(style().cta == gfx::rgb(0x4FA3FF));
+    CHECK(load_custom_colours("[1]", problems) == 0);
+    CHECK(!custom_colours_loaded());
+    CHECK(palette_count(ThemeId::Ps3) == wave);
+    CHECK(theme().bg == base.bg);
+    set_theme(before);
+    set_palette(before_palette);
+}

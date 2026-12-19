@@ -182,10 +182,9 @@ jobs:
             echo "::error::expected one package in dist/ps3, found ${#pkgs[@]}: ${pkgs[*]}"
             exit 1
           fi
-          cp "${pkgs[0]}" "release/PKGManager-$VERSION.pkg"
           cp "${pkgs[0]}" "release/PKGManager.pkg"
-          (cd release && shasum -a 256 -- "PKGManager-$VERSION.pkg" > "PKGManager-$VERSION.pkg.sha256" && cat -- *.sha256)
-          tools/release-notes.sh "$VERSION" "PKGManager-$VERSION.pkg" > notes.md
+          (cd release && shasum -a 256 -- "PKGManager.pkg" > "PKGManager.pkg.sha256" && cat -- *.sha256)
+          tools/release-notes.sh "$VERSION" "PKGManager.pkg" > notes.md
           printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [%s](%s/%s/tree/%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
             "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> notes.md
       - name: Publish ${{ env.TAG }}
@@ -199,8 +198,7 @@ jobs:
             kind=(--latest)
             title="${TITLE:-PKG Manager v$VERSION}"
           fi
-          gh release create "$TAG" "release/PKGManager-$VERSION.pkg" "release/PKGManager-$VERSION.pkg.sha256" \
-            "release/PKGManager.pkg" \
+          gh release create "$TAG" "release/PKGManager.pkg" "release/PKGManager.pkg.sha256" \
             --target "$GITHUB_SHA" \
             --title "$title" \
             --notes-file notes.md \
