@@ -15,6 +15,7 @@ All files below live in PKG Manager's data folder on the console, `/dev_hdd0/gam
 - [Local list files](#local-list-files)
 - [List formats](#list-formats)
 - [Title details: metadata.json](#title-details-metadatajson)
+- [Your own colours: colours.json](#your-own-colours-coloursjson)
 - [Servers that need a cookie or token](#servers-that-need-a-cookie-or-token)
 
 ## How lists are loaded and updated
@@ -181,6 +182,35 @@ To add or correct a title's details without editing its list, create `metadata.j
   }
 }
 ```
+
+## Your own colours: colours.json
+
+To use your own colours, create `colours.json` in the data folder. **Settings > Colours** then offers one more choice for every theme, named by `name` (or **Custom**). It starts from the theme's first colour set and replaces the colours you list, as `#RRGGBB`:
+
+```json
+{
+  "name": "Neon",
+  "bg": "#100020",
+  "bg_top": "#3A0A5C",
+  "accent": "#FF3CAC",
+  "focus": "#FF3CAC",
+  "cta": "#FF3CAC",
+  "cta_text": "#FFFFFF"
+}
+```
+
+| Key | Colours |
+| --- | --- |
+| `bg`, `bg_top` | the background, its bottom and top |
+| `surface`, `surface_hi` | panels, rows and menus, and their raised parts |
+| `text`, `muted`, `faint` | text, secondary text and the faintest text |
+| `accent`, `accent_text` | the selected row and the text on it |
+| `focus` | the ring around the selected title |
+| `divider` | lines between sections |
+| `error`, `success`, `warning` | messages and states |
+| `cta`, `cta_text` | the main button on a title's page and its text |
+
+PKG Manager reads the file at start and each time you change the theme or the colours, so after editing it over FTP, choose the colours again. A key it does not know, or a colour it cannot read, is skipped and named in the log.
 
 ## Servers that need a cookie or token
 

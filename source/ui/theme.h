@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <string>
+#include <vector>
 
 #include "gfx/canvas.h"
 
@@ -26,6 +27,12 @@ int palette_count(ThemeId id);
 const char* palette_label(ThemeId id, int index);
 void set_palette(int index);
 int palette_index();
+
+constexpr const char* kCustomColoursFile = "colours.json";
+int load_custom_colours(const std::string& json, std::vector<std::string>& problems);
+void clear_custom_colours();
+bool custom_colours_loaded();
+bool is_custom_palette(ThemeId id, int index);
 
 constexpr int kMinColumns = 4, kMaxColumns = 7, kDefaultColumns = 5;
 void set_grid_columns(int cols);

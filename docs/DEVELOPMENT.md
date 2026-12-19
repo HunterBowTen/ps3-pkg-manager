@@ -139,6 +139,8 @@ Where lists come from, the settings file, the PKGi import, every list format, `m
 | Update lists now | Downloads the lists' changes. |
 | App icon | PKG Manager's XMB icon: Gamepad box (default), Gear or Box. The XMB shows a new choice after you quit PKG Manager. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
+| Colours | The theme's colour sets, and **Custom** when the data folder has a [colours.json](CONFIG.md#your-own-colours-coloursjson). |
+| Dim when idle | After 2, 5, 10 (default) or 30 minutes without a button press the screen dims and is redrawn at most once a second, so the RSX and the console rest. Any button wakes it; that press does nothing else. Off keeps it lit. |
 | Language | The interface's language, of 19: English, Українська, Deutsch, Français, Español, Italiano, Português (Portugal), Português (Brasil), Polski, Čeština, Nederlands, Русский, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Filipino, Bahasa Indonesia. Until one is chosen, the console's own language when it is one of these, else English. See [Translations](#translations). |
 | Diagnostics | Off, Compact or Full. Compact shows CPU and RSX temperature, the frame rate (the last draw time while nothing moves) and the download speed beside the clock. Full shows a see-through panel under the header: a graph of the last 60 draw times against the frame budget, draw load, temperatures, fan speed, free memory and the network link. Temperatures turn amber from 70 °C and red from 78 °C. A value the console does not report is left out. |
 | Debug logging | Writes more detail to the log file (always on in pre-release builds). |
@@ -166,6 +168,7 @@ Everything is kept in `/dev_hdd0/game/PKG228000/USRDIR/data/`:
 | `ContentJSONs/` | Local, imported and cached content lists |
 | `Covers/` | Cached cover art, avatar and theme pictures |
 | `metadata.json` | Your own title details (optional) |
+| `colours.json` | Your own colours (optional, see [CONFIG.md](CONFIG.md#your-own-colours-coloursjson)) |
 | `Info/` | Cached game details and picture links, by content ID (256 zlib-compressed files) |
 | `Screenshots/` | Cached pictures: thumbnails, and full-screen copies of pictures you opened |
 | `OpenMedia/` | libretro-thumbnails name lists with their match keys (`.idx`, kept 30 days) |

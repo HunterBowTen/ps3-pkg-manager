@@ -147,7 +147,26 @@ void open_language_menu(const Context& ctx) {
     open_menu(ctx, N_("Language"), std::move(items));
 }
 
+void read_custom_colours(const Context& ctx) {
+    static std::string last;
+    static bool read_before = false;
+    std::string text;
+    const bool found = lib::read_file(lib::join_path(ctx.storage().data_root(), kCustomColoursFile), text, 64 * 1024);
+    if (read_before && text == last) return;
+    read_before = true;
+    last = text;
+    if (!found) {
+        clear_custom_colours();
+        return;
+    }
+    std::vector<std::string> problems;
+    const int count = load_custom_colours(text, problems);
+    LOG("theme: %s: %d colours%s", kCustomColoursFile, count, problems.empty() ? "" : ", with problems:");
+    for (const std::string& problem : problems) LOG("theme: %s: %s", kCustomColoursFile, problem.c_str());
+}
+
 void apply_appearance(const Context& ctx, const store::Config& cfg) {
+    read_custom_colours(ctx);
     const ThemeId id = theme_from_name(cfg.theme);
     set_theme(id);
     const auto pal = cfg.palettes.find(theme_name(id));
