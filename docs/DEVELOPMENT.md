@@ -250,7 +250,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 3. Review the dry run on the pull request. The [release workflow](../.github/workflows/release.yml) posts the draft notes and blocks a version bump with missing or invalid notes.
 4. After merging, open **Actions → release → Run workflow**. Choose `main` to publish `v<version>` as **Latest**. Consoles and the website use this release. Any other branch produces a tester pre-release tagged `v<version>-pre.<commit>`. To retry a failed run, run the workflow again.
 
-The workflow runs tests, builds with `DEBUG_LOG=0` and attaches `PKGManager-<version>.pkg`, its `.sha256` file and an identical copy named `PKGManager.pkg` for the permanent download link.
+The workflow runs tests, builds with `DEBUG_LOG=0` and attaches `PKGManager.pkg` and its `.sha256` file. The fixed name keeps the permanent download link working and puts all of a release's downloads on one counter.
 
 #### Writing release notes
 
