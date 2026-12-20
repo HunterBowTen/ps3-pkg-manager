@@ -192,14 +192,45 @@ void copy_frame_to(u32 index) {
     rsxSetTransferScaleSurface(g_gcm, &scale, &surface);
 }
 
-void flip() {
-    gcmSetFlip(g_gcm, current);
+namespace {
+s32 g_flip_error = 0;
+u64 g_flip_vblank = 0;
+s64 g_flip_time = 0;
+FlipFault g_flip_fault = kFlipFaultNone;
+}
+
+bool flip() {
+    const FlipFault fault = g_flip_fault;
+    g_flip_fault = kFlipFaultNone;
+    const s32 rc = fault == kFlipFaultFail ? (s32)0x80410001 : fault == kFlipFaultDrop ? 0 : gcmSetFlip(g_gcm, current);
     rsxFlushBuffer(g_gcm);
+    if (rc != 0) {
+        g_flip_error = rc;
+        return false;
+    }
     gcmSetWaitFlip(g_gcm);
+    g_flip_vblank = gcmGetVBlankCount();
+    g_flip_time = gcmGetLastFlipTime();
     g_flip_pending = true;
     current ^= 1;
     set_render_target(current);
+    return true;
 }
+
+s32 last_flip_error() { return g_flip_error; }
+
+HeldFlip held_flip() {
+    HeldFlip h;
+    h.status = gcmGetFlipStatus();
+    const u64 vblanks = gcmGetVBlankCount();
+    h.vblanks = vblanks >= g_flip_vblank ? vblanks - g_flip_vblank : 0;
+    h.flipped_since = gcmGetLastFlipTime() != g_flip_time;
+    videoState state;
+    if (videoGetState(0, 0, &state) == 0) h.video_state = state.state;
+    return h;
+}
+
+void inject_flip_fault(FlipFault fault) { g_flip_fault = fault; }
 
 bool flip_done() {
     if (!g_flip_pending) return true;

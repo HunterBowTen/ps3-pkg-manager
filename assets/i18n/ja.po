@@ -101,8 +101,8 @@ msgstr "パッケージのコンテンツIDがリストのライセンスと一�
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
-msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
-msgstr "{1}はUSBドライブ上にあります。「Package Manager > Install Package Files」からインストールしてください。"
+msgid "{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, select it and press X. It installs straight from the USB drive."
+msgstr ""
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
@@ -229,8 +229,12 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "{1}にダウンロードタスクを準備できませんでした（{2}の空きはありますか？）。"
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "キーファイル：見つかりません。PKG Managerにはキーは含まれていません。ダウンロードとインストールはなくても動作しますが、ライセンスの作成、アバターとテーマの画像、パッケージのアイコンと背景はオフになります。READMEの「キーファイル」を参照してください。"
+msgid "Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in keys. Avatar and theme pictures need the keys file. See the README, Keys file."
+msgstr ""
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. This build has no built-in keys, so licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr ""
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -700,6 +704,10 @@ msgid "Paused."
 msgstr "一時停止しました。"
 
 #: source/store/downloads.cpp
+msgid "The download could not be read back from its drive, so it was kept. Try again."
+msgstr "ダウンロードをドライブから読み直せなかったため、ファイルは残してあります。もう一度お試しください。"
+
+#: source/store/downloads.cpp
 msgid "The server did not send a PS3 package (the file was removed)."
 msgstr "サーバーから送られてきたのはPS3のパッケージではありませんでした（ファイルは削除されました）。"
 
@@ -821,14 +829,6 @@ msgid "The install did not start."
 msgstr "インストールが開始されませんでした。"
 
 #: source/store/installer.cpp
-msgid "This PKG is already being installed."
-msgstr "このPKGはすでにインストール中です。"
-
-#: source/store/installer.cpp
-msgid "This download is incomplete or is not a package. Delete its download files and download it again."
-msgstr "このダウンロードは不完全か、パッケージではありません。ダウンロードファイルを削除して、もう一度ダウンロードしてください。"
-
-#: source/store/installer.cpp
 #, c-format
 msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
 msgstr "ダウンロードは完了しましたが、インストールに失敗しました。{1}ダウンロードしたPKGは保持されています。失敗したタスクは解除しました。「インストール」を再試行してください。"
@@ -849,8 +849,18 @@ msgstr "{1}：インストール用のコピーは完了しましたが、バー
 
 #: source/store/installer.cpp
 #, c-format
+msgid "{1} installed. Downloaded PKG deleted."
+msgstr ""
+
+#: source/store/installer.cpp
+#, c-format
 msgid "{1} installed. Downloaded PKG kept."
 msgstr "{1}をインストールしました。ダウンロードしたPKGは保持されています。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed, but its PKG could not be deleted: {2}"
+msgstr ""
 
 #: source/store/installer.cpp
 msgid "No install is waiting on this PKG."
@@ -896,6 +906,14 @@ msgstr "{1}：インストールに失敗しました。{2}ダウンロードし
 #, c-format
 msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
 msgstr "{1}：待機をやめました。インストールは確認されていません。{2}ダウンロードしたPKGは保持されています。「インストール」を再試行してください。"
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "このPKGはすでにインストール中です。"
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "このダウンロードは不完全か、パッケージではありません。ダウンロードファイルを削除して、もう一度ダウンロードしてください。"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -1119,7 +1137,7 @@ msgstr "カーソル"
 msgid "Caps"
 msgstr "大文字"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "削除"
 
@@ -1253,12 +1271,12 @@ msgid "Black"
 msgstr "黒"
 
 #: source/ui/theme.cpp
-msgid "Blue"
-msgstr "青"
+msgid "Deep silver"
+msgstr "ディープシルバー"
 
 #: source/ui/theme.cpp
-msgid "Silver"
-msgstr "銀"
+msgid "Blue"
+msgstr "青"
 
 #: source/ui/theme.cpp
 msgid "Gold"
@@ -1648,11 +1666,6 @@ msgstr "入手元"
 msgid "Pictures"
 msgstr "画像"
 
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Deleting {1}..."
-msgstr "{1}を削除しています..."
-
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1784,30 +1797,12 @@ msgstr "インストールを解決"
 
 #: source/ui/screens/details.cpp
 msgid "How to start"
-msgstr "起動方法"
+msgstr ""
 
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Start {1} from the XMB: open {2} and select it."
 msgstr "{1}はXMBから起動します。{2}を開いて選択してください。"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "{1}を削除しますか？"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "インストール済みのタイトル{1}を削除します。ダウンロードしたPKGファイルは保持されます。"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "ゲーム本体を削除"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "アプリ本体を削除"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -2423,6 +2418,14 @@ msgid "Download folder"
 msgstr "保存フォルダー"
 
 #: source/ui/screens/settings.cpp
+msgid "Send to XMB when downloaded"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Delete PKG after install"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "更新中…"
 
@@ -2439,12 +2442,24 @@ msgid "Colours"
 msgstr "配色"
 
 #: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "新しいアイコンは、PKG Managerを終了するとXMBに表示されます。"
+
+#: source/ui/screens/settings.cpp
 msgid "App icon"
 msgstr "アプリのアイコン"
 
 #: source/ui/screens/settings.cpp
-msgid "The XMB shows the new icon after you quit PKG Manager."
-msgstr "新しいアイコンは、PKG Managerを終了するとXMBに表示されます。"
+msgid "Icon colour"
+msgstr "アイコンの色"
+
+#: source/ui/screens/settings.cpp
+msgid "Colour"
+msgstr "カラー"
+
+#: source/ui/screens/settings.cpp
+msgid "Grey"
+msgstr "グレー"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

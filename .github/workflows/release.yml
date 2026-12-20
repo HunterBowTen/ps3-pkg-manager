@@ -171,6 +171,22 @@ jobs:
           path: build/ccache
           key: ps3-ccache-release-${{ env.PS3DK_REF }}-${{ github.sha }}
           restore-keys: ps3-ccache-release-${{ env.PS3DK_REF }}-
+      - name: Built-in keys (from the PKGM_KEYS secret, never committed)
+        env:
+          PKGM_KEYS: ${{ secrets.PKGM_KEYS }}
+        run: |
+          if [ -z "$PKGM_KEYS" ]; then
+            if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+              echo "::error::The PKGM_KEYS secret is not set: the release would ship without its built-in keys"
+              exit 1
+            fi
+            echo "::warning::PKGM_KEYS is not set: this dry run builds without built-in keys"
+            exit 0
+          fi
+          keys="$RUNNER_TEMP/keys.txt"
+          printf '%s\n' "$PKGM_KEYS" > "$keys"
+          python3 -I tools/make-builtin-keys.py "$keys"
+          rm -f "$keys"
       - name: Build the package (no debug log)
         run: DEBUG_LOG=0 PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
       - name: Release files

@@ -724,15 +724,29 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     if (!file_exists(sparse_path)) write_file_atomic(sparse_path, "written by ranges; see .chunks\n");
     if (file_exists(notes_path)) remove_file(notes_path);
 
+    FILE* out = fopen(temp.c_str(), "r+b");
+    if (!out) {
+        HttpResponse r;
+        r.error = "Could not open " + path + ".";
+        r.storage_failed = true;
+        return r;
+    }
+    std::mutex io;
     auto worker = [&] {
-        FILE* out = fopen(temp.c_str(), "r+b");
-        if (!out) {
-            std::lock_guard<std::mutex> l(lock);
-            write_failed = true;
-            stop = true;
-            return;
-        }
-        setvbuf(out, nullptr, _IOFBF, 1 << 20);
+        std::string pending;
+        uint64_t pending_at = 0;
+        const auto write_pending = [&] {
+            if (pending.empty()) return true;
+            std::lock_guard<std::mutex> l(io);
+            const uint64_t write_start = pal::clock().now_ms();
+            const bool ok = lib::seek_file(out, pending_at) && fwrite(pending.data(), 1, pending.size(), out) == pending.size();
+            if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100)
+                LOG("download: writing %u bytes at %llu MB took %llu ms", (unsigned)pending.size(),
+                    (unsigned long long)(pending_at >> 20), (unsigned long long)took);
+            pending_at += pending.size();
+            pending.clear();
+            return ok;
+        };
         bool use_direct = !direct_url.empty();
         int failures = 0;
         while (!stop) {
@@ -757,16 +771,11 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             if (!condition.empty()) r.headers.emplace_back("If-Range", condition);
             bool accepted = false, disk = true;
             const uint64_t before = from;
+            pending.clear();
             const HttpResponse got = perform(r, [&](const char* data, size_t size) {
                 if (!accepted) return true;
-                const uint64_t write_start = pal::clock().now_ms();
-                if (fwrite(data, 1, size, out) != size) { disk = false; return false; }
-                if (const uint64_t took = pal::clock().now_ms() - write_start; took >= 100) {
-                    uint64_t at = 0;
-                    lib::file_position(out, at);
-                    LOG("download: writing %u bytes at %llu MB took %llu ms", (unsigned)size,
-                        (unsigned long long)(at >> 20), (unsigned long long)took);
-                }
+                pending.append(data, size);
+                if (pending.size() >= (1u << 20) && !write_pending()) { disk = false; return false; }
                 {
                     std::lock_guard<std::mutex> l(lock);
                     done[i] += size;
@@ -784,10 +793,15 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
                     stop = true;
                     return false;
                 }
-                accepted = ranged && a == start && b == end && lib::seek_file(out, start);
+                accepted = ranged && a == start && b == end;
+                pending_at = start;
                 return accepted || raw.status >= 400;
             });
-            const bool flushed = fflush(out) == 0;
+            bool flushed = write_pending();
+            if (flushed) {
+                std::lock_guard<std::mutex> io_lock(io);
+                flushed = fflush(out) == 0;
+            }
             std::unique_lock<std::mutex> l(lock);
             taken[i] = 0;
             if (!disk || !flushed) {
@@ -814,7 +828,6 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
             l.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(400 * failures));
         }
-        fclose(out);
     };
     std::atomic<int> next_connection{0};
     const std::function<void()> connection = [&] {
@@ -824,6 +837,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     };
     const int team_threads = connection_team().start(connection);
     if (team_threads == 0) {
+        fclose(out);
         HttpResponse response;
         response.error = N_("Could not start a download worker. The partial download was kept; try again.");
         return response;
@@ -849,6 +863,7 @@ HttpResponse parallel_once(const HttpRequest& request, const std::string& path, 
     }
     stop = true;
     connection_team().wait();
+    fclose(out);
 
     HttpResponse response;
     response.final_url = direct_url;

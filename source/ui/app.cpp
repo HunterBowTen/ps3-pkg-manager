@@ -574,6 +574,7 @@ void App::run() {
             usb_asked = store::installed_generation();
             offer_usb_cleanup(ctx_);
         }
+        send_finished_downloads(ctx_);
         lap(kWork);
 
         bool pointed = false;

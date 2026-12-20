@@ -1,5 +1,8 @@
 include $(sort $(wildcard mk/*.mk))
 
+# Built-in keys come from a keys file outside the repository; see tools/make-builtin-keys.py.
+$(shell python3 -I tools/make-builtin-keys.py --quiet >/dev/null 2>&1)
+
 HOST_OS := $(shell uname -s)
 ifeq ($(HOST_OS),Darwin)
 MBEDTLS_PREFIX ?= $(shell brew --prefix mbedtls@3 2>/dev/null)

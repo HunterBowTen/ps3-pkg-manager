@@ -183,6 +183,8 @@ void Catalog::load_config() {
     config_.download_to_usb = dl["downloadToUsb"].boolean(config_.download_path != console_download_path());
     if (config_.download_to_usb && config_.download_path == console_download_path()) config_.download_path.clear();
     if (!config_.download_to_usb) config_.download_path = console_download_path();
+    config_.delete_pkg_after_install = dl["deletePkgAfterInstall"].boolean(true);
+    config_.send_to_xmb_when_downloaded = dl["sendToXmbWhenDownloaded"].boolean(true);
     const std::string sort = lib::lower(filtering["SORT"]["type"].str());
     if (sort == "size" || sort == "region" || sort == "name" || sort == "titleid") config_.sort = sort;
     config_.ascending = filtering["SORT"]["ascending"].boolean(true);
@@ -252,6 +254,8 @@ void Catalog::load_config() {
             if (i > 0 && i < 16) config_.palettes[name] = (int)i;
         }
         if (config_.theme_chosen && !known) config_.palettes.erase("ps3");
+        if (plus["palettesVersion"].integer(1) < 2 && config_.palettes.count("ps3") && config_.palettes["ps3"] == 1)
+            config_.palettes.erase("ps3");
         config_.grid_columns = (int)std::max<int64_t>(4, std::min<int64_t>(7, plus["gridColumns"].integer(5)));
         config_.start_tab = plus["startTab"].str();
         const std::string lang = lib::supported_language(plus["language"].str());
@@ -303,6 +307,8 @@ void Catalog::save_config() {
     lib::Json dl = prefs["DOWNLOADS"].is_object() ? prefs["DOWNLOADS"] : lib::Json::object();
     dl.set("downloadPath", config_.download_path);
     dl.set("downloadToUsb", config_.download_to_usb);
+    dl.set("deletePkgAfterInstall", config_.delete_pkg_after_install);
+    dl.set("sendToXmbWhenDownloaded", config_.send_to_xmb_when_downloaded);
     prefs.set("DOWNLOADS", dl);
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
     prefs.set("APPLICATION", app);
@@ -318,6 +324,7 @@ void Catalog::save_config() {
     lib::Json pal = lib::Json::object();
     for (const auto& p : config_.palettes) pal.set(p.first, (int64_t)p.second);
     plus.set("palettes", pal);
+    plus.set("palettesVersion", (int64_t)2);
     plus.set("gridColumns", (int64_t)config_.grid_columns);
     plus.set("startTab", config_.start_tab);
     plus.set("language", config_.language);

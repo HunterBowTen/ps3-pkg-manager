@@ -60,6 +60,7 @@ struct PackageHeader {
     uint32_t content_type = 0;
 };
 std::string self_install_problem(const std::string& source, const Item& item);
+std::string install_problem(const std::string& file, const Item& item);
 bool read_package_header(const std::string& source, PackageHeader& out);
 
 }

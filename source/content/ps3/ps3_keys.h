@@ -35,6 +35,8 @@ bool have_all(std::initializer_list<Id> ids);
 bool packages();
 bool licences();
 bool npdrm_files();
+// Whether this build has keys built in (a release build does; a build without a keys file does not).
+bool built_in();
 
 struct Status {
     bool found = false;
@@ -46,7 +48,7 @@ struct Status {
 
 Status load(const std::string& path);
 Status load_text(const std::string& text, const std::string& path = "");
-void clear();
+void clear(bool builtins = true);
 const Status& status();
 std::string about_text();
 

@@ -350,7 +350,10 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
         if (lib::file_exists(lib::join_path(at,"act.dat"))) folders.push_back(at);
     }
     if (folders.empty()) return {true,N_("No activated account on the console; the licence was not finished.")};
-    if (!ps3keys::licences()) return {true,N_("The licence needs the keys file; see the developer guide.")};
+    if (!ps3keys::licences()) {
+        LOG("licence: %s.rap saved; no RIF made, the licence keys are not loaded", item.content_id.c_str());
+        return {true,N_("The licence needs the keys file; see the developer guide.")};
+    }
     Key idps{};
     if (!read_idps(idps)) return {false,N_("The console could not be identified; the licence was not finished.")};
     int saved = 0, kept = 0;

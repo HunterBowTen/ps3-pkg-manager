@@ -40,6 +40,10 @@ void install_file(const Context& ctx, const std::string& path, const Item& item,
         show_install_help(ctx, item, result.note);
         return;
     }
+    if (result.by_hand) {
+        open_menu(ctx, Tf("How to install {1}", {item.name}), {{N_("OK"), nullptr, [] {}, nullptr}}, result.message);
+        return;
+    }
     ctx.app.toast(result.message);
 }
 
@@ -75,6 +79,8 @@ void copy_then_install(const Context& ctx, const std::string& path, const Item& 
         else if (!out) problem = N_("the console's packages folder could not be written");
         uint64_t done = 0, told_at = ctx.clock().now_ms();
         if (in && out) {
+            setvbuf(in, nullptr, _IOFBF, 1 << 20);
+            setvbuf(out, nullptr, _IOFBF, 1 << 20);
             constexpr size_t kChunk = 1 << 20;
             std::unique_ptr<char[]> buffer(new char[kChunk]);
             size_t n;
@@ -172,6 +178,31 @@ void open_install_recovery(const Context& ctx, const std::string& path, const st
     open_menu(ctx, N_("Resolve installation"), std::move(items), progress.message);
 }
 
+}
+
+void send_finished_downloads(const Context& ctx) {
+    static uint64_t revision = ~0ull;
+    static std::set<uint64_t> finished;
+    static bool known = false;
+    const content::Capabilities& caps = ctx.content.caps();
+    const auto cat = ctx.store.catalog();
+    if (!caps.installs || !caps.pending_tasks || !cat || !cat->loaded()) return;
+    store::Downloads& downloads = ctx.store.downloads();
+    if (downloads.revision() == revision) return;
+    revision = downloads.revision();
+    for (const store::Job& job : downloads.snapshot()) {
+        if (job.state != store::JobState::Done || !finished.insert(job.id).second || !known) continue;
+        if (!cat->config().send_to_xmb_when_downloaded || job.install_state != store::DownloadInstallState::None) continue;
+        if (!lib::starts_with(job.path, store::console_download_path()) || ctx.content.on_fat32_drive(job.path) ||
+            lib::usb_ext::handles(job.path) || !store::install_problem(job.path, job.item).empty())
+            continue;
+        const auto result = store::install_local(job.path, job.item);
+        detail::forget_file_states();
+        LOG("installer: %s sent to the XMB when its download finished: %s", job.item.title_id.c_str(),
+            result.ok ? "queued" : result.message.c_str());
+        ctx.app.toast(result.message);
+    }
+    known = true;
 }
 
 void offer_usb_cleanup(const Context& ctx) {

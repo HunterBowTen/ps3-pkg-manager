@@ -1,4 +1,5 @@
 #include "content/ps3/ps3_keys.h"
+#include "content/ps3/ps3_keys_builtin.h"
 
 #include <string.h>
 
@@ -64,15 +65,22 @@ bool packages() { return have_all({Id::PkgPs3, Id::PkgPsp}); }
 bool licences() {
     return have_all({Id::RapInit, Id::RapPbox, Id::RapE1, Id::RapE2, Id::NpdrmConst, Id::RifKey, Id::RifSignPrivate});
 }
+bool built_in() { return kBuiltinCount > 0; }
 bool npdrm_files() {
     return have_all({Id::RapInit, Id::RapPbox, Id::RapE1, Id::RapE2, Id::EdatOmacTitle, Id::EdatOmacHeader,
                      Id::EdatFreeLicence, Id::EdatSdatKey, Id::EdatDataKey0, Id::EdatDataKey1});
 }
 
-void clear() {
+void clear(bool builtins) {
     memset(g_value, 0, sizeof g_value);
     memset(g_have, 0, sizeof g_have);
     g_status = Status();
+    if (!builtins) return;
+    for (size_t i = 0; i < kBuiltinCount; ++i) {
+        const int index = (int)kBuiltin[i].id;
+        memcpy(g_value[index], kBuiltin[i].value, kKnown[index].size);
+        g_have[index] = true;
+    }
 }
 
 Status load_text(const std::string& text, const std::string& path) {
@@ -150,10 +158,12 @@ Status load(const std::string& path) {
 const Status& status() { return g_status; }
 
 std::string about_text() {
+    if (!g_status.found && built_in())
+        return lib::T("Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in "
+                      "keys. Avatar and theme pictures need the keys file. See the README, Keys file.");
     if (!g_status.found)
-        return lib::T("Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; "
-                      "licences, avatar and theme pictures, and package icons and backgrounds are off. "
-                      "See the README, Keys file.");
+        return lib::T("Keys file: not found. This build has no built-in keys, so licences, avatar and theme "
+                      "pictures, and package icons and backgrounds are off. See the README, Keys file.");
     std::string text = lib::Tf("Keys file: found, {1} of {2} keys loaded.",
                                {std::to_string(g_status.loaded), std::to_string((int)Id::Count)});
     if (g_status.loaded < (int)Id::Count)

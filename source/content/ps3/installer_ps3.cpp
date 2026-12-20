@@ -62,7 +62,8 @@ InstallResult platform_install_local(const std::string& file, const Item& item) 
     const license::Result licence = license::prepare(licensed);
     if (!licence.ok) { r.message = licence.message; return r; }
     if (!lib::starts_with(file, "/dev_hdd0/")) {
-        r.message = Tf("{1} is on a USB drive: install it from Package Manager > Install Package Files.", {item.name});
+        r.message = Tf("{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, "
+                       "select it and press X. It installs straight from the USB drive.", {item.name});
         r.by_hand = true;
         return r;
     }

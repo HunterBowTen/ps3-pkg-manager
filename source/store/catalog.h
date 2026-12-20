@@ -95,6 +95,8 @@ int next_idle_dim(int minutes, int step);
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
+    bool delete_pkg_after_install = true;
+    bool send_to_xmb_when_downloaded = true;
     bool debug_log = false;
     std::string theme = "ps3";
     bool theme_chosen = false;

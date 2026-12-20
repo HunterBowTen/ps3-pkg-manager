@@ -353,6 +353,22 @@ private:
                 if (!ctx.content.show_in_folder(store::console_download_path(), problem)) ctx.app.toast(T(problem));
             }, nullptr, false});
         }
+        if (ctx.content.caps().installs && ctx.content.caps().pending_tasks) {
+            const auto toggle = [cat] {
+                cat->config().send_to_xmb_when_downloaded = !cat->config().send_to_xmb_when_downloaded;
+                cat->save_config();
+            };
+            rows_.push_back({N_("Send to XMB when downloaded"), onoff(cfg.send_to_xmb_when_downloaded), toggle,
+                             [toggle](int) { toggle(); }, false});
+        }
+        if (ctx.content.caps().installs) {
+            const auto toggle = [cat] {
+                cat->config().delete_pkg_after_install = !cat->config().delete_pkg_after_install;
+                cat->save_config();
+            };
+            rows_.push_back({N_("Delete PKG after install"), onoff(cfg.delete_pkg_after_install), toggle,
+                             [toggle](int) { toggle(); }, false});
+        }
         rows_.push_back({N_("Content"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Content sources"), "", [&ctx = ctx] { open_content_sources(ctx); }, nullptr, false});
         rows_.push_back({N_("Update lists now"),
@@ -383,21 +399,30 @@ private:
                                  },
                                  false});
         }
-        if (ctx.content.caps().app_icon)
+        if (ctx.content.caps().app_icon) {
+            const auto set_icon = [cat, &ctx = ctx](const std::string& key) {
+                std::string problem;
+                if (!apply_app_icon(ctx, key, problem)) {
+                    ctx.app.toast(T(problem));
+                    return;
+                }
+                cat->config().app_icon = key;
+                cat->save_config();
+                ctx.app.toast(N_("The XMB shows the new icon after you quit PKG Manager."));
+            };
             rows_.push_back({N_("App icon"), app_icons()[app_icon_index(cfg.app_icon)].label, nullptr,
-                             [cat, &ctx = ctx](int step) {
-                                 const int n = (int)app_icons().size();
-                                 const AppIcon& next = app_icons()[(app_icon_index(cat->config().app_icon) + step + n) % n];
-                                 std::string problem;
-                                 if (!apply_app_icon(ctx, next.key, problem)) {
-                                     ctx.app.toast(T(problem));
-                                     return;
-                                 }
-                                 cat->config().app_icon = next.key;
-                                 cat->save_config();
-                                 ctx.app.toast(N_("The XMB shows the new icon after you quit PKG Manager."));
+                             [cat, set_icon](int step) {
+                                 const std::string& key = cat->config().app_icon;
+                                 set_icon(app_icon_key(app_icon_index(key) + step, app_icon_in_colour(key)));
                              },
                              false});
+            const auto flip_colour = [cat, set_icon] {
+                const std::string& key = cat->config().app_icon;
+                set_icon(app_icon_key(app_icon_index(key), !app_icon_in_colour(key)));
+            };
+            rows_.push_back({N_("Icon colour"), app_icon_in_colour(cfg.app_icon) ? N_("Colour") : N_("Grey"), flip_colour,
+                             [flip_colour](int) { flip_colour(); }, false});
+        }
         rows_.push_back({N_("Grid size"), Tf("{1} a row", {std::to_string(ctx.metrics.grid_columns(cfg.grid_columns))}), nullptr,
                          [cat, &ctx = ctx](int step) {
                              auto& c = cat->config();

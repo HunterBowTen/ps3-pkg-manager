@@ -183,19 +183,30 @@ const std::vector<AppIcon>& app_icons() {
     return all;
 }
 
+namespace {
+const char kColour[] = "-colour";
+}
+
+bool app_icon_in_colour(const std::string& key) { return lib::ends_with(key, kColour); }
+
 int app_icon_index(const std::string& key) {
+    const std::string shape = app_icon_in_colour(key) ? key.substr(0, key.size() - strlen(kColour)) : key;
     for (int i = 0; i < (int)app_icons().size(); ++i)
-        if (key == app_icons()[i].key) return i;
+        if (shape == app_icons()[i].key) return i;
     return 0;
 }
 
+std::string app_icon_key(int index, bool colour) {
+    const int n = (int)app_icons().size();
+    return std::string(app_icons()[((index % n) + n) % n].key) + (colour ? kColour : "");
+}
+
 bool read_app_icon(const Context& ctx, const std::string& key, std::string& png) {
-    const AppIcon& icon = app_icons()[app_icon_index(key)];
+    const std::string name = app_icon_key(app_icon_index(key), app_icon_in_colour(key));
     const std::string root = ctx.storage().assets_root();
-    const std::string file = std::string("icons/") + icon.key + ".png";
-    const std::string path = lib::join_path(root, file);
-    if (lib::read_file(path, png, 1 << 20) && !png.empty()) return true;
-    const std::string source = icon.key == std::string("gamepad-box") ? "ps3/ICON0.PNG" : "ps3/" + file;
+    const std::string file = "icons/" + name + ".png";
+    if (lib::read_file(lib::join_path(root, file), png, 1 << 20) && !png.empty()) return true;
+    const std::string source = name == "gamepad-box" ? "ps3/ICON0.PNG" : "ps3/" + file;
     return lib::read_file(lib::join_path(root, source), png, 1 << 20) && !png.empty();
 }
 
