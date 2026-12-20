@@ -352,7 +352,7 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
     if (folders.empty()) return {true,N_("No activated account on the console; the licence was not finished.")};
     if (!ps3keys::licences()) {
         LOG("licence: %s.rap saved; no RIF made, the licence keys are not loaded", item.content_id.c_str());
-        return result;
+        return {true,N_("The licence needs the keys file; see the developer guide.")};
     }
     Key idps{};
     if (!read_idps(idps)) return {false,N_("The console could not be identified; the licence was not finished.")};

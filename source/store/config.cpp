@@ -254,6 +254,8 @@ void Catalog::load_config() {
             if (i > 0 && i < 16) config_.palettes[name] = (int)i;
         }
         if (config_.theme_chosen && !known) config_.palettes.erase("ps3");
+        if (plus["palettesVersion"].integer(1) < 2 && config_.palettes.count("ps3") && config_.palettes["ps3"] == 1)
+            config_.palettes.erase("ps3");
         config_.grid_columns = (int)std::max<int64_t>(4, std::min<int64_t>(7, plus["gridColumns"].integer(5)));
         config_.start_tab = plus["startTab"].str();
         const std::string lang = lib::supported_language(plus["language"].str());
@@ -322,6 +324,7 @@ void Catalog::save_config() {
     lib::Json pal = lib::Json::object();
     for (const auto& p : config_.palettes) pal.set(p.first, (int64_t)p.second);
     plus.set("palettes", pal);
+    plus.set("palettesVersion", (int64_t)2);
     plus.set("gridColumns", (int64_t)config_.grid_columns);
     plus.set("startTab", config_.start_tab);
     plus.set("language", config_.language);

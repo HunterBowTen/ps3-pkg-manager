@@ -501,7 +501,7 @@ void run_one(uint64_t id) {
         j.state = JobState::Failed;
         unsigned char head[4] = {};
         FILE* f = lib::open_file(path, "rb");
-        const bool readable = f && fread(head, 1, sizeof head, f) == sizeof head;
+        const bool readable = f && (fread(head, 1, sizeof head, f) == sizeof head || !ferror(f));
         if (f) fclose(f);
         LOG("downloads: %s is not a package: %s, it starts %02x %02x %02x %02x", item.title_id.c_str(),
             readable ? "read back" : "it could not be read back", head[0], head[1], head[2], head[3]);
