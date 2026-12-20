@@ -99,8 +99,8 @@ msgstr "Ідентифікатор вмісту пакета відрізняє�
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
-msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
-msgstr "{1} на USB-накопичувачі: встановіть його через Package Manager > Install Package Files."
+msgid "{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, select it and press X. It installs straight from the USB drive."
+msgstr ""
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
@@ -227,8 +227,12 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Не вдалося підготувати завдання завантаження в {1} (чи вільно {2}?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Файл ключів: не знайдено. PKG Manager не містить жодних ключів. Завантаження й установлення працюють і без нього; створення ліцензій, зображення аватарів і тем, а також значки й фони пакетів вимкнено. Див. README, розділ «Файл ключів»."
+msgid "Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in keys. Avatar and theme pictures need the keys file. See the README, Keys file."
+msgstr ""
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. This build has no built-in keys, so licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr ""
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -698,6 +702,10 @@ msgid "Paused."
 msgstr "Призупинено."
 
 #: source/store/downloads.cpp
+msgid "The download could not be read back from its drive, so it was kept. Try again."
+msgstr "Не вдалося знову прочитати завантаження з накопичувача, тому файл збережено. Спробуйте ще раз."
+
+#: source/store/downloads.cpp
 msgid "The server did not send a PS3 package (the file was removed)."
 msgstr "Сервер надіслав не пакет PS3 (файл видалено)."
 
@@ -819,14 +827,6 @@ msgid "The install did not start."
 msgstr "Встановлення не почалося."
 
 #: source/store/installer.cpp
-msgid "This PKG is already being installed."
-msgstr "Цей PKG уже встановлюється."
-
-#: source/store/installer.cpp
-msgid "This download is incomplete or is not a package. Delete its download files and download it again."
-msgstr "Це завантаження неповне або не є пакетом. Видаліть файли завантаження й завантажте знову."
-
-#: source/store/installer.cpp
 #, c-format
 msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
 msgstr "Завантажено; встановлення не вдалося. {1} Завантажений PKG збережено. Невдале завдання очищено; повторіть встановлення."
@@ -847,8 +847,18 @@ msgstr "{1}: копіювання для встановлення заверше
 
 #: source/store/installer.cpp
 #, c-format
+msgid "{1} installed. Downloaded PKG deleted."
+msgstr ""
+
+#: source/store/installer.cpp
+#, c-format
 msgid "{1} installed. Downloaded PKG kept."
 msgstr "{1}: встановлено. Завантажений PKG збережено."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed, but its PKG could not be deleted: {2}"
+msgstr ""
 
 #: source/store/installer.cpp
 msgid "No install is waiting on this PKG."
@@ -894,6 +904,14 @@ msgstr "{1}: встановлення не вдалося. {2} Завантаж�
 #, c-format
 msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
 msgstr "{1}: очікування припинено. Встановлення не підтверджено. {2} Завантажений PKG збережено; повторіть встановлення."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "Цей PKG уже встановлюється."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "Це завантаження неповне або не є пакетом. Видаліть файли завантаження й завантажте знову."
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -1117,7 +1135,7 @@ msgstr "Курсор"
 msgid "Caps"
 msgstr "Великі"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1251,12 +1269,12 @@ msgid "Black"
 msgstr "Чорна"
 
 #: source/ui/theme.cpp
-msgid "Blue"
-msgstr "Синя"
+msgid "Deep silver"
+msgstr "Темне срібло"
 
 #: source/ui/theme.cpp
-msgid "Silver"
-msgstr "Срібна"
+msgid "Blue"
+msgstr "Синя"
 
 #: source/ui/theme.cpp
 msgid "Gold"
@@ -1652,11 +1670,6 @@ msgstr "Джерело"
 msgid "Pictures"
 msgstr "Зображення"
 
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Deleting {1}..."
-msgstr "Видалення {1}..."
-
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1788,30 +1801,12 @@ msgstr "Виправити встановлення"
 
 #: source/ui/screens/details.cpp
 msgid "How to start"
-msgstr "Як запустити"
+msgstr ""
 
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Start {1} from the XMB: open {2} and select it."
 msgstr "Запустіть {1} з XMB: відкрийте {2} і виберіть її."
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Видалити {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Видалити встановлену назву {1}. Завантажені файли PKG збережуться."
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Видалити встановлену гру"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Видалити встановлену програму"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -2427,6 +2422,14 @@ msgid "Download folder"
 msgstr "Тека завантажень"
 
 #: source/ui/screens/settings.cpp
+msgid "Send to XMB when downloaded"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Delete PKG after install"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Оновлення…"
 
@@ -2443,12 +2446,24 @@ msgid "Colours"
 msgstr "Кольори"
 
 #: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "Новий значок з’явиться в XMB після виходу з PKG Manager."
+
+#: source/ui/screens/settings.cpp
 msgid "App icon"
 msgstr "Значок програми"
 
 #: source/ui/screens/settings.cpp
-msgid "The XMB shows the new icon after you quit PKG Manager."
-msgstr "Новий значок з’явиться в XMB після виходу з PKG Manager."
+msgid "Icon colour"
+msgstr "Колір значка"
+
+#: source/ui/screens/settings.cpp
+msgid "Colour"
+msgstr "Кольоровий"
+
+#: source/ui/screens/settings.cpp
+msgid "Grey"
+msgstr "Сірий"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

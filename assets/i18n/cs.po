@@ -101,8 +101,8 @@ msgstr "ID obsahu balíčku neodpovídá licenci v jeho seznamu."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
-msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
-msgstr "Titul {1} je na USB disku: nainstalujte ho přes Package Manager > Install Package Files."
+msgid "{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, select it and press X. It installs straight from the USB drive."
+msgstr ""
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
@@ -229,8 +229,12 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Úlohu stahování v {1} nelze připravit (je volných alespoň {2}?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Soubor s klíči: nenalezen. PKG Manager neobsahuje žádné klíče. Stahování a instalace fungují i bez něj; vytváření licencí, obrázky avatarů a motivů a ikony a pozadí balíčků jsou vypnuté. Viz README, Soubor s klíči."
+msgid "Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in keys. Avatar and theme pictures need the keys file. See the README, Keys file."
+msgstr ""
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. This build has no built-in keys, so licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr ""
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -700,6 +704,10 @@ msgid "Paused."
 msgstr "Pozastaveno."
 
 #: source/store/downloads.cpp
+msgid "The download could not be read back from its drive, so it was kept. Try again."
+msgstr "Stažený soubor se nepodařilo znovu načíst z disku, proto byl ponechán. Zkuste to znovu."
+
+#: source/store/downloads.cpp
 msgid "The server did not send a PS3 package (the file was removed)."
 msgstr "Server neposlal balíček PS3 (soubor byl odstraněn)."
 
@@ -821,14 +829,6 @@ msgid "The install did not start."
 msgstr "Instalace se nespustila."
 
 #: source/store/installer.cpp
-msgid "This PKG is already being installed."
-msgstr "Tento PKG se už instaluje."
-
-#: source/store/installer.cpp
-msgid "This download is incomplete or is not a package. Delete its download files and download it again."
-msgstr "Toto stažení není úplné nebo nejde o balíček. Smažte stažené soubory a stáhněte ho znovu."
-
-#: source/store/installer.cpp
 #, c-format
 msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
 msgstr "Stažení dokončeno; instalace selhala. {1} Stažený PKG zůstal zachován. Neúspěšná úloha byla vymazána; zkuste znovu „Instalovat“."
@@ -849,8 +849,18 @@ msgstr "{1}: kopírování pro instalaci dokončeno; verzi nelze ověřit. PKG z
 
 #: source/store/installer.cpp
 #, c-format
+msgid "{1} installed. Downloaded PKG deleted."
+msgstr ""
+
+#: source/store/installer.cpp
+#, c-format
 msgid "{1} installed. Downloaded PKG kept."
 msgstr "Titul {1} je nainstalován. Stažený PKG zůstal zachován."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed, but its PKG could not be deleted: {2}"
+msgstr ""
 
 #: source/store/installer.cpp
 msgid "No install is waiting on this PKG."
@@ -896,6 +906,14 @@ msgstr "{1}: instalace selhala. {2} Stažený PKG zůstal zachován; zkuste znov
 #, c-format
 msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
 msgstr "{1}: čekání ukončeno. Instalace nebyla ověřena. {2} Stažený PKG zůstal zachován; zkuste znovu „Instalovat“."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "Tento PKG se už instaluje."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "Toto stažení není úplné nebo nejde o balíček. Smažte stažené soubory a stáhněte ho znovu."
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -1119,7 +1137,7 @@ msgstr "Kurzor"
 msgid "Caps"
 msgstr "Velká"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1253,12 +1271,12 @@ msgid "Black"
 msgstr "Černá"
 
 #: source/ui/theme.cpp
-msgid "Blue"
-msgstr "Modrá"
+msgid "Deep silver"
+msgstr "Tmavě stříbrná"
 
 #: source/ui/theme.cpp
-msgid "Silver"
-msgstr "Stříbrná"
+msgid "Blue"
+msgstr "Modrá"
 
 #: source/ui/theme.cpp
 msgid "Gold"
@@ -1654,11 +1672,6 @@ msgstr "Zdroj"
 msgid "Pictures"
 msgstr "Obrázky"
 
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Deleting {1}..."
-msgstr "Odstraňuje se {1}..."
-
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1790,30 +1803,12 @@ msgstr "Vyřešit instalaci"
 
 #: source/ui/screens/details.cpp
 msgid "How to start"
-msgstr "Jak spustit"
+msgstr ""
 
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Start {1} from the XMB: open {2} and select it."
 msgstr "Spusťte {1} z XMB: otevřete {2} a vyberte ji."
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "Smazat {1}?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Nainstalovaný titul {1} bude odebrán. Stažené soubory PKG zůstanou."
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Smazat nainstalovanou hru"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "Smazat nainstalovanou aplikaci"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -2429,6 +2424,14 @@ msgid "Download folder"
 msgstr "Složka stahování"
 
 #: source/ui/screens/settings.cpp
+msgid "Send to XMB when downloaded"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Delete PKG after install"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Obnovování…"
 
@@ -2445,12 +2448,24 @@ msgid "Colours"
 msgstr "Barvy"
 
 #: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "XMB zobrazí novou ikonu po ukončení PKG Manager."
+
+#: source/ui/screens/settings.cpp
 msgid "App icon"
 msgstr "Ikona aplikace"
 
 #: source/ui/screens/settings.cpp
-msgid "The XMB shows the new icon after you quit PKG Manager."
-msgstr "XMB zobrazí novou ikonu po ukončení PKG Manager."
+msgid "Icon colour"
+msgstr "Barva ikony"
+
+#: source/ui/screens/settings.cpp
+msgid "Colour"
+msgstr "Barevná"
+
+#: source/ui/screens/settings.cpp
+msgid "Grey"
+msgstr "Šedá"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

@@ -158,13 +158,15 @@ const gfx::Image& rail_ink(const char* icon) {
 
 void draw_app_logo(Canvas& c, const Context& ctx, int cx, int cy, int size) {
     const auto catalog = ctx.store.catalog();
-    const int index = catalog ? app_icon_index(catalog->config().app_icon) : 0;
-    static std::map<int, gfx::Image> logos;
-    auto [it, fresh] = logos.try_emplace(index);
+    const std::string key = catalog ? app_icon_key(app_icon_index(catalog->config().app_icon),
+                                                   app_icon_in_colour(catalog->config().app_icon))
+                                    : app_icon_key(0, false);
+    static std::map<std::string, gfx::Image> logos;
+    auto [it, fresh] = logos.try_emplace(key);
     if (fresh) {
         std::string bytes;
         gfx::Image png;
-        if (read_app_icon(ctx, app_icons()[index].key, bytes) && gfx::decode_image(bytes, png)) {
+        if (read_app_icon(ctx, key, bytes) && gfx::decode_image(bytes, png)) {
             const gfx::Image ink = trim_icon(png);
             if (!ink.empty()) it->second = gfx::fit_image(ink, size, size);
         }
@@ -764,7 +766,7 @@ void draw_homebrew_stub(Canvas& c, const Rect& r, const std::string& title, cons
                         bool with_title) {
     gfx::draw_stats::SectionScope timed(gfx::draw_stats::kSecPlaceholders);
     const uint32_t hash = fnv1a(title);
-    c.fill_vgradient(r, gfx::rgb(0x1B3A60), gfx::rgb(0x0E1F36));
+    c.fill_vgradient(r, gfx::rgb(0x4A5057), gfx::rgb(0x1F2226));
     const float phase = (float)(hash % 628) / 100.f;
     const int step = std::max(2, r.w / 80), thick = std::max(1, r.w / 110);
     const bool waves = !g_covers_passing && r.w >= kStubWavesMinWidth;

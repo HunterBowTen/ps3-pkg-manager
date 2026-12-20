@@ -101,8 +101,8 @@ msgstr "软件包的内容 ID 与列表中的许可证不一致。"
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
-msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
-msgstr "{1} 位于 USB 存储设备上：请通过 Package Manager > Install Package Files 安装。"
+msgid "{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, select it and press X. It installs straight from the USB drive."
+msgstr ""
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
@@ -229,8 +229,12 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "无法在 {1} 中准备下载任务（可用空间是否有 {2}？）。"
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "密钥文件：未找到。PKG Manager 不附带任何密钥。没有它也能下载和安装；但创建许可证、头像和主题图片，以及软件包图标和背景将关闭。请参阅 README 的“密钥文件”。"
+msgid "Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in keys. Avatar and theme pictures need the keys file. See the README, Keys file."
+msgstr ""
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. This build has no built-in keys, so licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr ""
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -700,6 +704,10 @@ msgid "Paused."
 msgstr "已暂停。"
 
 #: source/store/downloads.cpp
+msgid "The download could not be read back from its drive, so it was kept. Try again."
+msgstr "无法从驱动器重新读取下载的文件，因此已保留该文件。请重试。"
+
+#: source/store/downloads.cpp
 msgid "The server did not send a PS3 package (the file was removed)."
 msgstr "服务器发送的不是 PS3 软件包（文件已删除）。"
 
@@ -821,14 +829,6 @@ msgid "The install did not start."
 msgstr "安装未开始。"
 
 #: source/store/installer.cpp
-msgid "This PKG is already being installed."
-msgstr "此 PKG 已在安装中。"
-
-#: source/store/installer.cpp
-msgid "This download is incomplete or is not a package. Delete its download files and download it again."
-msgstr "此下载不完整或不是软件包。请删除其下载文件后重新下载。"
-
-#: source/store/installer.cpp
 #, c-format
 msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
 msgstr "下载完成，但安装失败。{1}已下载的 PKG 已保留。失败的任务已清除，请重新“安装”。"
@@ -849,8 +849,18 @@ msgstr "{1}：安装复制已完成，但无法验证版本。PKG 已保留。"
 
 #: source/store/installer.cpp
 #, c-format
+msgid "{1} installed. Downloaded PKG deleted."
+msgstr ""
+
+#: source/store/installer.cpp
+#, c-format
 msgid "{1} installed. Downloaded PKG kept."
 msgstr "{1} 已安装。已下载的 PKG 已保留。"
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed, but its PKG could not be deleted: {2}"
+msgstr ""
 
 #: source/store/installer.cpp
 msgid "No install is waiting on this PKG."
@@ -896,6 +906,14 @@ msgstr "{1}：安装失败。{2}已下载的 PKG 已保留，请重新“安装�
 #, c-format
 msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
 msgstr "{1}：已停止等待，安装未经验证。{2}已下载的 PKG 已保留，请重新“安装”。"
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "此 PKG 已在安装中。"
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "此下载不完整或不是软件包。请删除其下载文件后重新下载。"
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -1119,7 +1137,7 @@ msgstr "光标"
 msgid "Caps"
 msgstr "大写"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "删除"
 
@@ -1253,12 +1271,12 @@ msgid "Black"
 msgstr "黑色"
 
 #: source/ui/theme.cpp
-msgid "Blue"
-msgstr "蓝色"
+msgid "Deep silver"
+msgstr "深银色"
 
 #: source/ui/theme.cpp
-msgid "Silver"
-msgstr "银色"
+msgid "Blue"
+msgstr "蓝色"
 
 #: source/ui/theme.cpp
 msgid "Gold"
@@ -1648,11 +1666,6 @@ msgstr "来源"
 msgid "Pictures"
 msgstr "图片"
 
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Deleting {1}..."
-msgstr "正在删除 {1}..."
-
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "确定"
@@ -1784,30 +1797,12 @@ msgstr "解决安装问题"
 
 #: source/ui/screens/details.cpp
 msgid "How to start"
-msgstr "如何启动"
+msgstr ""
 
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Start {1} from the XMB: open {2} and select it."
 msgstr "请从 XMB 启动 {1}：打开 {2} 并选择它。"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "删除 {1}？"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "将移除已安装的 {1}。已下载的 PKG 文件会保留。"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "删除已安装的游戏"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "删除已安装的应用"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -2423,6 +2418,14 @@ msgid "Download folder"
 msgstr "下载文件夹"
 
 #: source/ui/screens/settings.cpp
+msgid "Send to XMB when downloaded"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Delete PKG after install"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "正在刷新…"
 
@@ -2439,12 +2442,24 @@ msgid "Colours"
 msgstr "颜色"
 
 #: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "退出 PKG Manager 后，XMB 会显示新图标。"
+
+#: source/ui/screens/settings.cpp
 msgid "App icon"
 msgstr "应用图标"
 
 #: source/ui/screens/settings.cpp
-msgid "The XMB shows the new icon after you quit PKG Manager."
-msgstr "退出 PKG Manager 后，XMB 会显示新图标。"
+msgid "Icon colour"
+msgstr "图标颜色"
+
+#: source/ui/screens/settings.cpp
+msgid "Colour"
+msgstr "彩色"
+
+#: source/ui/screens/settings.cpp
+msgid "Grey"
+msgstr "灰色"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

@@ -101,8 +101,8 @@ msgstr "Die Content-ID des Pakets weicht von der Lizenz seiner Liste ab."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
-msgid "{1} is on a USB drive: install it from Package Manager > Install Package Files."
-msgstr "{1} liegt auf einem USB-Laufwerk: über Package Manager > Install Package Files installieren."
+msgid "{1} is on the USB drive. On the XMB go to Game > Package Manager > Install Package Files > Standard, select it and press X. It installs straight from the USB drive."
+msgstr ""
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
@@ -229,8 +229,12 @@ msgid "Could not prepare the download task in {1} (is there {2} free?)."
 msgstr "Die Download-Aufgabe in {1} konnte nicht vorbereitet werden (sind {2} frei?)."
 
 #: source/content/ps3/ps3_keys.cpp
-msgid "Keys file: not found. PKG Manager ships no keys. Downloading and installing work without it; licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
-msgstr "Schlüsseldatei: nicht gefunden. PKG Manager enthält keine Schlüssel. Herunterladen und Installieren funktionieren ohne sie; Lizenzen erstellen, Avatar- und Designbilder sowie Paketsymbole und -hintergründe sind aus. Siehe README, Schlüsseldatei."
+msgid "Keys file: not found. Licences and package icons and backgrounds use PKG Manager's built-in keys. Avatar and theme pictures need the keys file. See the README, Keys file."
+msgstr ""
+
+#: source/content/ps3/ps3_keys.cpp
+msgid "Keys file: not found. This build has no built-in keys, so licences, avatar and theme pictures, and package icons and backgrounds are off. See the README, Keys file."
+msgstr ""
 
 #: source/content/ps3/ps3_keys.cpp
 #, c-format
@@ -700,6 +704,10 @@ msgid "Paused."
 msgstr "Pausiert."
 
 #: source/store/downloads.cpp
+msgid "The download could not be read back from its drive, so it was kept. Try again."
+msgstr "Der Download konnte nicht vom Laufwerk zurückgelesen werden und wurde deshalb behalten. Versuche es erneut."
+
+#: source/store/downloads.cpp
 msgid "The server did not send a PS3 package (the file was removed)."
 msgstr "Der Server hat kein PS3-Paket gesendet (die Datei wurde entfernt)."
 
@@ -821,14 +829,6 @@ msgid "The install did not start."
 msgstr "Die Installation wurde nicht gestartet."
 
 #: source/store/installer.cpp
-msgid "This PKG is already being installed."
-msgstr "Dieses PKG wird bereits installiert."
-
-#: source/store/installer.cpp
-msgid "This download is incomplete or is not a package. Delete its download files and download it again."
-msgstr "Dieser Download ist unvollständig oder kein Paket. Die Download-Dateien löschen und erneut herunterladen."
-
-#: source/store/installer.cpp
 #, c-format
 msgid "Download complete; installation failed. {1} Downloaded PKG kept. Failed task cleared; retry Install."
 msgstr "Download abgeschlossen; Installation fehlgeschlagen. {1} Heruntergeladenes PKG bleibt erhalten. Fehlgeschlagene Aufgabe entfernt; „Installieren“ erneut versuchen."
@@ -849,8 +849,18 @@ msgstr "{1}: Installationskopie abgeschlossen; Version konnte nicht bestätigt w
 
 #: source/store/installer.cpp
 #, c-format
+msgid "{1} installed. Downloaded PKG deleted."
+msgstr ""
+
+#: source/store/installer.cpp
+#, c-format
 msgid "{1} installed. Downloaded PKG kept."
 msgstr "{1} installiert. Heruntergeladenes PKG bleibt erhalten."
+
+#: source/store/installer.cpp
+#, c-format
+msgid "{1} installed, but its PKG could not be deleted: {2}"
+msgstr ""
 
 #: source/store/installer.cpp
 msgid "No install is waiting on this PKG."
@@ -896,6 +906,14 @@ msgstr "{1}: Installation fehlgeschlagen. {2} Heruntergeladenes PKG bleibt erhal
 #, c-format
 msgid "{1}: stopped waiting. The installation was not verified. {2} Downloaded PKG kept; retry Install."
 msgstr "{1}: Warten beendet. Die Installation wurde nicht bestätigt. {2} Heruntergeladenes PKG bleibt erhalten; „Installieren“ erneut versuchen."
+
+#: source/store/installer.cpp
+msgid "This PKG is already being installed."
+msgstr "Dieses PKG wird bereits installiert."
+
+#: source/store/installer.cpp
+msgid "This download is incomplete or is not a package. Delete its download files and download it again."
+msgstr "Dieser Download ist unvollständig oder kein Paket. Die Download-Dateien löschen und erneut herunterladen."
 
 #: source/store/list_fetch.cpp
 #, c-format
@@ -1119,7 +1137,7 @@ msgstr "Cursor"
 msgid "Caps"
 msgstr "Groß"
 
-#: source/ui/overlays.cpp source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+#: source/ui/overlays.cpp source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1253,12 +1271,12 @@ msgid "Black"
 msgstr "Schwarz"
 
 #: source/ui/theme.cpp
-msgid "Blue"
-msgstr "Blau"
+msgid "Deep silver"
+msgstr "Dunkelsilber"
 
 #: source/ui/theme.cpp
-msgid "Silver"
-msgstr "Silber"
+msgid "Blue"
+msgstr "Blau"
 
 #: source/ui/theme.cpp
 msgid "Gold"
@@ -1651,11 +1669,6 @@ msgstr "Quelle"
 msgid "Pictures"
 msgstr "Bilder"
 
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Deleting {1}..."
-msgstr "{1} wird gelöscht..."
-
 #: source/ui/screens/details.cpp source/ui/screens/install_flow.cpp source/ui/screens/update_ready.cpp
 msgid "OK"
 msgstr "OK"
@@ -1787,30 +1800,12 @@ msgstr "Installation klären"
 
 #: source/ui/screens/details.cpp
 msgid "How to start"
-msgstr "So wird gestartet"
+msgstr ""
 
 #: source/ui/screens/details.cpp
 #, c-format
 msgid "Start {1} from the XMB: open {2} and select it."
 msgstr "Starte {1} über die XMB: Öffne {2} und wähle den Titel aus."
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Delete {1}?"
-msgstr "{1} löschen?"
-
-#: source/ui/screens/details.cpp
-#, c-format
-msgid "Remove installed title {1}. Downloaded PKG files are kept."
-msgstr "Installierten Titel {1} entfernen. Heruntergeladene PKG-Dateien bleiben erhalten."
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed game"
-msgstr "Spiel deinstallieren"
-
-#: source/ui/screens/details.cpp
-msgid "Delete installed app"
-msgstr "App deinstallieren"
 
 #: source/ui/screens/details.cpp source/ui/screens/downloads_screen.cpp
 msgid "Pause"
@@ -2426,6 +2421,14 @@ msgid "Download folder"
 msgstr "Download-Ordner"
 
 #: source/ui/screens/settings.cpp
+msgid "Send to XMB when downloaded"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Delete PKG after install"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 msgid "Refreshing…"
 msgstr "Abruf läuft…"
 
@@ -2442,12 +2445,24 @@ msgid "Colours"
 msgstr "Farben"
 
 #: source/ui/screens/settings.cpp
+msgid "The XMB shows the new icon after you quit PKG Manager."
+msgstr "Das XMB zeigt das neue Symbol, sobald PKG Manager beendet ist."
+
+#: source/ui/screens/settings.cpp
 msgid "App icon"
 msgstr "App-Symbol"
 
 #: source/ui/screens/settings.cpp
-msgid "The XMB shows the new icon after you quit PKG Manager."
-msgstr "Das XMB zeigt das neue Symbol, sobald PKG Manager beendet ist."
+msgid "Icon colour"
+msgstr "Symbolfarbe"
+
+#: source/ui/screens/settings.cpp
+msgid "Colour"
+msgstr "Farbig"
+
+#: source/ui/screens/settings.cpp
+msgid "Grey"
+msgstr "Grau"
 
 #: source/ui/screens/settings.cpp
 msgid "Grid size"

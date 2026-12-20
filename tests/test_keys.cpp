@@ -25,8 +25,8 @@ TEST(keys_file_rejects_wrong_values_and_unknown_names) {
         "a line without an equals sign\n",
         "test");
     CHECK(s.found && s.loaded == 0 && s.rejected == 4 && s.unknown == 1);
-    CHECK(!have(Id::PkgPs3) && get(Id::PkgPs3) == nullptr);
-    CHECK(!packages() && !licences() && !npdrm_files());
+    CHECK(have(Id::PkgPs3) == built_in() && (get(Id::PkgPs3) != nullptr) == built_in());
+    CHECK(packages() == built_in() && licences() == built_in() && !npdrm_files());
     CHECK(size(Id::RifSignPrivate) == 20 && size(Id::PkgPs3) == 16);
     CHECK(std::string(name(Id::EdatDataKey1)) == "edat_data_key_1");
     restore_keys();
@@ -39,7 +39,7 @@ TEST(keys_file_missing_is_not_an_error) {
     restore_keys();
 }
 
-TEST(licence_without_keys_saves_the_rap_only) {
+TEST(licence_without_a_keys_file_uses_the_built_in_keys_if_any) {
     using namespace store;
     using namespace store::license;
     store::ps3keys::clear();
@@ -56,8 +56,10 @@ TEST(licence_without_keys_saves_the_rap_only) {
         idps.fill(1);
         return true;
     });
-    CHECK(r.ok && r.message.find("keys file") != std::string::npos);
+    CHECK(r.ok);
     CHECK(lib::file_size(raps + "/" + item.content_id + ".rap") == 16);
-    CHECK(!lib::file_exists(home + "/00000001/exdata/" + item.content_id + ".rif"));
+    const std::string rif = home + "/00000001/exdata/" + item.content_id + ".rif";
+    if (store::ps3keys::built_in()) CHECK(lib::file_size(rif) == 0x98);
+    else CHECK(!lib::file_exists(rif));
     restore_keys();
 }

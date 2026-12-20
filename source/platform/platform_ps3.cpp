@@ -338,6 +338,18 @@ std::string capture_half(const u32* pixels) {
     return bmp;
 }
 
+void read_flip_fault() {
+    for (const auto& [name, fault] : {std::pair<const char*, ps3video::FlipFault>{"flip_fault_drop", ps3video::kFlipFaultDrop},
+                                      {"flip_fault_fail", ps3video::kFlipFaultFail}}) {
+        const std::string request = data_root() + "/" + name;
+        if (!lib::file_exists(request)) continue;
+        lib::remove_file(request);
+        ps3video::inject_flip_fault(fault);
+        LOG("display: debug %s for the next flip", name);
+        return;
+    }
+}
+
 void* display_main(void*) {
     sys_ppu_thread_t self;
     if (sysThreadGetId(&self) == 0) {
@@ -350,6 +362,7 @@ void* display_main(void*) {
     uint64_t next_second = now_ms() + 1000;
     u32 flips_second = 0;
     bool stall_reported = false;
+    uint64_t held_next = 1000, flip_failures = 0;
     uint64_t loop_end = now_ms();
     auto timed = [](const char* what, uint64_t since) {
         const uint64_t took = now_ms() - since;
@@ -372,6 +385,7 @@ void* display_main(void*) {
             next_shot_check = now + 1000;
             display_step("screenshot request (disk)");
             read_shot_request(now);
+            read_flip_fault();
         }
         std::string shot, shot_path;
         const uint64_t lock_start = now_ms();
@@ -408,15 +422,35 @@ void* display_main(void*) {
                     if (stall_reported) LOG("display: flip completed after %llu ms", (unsigned long long)waited);
                 }
                 stall_reported = false;
-                ps3video::flip();
+                const bool flipped = ps3video::flip();
                 g_display_in_rsx = false;
-                waiting_since = now;
-                ++flips;
-                ++flips_second;
-            } else if (!stall_reported && now - waiting_since > 250) {
-                stall_reported = true;
-                LOG("display: a flip has been held for %llu ms (overlay %d/%d)",
-                    (unsigned long long)(now - waiting_since), (int)g_overlay_menu.load(), (int)g_overlay_draw.load());
+                if (flipped) {
+                    waiting_since = now;
+                    held_next = 1000;
+                    ++flips;
+                    ++flips_second;
+                } else if (flip_failures++ < 20 || flip_failures % 600 == 0) {
+                    LOG("display: gcmSetFlip failed 0x%08x (%llu so far); no flip queued, the frame is flipped again",
+                        (unsigned)ps3video::last_flip_error(), (unsigned long long)flip_failures);
+                }
+            } else {
+                const uint64_t held = now - waiting_since;
+                if (!stall_reported && held > 250) {
+                    stall_reported = true;
+                    LOG("display: a flip has been held for %llu ms (overlay %d/%d)", (unsigned long long)held,
+                        (int)g_overlay_menu.load(), (int)g_overlay_draw.load());
+                }
+                if (held >= held_next) {
+                    const ps3video::HeldFlip h = ps3video::held_flip();
+                    const rsx_renderer::Queue q = g_rsx_renderer ? rsx_renderer::queue() : rsx_renderer::Queue{};
+                    LOG("display: flip held %llu ms: flip status 0x%x, %llu vblanks since the flip, %s, video state %u; "
+                        "RSX %s (GET 0x%08x PUT 0x%08x, frame %u, label %u)",
+                        (unsigned long long)held, (unsigned)h.status, (unsigned long long)h.vblanks,
+                        h.flipped_since ? "the system flipped since" : "no flip since", (unsigned)h.video_state,
+                        q.idle() ? "idle" : "busy", (unsigned)q.get, (unsigned)q.put, (unsigned)q.frame, (unsigned)q.label);
+                    lib::log_flush();
+                    held_next = held_next < 5000 ? 5000 : held_next + 30000;
+                }
             }
         }
         if (!shot.empty()) {

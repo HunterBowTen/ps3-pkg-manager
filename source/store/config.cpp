@@ -183,6 +183,8 @@ void Catalog::load_config() {
     config_.download_to_usb = dl["downloadToUsb"].boolean(config_.download_path != console_download_path());
     if (config_.download_to_usb && config_.download_path == console_download_path()) config_.download_path.clear();
     if (!config_.download_to_usb) config_.download_path = console_download_path();
+    config_.delete_pkg_after_install = dl["deletePkgAfterInstall"].boolean(true);
+    config_.send_to_xmb_when_downloaded = dl["sendToXmbWhenDownloaded"].boolean(true);
     const std::string sort = lib::lower(filtering["SORT"]["type"].str());
     if (sort == "size" || sort == "region" || sort == "name" || sort == "titleid") config_.sort = sort;
     config_.ascending = filtering["SORT"]["ascending"].boolean(true);
@@ -303,6 +305,8 @@ void Catalog::save_config() {
     lib::Json dl = prefs["DOWNLOADS"].is_object() ? prefs["DOWNLOADS"] : lib::Json::object();
     dl.set("downloadPath", config_.download_path);
     dl.set("downloadToUsb", config_.download_to_usb);
+    dl.set("deletePkgAfterInstall", config_.delete_pkg_after_install);
+    dl.set("sendToXmbWhenDownloaded", config_.send_to_xmb_when_downloaded);
     prefs.set("DOWNLOADS", dl);
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
     prefs.set("APPLICATION", app);

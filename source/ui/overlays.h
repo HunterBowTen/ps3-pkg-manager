@@ -55,6 +55,8 @@ void offer_update(const Context& ctx);
 void show_update_ready(const Context& ctx);
 void show_update_download(const Context& ctx);
 void offer_usb_cleanup(const Context& ctx);
+// Sends downloads that just finished on the console's drive to the XMB, when the setting is on.
+void send_finished_downloads(const Context& ctx);
 void show_startup_report(const Context& ctx, const std::string& step, const std::string& version,
                          std::vector<std::string> log_lines);
 

@@ -499,10 +499,20 @@ void run_one(uint64_t id) {
         }
     } else if (!is_package) {
         j.state = JobState::Failed;
-        const std::string console = content::backend().strings().console_name;
-        j.message = console == "PS3" ? N_("The server did not send a PS3 package (the file was removed).")
-                                     : "The server did not send a " + console + " package (the file was removed).";
-        lib::remove_file(path);
+        unsigned char head[4] = {};
+        FILE* f = lib::open_file(path, "rb");
+        const bool readable = f && fread(head, 1, sizeof head, f) == sizeof head;
+        if (f) fclose(f);
+        LOG("downloads: %s is not a package: %s, it starts %02x %02x %02x %02x", item.title_id.c_str(),
+            readable ? "read back" : "it could not be read back", head[0], head[1], head[2], head[3]);
+        if (!readable) {
+            j.message = N_("The download could not be read back from its drive, so it was kept. Try again.");
+        } else {
+            const std::string console = content::backend().strings().console_name;
+            j.message = console == "PS3" ? N_("The server did not send a PS3 package (the file was removed).")
+                                         : "The server did not send a " + console + " package (the file was removed).";
+            lib::remove_file(path);
+        }
     } else if (item.size && item.size_exact && got != item.size) {
         j.state = JobState::Failed;
         j.message = Tf("The file is {1} but the list says {2}: it may be damaged, or the list out of date. The file was kept.",

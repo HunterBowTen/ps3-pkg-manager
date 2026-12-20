@@ -19,6 +19,9 @@ DIST       := $(CURDIR)/dist/ps3
 include $(PSL1GHT)/ppu_rules
 include $(sort $(wildcard mk/*.mk))
 
+# Built-in keys come from a keys file outside the repository; see tools/make-builtin-keys.py.
+$(shell python3 -I tools/make-builtin-keys.py --quiet >/dev/null 2>&1)
+
 CCACHE ?= $(shell command -v ccache 2>/dev/null)
 
 APP_VERSION := $(shell python3 -c 'import json;print(json.load(open("version.json"))["app_version"])')
@@ -50,7 +53,7 @@ CFLAGS     := -std=gnu17 $(COMPAT) -O2 -mcpu=cell $(MACHDEP) $(TOCFLAGS) -DWORDS
 LDFLAGS    := $(MACHDEP) -Wl,--gc-sections -Wl,--no-multi-toc -Wl,-Map,$(OUT)/PKGManager.map
 LIBS       := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib \
               -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz \
-              -lsysutil_np_stub -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -laudio -lsysmodule \
+              -lsysutil_np_stub -lhttputil -lhttp -lssl -lnetctl -lnet -lsysfs -lio -lrsx -lgcm_sys -lsysutil -lsysutil_game_stub -laudio -lsysmodule \
               -lrt -llv2 -lm
 
 APP_OBJS   := $(patsubst %.cpp,$(OBJ)/%.o,$(APP_SOURCES))

@@ -588,6 +588,18 @@ void draw() {
 
 bool list_waiting() { return g_ready && g_exchange.pending(); }
 
+Queue queue() {
+    Queue q;
+    if (!g_ready) return q;
+    if (const gcmControlRegister* reg = gcmGetControlRegister()) {
+        q.get = reg->get;
+        q.put = reg->put;
+    }
+    q.frame = g_frame;
+    q.label = *(volatile u32*)gcmGetLabelAddress(kFrameLabel);
+    return q;
+}
+
 void poll() {
     if (!g_ready || !g_frame) return;
     const u32 done = *(volatile u32*)gcmGetLabelAddress(kFrameLabel);

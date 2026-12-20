@@ -71,16 +71,12 @@ PSN content needs a licence: a RAP key, turned into a RIF for the account that p
 
   A licence found this way is used as if the list had supplied it, and recorded in `/dev_hdd0/exdata/PKG_Manager-recovery.json`. If none is found, the package still downloads and installs, with a warning that it may not run without its licence. The title's details show whether a licence is available.
 - PKG Manager creates no keys: every licence comes from a RAP your list or your own files supply. No key material is logged or exported.
-- Making the RIF needs the [keys file](#keys-file). Without it the RAP is still saved, and PKG Manager says that the licence needs the keys file.
+- Making the RIF uses the licence keys built into release builds, as pkgi-ps3 does, so it needs no keys file. A [keys file](#keys-file) that holds them takes their place.
 - Malformed RAPs or content IDs are reported as errors. An existing licence that differs is never overwritten, and no activation or account files are created or changed.
 
 ## Keys file
 
-PKG Manager ships no keys: none are in its source or its package. Browsing, downloading, Send to XMB and background downloads work without any. A few features need the PS3's format keys, which you supply in an optional text file:
-
-- making a licence (RIF) from a RAP;
-- avatar and theme pictures, read out of their packages;
-- reading a finalized package's file list: game package icons and XMB backgrounds, and a downloaded package's PARAM.SFO. Debug-signed packages (most homebrew) need no keys.
+Release builds of PKG Manager have the two package keys (`pkg_key_ps3`, `pkg_key_psp`) and the seven licence keys that turn a RAP into a RIF (`rap_init_key`, `rap_pbox`, `rap_e1`, `rap_e2`, `npdrm_const`, `rif_key`, `rif_sign_private`) built in. Their values are not in the repository: see [Built-in keys](#built-in-keys). So browsing, downloading, installing, licences and package icons and backgrounds work without a keys file. Only avatar and theme pictures, read out of their packages, need the EDAT keys, which you supply in an optional text file. A key in the file takes the place of the built-in one.
 
 Put it next to `config.json`, as `/dev_hdd0/game/PKG228000/USRDIR/data/keys.txt`, and restart PKG Manager. One key per line as `name = hex`; `#` starts a comment:
 
@@ -299,7 +295,11 @@ On the GPU paths (RSX and `gpu_sdl.cpp`) text and shapes are drawn from a UI atl
 
 `make tests` builds and runs the unit tests in `tests/` (`make tests ONLY=json` runs the ones whose names contain "json").
 
-The repository has no keys. `PKGM_KEYS_FILE=<path>` points the desktop build and the tests at a [keys file](#keys-file) (for example `~/.config/pkg-manager/keys.txt`, outside the repository); the app otherwise reads `keys.txt` in its data folder. Without it, the tests that need keys (making a RIF) print `skip` and pass, and the app runs with those features off. `tools/homebrew-catalog.py` reads the two package keys from the same file (`PKGM_KEYS_FILE`, else `~/.config/pkg-manager/keys.txt`).
+### Built-in keys
+
+The repository holds no key values. `source/content/ps3/ps3_keys_builtin.cpp` includes `build/generated/ps3_keys_builtin.inc` when it exists and builds an empty table when it does not. `tools/make-builtin-keys.py` writes that file from a keys file (`PKGM_KEYS_FILE`, else `~/.config/pkg-manager/keys.txt`, or a path given to it), checking each key against its SHA-256 in `ps3_keys.cpp`; both Makefiles run it, so a local build with a keys file has the keys built in. Without a keys file it changes nothing; `python3 -I tools/make-builtin-keys.py --clear` removes them. The release workflow writes the file from the repository secret `PKGM_KEYS` (the text of a keys file) before building the package, and a manual release fails if that secret is missing. Never commit `build/generated/`.
+
+`PKGM_KEYS_FILE=<path>` points the desktop build and the tests at a [keys file](#keys-file) (for example `~/.config/pkg-manager/keys.txt`, outside the repository); the app otherwise reads `keys.txt` in its data folder. Without it, the tests that need the other keys print `skip` and pass, and the app runs with those features off. `tools/homebrew-catalog.py` reads the two package keys from the same file (`PKGM_KEYS_FILE`, else `~/.config/pkg-manager/keys.txt`).
 
 To add an app to the Homebrew tab, open a pull request on [ps3-homebrew-catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) that adds it to `catalog/sources.json` (its README lists the fields). That repository builds the list the app reads and republishes it once a day. A change in this repository does not reach the app.
 

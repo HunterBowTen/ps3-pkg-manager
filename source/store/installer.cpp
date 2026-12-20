@@ -335,10 +335,7 @@ std::vector<UsbCopy> take_installed_usb_copies() {
 }
 
 InstallResult install_local(const std::string& file, const Item& item) {
-    if (const std::string self = self_install_problem(file, item); !self.empty()) return {false, self};
-    if (installation_uses_file(file)) return {false, T("This PKG is already being installed.")};
-    if (!lib::ends_with(lib::lower(file), ".pkg") || Downloads::file_state(item, file) != Downloads::FileState::Complete)
-        return {false, T("This download is incomplete or is not a package. Delete its download files and download it again.")};
+    if (const std::string problem = install_problem(file, item); !problem.empty()) return {false, problem};
     const std::string baseline = installed_version(item.title_id);
     auto result = content::backend().install_local(file, item);
     downloads().set_install_status(file, result.ok || result.by_hand ?
@@ -371,6 +368,7 @@ std::vector<std::string> installer_tick(bool force) {
     if (!force && now - g_polled_at < 1500) return messages;
     g_polled_at = now;
     lib::Json remaining = lib::Json::array();
+    std::vector<std::pair<std::string, std::string>> to_delete;
     for (const auto& pending : g_pending.items()) {
         const std::string name = pending["name"].str(), path = pending["path"].str();
         const int32_t task = (int32_t)pending["task"].integer(-1);
@@ -485,8 +483,11 @@ std::vector<std::string> installer_tick(bool force) {
         }
         g_waits.erase(path);
         const bool unverified = expected.empty() && !written;
+        const auto cat = catalog();
+        const bool remove_pkg = !unverified && cat && cat->config().delete_pkg_after_install;
+        if (remove_pkg) to_delete.emplace_back(path, name);
         const std::string message = unverified ? Tf("{1}: install copy completed; version could not be verified. PKG kept.", {name}) :
-            Tf("{1} installed. Downloaded PKG kept.", {name});
+            remove_pkg ? Tf("{1} installed. Downloaded PKG deleted.", {name}) : Tf("{1} installed. Downloaded PKG kept.", {name});
         downloads().set_install_status(path, unverified ? DownloadInstallState::Unverified : DownloadInstallState::Installed, message);
         update_install_progress(path, unverified ? InstallTaskProgress{InstallTaskState::Unknown, message} :
             InstallTaskProgress{InstallTaskState::Complete, message, 100, progress.done, progress.total});
@@ -494,6 +495,15 @@ std::vector<std::string> installer_tick(bool force) {
         LOG("installer: task %lld completed, PKG kept %s", (long long)pending["task"].integer(), path.c_str());
     }
     if (remaining.dump() != g_pending.dump()) { g_pending = remaining; save_pending(); lib::request_redraw(); }
+    for (const auto& [path, name] : to_delete) {
+        std::string problem;
+        if (delete_downloaded_package(path, problem)) {
+            LOG("installer: deleted %s after a verified install", path.c_str());
+        } else {
+            LOG("installer: could not delete %s after install: %s", path.c_str(), problem.c_str());
+            messages.push_back(Tf("{1} installed, but its PKG could not be deleted: {2}", {name, T(problem)}));
+        }
+    }
     return messages;
 }
 
@@ -620,6 +630,14 @@ std::string package_path(const Item& item) {
     return dir + package_file_name(item, dir);
 }
 
+
+std::string install_problem(const std::string& file, const Item& item) {
+    if (std::string self = self_install_problem(file, item); !self.empty()) return self;
+    if (installation_uses_file(file)) return T("This PKG is already being installed.");
+    if (!lib::ends_with(lib::lower(file), ".pkg") || Downloads::file_state(item, file) != Downloads::FileState::Complete)
+        return T("This download is incomplete or is not a package. Delete its download files and download it again.");
+    return "";
+}
 
 std::string self_install_problem(const std::string& source, const Item& item) {
     const content::Backend& backend = content::backend();

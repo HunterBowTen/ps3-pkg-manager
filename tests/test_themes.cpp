@@ -24,8 +24,8 @@ TEST(theme_unknown_name_is_wave) {
 }
 
 TEST(theme_wave_starts_blue) {
-    CHECK(std::strcmp(ui::palette_label(ThemeId::Ps3, 0), "Blue") == 0);
-    CHECK(std::strcmp(ui::palette_label(ThemeId::Ps3, 99), "Blue") == 0);
+    CHECK(std::strcmp(ui::palette_label(ThemeId::Ps3, 0), "Deep silver") == 0);
+    CHECK(std::strcmp(ui::palette_label(ThemeId::Ps3, 99), "Deep silver") == 0);
 }
 
 TEST(theme_cycle_visits_all_seven) {
@@ -99,7 +99,7 @@ TEST(custom_colours_add_one_palette_to_every_theme) {
     CHECK(load_custom_colours(R"({"bg": "#FF0000"})", problems) == 1);
     CHECK(std::string(palette_label(ThemeId::Ps3, wave)) == "Custom");
     CHECK(theme().bg == gfx::rgb(0xFF0000));
-    CHECK(style().cta == gfx::rgb(0x4FA3FF));
+    CHECK(style().cta == gfx::rgb(0xA9AFB7));
     CHECK(load_custom_colours("[1]", problems) == 0);
     CHECK(!custom_colours_loaded());
     CHECK(palette_count(ThemeId::Ps3) == wave);

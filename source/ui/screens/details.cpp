@@ -599,23 +599,6 @@ private:
         return attempted;
     }
 
-    static std::set<std::string>& deleting() {
-        static std::set<std::string> titles;
-        return titles;
-    }
-
-    static void delete_title(const Context& ctx, const Item& item) {
-        if (!deleting().insert(item.title_id).second) return;
-        ctx.app.toast(Tf("Deleting {1}...", {item.name}));
-        lib::async<store::InstallResult>(nullptr, [item, &ctx = ctx] { return ctx.content.remove(item); },
-            [item, &ctx = ctx](store::InstallResult& result) {
-                deleting().erase(item.title_id);
-                store::refresh_installed(true);
-                forget_file_states();
-                ctx.app.toast(result.message);
-            });
-    }
-
     StatusInfo page_status(const std::vector<store::Job>& jobs) const {
         StatusInfo s = full_status(ctx, item_, jobs);
         if (s.status != Status::Installed || store::is_installed_version(item_)) return s;
@@ -895,22 +878,10 @@ private:
             }
         }
         const auto add_installed = [&ctx = ctx](std::vector<Action>& actions, const Item& item) {
-            if (deleting().count(item.title_id)) return;
             if (const char* place = ctx.content.start_place(item))
                 actions.push_back({N_("How to start"), [item, place, &ctx = ctx] {
                                        message(ctx, item.name, Tf("Start {1} from the XMB: open {2} and select it.", {item.name, T(place)}));
                                    }});
-        };
-        const auto add_delete = [&ctx = ctx](std::vector<Action>& actions, const Item& item, const std::string& install_path) {
-            if (deleting().count(item.title_id) || !store::app_delete_problem(item).empty() ||
-                store::installation_uses_file(install_path))
-                return;
-            actions.push_back({N_("Delete"), [item, &ctx = ctx] {
-                                   confirm(ctx, Tf("Delete {1}?", {item.name}),
-                                           Tf("Remove installed title {1}. Downloaded PKG files are kept.", {item.title_id}),
-                                           item.category == Category::Games ? N_("Delete installed game") : N_("Delete installed app"),
-                                           [item, &ctx = ctx] { delete_title(ctx, item); });
-                               }});
         };
         if (s.status == Status::Downloading || s.status == Status::Queued) {
             out.push_back({N_("Pause"), [item, &ctx = ctx] {
@@ -931,11 +902,10 @@ private:
                                ctx.app.toast(N_("Stopped. The file is kept to continue later."));
                            }});
         } else if (s.status == Status::Downloaded) {
-            out.push_back({install_label(ctx), [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
-            if (store::is_installed_version(item)) {
-                add_installed(out, item);
-                add_delete(out, item, install_path);
-            }
+            const bool on_usb = ctx.content.on_fat32_drive(store::package_path(item));
+            out.push_back({on_usb ? N_("How to install") : install_label(ctx),
+                           [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
+            if (store::is_installed_version(item)) add_installed(out, item);
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {
             out.push_back({N_("How to install"), [item, &ctx = ctx] {
                                show_install_help(ctx, item);
@@ -978,7 +948,6 @@ private:
                                            });
                                    }});
             }
-            if (installed) add_delete(out, item, install_path);
 
         }
         const store::ItemDetails& d = item.details();
