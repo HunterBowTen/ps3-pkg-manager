@@ -63,4 +63,17 @@ std::string self_install_problem(const std::string& source, const Item& item);
 std::string install_problem(const std::string& file, const Item& item);
 bool read_package_header(const std::string& source, PackageHeader& out);
 
+// A package found on a USB drive by find_usb_packages (Install from USB).
+struct UsbPackage {
+    std::string path;
+    // The list's title when a list has the package's content ID; otherwise made from the package itself.
+    Item item;
+    bool from_list = false;
+    // A licence for it in a USB drive's exdata folder (<content ID>.rap or .RAP).
+    bool licence_on_usb = false;
+};
+// The PS3 packages in the root and the packages folder of each connected USB drive, by name; titles that are in
+// the list keep its name, category and licence.
+std::vector<UsbPackage> find_usb_packages(const std::shared_ptr<Catalog>& list);
+
 }

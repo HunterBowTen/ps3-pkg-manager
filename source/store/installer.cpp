@@ -678,6 +678,61 @@ bool read_package_header(const std::string& source, PackageHeader& out) {
     return content::backend().parse_package_header(bytes, out);
 }
 
+std::vector<UsbPackage> find_usb_packages(const std::shared_ptr<Catalog>& list) {
+    constexpr size_t kMaxPackages = 500;
+    std::vector<UsbPackage> found;
+    const std::vector<std::string> drives = connected_usb_drives();
+    for (const auto& drive : drives) {
+        for (const std::string& folder : {drive, lib::join_path(drive, "packages")}) {
+            std::vector<lib::DirEntry> entries;
+            if (!lib::list_dir(folder, entries, false)) continue;
+            for (const auto& entry : entries) {
+                if (found.size() >= kMaxPackages) break;
+                if (entry.is_dir || entry.name.empty() || entry.name[0] == '.' ||
+                    !lib::ends_with(lib::lower(entry.name), ".pkg"))
+                    continue;
+                const std::string path = lib::join_path(folder, entry.name);
+                PackageHeader header;
+                if (!read_package_header(path, header) || header.content_id.size() != 36) {
+                    LOG("usb packages: %s is not a PS3 package", path.c_str());
+                    continue;
+                }
+                UsbPackage package;
+                package.path = path;
+                for (int c = 0; list && c < (int)Category::Count && !package.from_list; ++c)
+                    for (const Item& item : list->items((Category)c))
+                        if (item.content_id == header.content_id) {
+                            package.item = item;
+                            package.from_list = true;
+                            break;
+                        }
+                Item& item = package.item;
+                item.content_id = header.content_id;
+                item.title_id = header.content_id.substr(7, 9);
+                item.size = lib::file_size(path);
+                item.size_exact = true;
+                if (!package.from_list) {
+                    std::string sfo;
+                    content::backend().read_package_sfo(path, sfo);
+                    item.name = lib::trim(sfo_string(sfo, "TITLE"));
+                    if (item.name.empty()) item.name = entry.name.substr(0, entry.name.size() - 4);
+                    item.version = sfo_string(sfo, "APP_VER");
+                }
+                for (const auto& at : drives)
+                    for (const char* extension : {".rap", ".RAP"})
+                        if (lib::file_exists(lib::join_path(lib::join_path(at, "exdata"), header.content_id + extension)))
+                            package.licence_on_usb = true;
+                found.push_back(std::move(package));
+            }
+        }
+    }
+    std::sort(found.begin(), found.end(), [](const UsbPackage& a, const UsbPackage& b) {
+        return lib::lower(a.item.name) < lib::lower(b.item.name);
+    });
+    LOG("usb packages: %d found on %d drive(s)", (int)found.size(), (int)drives.size());
+    return found;
+}
+
 bool is_package_file(const std::string& path) {
     FILE* f = lib::open_file(path, "rb");
     if (!f) return false;

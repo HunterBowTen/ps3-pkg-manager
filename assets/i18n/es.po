@@ -2356,6 +2356,26 @@ msgid "No {1} at the root of a USB drive."
 msgstr "No hay {1} en la raíz de ninguna unidad USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Looking for packages on the USB drives..."
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "No packages found. Put .pkg files in the root or the packages folder of a USB drive."
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Install from USB"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Packages in the root or the packages folder of each USB drive (FAT32, exFAT or NTFS). PKG Manager copies the one you choose to the console and installs it with its licence: from its list, or from an exdata folder on the USB drive."
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 #, c-format
 msgid "{1} content list URL (empty: local files)"
 msgstr "URL de la lista de contenido de {1} (vacío: archivos locales)"

@@ -37,6 +37,7 @@ If you haven't installed the PS3 firmware yet, use **File → Install Firmware**
 - Search by title or filter by region, genre, score and install status.
 - Pause downloads and resume them after restarting the app.
 - Download to and install from the internal drive or a FAT32, exFAT or NTFS USB drive. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
+- Install any PKG from a USB drive, with its licence, from **Settings > Content > Install from USB**. The computer apps save each paid title's licence beside its download, ready to copy.
 - Send [background downloads](docs/DEVELOPMENT.md#background-downloads) to the PS3 Download Manager. Restart the console to start them.
 - Choose from seven themes and 19 languages.
 

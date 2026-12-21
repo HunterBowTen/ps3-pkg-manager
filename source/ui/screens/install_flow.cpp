@@ -138,6 +138,18 @@ void run_install(const Context& ctx, const std::string& path, const Item& item) 
     install_file(ctx, path, item, track_usb_copy ? path : "");
 }
 
+void install_from_usb(const Context& ctx, const std::string& path, const Item& item) {
+    if (!ctx.content.caps().installs) return;
+    if (const std::string self = store::self_install_problem(path, item); !self.empty()) {
+        ctx.app.toast(self);
+        return;
+    }
+    // Always through the console's packages folder: the XMB cannot read exFAT or NTFS, and from there a FAT32
+    // package installs the same way as a download, with its licence.
+    const bool track_usb_copy = store::install_detectable(item.category) && !store::is_installed(item);
+    copy_then_install(ctx, path, item, track_usb_copy);
+}
+
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name) {
     const auto progress = store::installation_progress(path);
     if (!store::installation_uses_file(path) || progress.attention == store::InstallAttention::None) return;

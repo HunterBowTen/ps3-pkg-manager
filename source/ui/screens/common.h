@@ -115,6 +115,8 @@ void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
 std::string install_steps(const Context& ctx, const Item& item);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
+// Install from USB: copy a package from a USB drive to the console, then install it as a download.
+void install_from_usb(const Context& ctx, const std::string& path, const Item& item);
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name);
 
 std::unique_ptr<Screen> make_store_screen(const Context& ctx, int tab, Category category);
