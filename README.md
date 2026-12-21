@@ -36,7 +36,7 @@ If you haven't installed the PS3 firmware yet, use **File → Install Firmware**
 - See which installed homebrew apps have updates available.
 - Search by title or filter by region, genre, score and install status.
 - Pause downloads and resume them after restarting the app.
-- Save packages to the internal drive or a FAT32, exFAT or NTFS USB drive.
+- Download to and install from the internal drive or a FAT32, exFAT or NTFS USB drive. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
 - Send [background downloads](docs/DEVELOPMENT.md#background-downloads) to the PS3 Download Manager. Restart the console to start them.
 - Choose from seven themes and 19 languages.
 
