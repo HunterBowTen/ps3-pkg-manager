@@ -114,6 +114,41 @@ msgstr "{1} готовий до встановлення в XMB: {2}."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "Не вдалося прочитати {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "Жоден PKG {1} не чекає в XMB."
 
@@ -332,6 +367,34 @@ msgstr "Наявну ліцензію збережено"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "{1} з {2} облікових записів"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1929,6 +1992,14 @@ msgstr "Прибрати завершені"
 msgid "Install all"
 msgstr "Встановити все"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "Перевстановити"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "Встановити"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Видалити файл"
@@ -1975,6 +2046,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "Відкрийте назву й виберіть «Завантажити». Завантаження можна призупиняти, продовжувати й зупиняти, і вони продовжуються з того ж місця."
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Готово до встановлення"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "Чекає в XMB — Package Manager > PlayStation Network Content"
 
@@ -1995,10 +2078,6 @@ msgstr "Очікує · наступне"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "Завантажено — встановлення не вдалося; PKG збережено"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "Готово до встановлення"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2032,14 +2111,6 @@ msgid "Install update"
 msgstr "Встановити оновлення"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "Перевстановити"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "Встановити"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "Після встановлення виберіть тему в Settings > Theme Settings."
 
@@ -2069,11 +2140,6 @@ msgstr "{1} уже копіюється на консоль."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "Не вдалося прочитати {1}."
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "Недостатньо місця на консолі, щоб скопіювати {1}: потрібно {2}, вільно {3}."
 
@@ -2083,12 +2149,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "Копіювання {1} ({2}) на консоль для XMB..."
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "не вдалося відкрити PKG на USB-накопичувачі"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "не вдалося записати в теку пакетів консолі"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2114,8 +2189,33 @@ msgstr "Не вдалося скопіювати {1} на консоль: {2}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "{1} показано в теці."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2355,26 +2455,6 @@ msgstr "Імпортовано адрес списків із {2}: {1}."
 #, c-format
 msgid "No {1} at the root of a USB drive."
 msgstr "У корені USB-накопичувача немає {1}."
-
-#: source/ui/screens/settings.cpp
-msgid "Looking for packages on the USB drives..."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "No packages found. Put .pkg files in the root or the packages folder of a USB drive."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "licence"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Install from USB"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Packages in the root or the packages folder of each USB drive (FAT32, exFAT or NTFS). PKG Manager copies the one you choose to the console and installs it with its licence: from its list, or from an exdata folder on the USB drive."
-msgstr ""
 
 #: source/ui/screens/settings.cpp
 #, c-format

@@ -28,40 +28,6 @@ void import_sources_from_usb(const Context& ctx) {
     ctx.app.toast(Tf("No {1} at the root of a USB drive.", {store::kSourcesFile}));
 }
 
-bool g_finding_usb_packages = false;
-
-void open_usb_packages(const Context& ctx) {
-    if (g_finding_usb_packages) return;
-    g_finding_usb_packages = true;
-    ctx.app.toast(N_("Looking for packages on the USB drives..."));
-    lib::start_thread([list = ctx.store.catalog(), &ctx = ctx] {
-        ctx.threads().set_background_priority();
-        auto packages = std::make_shared<std::vector<store::UsbPackage>>(store::find_usb_packages(list));
-        lib::post([packages, &ctx = ctx] {
-            g_finding_usb_packages = false;
-            if (packages->empty()) {
-                ctx.app.toast(N_("No packages found. Put .pkg files in the root or the packages folder of a USB drive."));
-                return;
-            }
-            std::vector<MenuItem> items;
-            for (const auto& package : *packages) {
-                std::string value = lib::format_bytes(package.item.size);
-                // The list's licence or one in a USB drive's exdata folder. The row is narrow: the name, its size, one word.
-                if (package.licence_on_usb ||
-                    (package.from_list && !ctx.content.license_absent(package.item.rap)))
-                    value += std::string(" \xC2\xB7 ") + T(N_("licence"));
-                items.push_back({package.item.name, [value] { return value; }, [package, &ctx = ctx] {
-                    install_from_usb(ctx, package.path, package.item);
-                }, nullptr});
-            }
-            open_menu(ctx, N_("Install from USB"), std::move(items),
-                      N_("Packages in the root or the packages folder of each USB drive (FAT32, exFAT or NTFS). PKG "
-                         "Manager copies the one you choose to the console and installs it with its licence: from its "
-                         "list, or from an exdata folder on the USB drive."));
-        });
-    });
-}
-
 void edit_source_url(const Context& ctx, std::shared_ptr<store::Catalog> cat, int i, const std::string& start) {
     const auto category = (Category)i;
     open_keyboard(ctx, Tf("{1} content list URL (empty: local files)", {T(store::category_name(category))}), start,
@@ -406,7 +372,6 @@ private:
         rows_.push_back({N_("Content"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Content sources"), "", [&ctx = ctx] { open_content_sources(ctx); }, nullptr, false});
         if (ctx.content.caps().installs)
-            rows_.push_back({N_("Install from USB"), "", [&ctx = ctx] { open_usb_packages(ctx); }, nullptr, false});
         rows_.push_back({N_("Update lists now"),
                          g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "", [&ctx = ctx] { refresh_lists(ctx); }, nullptr, false});
         rows_.back().disabled = g_lists_refreshed;

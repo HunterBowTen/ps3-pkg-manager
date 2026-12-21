@@ -902,8 +902,7 @@ private:
                                ctx.app.toast(N_("Stopped. The file is kept to continue later."));
                            }});
         } else if (s.status == Status::Downloaded) {
-            const bool on_usb = ctx.content.on_fat32_drive(store::package_path(item));
-            out.push_back({on_usb ? N_("How to install") : install_label(ctx),
+            out.push_back({install_label(ctx),
                            [item, &ctx = ctx] { run_install(ctx, store::package_path(item), item); }});
             if (store::is_installed_version(item)) add_installed(out, item);
         } else if (s.status == Status::InXmb && ctx.content.caps().pending_tasks) {

@@ -116,6 +116,41 @@ msgstr "{1} está pronto para instalar pelo XMB: {2}."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "Não foi possível ler {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "Nenhum PKG de {1} em espera no XMB."
 
@@ -334,6 +369,34 @@ msgstr "Licença existente mantida"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "{1} de {2} contas"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1928,6 +1991,14 @@ msgstr "Limpar concluídos"
 msgid "Install all"
 msgstr "Instalar tudo"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "Reinstalar"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "Instalar"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Excluir arquivo"
@@ -1974,6 +2045,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "Abra um título e escolha Baixar. Os downloads podem ser pausados, retomados e parados, e continuam de onde pararam."
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Pronto para instalar"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "Aguardando no XMB - Package Manager > PlayStation Network Content"
 
@@ -1994,10 +2077,6 @@ msgstr "Na fila · próximo"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "Baixado - falha na instalação; PKG mantido"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "Pronto para instalar"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2031,14 +2110,6 @@ msgid "Install update"
 msgstr "Atualizar"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "Reinstalar"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "Instalar"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "Após instalar, selecione o tema em Configurações > Configurações de Tema."
 
@@ -2068,11 +2139,6 @@ msgstr "{1} já está sendo copiado para o console."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "Não foi possível ler {1}."
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "Espaço livre insuficiente no console para copiar {1}: são necessários {2}, há {3} livres."
 
@@ -2082,12 +2148,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "Copiando {1} ({2}) para o XMB do console..."
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "não foi possível abrir o PKG no drive USB"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "não foi possível gravar na pasta packages do console"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2113,8 +2188,33 @@ msgstr "Não foi possível copiar {1} para o console: {2}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "Mostrando {1} na pasta."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2354,26 +2454,6 @@ msgstr "{1} endereços de lista importados de {2}."
 #, c-format
 msgid "No {1} at the root of a USB drive."
 msgstr "Nenhum {1} na raiz de um drive USB."
-
-#: source/ui/screens/settings.cpp
-msgid "Looking for packages on the USB drives..."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "No packages found. Put .pkg files in the root or the packages folder of a USB drive."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "licence"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Install from USB"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Packages in the root or the packages folder of each USB drive (FAT32, exFAT or NTFS). PKG Manager copies the one you choose to the console and installs it with its licence: from its list, or from an exdata folder on the USB drive."
-msgstr ""
 
 #: source/ui/screens/settings.cpp
 #, c-format

@@ -14,9 +14,11 @@
 #include <thread>
 #include <vector>
 
+#include "content/ps3/ps3_pkg_install.h"
 #include "core/fs.h"
 #include "core/usb_ext.h"
 #include "lv2_host.h"
+#include "package_builder.h"
 #include "pal/services.h"
 
 namespace {
@@ -181,6 +183,31 @@ void write_and_read_back(const std::string& root) {
     CHECK(lib::file_exists(root + "/packages/stream.bin") && lib::dir_exists(root + "/exdata"));
 }
 
+// Installs a package from a USB volume as the console does: read through the drive code's streams, unpacked into a
+// host folder standing in for /dev_hdd0/game. pull_at: pull the drive out after that many bytes.
+bool direct_install_from(const std::string& package, const std::string& out, std::string& problem,
+                         uint64_t pull_at = UINT64_MAX) {
+    namespace pkg = store::ps3pkg;
+    FILE* in = lib::usb_ext::open_read(package);
+    if (!in) { problem = "cannot open"; return false; }
+    const pkg::Reader read = [in](uint64_t at, size_t size, uint8_t* to) {
+        return lib::seek_file(in, at) && fread(to, 1, size, in) == size;
+    };
+    pkg::Info info;
+    bool ok = pkg::read_info(read, lib::usb_ext::size(package), info, problem);
+    pkg::direct::Progress progress;
+    progress.step = [pull_at](uint64_t done, uint64_t) { if (done >= pull_at) lv2_host_pull(0); };
+    if (ok) ok = pkg::direct::install(read, info, out + "/staging", out + "/game", progress, problem);
+    fclose(in);
+    return ok;
+}
+
+std::string host_text(const std::string& path) {
+    std::string s;
+    lib::read_file(path, s);
+    return s;
+}
+
 struct Test {
     const char* name;
     std::function<void()> run;
@@ -301,6 +328,34 @@ const std::vector<Test> kTests = {
              lv2_host_fail_after(0, 40);
              CHECK(!download(root, "broken.bin", pattern(8 * 1024 * 1024, 7, 3)));
              CHECK(!lib::usb_ext::is_dir(root + "/broken.bin"));
+         }
+     }},
+    {"direct_install_from_ntfs_and_exfat", [] {
+         const std::string eboot = pattern(5 * 1024 * 1024 + 11, 17, 3);
+         const auto bytes = test_pkg::make_package({{"USRDIR", "", 4}, {"PARAM.SFO", "sfo"}, {"USRDIR/EBOOT.BIN", eboot},
+                                                    {"USRDIR/data/level1.dat", "level"}});
+         const std::string package(bytes.begin(), bytes.end());
+         for (const char* name : {"ntfs-mbr.img", "exfat-sfd.img"}) {
+             plug({{0, name}});
+             const std::string root = volumes().empty() ? "" : volumes()[0].root;
+             CHECK(!root.empty());
+             if (root.empty()) continue;
+             if (!lib::usb_ext::is_dir(root + "/packages")) CHECK(lib::usb_ext::make_dir(root + "/packages"));
+             CHECK(lib::usb_ext::write_all(root + "/packages/[NPEB99904] Direct.pkg", package));
+             const std::string out = std::string("/tmp/direct-") + name;
+             lib::remove_tree(out);
+             std::string problem;
+             CHECK(direct_install_from(root + "/packages/[NPEB99904] Direct.pkg", out, problem));
+             CHECK(host_text(out + "/game/NPEB99904/USRDIR/EBOOT.BIN") == eboot);
+             CHECK(host_text(out + "/game/NPEB99904/USRDIR/data/level1.dat") == "level");
+             CHECK(host_text(out + "/game/NPEB99904/PARAM.SFO") == "sfo");
+             // pulled out halfway: nothing lands in the game folder, the staging is gone
+             lib::remove_tree(out);
+             CHECK(!direct_install_from(root + "/packages/[NPEB99904] Direct.pkg", out, problem, 2 * 1024 * 1024));
+             CHECK(!lib::dir_exists(out + "/game/NPEB99904"));
+             std::vector<lib::DirEntry> left;
+             CHECK(!lib::list_dir(out + "/staging", left, false) || left.empty());
+             lib::remove_tree(out);
          }
      }},
 };

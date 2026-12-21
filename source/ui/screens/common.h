@@ -115,8 +115,16 @@ void draw_real_ps3_shade(Canvas& c, const Rect& r, int radius);
 std::string install_steps(const Context& ctx, const Item& item);
 void show_install_help(const Context& ctx, const Item& item, const std::string& detail = "");
 void run_install(const Context& ctx, const std::string& path, const Item& item);
-// Install from USB: copy a package from a USB drive to the console, then install it as a download.
-void install_from_usb(const Context& ctx, const std::string& path, const Item& item);
+// A package on a USB drive (FAT32, NTFS or exFAT): installed directly when the console can lay it out itself,
+// else copied to the console and queued for the XMB. Runs in the background; drive_install() reports it.
+void install_from_drive(const Context& ctx, const std::string& path, const Item& item);
+struct DriveInstall {
+    bool known = false, active = false, copying = false, ok = false;
+    uint64_t done = 0, total = 0;
+    std::string message;
+};
+DriveInstall drive_install(const std::string& path);
+void stop_drive_install(const std::string& path);
 void open_install_recovery(const Context& ctx, const std::string& path, const std::string& name);
 
 std::unique_ptr<Screen> make_store_screen(const Context& ctx, int tab, Category category);

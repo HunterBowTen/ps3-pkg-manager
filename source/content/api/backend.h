@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <atomic>
 #include <functional>
 #include <set>
 #include <string>
@@ -104,6 +105,18 @@ public:
     virtual const char* start_place(const store::Item& item) = 0;
     virtual std::string installed_content_id(const store::Item& item) = 0;
     virtual store::InstallResult remove(const store::Item& item) = 0;
+
+    // Installing a package from where it lies (a USB drive, NTFS and exFAT included) without the console's
+    // installer. direct_install_problem: empty when install_direct can take it, else why not (untranslated); it reads
+    // the package, so call it off the UI thread. progress gets bytes done and total; cancel stops it.
+    virtual std::string direct_install_problem(const std::string& file, const store::Item& item) { return "not supported"; }
+    virtual store::InstallResult install_direct(const std::string& file, const store::Item& item,
+                                                const std::function<void(uint64_t, uint64_t)>& progress,
+                                                const std::atomic<bool>& cancel) {
+        return {};
+    }
+    // Removes or finishes what an interrupted direct install left behind. Run once at start, off the UI thread.
+    virtual void recover_direct_installs() {}
 
     virtual bool waiting_install(const store::Item& item) { return false; }
     virtual bool in_downloads(const store::Item& item) { return false; }

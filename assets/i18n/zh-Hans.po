@@ -116,6 +116,41 @@ msgstr "{1} 已可在 XMB 中安装：{2}。"
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "无法读取 {1}。"
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "XMB 中没有 {1} 的待安装 PKG。"
 
@@ -334,6 +369,34 @@ msgstr "已保留现有许可证"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "{1}/{2} 个账户"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1925,6 +1988,14 @@ msgstr "清除已完成"
 msgid "Install all"
 msgstr "全部安装"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "重新安装"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "安装"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "删除文件"
@@ -1971,6 +2042,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "打开一项内容并选择“下载”。下载可以暂停、恢复和停止，并会从停止处继续。"
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "待安装"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "在 XMB 中等待：Package Manager > PlayStation Network Content"
 
@@ -1991,10 +2074,6 @@ msgstr "等待中 · 下一个"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "已下载，安装失败；PKG 已保留"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "待安装"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2028,14 +2107,6 @@ msgid "Install update"
 msgstr "安装更新"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "重新安装"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "安装"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "安装后，请在“设置 > 主题设置”中选择该主题。"
 
@@ -2065,11 +2136,6 @@ msgstr "{1} 正在复制到主机。"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "无法读取 {1}。"
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "主机可用空间不足，无法复制 {1}：需要 {2}，可用 {3}。"
 
@@ -2079,12 +2145,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "正在将 {1}（{2}）复制到主机以供 XMB 安装…"
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "无法打开 USB 存储设备上的 PKG"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "无法写入主机的 packages 文件夹"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2110,8 +2185,33 @@ msgstr "无法将 {1} 复制到主机：{2}。"
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "正在文件夹中显示 {1}。"
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2351,26 +2451,6 @@ msgstr "已从 {2} 导入 {1} 个列表地址。"
 #, c-format
 msgid "No {1} at the root of a USB drive."
 msgstr "USB 存储设备根目录中没有 {1}。"
-
-#: source/ui/screens/settings.cpp
-msgid "Looking for packages on the USB drives..."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "No packages found. Put .pkg files in the root or the packages folder of a USB drive."
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "licence"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Install from USB"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Packages in the root or the packages folder of each USB drive (FAT32, exFAT or NTFS). PKG Manager copies the one you choose to the console and installs it with its licence: from its list, or from an exdata folder on the USB drive."
-msgstr ""
 
 #: source/ui/screens/settings.cpp
 #, c-format

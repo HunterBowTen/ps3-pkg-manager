@@ -33,12 +33,13 @@ add lv2_host
 g++ $cxx_flags -include $shim/host_compat.h -I$shim -Ithird_party/fatfs -Ithird_party/libntfs_ext/include \
   -c -o "$out/obj/usb_ext_ps3.o" source/platform/usb_ext_ps3.cpp
 add usb_ext_ps3
-for f in core/fs core/text core/log core/worker core/redraw core/sha256; do
+for f in core/fs core/text core/log core/worker core/redraw core/sha256 core/json core/i18n \
+         content/ps3/ps3_pkg content/ps3/ps3_pkg_install content/ps3/ps3_keys content/ps3/ps3_keys_builtin; do
   name="$(echo "$f" | tr / _)"
   g++ $cxx_flags -c -o "$out/obj/$name.o" "source/$f.cpp"
   add "$name"
 done
-g++ $cxx_flags -I$shim -c -o "$out/obj/drive_tests.o" tests/drives/drive_tests.cpp
+g++ $cxx_flags -I$shim -Itests -c -o "$out/obj/drive_tests.o" tests/drives/drive_tests.cpp
 add drive_tests
 # -no-pie keeps the brk heap under 4 GB: ps3_io.c keeps heap pointers in int file handles, as the PS3 can.
 g++ -no-pie -o "$out/drive_tests" $objs -lpthread

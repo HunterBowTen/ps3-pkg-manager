@@ -84,7 +84,10 @@ public:
         return out;
     }
 
-    Installed scan_installed() override { return ps3::scan_installed(system_root()); }
+    Installed scan_installed() override {
+        store::ps3::recover_direct_installs();  // the first scan runs at start, off the UI thread
+        return ps3::scan_installed(system_root());
+    }
     uint64_t rescan_interval_ms() const override { return 15000; }
     std::string installed_sfo(const Item& item) override { return ps3::installed_sfo(system_root(), item); }
     std::string delete_problem(const Item& item) override { return ps3::delete_problem(system_root(), item, self_title_id()); }
@@ -92,6 +95,15 @@ public:
     InstallResult install_local(const std::string& file, const Item& item) override {
         return store::ps3::platform_install_local(file, item);
     }
+    std::string direct_install_problem(const std::string& file, const Item& item) override {
+        return store::ps3::direct_install_problem(file, item);
+    }
+    store::InstallResult install_direct(const std::string& file, const Item& item,
+                                        const std::function<void(uint64_t, uint64_t)>& progress,
+                                        const std::atomic<bool>& cancel) override {
+        return store::ps3::install_direct(file, item, progress, cancel);
+    }
+    void recover_direct_installs() override { store::ps3::recover_direct_installs(); }
     store::InstallTaskProgress query_task(int32_t task) override { return store::ps3::query_install_task(task); }
     bool release_task(int32_t task, bool stop, std::string& problem) override {
         return store::ps3::release_install_task(task, stop, problem);

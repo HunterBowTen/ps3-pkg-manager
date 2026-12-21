@@ -9,8 +9,9 @@
 #include <string.h>
 
 #include <algorithm>
-#include <set>
 #include <map>
+#include <mutex>
+#include <set>
 
 #include "core/fs.h"
 #include "core/log.h"
@@ -678,6 +679,16 @@ bool read_package_header(const std::string& source, PackageHeader& out) {
     return content::backend().parse_package_header(bytes, out);
 }
 
+namespace {
+struct UsbFacts {
+    uint64_t size = 0;
+    bool read = false;
+    std::string content_id, name, version;
+};
+std::mutex g_usb_facts_mutex;
+std::map<std::string, UsbFacts> g_usb_facts;
+}
+
 std::vector<UsbPackage> find_usb_packages(const std::shared_ptr<Catalog>& list) {
     constexpr size_t kMaxPackages = 500;
     std::vector<UsbPackage> found;
@@ -692,11 +703,36 @@ std::vector<UsbPackage> find_usb_packages(const std::shared_ptr<Catalog>& list) 
                     !lib::ends_with(lib::lower(entry.name), ".pkg"))
                     continue;
                 const std::string path = lib::join_path(folder, entry.name);
-                PackageHeader header;
-                if (!read_package_header(path, header) || header.content_id.size() != 36) {
-                    LOG("usb packages: %s is not a PS3 package", path.c_str());
-                    continue;
+                const uint64_t size = lib::file_size(path);
+                // What the package says of itself, read once per file and size: the Downloads tab asks every
+                // few seconds.
+                UsbFacts facts;
+                {
+                    std::lock_guard<std::mutex> l(g_usb_facts_mutex);
+                    auto known = g_usb_facts.find(path);
+                    if (known != g_usb_facts.end() && known->second.size == size) facts = known->second;
                 }
+                if (facts.size != size || !facts.read) {
+                    facts = UsbFacts();
+                    facts.size = size;
+                    facts.read = true;
+                    PackageHeader header;
+                    if (read_package_header(path, header) && header.content_id.size() == 36) {
+                        facts.content_id = header.content_id;
+                        std::string sfo;
+                        content::backend().read_package_sfo(path, sfo);
+                        facts.name = lib::trim(sfo_string(sfo, "TITLE"));
+                        facts.version = sfo_string(sfo, "APP_VER");
+                    } else {
+                        LOG("usb packages: %s is not a PS3 package", path.c_str());
+                    }
+                    std::lock_guard<std::mutex> l(g_usb_facts_mutex);
+                    if (g_usb_facts.size() > 2000) g_usb_facts.clear();
+                    g_usb_facts[path] = facts;
+                }
+                if (facts.content_id.empty()) continue;
+                PackageHeader header;
+                header.content_id = facts.content_id;
                 UsbPackage package;
                 package.path = path;
                 for (int c = 0; list && c < (int)Category::Count && !package.from_list; ++c)
@@ -709,14 +745,12 @@ std::vector<UsbPackage> find_usb_packages(const std::shared_ptr<Catalog>& list) 
                 Item& item = package.item;
                 item.content_id = header.content_id;
                 item.title_id = header.content_id.substr(7, 9);
-                item.size = lib::file_size(path);
+                item.size = size;
                 item.size_exact = true;
                 if (!package.from_list) {
-                    std::string sfo;
-                    content::backend().read_package_sfo(path, sfo);
-                    item.name = lib::trim(sfo_string(sfo, "TITLE"));
+                    item.name = facts.name;
                     if (item.name.empty()) item.name = entry.name.substr(0, entry.name.size() - 4);
-                    item.version = sfo_string(sfo, "APP_VER");
+                    item.version = facts.version;
                 }
                 for (const auto& at : drives)
                     for (const char* extension : {".rap", ".RAP"})

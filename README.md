@@ -2,7 +2,7 @@
 
 [![Downloads][img_downloads]][app_downloads] [![Release][img_latest]][app_latest] [![License][img_license]][app_license]
 
-PKG Manager lets you browse homebrew, check for updates and download packages on your PS3 or in RPCS3.
+PKG Manager lets you browse homebrew, check for updates and download packages on your PS3, in RPCS3 or on your computer (Windows, macOS and Linux).
 
 **[Download PKGManager.pkg][pkg]** · [Release notes][app_latest] · [Watch the 2.0 tour](https://youtu.be/VIXc48DAbrs)
 
@@ -30,14 +30,19 @@ If you haven't installed the PS3 firmware yet, use **File → Install Firmware**
 
 [How to install downloaded packages in RPCS3](docs/PLAY-ON-RPCS3.md)
 
+### Windows, macOS and Linux
+
+Download the archive for your system from the [latest release][app_latest], unpack it and open PKG Manager. Each archive has a README.txt with the details. The desktop apps download packages to your computer; copy them to a USB drive and install them with PKG Manager on the PS3.
+
 ## Features
 
+- **Install games straight from a USB drive.** Put a PKG on a FAT32, exFAT or NTFS USB drive, open **Downloads** and press **X**: PKG Manager unpacks it onto the PS3 without copying the package first, and makes its licence. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
+- **Desktop apps for Windows, macOS and Linux.** Browse the same lists and download on your computer. Each paid title's licence is saved beside its download, ready to copy to the USB drive.
 - Browse the [Homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) without adding a list. Apps come from their developers' releases.
 - See which installed homebrew apps have updates available.
 - Search by title or filter by region, genre, score and install status.
 - Pause downloads and resume them after restarting the app.
-- Download to and install from the internal drive or a FAT32, exFAT or NTFS USB drive. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
-- Install any PKG from a USB drive, with its licence, from **Settings > Content > Install from USB**. The computer apps save each paid title's licence beside its download, ready to copy.
+- Download to the internal drive or a FAT32, exFAT or NTFS USB drive.
 - Send [background downloads](docs/DEVELOPMENT.md#background-downloads) to the PS3 Download Manager. Restart the console to start them.
 - Choose from seven themes and 19 languages.
 
