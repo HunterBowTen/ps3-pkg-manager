@@ -23,7 +23,14 @@ out="$(cd "$out" && pwd)"
 # MSYS2 rewrites arguments that look like POSIX paths (a typed URL included): turn that off, pass native paths.
 export MSYS2_ARG_CONV_EXCL='*'
 native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
-timeout_bin="$(command -v timeout)"
+# limit SECONDS CMD...: run CMD, killed after SECONDS. macOS has no timeout(1) unless coreutils is installed; its
+# Perl does the same (an alarm survives exec). Resolved here, since the app runs with a shorter PATH on Windows.
+if timeout_bin="$(command -v timeout || command -v gtimeout)"; then
+  limit() { "$timeout_bin" "$@"; }
+else
+  perl_bin="$(command -v perl)" || { echo "need timeout, gtimeout or perl" >&2; exit 2; }
+  limit() { local seconds="$1"; shift; "$perl_bin" -e 'alarm shift; exec @ARGV or exit 127' "$seconds" "$@"; }
+fi
 app_path="$PATH"
 if command -v cygpath > /dev/null; then
   windir="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")"
@@ -55,7 +62,7 @@ run() {
   local name="$1" steps="$2"
   mkdir -p "$out/$name"
   PATH="$app_path" PKGM_DATA="$(native "$out/$name")" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy \
-    "$timeout_bin" 180 "$app" --script "$steps" --shots "$(native "$out/shots")" > "$out/$name.stdout" 2>&1
+    limit 180 "$app" --script "$steps" --shots "$(native "$out/shots")" > "$out/$name.stdout" 2>&1
   local code=$?
   [ $code -eq 0 ] || echo "      ($name: the app exited with $code; log: $out/$name/pkg-manager.log)"
 }
@@ -112,7 +119,7 @@ if [ "${SETUP_TEST_DEFAULT_DATA:-}" = 1 ]; then
   if [ -e "$default" ]; then
     fail "default data folder: $default exists before the first start (not a fresh machine)"
   else
-    PATH="$app_path" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy "$timeout_bin" 180 "$app" \
+    PATH="$app_path" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy limit 180 "$app" \
       --script "wait:2500 idle r1 wait:800 idle shot:default-help-ps3 quit" --shots "$(native "$out/shots")" \
       > "$out/default.stdout" 2>&1
     if [ -s "$default/config.json" ]; then pass "default data folder: $default"; else fail "default data folder: no config.json in $default"; fi
