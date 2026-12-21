@@ -391,6 +391,10 @@ void poll() {
 void start() {
     if (g_started) return;
     g_started = true;
+    if (g_thread_done) {  // started again after shutdown(), whose port check has ended
+        g_stop = false;
+        g_thread_done = false;
+    }
     poll();
     g_thread_started = lib::start_thread([] {
         pal::threads().set_background_priority();

@@ -231,7 +231,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 ### Checking before a push
 
-`tools/ci-local.sh` runs what the build workflow runs, on your computer: the layer check, the desktop build and unit tests (Make and CMake), the ratings, release notes and translation scripts' tests, that the translations' template matches the code, every portable source and test compiled by the Linux GCC of the PS3 build image (the runners use GCC; macOS clang lets a missing `#include` through), and the PS3 package. About two minutes; `--quick` leaves out the two Docker steps, and naming steps runs only those (`tools/ci-local.sh layers desktop`). Logs go to `build/ci-local/`. GitHub's own runners stay free for this public repository, so this is for catching a red run early, not instead of CI.
+`tools/ci-local.sh` runs what the build workflow runs, on your computer: the layer check, the desktop build and unit tests (Make and CMake), the ratings, release notes and translation scripts' tests, that the translations' template matches the code, every portable source and test compiled by the Linux GCC of the PS3 build image (the runners use GCC; macOS clang lets a missing `#include` through), the drive tests below, and the PS3 package. About two minutes; `--quick` leaves out the three Docker steps, and naming steps runs only those (`tools/ci-local.sh layers desktop`). Logs go to `build/ci-local/`. GitHub's own runners stay free for this public repository, so this is for catching a red run early, not instead of CI.
 
 ### Releases
 
@@ -309,6 +309,10 @@ To add an app to the Homebrew tab, open a pull request on [ps3-homebrew-catalog]
 [.github/workflows/build.yml](../.github/workflows/build.yml) does the same on GitHub for every push to `main` and every pull request (desktop build and tests on Ubuntu, then the PS3 package in the cached build image), and keeps the package and EBOOT as the run's artifact.
 
 How downloads, installs, licences, game pages and connections work is in [docs/DETAILS.md](DETAILS.md).
+
+### Drive tests (exFAT and NTFS)
+
+`tools/drive-tests.sh` tests the console's exFAT and NTFS code without a console or a USB drive. It builds the same sources as the PS3 package (`usb_ext_ps3.cpp`, `ps3_fatfs_disk.c`, libntfs_ext and FatFs, unchanged) for Linux, with only the PS3's USB storage calls replaced by disk image files (`tests/drives/shim`). `tests/drives/make-images.sh` makes the images with the standard Linux tools: NTFS on MBR and GPT, NTFS on a drive with 4096-byte sectors, a hibernated NTFS, exFAT with and without a partition table, FAT32, and a drive with all three. The tests mount each one as PKG Manager does on the console, write a download, a licence and a name in three scripts, read them back, and pull a drive out or make it fail in the middle of a copy. Afterwards ntfs-3g and exfatprogs, which share no code with ours, check the written images. On Linux with those tools it runs directly (the `drives` job of the build workflow); on a Mac it runs in Docker. About 25 seconds; `tools/drive-tests.sh TEST-NAME` runs one test.
 
 ## Smoke tests
 
