@@ -117,8 +117,14 @@ jobs:
           python3 -I tools/test_changelog.py
           python3 -I tools/test_site.py
 
+  desktop:
+    # The vanilla desktop apps (Linux, Windows, macOS). A pull request into main builds them too, as a dry run.
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    uses: ./.github/workflows/desktop.yml
+
   publish:
-    needs: [prepare, tests]
+    needs: [prepare, tests, desktop]
     if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true'
     runs-on: ${{ (vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request') && fromJSON('["self-hosted","ps3-native"]') || 'ubuntu-24.04' }}
     permissions:
@@ -189,6 +195,12 @@ jobs:
           rm -f "$keys"
       - name: Build the package (no debug log)
         run: DEBUG_LOG=0 PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
+      - name: Desktop apps (from the desktop job)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release/desktop
+          merge-multiple: true
       - name: Release files
         run: |
           mkdir -p release
@@ -200,7 +212,18 @@ jobs:
           fi
           cp "${pkgs[0]}" "release/PKGManager.pkg"
           (cd release && shasum -a 256 -- "PKGManager.pkg" > "PKGManager.pkg.sha256" && cat -- *.sha256)
+          desktop=(release/desktop/PKGManager-*)
+          if [ ${#desktop[@]} -ne 6 ]; then
+            echo "::error::expected 3 desktop bundles and 3 checksums, found ${#desktop[@]}: ${desktop[*]}"
+            exit 1
+          fi
+          (cd release/desktop && cat -- *.sha256)
           tools/release-notes.sh "$VERSION" "PKGManager.pkg" > notes.md
+          {
+            printf '\n### Desktop apps (Linux, Windows, macOS)\n\n'
+            printf 'The same app for computers, to browse the lists and download packages to the computer (it installs nothing; copy the packages to the PS3 yourself). Vanilla: no keys and no lists set up. Each archive has a README.txt.\n\n'
+            for f in release/desktop/*.tar.gz release/desktop/*.zip; do printf -- '- `%s`\n' "$(basename "$f")"; done
+          } >> notes.md
           printf '\n### Source code\n\nThe complete corresponding source for this package is the tag [%s](%s/%s/tree/%s) (GPL-3.0-or-later; licences and attribution in NOTICE and licenses/).\n' \
             "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> notes.md
       - name: Publish ${{ env.TAG }}
@@ -214,7 +237,7 @@ jobs:
             kind=(--latest)
             title="${TITLE:-PKG Manager v$VERSION}"
           fi
-          gh release create "$TAG" "release/PKGManager.pkg" "release/PKGManager.pkg.sha256" \
+          gh release create "$TAG" "release/PKGManager.pkg" "release/PKGManager.pkg.sha256" release/desktop/PKGManager-* \
             --target "$GITHUB_SHA" \
             --title "$title" \
             --notes-file notes.md \

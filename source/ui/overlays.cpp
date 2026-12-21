@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "core/redraw.h"
 #include "core/text.h"
 #include "gfx/font.h"
 #include "pal/services.h"
@@ -81,6 +82,7 @@ public:
                     }
                 }
                 sound(Sfx::Key);
+                lib::request_redraw();
             }
         }
         if (in.press(kCircle)) {

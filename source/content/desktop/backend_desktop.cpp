@@ -12,6 +12,7 @@
 #include "core/i18n.h"
 #include "core/log.h"
 #include "core/text.h"
+#include "store/catalog.h"
 
 namespace content::desktop {
 
@@ -65,6 +66,12 @@ public:
     const std::vector<Category>& tab_order() const override { return ps3::tab_order(); }
     Category classify_game(const Item& item) const override { return ps3::classify_game(item); }
     Box box(const Item& item) const override { return ps3::box(item); }
+    void first_start(store::Config& config, const std::function<void()>& save_config) override {
+        if (store::offer_homebrew_catalog(config)) {
+            LOG("catalog: the Homebrew tab uses the built-in homebrew catalog (Settings > Content sources changes it)");
+            save_config();
+        }
+    }
     std::string download_root() const override { return desktop_.downloads; }
     std::string system_root() const override { return ""; }
 

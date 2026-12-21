@@ -1,0 +1,4 @@
+#include <winuser.h>
+
+1 ICON "pkg-manager.ico"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "pkg-manager.manifest"
