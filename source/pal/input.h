@@ -34,6 +34,15 @@ struct Pad {
 struct ButtonLabels {
     const char* start = "START";
     const char* select = "SELECT";
+    // Keyboard key names; nullptr keeps the controller's own symbol or name.
+    const char* cross = nullptr;
+    const char* circle = nullptr;
+    const char* square = nullptr;
+    const char* triangle = nullptr;
+    const char* l1 = nullptr;
+    const char* r1 = nullptr;
+    const char* l2 = nullptr;
+    const char* r2 = nullptr;
 };
 
 struct PointerEvent {

@@ -103,11 +103,27 @@ static void draw_download_icon(Canvas& c, int x, int cy, int size, Color col) {
     c.line(x + size * 0.12f, cy + size * 0.4f, x + size * 0.88f, cy + size * 0.4f, th, col);
 }
 
+static const char* button_label(uint32_t button) {
+    const pal::ButtonLabels& l = g_input->labels();
+    switch (button) {
+        case kCross: return l.cross;
+        case kCircle: return l.circle;
+        case kSquare: return l.square;
+        case kTriangle: return l.triangle;
+        case kL1: return l.l1 ? l.l1 : "L1";
+        case kR1: return l.r1 ? l.r1 : "R1";
+        case kL2: return l.l2 ? l.l2 : "L2";
+        case kR2: return l.r2 ? l.r2 : "R2";
+        case kR3: return "R3";
+        case kStart: return l.start;
+        case kSelect: return l.select;
+        default: return nullptr;
+    }
+}
+
 static int glyph_width(uint32_t button, int size) {
-    const char* label = button == kStart ? g_input->labels().start : button == kSelect ? g_input->labels().select
-                      : (button == kL1 || button == kR1 || button == kL2 || button == kR2 || button == kR3) ? "L1"
-                      : nullptr;
-    return label ? gfx::text_width(Face::SansBold, size * 52 / 100, label) + size * 2 / 3 : size;
+    const char* label = button_label(button);
+    return label ? std::max(size, gfx::text_width(Face::SansBold, size * 52 / 100, label) + size * 2 / 3) : size;
 }
 
 namespace {
@@ -386,6 +402,16 @@ int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
         else c.stroke_circle(cx, cy, r - 1, std::max(2, size / 16), gfx::with_alpha(t.muted, 120));
     };
     auto ink = [&](Color own) { return discs ? own : t.muted; };
+    if (const char* label = button_label(button)) {
+        const int px = size * 52 / 100;
+        const int w = glyph_width(button, size);
+        if (discs) c.fill_rounded({x, cy - r, w, size}, size / 4, gfx::rgb(0x2B3446));
+        else c.stroke_rounded({x, cy - r, w, size}, size / 4, std::max(2, size / 16), gfx::with_alpha(t.muted, 120));
+        const int tw = gfx::text_width(Face::SansBold, px, label);
+        gfx::draw_text(c, Face::SansBold, px, x + (w - tw) / 2, cy - gfx::font_metrics(Face::SansBold, px).line_height / 2,
+                       label, discs ? gfx::rgb(0xDDE3EE) : t.muted);
+        return w;
+    }
     switch (button) {
         case kCross: {
             disc();
@@ -414,18 +440,6 @@ int draw_button_glyph(Canvas& c, uint32_t button, int x, int cy, int size) {
             return size;
         }
         default: {
-            const char* label = button == kL1 ? "L1" : button == kR1 ? "R1" : button == kL2 ? "L2" : button == kR2 ? "R2"
-                              : button == kR3 ? "R3" : button == kStart ? g_input->labels().start : button == kSelect ? g_input->labels().select
-                              : nullptr;
-            if (label) {
-                const int px = size * 52 / 100;
-                const int w = gfx::text_width(Face::SansBold, px, label) + size * 2 / 3;
-                if (discs) c.fill_rounded({x, cy - r, w, size}, size / 4, gfx::rgb(0x2B3446));
-                else c.stroke_rounded({x, cy - r, w, size}, size / 4, std::max(2, size / 16), gfx::with_alpha(t.muted, 120));
-                gfx::draw_text(c, Face::SansBold, px, x + size / 3, cy - gfx::font_metrics(Face::SansBold, px).line_height / 2,
-                               label, discs ? gfx::rgb(0xDDE3EE) : t.muted);
-                return w;
-            }
             disc();
             const int arm = size / 6, len = (int)(r * 0.75f);
             c.fill({cx - arm / 2, cy - len, arm, len * 2}, ring);

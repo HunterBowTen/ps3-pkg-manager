@@ -33,6 +33,8 @@ public:
     bool overlay() const override { return true; }
 
     std::vector<Hint> hints() const override {
+        if (ctx.services.input && ctx.services.input->labels().square)
+            return {{kCircle, N_("Cancel")}, {kCross, N_("Done")}};
         return {{kCircle, N_("Cancel")}, {kStart, N_("Done")}, {kR2, N_("Letters / symbols")}, {kL1, N_("Cursor")},
                 {kTriangle, N_("Caps")},  {kSquare, N_("Delete")}, {kCross, N_("Select")}};
     }
