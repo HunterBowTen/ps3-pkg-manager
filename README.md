@@ -36,8 +36,8 @@ Download the archive for your system from the [latest release][app_latest], unpa
 
 ## Features
 
-- **Install games straight from a USB drive.** Put a PKG on a FAT32, exFAT or NTFS USB drive, open **Downloads** and press **X**: PKG Manager unpacks it onto the PS3 without copying the package first, and makes its licence. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
-- **Desktop apps for Windows, macOS and Linux.** Browse the same lists and download on your computer. Each paid title's licence is saved beside its download, ready to copy to the USB drive.
+- **Install games straight from a USB drive.** Put a PKG on a FAT32, exFAT or NTFS USB drive, open **Downloads** and press **X**: PKG Manager unpacks it onto the PS3 without copying the package first and uses the licence file from your list or the drive's `exdata` folder. PKG Manager mounts exFAT and NTFS drives itself, so no extra plugin is needed.
+- **Desktop apps for Windows, macOS and Linux.** Browse the same lists and download on your computer. Licence files from your list are saved in an `exdata` folder beside the downloads, ready to copy to the USB drive.
 - Browse the [Homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) without adding a list. Apps come from their developers' releases.
 - See which installed homebrew apps have updates available.
 - Search by title or filter by region, genre, score and install status.

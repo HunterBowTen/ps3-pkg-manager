@@ -33,17 +33,24 @@ bool file_type(uint8_t type) {
     }
 }
 
-bool folder_name_ok(const std::string& name) {
-    if (name.empty() || name.size() > 32 || name == "." || name == "..") return false;
+bool name_ok(const std::string& name, size_t longest) {
+    if (name.empty() || name.size() > longest) return false;
     for (char c : name)
         if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
             return false;
     return true;
 }
 
+bool folder_name_ok(const std::string& name) { return name_ok(name, 32); }
+
+// The content ID comes from the package's header and names the staging folder and the registration package:
+// only letters, digits, _ and - may reach a path.
+bool content_id_ok(const std::string& id) { return name_ok(id, 0x30); }
+
 std::string game_folder(const Info& info) {
     if (folder_name_ok(info.install_dir)) return info.install_dir;
-    return info.content_id.size() >= 16 ? info.content_id.substr(7, 9) : std::string();
+    const std::string from_id = info.content_id.size() >= 16 ? info.content_id.substr(7, 9) : std::string();
+    return folder_name_ok(from_id) ? from_id : std::string();
 }
 
 struct Journal {
@@ -144,6 +151,7 @@ bool plan(const Info& info, Plan& out, std::string& problem) {
     else if (info.platform != 1) problem = N_("not a PS3 package");
     else if (!supported_type(info.content_type)) problem = N_("this kind of package installs through the XMB");
     else if (!info.files_known) problem = N_("it is a retail package and the console has no package keys");
+    else if (!content_id_ok(info.content_id)) problem = N_("its content ID is not valid");
     else if (info.outside_entries) problem = N_("it has files outside its folder");
     else if ((out.folder = game_folder(info)).empty()) problem = N_("its game folder is not known");
     if (!problem.empty()) return false;

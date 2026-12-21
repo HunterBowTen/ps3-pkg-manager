@@ -47,7 +47,7 @@ public:
 
     const Capabilities& caps() const override { return caps_; }
 
-    // A paid title's licence goes beside its download as exdata/<content ID>.rap, so a USB drive made from the
+    // A title's licence from its list goes beside its download as exdata/<content ID>.rap, so a USB drive made from the
     // download folder carries it: PKG Manager on the PS3 finds it there (Install from USB, or any install).
     LicenseResult prepare_license(const store::Item& item) override {
         store::license::Key rap{};

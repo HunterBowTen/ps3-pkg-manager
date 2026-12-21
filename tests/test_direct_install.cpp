@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include <atomic>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -132,6 +133,22 @@ TEST(direct_install_refuses_what_it_cannot_lay_out) {
     CHECK(pkg::direct::plan(info, plan, problem) && plan.folder == "NPEB99904");
     CHECK(read_package(make_package({{"PARAM.SFO", "s"}}, 5, "../x"), info));
     CHECK(pkg::direct::plan(info, plan, problem) && plan.folder == "NPEB99904");
+    CHECK(read_package(make_package({{"PARAM.SFO", "s"}}, 5, "", "UP0001-../../x_00-DIRECTINSTALL001"), info));
+    CHECK(!pkg::direct::plan(info, plan, problem) && problem.find("content ID") != std::string::npos);
+}
+
+TEST(direct_install_keeps_a_content_id_out_of_paths) {
+    const std::string root = fresh_dir("direct-id"), staging = root + "/staging", games = root + "/game";
+    CHECK(lib::make_dirs(games + "/VICTIM001") && lib::write_file_atomic(games + "/VICTIM001/EBOOT.BIN", "kept"));
+    CHECK(lib::make_dirs(staging));
+    const auto f = make_package({{"PARAM.SFO", "s"}}, 5, "NPEB99904", "../game/VICTIM001");
+    pkg::Info info;
+    CHECK(read_package(f, info));
+    std::string problem;
+    CHECK(!pkg::direct::install(reader(f), info, staging, games, {}, problem));
+    CHECK(problem.find("content ID") != std::string::npos);
+    CHECK(text(games + "/VICTIM001/EBOOT.BIN") == "kept");
+    CHECK(!lib::dir_exists(games + "/NPEB99904"));
 }
 
 TEST(direct_install_recovery_finishes_moves_and_drops_unpacking) {

@@ -385,6 +385,10 @@ msgid "it is a retail package and the console has no package keys"
 msgstr ""
 
 #: source/content/ps3/ps3_pkg_install.cpp
+msgid "its content ID is not valid"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
 msgid "it has files outside its folder"
 msgstr ""
 
