@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# The first-run checks of a packed desktop app (Linux, Windows in MSYS2, macOS), driven by the app's --script
+# player against throwaway data folders and a local list server:
+#   start   a fresh start draws, writes a vanilla config (no list URLs but the built-in homebrew catalog)
+#   help    the PS3 and PSP tabs show the setup help (screenshots)
+#   way 3   a list file in ContentJSONs: GAMES.json, pkgi_games.txt, PSP.json
+#   way 2   config.json with a list URL (games, PSP)
+#   way 1   Settings > Content > Content sources > PS3: the URL typed, Enter; saved and loaded without a restart
+#   https   the built-in homebrew catalog loads over HTTPS (on Windows through the bundled cacert.pem)
+#   default with SETUP_TEST_DEFAULT_DATA=1, one run without PKGM_DATA must create the platform's own data folder;
+#           only for a fresh machine (CI), since it writes there
+# usage: tools/desktop-setup-test.sh APP_BINARY OUT_DIR   (screenshots and every run's data folder in OUT_DIR)
+# On Linux run it under xvfb-run. Needs python3 for the list server and the network for the homebrew catalog.
+# On Windows (MSYS2) the app runs with only Windows' own folders on PATH, so a DLL missing from the zip fails it.
+set -uo pipefail
+
+app="${1:?usage: desktop-setup-test.sh APP_BINARY OUT_DIR}"
+out="${2:?usage: desktop-setup-test.sh APP_BINARY OUT_DIR}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+lists="$repo/config_examples/lists"
+port="${SETUP_TEST_PORT:-8770}"
+mkdir -p "$out/shots" "$out/www"
+out="$(cd "$out" && pwd)"
+
+# MSYS2 rewrites arguments that look like POSIX paths (a typed URL included): turn that off, pass native paths.
+export MSYS2_ARG_CONV_EXCL='*'
+native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+timeout_bin="$(command -v timeout)"
+app_path="$PATH"
+if command -v cygpath > /dev/null; then
+  windir="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")"
+  app_path="$windir/System32:$windir:$windir/System32/Wbem"
+fi
+
+failed=0
+pass() { echo "PASS  $1"; }
+fail() { echo "FAIL  $1"; failed=1; }
+
+cp "$lists/pkgi_games.tsv.txt" "$out/www/list.tsv"
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$(native "$out/www")" > "$out/www.log" 2>&1 &
+server=$!
+trap 'kill $server 2> /dev/null' EXIT
+for _ in $(seq 50); do python3 -c "import urllib.request as u; u.urlopen('http://127.0.0.1:$port/list.tsv')" 2> /dev/null && break; sleep 0.2; done
+url="http://127.0.0.1:$port/list.tsv"
+
+# run NAME SCRIPT: one app run against $out/NAME (create files there first to seed it).
+run() {
+  local name="$1" steps="$2"
+  mkdir -p "$out/$name"
+  PATH="$app_path" PKGM_DATA="$(native "$out/$name")" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy \
+    "$timeout_bin" 180 "$app" --script "$steps" --shots "$(native "$out/shots")" > "$out/$name.stdout" 2>&1
+  local code=$?
+  [ $code -eq 0 ] || echo "      ($name: the app exited with $code; log: $out/$name/pkg-manager.log)"
+}
+logged() { grep -q -E "$2" "$out/$1/pkg-manager.log" 2> /dev/null; }
+
+# start and help
+run fresh "wait:2500 idle shot:start r1 wait:800 idle shot:help-ps3 r1 r1 r1 wait:800 idle shot:help-psp quit"
+if [ -s "$out/shots/start.png" ]; then pass "start: the app draws"; else fail "start: no screenshot"; fi
+if python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); u={k:v for k,v in c.get("PREFERENCES",{}).get("CONTENT_URLS",{}).items() if v and not (k=="homebrew" and "/ps3-homebrew-catalog/" in v)}; sys.exit("list URLs in a fresh config: %s" % u if u else 0)' "$(native "$out/fresh/config.json")"; then
+  pass "start: vanilla config"
+else
+  fail "start: vanilla config"
+fi
+if [ -s "$out/shots/help-ps3.png" ] && [ -s "$out/shots/help-psp.png" ] && logged fresh "games split: 0 PS3, 0 PS2, 0 PS1, 0 PSP"; then
+  pass "help: empty PS3 and PSP tabs drawn (see shots/help-*.png)"
+else
+  fail "help: no lists expected, and screenshots of the PS3 and PSP tabs"
+fi
+
+if logged fresh "catalog: Homebrew: [1-9][0-9]* titles from the web"; then
+  pass "https: the homebrew catalog loaded"
+else
+  fail "https: the homebrew catalog did not load (TLS certificates, or no network)"
+fi
+
+# way 3: list files
+mkdir -p "$out/file-games/ContentJSONs" "$out/file-pkgi/ContentJSONs" "$out/file-psp/ContentJSONs"
+cp "$lists/GAMES.json" "$out/file-games/ContentJSONs/GAMES.json"
+cp "$lists/pkgi_games.tsv.txt" "$out/file-pkgi/ContentJSONs/pkgi_games.txt"
+cp "$lists/GAMES.json" "$out/file-psp/ContentJSONs/PSP.json"
+for n in file-games file-pkgi file-psp; do run $n "wait:2500 idle quit"; done
+if logged file-games "catalog: PS3: [1-9][0-9]* titles"; then pass "way 3: GAMES.json"; else fail "way 3: GAMES.json"; fi
+if logged file-pkgi "catalog: PS3: [1-9][0-9]* titles"; then pass "way 3: pkgi_games.txt"; else fail "way 3: pkgi_games.txt"; fi
+if logged file-psp "catalog: PSP: [1-9][0-9]* titles"; then pass "way 3: PSP.json"; else fail "way 3: PSP.json"; fi
+
+# way 2: config.json
+mkdir -p "$out/config-games" "$out/config-psp"
+printf '{"PREFERENCES": {"CONTENT_URLS": {"games": "%s"}}}\n' "$url" > "$out/config-games/config.json"
+printf '{"PREFERENCES": {"CONTENT_URLS": {"PSP": "%s"}}}\n' "$url" > "$out/config-psp/config.json"
+for n in config-games config-psp; do run $n "wait:3000 idle quit"; done
+if logged config-games "catalog: PS3: [1-9][0-9]* titles from the web"; then pass "way 2: games URL"; else fail "way 2: games URL"; fi
+if logged config-psp "catalog: PSP: [1-9][0-9]* titles from the web"; then pass "way 2: PSP URL"; else fail "way 2: PSP URL"; fi
+
+# way 1: Settings (Homebrew, PS3, PS2, PS1, PSP, Downloads, Settings), Content, Content sources, PS3 (the fifth row)
+run settings "wait:2500 idle r1 r1 r1 r1 r1 r1 wait:600 idle down x wait:400 x wait:600 down down down down x wait:800 type:$url wait:400 shot:settings-typed key:Return wait:5000 idle shot:settings-saved quit"
+if grep -q "\"games\": *\"$url\"" "$out/settings/config.json" 2> /dev/null; then pass "way 1: URL saved"; else fail "way 1: URL saved in config.json"; fi
+if logged settings "catalog: PS3: [1-9][0-9]* titles from the web"; then pass "way 1: list loaded without a restart"; else fail "way 1: list loaded"; fi
+
+# The platform's own data folder (no PKGM_DATA), on a fresh machine only.
+if [ "${SETUP_TEST_DEFAULT_DATA:-}" = 1 ]; then
+  if command -v cygpath > /dev/null; then default="$(cygpath -u "$APPDATA")/HunterBowTen/PKG Manager"
+  elif [ "$(uname)" = Darwin ]; then default="$HOME/Library/Application Support/HunterBowTen/PKG Manager"
+  else default="${XDG_DATA_HOME:-$HOME/.local/share}/HunterBowTen/PKG Manager"; fi
+  if [ -e "$default" ]; then
+    fail "default data folder: $default exists before the first start (not a fresh machine)"
+  else
+    PATH="$app_path" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy "$timeout_bin" 180 "$app" \
+      --script "wait:2500 idle r1 wait:800 idle shot:default-help-ps3 quit" --shots "$(native "$out/shots")" \
+      > "$out/default.stdout" 2>&1
+    if [ -s "$default/config.json" ]; then pass "default data folder: $default"; else fail "default data folder: no config.json in $default"; fi
+    cp -R "$default" "$out/default-data" 2> /dev/null || true
+  fi
+fi
+
+echo "list server requests: $(grep -c 'GET /list.tsv' "$out/www.log")"
+[ $failed -eq 0 ] && echo "all setup checks passed" || echo "some setup checks failed (screenshots and logs in $out)"
+exit $failed

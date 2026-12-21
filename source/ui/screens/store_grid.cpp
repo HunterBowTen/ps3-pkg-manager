@@ -11,6 +11,70 @@ using namespace detail;
 
 namespace {
 
+// A tab whose list is not set up yet: how to add one, with the real key, folder and file names.
+void draw_setup_help(gfx::Canvas& c, const Context& ctx, const gfx::Rect& area, Category category) {
+    const Theme& t = theme();
+    const Metrics& m = ctx.metrics;
+    const std::string name = T(store::category_name(category));
+    struct Para {
+        std::string text;
+        bool box;
+    };
+    std::vector<Para> paras;
+    paras.push_back({Tf("PKG Manager comes without game lists. Add your {1} list in one of these ways:", {name}), false});
+    paras.push_back({Tf("1. Settings > Content sources > {1}: enter the address of a list (.tsv, .txt or .json).", {name}), false});
+    paras.push_back({T("2. A config.json file in the data folder, with the address under PREFERENCES > CONTENT_URLS:"), false});
+    paras.push_back({std::string("{\"PREFERENCES\": {\"CONTENT_URLS\": {\"") + store::category_config_key(category) +
+                         "\": \"https://example.com/list.tsv\"}}}",
+                     true});
+    if (const char* pkgi = store::category_pkgi_file(category))
+        paras.push_back({Tf("3. A list file in the data folder's ContentJSONs folder, named {1} (or {2}).",
+                            {store::category_file(category), pkgi}),
+                         false});
+    else
+        paras.push_back({Tf("3. A list file in the data folder's ContentJSONs folder, named {1}.", {store::category_file(category)}),
+                         false});
+    paras.push_back({T("The data folder:"), false});
+    std::string folder = ctx.storage().data_root();
+#ifdef _WIN32
+    for (char& ch : folder)
+        if (ch == '/') ch = '\\';
+#endif
+    paras.push_back({folder, true});
+    std::string last = T("Quit PKG Manager before you edit config.json or copy a list file, then start it again.");
+    if (category != Category::Games)
+        last = Tf("{1} titles also come from the {2} list when it has them.", {name, T(store::category_name(Category::Games))}) +
+               " " + last;
+    paras.push_back({last, false});
+
+    const int px = m.small_px;
+    const int width = std::min(area.w, 1100);
+    const int x = area.x + (area.w - width) / 2;
+    const int line_h = gfx::font_metrics(Face::Sans, px).line_height + 2;
+    std::vector<std::vector<std::string>> lines;
+    int height = 56;
+    for (const Para& p : paras) {
+        lines.push_back(gfx::wrap_text(p.box ? Face::SansSemiBold : Face::Sans, px, p.text, p.box ? width - 28 : width));
+        height += (int)lines.back().size() * line_h + (p.box ? 22 : 10);
+    }
+    int y = area.y + std::max(0, (area.h - height) / 2);
+    gfx::draw_text(c, Face::SansBold, m.head_px * 3 / 4, x, y, Tf("No {1} list yet", {name}), t.text);
+    y += 56;
+    for (size_t i = 0; i < paras.size(); ++i) {
+        const bool box = paras[i].box;
+        if (box) {
+            c.fill_rounded({x, y - 2, width, (int)lines[i].size() * line_h + 12}, 8, t.surface_hi);
+            y += 4;
+        }
+        for (const std::string& line : lines[i]) {
+            if (box) gfx::draw_text(c, Face::SansSemiBold, px, x + 14, y, line, t.text);
+            else gfx::draw_text(c, Face::Sans, px, x, y, line, i == 0 ? t.text : t.muted);
+            y += line_h;
+        }
+        y += box ? 18 : 10;
+    }
+}
+
 std::string action_text(const Context& ctx, const Item& it, const StatusInfo& s) {
     if (needs_real_ps3(ctx, it) && s.status == Status::None) return T("Open \xC2\xB7 needs a real PS3");
     switch (s.status) {
@@ -237,6 +301,10 @@ public:
         gfx::draw_text(c, Face::Sans, m.small_px, sort_x, y0 + 14, sort, t.faint);
         }
 
+        if (cat->items(category_).empty()) {
+            draw_setup_help(c, ctx, {grid_x, m.list_y, grid_right - grid_x, m.footer_top - m.list_y}, category_);
+            return;
+        }
         if (order_.empty()) {
             std::string why;
             switch (empty_reason_) {

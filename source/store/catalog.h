@@ -20,6 +20,8 @@ const char* category_name(Category c);
 const char* category_file(Category c);
 const char* category_key(Category c);
 const char* category_pkgi_file(Category c);
+// The category's key under PREFERENCES.CONTENT_URLS in config.json ("games", "PS1", "DLC", ...).
+const char* category_config_key(Category c);
 
 struct ItemDetails {
     std::string release_date, description, developer, publisher, genres, players, languages, rating;

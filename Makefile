@@ -38,6 +38,10 @@ INCLUDES := -I. -Isource -Ithird_party -Ithird_party/libwebp -Ithird_party/libwe
 
 HOST_OBJ := build/host/obj
 HOST_FLAGS := -DLIB_HOST -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers $(INCLUDES)
+# APP_VERSION=x.y.z names the build (releases; tools/desktop-package.sh); without it the app says "dev".
+ifneq ($(APP_VERSION),)
+HOST_FLAGS += -DLIB_VERSION=\"$(APP_VERSION)\"
+endif
 HOST_APP_OBJS := $(patsubst %.cpp,$(HOST_OBJ)/%.o,$(APP_SOURCES) $(PLATFORM_HOST_SOURCES) $(CONTENT_HOST_SOURCES))
 HOST_LIB_OBJS := $(patsubst %.c,$(HOST_OBJ)/%.o,$(WEBP_SOURCES) $(MINIZ_SOURCES))
 

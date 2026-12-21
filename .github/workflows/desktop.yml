@@ -1,11 +1,23 @@
 name: desktop
 
 # The vanilla desktop app (SDL) for Linux, Windows and macOS, packed by tools/desktop-package.sh: no built-in keys,
-# no config, nothing from a side build. Called by the release workflow; run it by hand to try a build.
+# no config, nothing from a side build. Called by the release workflow; runs on pull requests that touch the desktop
+# build, and by hand (Actions > desktop > Run workflow) to try a build.
 # This workflow reads no secrets, so the PKGM_KEYS secret can never reach a desktop bundle.
 on:
   workflow_call:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/desktop.yml
+      - Makefile
+      - mk/**
+      - packaging/desktop/**
+      - tools/desktop-*.sh
+      - config_examples/lists/**
+      - source/platform/**
+      - source/content/desktop/**
+      - source/core/fs.cpp
 
 permissions:
   contents: read
@@ -44,16 +56,17 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
-            make git zip python
+            make git zip unzip python
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-sdl3
             mingw-w64-ucrt-x86_64-curl
             mingw-w64-ucrt-x86_64-pkgconf
       - name: macOS libraries
         if: matrix.os == 'macos'
-        run: brew install sdl2 mbedtls@3
+        run: brew install sdl2 sdl3 mbedtls@3
 
       - name: mbedTLS 3.6 (static)
         if: matrix.os != 'macos'
@@ -70,18 +83,32 @@ jobs:
           if [ "${{ matrix.os }}" != macos ]; then export HOST_CRYPTO_LIBS="$MBEDTLS_PREFIX/lib/libmbedcrypto.a"; fi
           tools/desktop-package.sh ${{ matrix.os }}
 
-      - name: Start test (the app opens, draws and quits)
-        if: matrix.os == 'linux'
+      - name: Setup test (first start, setup help, the three ways to add a list)
+        env:
+          SETUP_TEST_DEFAULT_DATA: 1  # a fresh runner: also check the platform's own data folder
         run: |
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
-          dir="$(mktemp -d)"
-          tar -xzf dist/desktop/*.tar.gz -C "$dir"
-          app="$(echo "$dir"/PKGManager-*)"
-          PKGM_DATA="$dir/data" PKGM_EXIT_AT_END=1 SDL_AUDIODRIVER=dummy timeout 120 \
-            xvfb-run -a "$app/pkg-manager" --script "wait:1500 idle shot:start quit" --shots "$dir/shots"
-          test -s "$dir/shots/start.png"
-          # Vanilla: the first-run config names no list URLs but the built-in homebrew catalog (as on the console).
-          python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); u={k:v for k,v in c.get("PREFERENCES",{}).get("CONTENT_URLS",{}).items() if v and not (k=="homebrew" and "/ps3-homebrew-catalog/" in v)}; sys.exit("list URLs in a fresh config: %s" % u if u else 0)' "$dir/data/config.json"
+          dir="$(cygpath -u "$RUNNER_TEMP" 2> /dev/null || echo "$RUNNER_TEMP")/setup-test"
+          mkdir -p "$dir/app"
+          case "${{ matrix.os }}" in
+            linux)
+              sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
+              tar -xzf dist/desktop/*.tar.gz -C "$dir/app"
+              xvfb-run -a -s "-screen 0 1280x720x24" tools/desktop-setup-test.sh "$(echo "$dir"/app/PKGManager-*/pkg-manager)" "$dir/out" ;;
+            windows)
+              unzip -q dist/desktop/*.zip -d "$dir/app"
+              tools/desktop-setup-test.sh "$(echo "$dir"/app/PKGManager-*/PKGManager.exe)" "$dir/out" ;;
+            macos)
+              ditto -x -k dist/desktop/*.zip "$dir/app"
+              tools/desktop-setup-test.sh "$dir/app/PKG Manager.app/Contents/MacOS/pkg-manager" "$dir/out" ;;
+          esac
+      - name: Setup test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-test-${{ matrix.os }}
+          path: ${{ runner.temp }}/setup-test/out
+          if-no-files-found: ignore
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         with:

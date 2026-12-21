@@ -40,8 +40,9 @@ sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum 
 # 1. Vanilla build: clear the built-in keys and point the keys lookup at nothing, then rebuild the key table.
 python3 -I tools/make-builtin-keys.py --clear
 export PKGM_KEYS_FILE="$PWD/build/no-keys-for-desktop-releases"
-rm -f "$PKGM_KEYS_FILE" build/host/obj/source/content/ps3/ps3_keys_builtin.o
-make -j"$jobs" sdl
+rm -f "$PKGM_KEYS_FILE"
+rm -rf build/host/obj build/host/pkg-manager-sdl build/host/pkg-manager-sdl.exe
+make -j"$jobs" sdl APP_VERSION="$version"
 [ ! -e build/generated/ps3_keys_builtin.inc ] || fail "built-in keys are present (build/generated/ps3_keys_builtin.inc)"
 
 bin=build/host/pkg-manager-sdl
@@ -105,6 +106,13 @@ EOF
           if [ -n "$base" ] && [ -d "$dir" ]; then cp -R "$dir" "$stage/licenses/msys2/$base"; break; fi
         done
       done
+    # An SDL2 that is sdl2-compat loads SDL3.dll at start; ldd cannot see that.
+    if LC_ALL=C grep -a -q -i "SDL3.dll" "$stage/SDL2.dll" 2>/dev/null; then
+      sdl3="$(dirname "$(command -v sdl2-config)")/SDL3.dll"
+      [ -f "$sdl3" ] || fail "SDL2.dll is sdl2-compat but $sdl3 is missing (install mingw-w64-ucrt-x86_64-sdl3)"
+      cp "$sdl3" "$stage/"
+      say "bundled SDL3.dll for sdl2-compat"
+    fi
     still="$(ldd "$stage/PKGManager.exe" | grep -i -E '/(ucrt64|mingw64|clang64)/' || true)"
     [ -z "$still" ] || say "DLLs still loaded from MSYS2 (check the bundle): $still"
     cat > "$stage/README.txt" <<EOF
@@ -157,6 +165,16 @@ EOF
       vtool -show-build "$f" 2>/dev/null | awk '/minos/{print $2}'; done | sort -V | tail -n 1)"
     sed -e "s/@VERSION@/$version/g" -e "s/@MIN_MACOS@/${min_macos:-11.0}/g" packaging/desktop/Info.plist.in > "$app/Contents/Info.plist"
     say "runs on macOS ${min_macos:-11.0} and later"
+    # Homebrew's sdl2 is sdl2-compat, which loads SDL3 at start from next to itself (@loader_path/libSDL3.dylib).
+    if LC_ALL=C grep -a -q "libSDL3.dylib" "$app/Contents/Frameworks/libSDL2-2.0.0.dylib" 2>/dev/null; then
+      sdl3="$(brew --prefix sdl3)/lib/libSDL3.0.dylib"
+      [ -f "$sdl3" ] || fail "the bundled SDL2 is sdl2-compat but SDL3 is missing ($sdl3): brew install sdl3"
+      cp -L "$sdl3" "$app/Contents/Frameworks/libSDL3.dylib"
+      chmod u+w "$app/Contents/Frameworks/libSDL3.dylib"
+      install_name_tool -id "@loader_path/libSDL3.dylib" "$app/Contents/Frameworks/libSDL3.dylib"
+      [ -f "$(brew --prefix sdl3)/LICENSE.txt" ] && cp "$(brew --prefix sdl3)/LICENSE.txt" "$app/Contents/Resources/licenses/SDL3-LICENSE.txt"
+      say "bundled SDL3 for sdl2-compat"
+    fi
     sdl_licence="$(brew --prefix sdl2 2>/dev/null)/LICENSE.txt"
     [ -f "$sdl_licence" ] && cp "$sdl_licence" "$app/Contents/Resources/licenses/SDL2-LICENSE.txt"
     left="$(otool -L "$app/Contents/MacOS/pkg-manager" "$app/Contents/Frameworks/"* | grep -E '/opt/homebrew|/usr/local' || true)"

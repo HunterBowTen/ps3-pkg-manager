@@ -137,7 +137,9 @@ HttpRawResult curl_transfer(CURL* curl, const std::string& method, const std::st
     outcome.code = curl_easy_perform(curl);
     if (!call.head_done && outcome.code == CURLE_OK && method != "HEAD")
         without_exceptions(&call, [&] { return (size_t)run_head(&call); });
-    outcome.failed = outcome.code != CURLE_OK && !(outcome.code == CURLE_WRITE_ERROR && call.stopped);
+    // A stop asked for by a callback is not a failure, whatever code curl gives it: over HTTP/1.1 it is
+    // CURLE_WRITE_ERROR, over HTTP/2 often CURLE_RECV_ERROR (the stream is reset).
+    outcome.failed = outcome.code != CURLE_OK && !call.stopped;
     if (outcome.failed) result.status = -1;
     if (call.out_of_memory || call.threw) {
         outcome.failed = false;

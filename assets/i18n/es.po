@@ -2543,6 +2543,48 @@ msgid "Keep downloading"
 msgstr "Seguir descargando"
 
 #: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "PKG Manager comes without game lists. Add your {1} list in one of these ways:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "1. Settings > Content sources > {1}: enter the address of a list (.tsv, .txt or .json)."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "2. A config.json file in the data folder, with the address under PREFERENCES > CONTENT_URLS:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1} (or {2})."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1}."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "The data folder:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager before you edit config.json or copy a list file, then start it again."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} titles also come from the {2} list when it has them."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No {1} list yet"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"
 msgstr "Abrir · necesita una PS3 real"
 
