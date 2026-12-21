@@ -7,6 +7,8 @@
 #   way 2   config.json with a list URL (games, PSP)
 #   way 1   Settings > Content > Content sources > PS3: the URL typed, Enter; saved and loaded without a restart
 #   https   the built-in homebrew catalog loads over HTTPS (on Windows through the bundled cacert.pem)
+#   restart the way-1 folder started again keeps its link and loads the list
+#   download a title with a licence downloads into <data>/Downloads, its RAP saved in exdata/<content id>.rap
 #   default with SETUP_TEST_DEFAULT_DATA=1, one run without PKGM_DATA must create the platform's own data folder;
 #           only for a fresh machine (CI), since it writes there
 # usage: tools/desktop-setup-test.sh APP_BINARY OUT_DIR   (screenshots and every run's data folder in OUT_DIR)
@@ -110,6 +112,43 @@ if logged config-psp "catalog: PSP: [1-9][0-9]* titles from the web"; then pass 
 run settings "wait:2500 idle r1 r1 r1 r1 r1 r1 wait:600 idle down x wait:400 x wait:600 down down down down x wait:800 type:$url wait:400 shot:settings-typed key:Return wait:5000 idle shot:settings-saved quit"
 if grep -q "\"games\": *\"$url\"" "$out/settings/config.json" 2> /dev/null; then pass "way 1: URL saved"; else fail "way 1: URL saved in config.json"; fi
 if logged settings "catalog: PS3: [1-9][0-9]* titles from the web"; then pass "way 1: list loaded without a restart"; else fail "way 1: list loaded"; fi
+
+# restart: the way-1 data folder started again keeps its saved link and loads the list (on Windows the config is
+# replaced in place, which once failed).
+mv "$out/settings/pkg-manager.log" "$out/settings/pkg-manager.first.log" 2> /dev/null
+mv "$out/settings.stdout" "$out/settings.first.stdout" 2> /dev/null
+run settings "wait:3000 idle r1 wait:800 idle shot:restart-ps3 quit"
+if grep -q "\"games\": *\"$url\"" "$out/settings/config.json" 2> /dev/null && logged settings "catalog: PS3: [1-9][0-9]* titles"; then
+  pass "restart: the saved link is kept and its list loads"
+else
+  fail "restart: the saved link or its list was lost"
+fi
+
+# download: a title with a licence, from a list in config.json; x opens its details, x again is Download. The
+# package lands in <data>/Downloads with the licence beside it in exdata/<content id>.rap. Three regions are
+# chosen so the runner's own region does not hide the title.
+cid="EP9999-NPEB99903_00-SETUPTEST0000003"; rap="0123456789abcdef0123456789abcdef"
+mkdir -p "$out/www/pkg" "$out/download"
+python3 -I -c 'import sys; cid=sys.argv[2].encode(); h=bytearray(1048576); h[0:4]=b"\x7fPKG"; h[0x30:0x30+len(cid)]=cid; open(sys.argv[1],"wb").write(h)' \
+  "$(native "$out/www/pkg/NPEB99903.pkg")" "$cid"
+printf 'Title ID\tRegion\tName\tPKG direct link\tRAP\tContent ID\tLast Modification Date\tDownload .RAP file\tFile Size\tSHA256\n' > "$out/www/download.tsv"
+printf 'NPEB99903\tEU\tSetup Download Game\thttp://127.0.0.1:%s/pkg/NPEB99903.pkg\t%s\t%s\t2026-01-01 00:00:00\t\t1048576\t\n' \
+  "$port" "$rap" "$cid" >> "$out/www/download.tsv"
+printf '{"PREFERENCES": {"CONTENT_URLS": {"games": "http://127.0.0.1:%s/download.tsv"}}, "FILTERING": {"REGIONS": ["Europe", "USA", "Asia"]}}\n' \
+  "$port" > "$out/download/config.json"
+run download "wait:3000 idle r1 wait:1000 idle x wait:1500 idle shot:download-details x wait:5000 idle shot:download-done quit"
+pkg_file="$(find "$out/download/Downloads" -maxdepth 1 -iname '*.pkg' 2> /dev/null | head -1)"
+if [ -n "$pkg_file" ] && python3 -I -c 'import sys; sys.exit(open(sys.argv[1],"rb").read() != open(sys.argv[2],"rb").read())' \
+    "$(native "$pkg_file")" "$(native "$out/www/pkg/NPEB99903.pkg")"; then
+  pass "download: the package is in Downloads, byte for byte"
+else
+  fail "download: no complete package in $out/download/Downloads (see shots/download-*.png)"
+fi
+if [ "$(od -An -tx1 "$out/download/Downloads/exdata/$cid.rap" 2> /dev/null | tr -d ' \n')" = "$rap" ]; then
+  pass "download: the licence is saved as exdata/$cid.rap"
+else
+  fail "download: no licence in Downloads/exdata/$cid.rap"
+fi
 
 # The platform's own data folder (no PKGM_DATA), on a fresh machine only.
 if [ "${SETUP_TEST_DEFAULT_DATA:-}" = 1 ]; then
