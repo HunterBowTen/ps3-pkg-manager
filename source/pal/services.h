@@ -137,6 +137,9 @@ class DevHooks {
 public:
     virtual ~DevHooks() = default;
     virtual bool take_typed_text(std::string& out) = 0;
+    // Keys typed on a physical keyboard while the on-screen keyboard is open, in order: text,
+    // '\b' for Backspace, '\r' for Enter.
+    virtual bool take_typed_keys(std::string& out) { return false; }
     virtual uint64_t fill_trace_min() = 0;
 };
 

@@ -25,5 +25,6 @@ void toggle_fullscreen();
 void resize_window(int w, int h);
 bool quit_requested();
 bool take_typed_text(std::string& out);
+bool take_typed_keys(std::string& out);
 
 }

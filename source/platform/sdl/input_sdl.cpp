@@ -74,14 +74,14 @@ int g_shots_taken = 0;
 int stick(Sint16 v) { return std::max(-128, std::min(127, v / 256)); }
 
 uint64_t g_keyboard_polled = 0;
-std::string g_typing, g_typed;
+std::string g_typed, g_key_stream;
 bool g_have_typed = false;
 
 bool keyboard_open() { return g_keyboard_polled && now_ms() - g_keyboard_polled < 250; }
 
-void pop_utf8(std::string& s) {
-    while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();
-    if (!s.empty()) s.pop_back();
+void add_typed(const char* text) {
+    for (const char* c = text; *c; ++c)
+        if ((unsigned char)*c >= 32 && *c != 127) g_key_stream += *c;
 }
 
 std::deque<pal::PointerEvent> g_pointer;
@@ -264,7 +264,7 @@ void push_key(SDL_Keycode key, bool down) {
 }
 
 void on_text(const char* text) {
-    if (keyboard_open()) g_typing += text;
+    if (keyboard_open()) add_typed(text);
 }
 
 pal::Pad script_pad() {
@@ -409,20 +409,17 @@ void on_key_down(const SDL_KeyboardEvent& e) {
     if (keyboard_open()) {
         if (command && key == SDLK_v) {
             if (char* clip = SDL_GetClipboardText()) {
-                g_typing += clip;
+                add_typed(clip);
                 SDL_free(clip);
             }
             return;
         }
-        if (key == SDLK_BACKSPACE && !g_typing.empty()) {
-            pop_utf8(g_typing);
+        if (key == SDLK_BACKSPACE) {
+            g_key_stream += '\b';
             return;
         }
-        if ((key == SDLK_RETURN || key == SDLK_KP_ENTER) && !g_typing.empty()) {
-            if (e.repeat) return;
-            g_typed = g_typing;
-            g_have_typed = true;
-            g_typing.clear();
+        if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
+            if (!e.repeat) g_key_stream += '\r';
             return;
         }
         if (key >= 32 && key < 127 && !command) return;
@@ -472,8 +469,7 @@ public:
             stronger(pad.rx, stick(SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTX)));
             stronger(pad.ry, stick(SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTY)));
         }
-        if (!keyboard_open()) g_typing.clear();
-        sdl::set_title_suffix(g_typing.empty() ? std::string() : "typing: " + g_typing + "  (Enter to use it)");
+        if (!keyboard_open()) g_key_stream.clear();
         pad.connected = true;
         return pad;
     }
@@ -538,6 +534,14 @@ void set_script(const std::string& script, const std::string& shot_dir) {
 
 bool quit_requested() { return g_quit; }
 bool touch_seen() { return g_touch_seen; }
+
+bool take_typed_keys(std::string& out) {
+    g_keyboard_polled = now_ms();
+    if (g_key_stream.empty()) return false;
+    out.swap(g_key_stream);
+    g_key_stream.clear();
+    return true;
+}
 
 bool take_typed_text(std::string& out) {
     g_keyboard_polled = now_ms();

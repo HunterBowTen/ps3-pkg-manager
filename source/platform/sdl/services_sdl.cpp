@@ -138,6 +138,7 @@ public:
 class DevHooks final : public pal::DevHooks {
 public:
     bool take_typed_text(std::string& out) override { return sdl::take_typed_text(out); }
+    bool take_typed_keys(std::string& out) override { return sdl::take_typed_keys(out); }
     uint64_t fill_trace_min() override {
         const char* value = env("PKGM_FILL_TRACE");
         return value ? (uint64_t)std::max(1, atoi(value)) : 0;

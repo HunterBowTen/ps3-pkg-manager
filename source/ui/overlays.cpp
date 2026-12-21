@@ -64,6 +64,22 @@ public:
                 finish();
                 return;
             }
+            std::string keys;
+            if (dev->take_typed_keys(keys)) {
+                size_t run = 0;
+                for (size_t i = 0; i <= keys.size(); ++i) {
+                    if (i < keys.size() && keys[i] != '\b' && keys[i] != '\r') continue;
+                    if (i > run) insert(keys.substr(run, i - run));
+                    run = i + 1;
+                    if (i == keys.size()) break;
+                    if (keys[i] == '\b') backspace();
+                    if (keys[i] == '\r') {
+                        finish();
+                        return;
+                    }
+                }
+                sound(Sfx::Key);
+            }
         }
         if (in.press(kCircle)) {
             ctx.app.pop();
