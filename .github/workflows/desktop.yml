@@ -14,10 +14,9 @@ on:
       - mk/**
       - packaging/desktop/**
       - tools/desktop-*.sh
-      - config_examples/lists/**
+      - source/core/**
       - source/platform/**
       - source/content/desktop/**
-      - source/core/fs.cpp
 
 permissions:
   contents: read
@@ -34,7 +33,7 @@ jobs:
           - os: windows
             runner: windows-2022
           - os: macos
-            runner: macos-14
+            runner: macos-15
     runs-on: ${{ matrix.runner }}
     defaults:
       run:

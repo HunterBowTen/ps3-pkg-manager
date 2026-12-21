@@ -16,8 +16,6 @@ set -uo pipefail
 
 app="${1:?usage: desktop-setup-test.sh APP_BINARY OUT_DIR}"
 out="${2:?usage: desktop-setup-test.sh APP_BINARY OUT_DIR}"
-repo="$(cd "$(dirname "$0")/.." && pwd)"
-lists="$repo/config_examples/lists"
 port="${SETUP_TEST_PORT:-8770}"
 mkdir -p "$out/shots" "$out/www"
 out="$(cd "$out" && pwd)"
@@ -36,7 +34,16 @@ failed=0
 pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1"; failed=1; }
 
-cp "$lists/pkgi_games.tsv.txt" "$out/www/list.tsv"
+# Two small made-up lists, one title each: a PKGi-style TSV and a JSON list.
+tsv="$out/list.tsv"; json="$out/list.json"
+printf 'Title ID\tRegion\tName\tPKG direct link\tRAP\tContent ID\tLast Modification Date\tDownload .RAP file\tFile Size\tSHA256\n' > "$tsv"
+printf 'NPEB99901\tEU\tSetup Test Game\thttp://127.0.0.1:%s/pkg/NPEB99901.pkg\t\tEP9999-NPEB99901_00-SETUPTEST0000001\t2026-01-01 00:00:00\t\t1048576\t\n' "$port" >> "$tsv"
+cat > "$json" <<'JSON'
+{"DATA": {"http://127.0.0.1:PORT/pkg/NPEB99902.pkg": {"title_id": "NPEB99902", "content_id": "EP9999-NPEB99902_00-SETUPTEST0000002",
+  "name": "Setup Test Game Two", "size": 1048576, "region": "EUR"}}}
+JSON
+sed -i.bak "s/PORT/$port/" "$json" && rm -f "$json.bak"
+cp "$tsv" "$out/www/list.tsv"
 python3 -m http.server "$port" --bind 127.0.0.1 --directory "$(native "$out/www")" > "$out/www.log" 2>&1 &
 server=$!
 trap 'kill $server 2> /dev/null' EXIT
@@ -76,9 +83,9 @@ fi
 
 # way 3: list files
 mkdir -p "$out/file-games/ContentJSONs" "$out/file-pkgi/ContentJSONs" "$out/file-psp/ContentJSONs"
-cp "$lists/GAMES.json" "$out/file-games/ContentJSONs/GAMES.json"
-cp "$lists/pkgi_games.tsv.txt" "$out/file-pkgi/ContentJSONs/pkgi_games.txt"
-cp "$lists/GAMES.json" "$out/file-psp/ContentJSONs/PSP.json"
+cp "$json" "$out/file-games/ContentJSONs/GAMES.json"
+cp "$tsv" "$out/file-pkgi/ContentJSONs/pkgi_games.txt"
+cp "$json" "$out/file-psp/ContentJSONs/PSP.json"
 for n in file-games file-pkgi file-psp; do run $n "wait:2500 idle quit"; done
 if logged file-games "catalog: PS3: [1-9][0-9]* titles"; then pass "way 3: GAMES.json"; else fail "way 3: GAMES.json"; fi
 if logged file-pkgi "catalog: PS3: [1-9][0-9]* titles"; then pass "way 3: pkgi_games.txt"; else fail "way 3: pkgi_games.txt"; fi

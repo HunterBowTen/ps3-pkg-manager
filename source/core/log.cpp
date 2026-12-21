@@ -101,6 +101,7 @@ void log_open(const std::string& path) {
             if (writer_started) pthread_detach(writer);
         }
     } else {
+        unlink(previous.c_str());  // Windows' rename() does not replace
         rename(path.c_str(), previous.c_str());
         g_log = fopen(path.c_str(), "w");
         g_log_path_direct = path;
@@ -340,6 +341,7 @@ bool log_previous_crash(const std::string& crash_path) {
     }
     fclose(f);
     const std::string previous = crash_path.substr(0, crash_path.rfind('.')) + ".prev.log";
+    unlink(previous.c_str());
     rename(crash_path.c_str(), previous.c_str());
     return true;
 }

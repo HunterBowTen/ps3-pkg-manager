@@ -10,6 +10,13 @@
 #ifdef _WIN32
 #include <direct.h>
 #include <io.h>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #endif
 #include <limits>
 #include <memory>
@@ -87,6 +94,11 @@ static int make_dir(const char* path) { return mkdir(path, 0777); }
 #endif
 
 static bool replace_file(const char* from, const char* to) {
+#ifdef _WIN32
+    // Windows' rename() never replaces an existing file; MoveFileEx does, in one step. The app's manifest makes
+    // the ANSI code page UTF-8, so the -A call takes the UTF-8 paths as they are.
+    if (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+#endif
     if (rename(from, to) == 0) return true;
     if (!g_fs.rename_replaces && unlink(to) == 0 && rename(from, to) == 0) return true;
     return false;
