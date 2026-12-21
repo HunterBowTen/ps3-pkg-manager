@@ -129,6 +129,7 @@ const char* category_name(Category c) {
 }
 
 const char* category_file(Category c) { return kCategories[(int)c].file; }
+const char* category_config_key(Category c) { return detail::kConfigSpelling[(int)c]; }
 const char* category_key(Category c) { return kCategories[(int)c].key; }
 const char* category_pkgi_file(Category c) { return kCategories[(int)c].pkgi; }
 

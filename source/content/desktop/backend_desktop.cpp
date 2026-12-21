@@ -12,6 +12,8 @@
 #include "core/i18n.h"
 #include "core/log.h"
 #include "core/text.h"
+#include "store/catalog.h"
+#include "store/installer.h"
 
 namespace content::desktop {
 
@@ -44,6 +46,24 @@ public:
     }
 
     const Capabilities& caps() const override { return caps_; }
+
+    // A title's licence from its list goes beside its download as exdata/<content ID>.rap, so a USB drive made from the
+    // download folder carries it: PKG Manager on the PS3 finds it there (Install from USB, or any install).
+    LicenseResult prepare_license(const store::Item& item) override {
+        store::license::Key rap{};
+        if (store::license::rap_absent(item.rap) || !store::license::decode_rap(item.rap, rap) ||
+            !store::license::valid_content_id(item.content_id))
+            return {};
+        const std::string package = store::package_path(item);
+        if (package.empty()) return {};
+        const std::string folder = lib::join_path(lib::parent_dir(package), "exdata");
+        const std::string file = lib::join_path(folder, item.content_id + ".rap");
+        if (lib::make_dirs(folder) && lib::write_file_atomic(file, std::string((const char*)rap.data(), rap.size())))
+            LOG("licence: %s saved beside the download", file.c_str());
+        else
+            LOG("licence: could not save %s", file.c_str());
+        return {};
+    }
     const Strings& strings() const override { return strings_; }
     const char* self_title_id() const override { return "PKG228000"; }
     const UpdateSource& update_source() const override { return update_; }
@@ -65,6 +85,12 @@ public:
     const std::vector<Category>& tab_order() const override { return ps3::tab_order(); }
     Category classify_game(const Item& item) const override { return ps3::classify_game(item); }
     Box box(const Item& item) const override { return ps3::box(item); }
+    void first_start(store::Config& config, const std::function<void()>& save_config) override {
+        if (store::offer_homebrew_catalog(config)) {
+            LOG("catalog: the Homebrew tab uses the built-in homebrew catalog (Settings > Content sources changes it)");
+            save_config();
+        }
+    }
     std::string download_root() const override { return desktop_.downloads; }
     std::string system_root() const override { return ""; }
 

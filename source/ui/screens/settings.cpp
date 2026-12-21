@@ -371,6 +371,7 @@ private:
         }
         rows_.push_back({N_("Content"), "", nullptr, nullptr, true});
         rows_.push_back({N_("Content sources"), "", [&ctx = ctx] { open_content_sources(ctx); }, nullptr, false});
+        if (ctx.content.caps().installs)
         rows_.push_back({N_("Update lists now"),
                          g_refreshing ? N_("Refreshing\xE2\x80\xA6") : "", [&ctx = ctx] { refresh_lists(ctx); }, nullptr, false});
         rows_.back().disabled = g_lists_refreshed;

@@ -116,6 +116,41 @@ msgstr "Można zainstalować {1} z XMB: {2}."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "Nie można odczytać {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "W XMB nie czeka żaden PKG tytułu {1}."
 
@@ -334,6 +369,38 @@ msgstr "Zachowano istniejącą licencję"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "{1} z {2} kont"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its content ID is not valid"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1931,6 +1998,14 @@ msgstr "Wyczyść gotowe"
 msgid "Install all"
 msgstr "Zainstaluj wszystko"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "Reinstaluj"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "Instaluj"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "Usuń plik"
@@ -1977,6 +2052,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "Otwórz tytuł i wybierz „Pobierz”. Pobieranie można wstrzymać, wznowić i zatrzymać, a potem kontynuować od miejsca zatrzymania."
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Gotowe do instalacji"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "Czeka w XMB – Package Manager > PlayStation Network Content"
 
@@ -1997,10 +2084,6 @@ msgstr "Czeka · następne"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "Pobrano – instalacja nieudana; PKG zachowany"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "Gotowe do instalacji"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2034,14 +2117,6 @@ msgid "Install update"
 msgstr "Instaluj aktualizację"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "Reinstaluj"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "Instaluj"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "Po instalacji wybierz motyw w Ustawienia > Ustawienia motywu."
 
@@ -2071,11 +2146,6 @@ msgstr "Trwa już kopiowanie {1} na konsolę."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "Nie można odczytać {1}."
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "Za mało wolnego miejsca na konsoli, aby skopiować {1}: potrzeba {2}, wolne jest {3}."
 
@@ -2085,12 +2155,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "Kopiowanie {1} ({2}) na konsolę dla XMB..."
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "nie można otworzyć PKG na dysku USB"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "nie można zapisać w folderze packages konsoli"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2116,8 +2195,33 @@ msgstr "Nie można skopiować {1} na konsolę: {2}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "Pokazywanie {1} w folderze."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2544,6 +2648,48 @@ msgstr "Zatrzymać pobieranie?"
 #: source/ui/screens/settings.cpp
 msgid "Keep downloading"
 msgstr "Pobieraj dalej"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "PKG Manager comes without game lists. Add your {1} list in one of these ways:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "1. Settings > Content sources > {1}: enter the address of a list (.tsv, .txt or .json)."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "2. A config.json file in the data folder, with the address under PREFERENCES > CONTENT_URLS:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1} (or {2})."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1}."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "The data folder:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager before you edit config.json or copy a list file, then start it again."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} titles also come from the {2} list when it has them."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No {1} list yet"
+msgstr ""
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"

@@ -268,3 +268,47 @@ TEST(content_desktop_backend_installs_nothing_and_shows_the_folder) {
     CHECK(!none->show_in_folder(pkg, problem) && !problem.empty());
     lib::remove_file(pkg);
 }
+
+namespace {
+class UsbStorage final : public pal::Storage {
+public:
+    UsbStorage(pal::Storage& real, std::vector<std::string> drives) : real_(real), drives_(std::move(drives)) {}
+    std::string data_root() override { return lib::join_path(test::temp_dir(), "usb-packages-data"); }
+    std::string assets_root() override { return real_.assets_root(); }
+    std::vector<std::string> removable_roots() override { return drives_; }
+
+private:
+    pal::Storage& real_;
+    std::vector<std::string> drives_;
+};
+}
+
+TEST(content_usb_packages_are_found_with_their_licences) {
+    Restore restore;
+    const std::string root = lib::join_path(test::temp_dir(), "usb-packages");
+    const std::string a = lib::join_path(root, "usb0"), b = lib::join_path(root, "usb1");
+    lib::make_dirs(lib::join_path(b, "packages"));
+    lib::make_dirs(lib::join_path(b, "exdata"));
+    lib::make_dirs(lib::join_path(a, "some folder.pkg"));
+    UsbStorage storage(pal::storage(), {a, b});
+    pal::Services services = pal::services();
+    services.storage = &storage;
+    pal::install(services);
+
+    const std::string body(256, 'x');
+    CHECK(lib::write_file_atomic(lib::join_path(a, "Zeta Game.pkg"), ps3_header("UP0000-NPUB30002_00-USBGAME000000000") + body));
+    CHECK(lib::write_file_atomic(lib::join_path(b, "packages/alpha.PKG"), ps3_header("EP0000-NPEB30003_00-USBGAME000000001") + body));
+    CHECK(lib::write_file_atomic(lib::join_path(b, "exdata/EP0000-NPEB30003_00-USBGAME000000001.rap"), std::string(16, 'r')));
+    CHECK(lib::write_file_atomic(lib::join_path(a, "notes.pkg"), std::string(0x80, 'n')));
+    CHECK(lib::write_file_atomic(lib::join_path(a, ".hidden.pkg"), ps3_header("UP0000-NPUB30004_00-USBGAME000000002") + body));
+
+    const auto found = store::find_usb_packages(nullptr);
+    CHECK(found.size() == 2);
+    if (found.size() != 2) return;
+    CHECK(found[0].item.name == "alpha" && found[0].item.title_id == "NPEB30003");
+    CHECK(found[0].item.content_id == "EP0000-NPEB30003_00-USBGAME000000001" && found[0].licence_on_usb);
+    CHECK(found[0].path == lib::join_path(lib::join_path(b, "packages"), "alpha.PKG"));
+    CHECK(found[1].item.name == "Zeta Game" && found[1].item.title_id == "NPUB30002" && !found[1].licence_on_usb);
+    CHECK(!found[0].from_list && !found[1].from_list);
+    CHECK(found[1].item.size == 0x80 + body.size());
+}

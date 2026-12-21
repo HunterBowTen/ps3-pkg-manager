@@ -116,6 +116,41 @@ msgstr "Handa nang i-install ang {1} mula sa XMB: {2}."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "Hindi mabasa ang {1}."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "Walang PKG ng {1} na naghihintay sa XMB."
 
@@ -334,6 +369,38 @@ msgstr "Itinabi ang dating lisensya"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "{1} sa {2} account"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its content ID is not valid"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1928,6 +1995,14 @@ msgstr "Alisin ang tapos na"
 msgid "Install all"
 msgstr "I-install lahat"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "I-reinstall"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "I-install"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "I-delete ang file"
@@ -1974,6 +2049,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "Magbukas ng title at piliin ang I-download. Puwedeng i-pause, i-resume at ihinto ang mga download, at itutuloy ang mga ito kung saan huminto."
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "Handa nang i-install"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "Naghihintay sa XMB - Package Manager > PlayStation Network Content"
 
@@ -1994,10 +2081,6 @@ msgstr "Naghihintay · susunod"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "Na-download - nabigo ang install; itinabi ang PKG"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "Handa nang i-install"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2031,14 +2114,6 @@ msgid "Install update"
 msgstr "I-install ang update"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "I-reinstall"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "I-install"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "Pagkatapos i-install, piliin ang tema sa Settings > Theme Settings."
 
@@ -2068,11 +2143,6 @@ msgstr "Kinokopya na ang {1} sa console."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "Hindi mabasa ang {1}."
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "Kulang ang free space sa console para kopyahin ang {1}: kailangan ng {2}, {3} ang libre."
 
@@ -2082,12 +2152,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "Kinokopya ang {1} ({2}) sa console para sa XMB..."
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "hindi mabuksan ang PKG sa USB drive"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "hindi masulatan ang packages folder ng console"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2113,8 +2192,33 @@ msgstr "Hindi makopya ang {1} sa console: {2}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "Ipinapakita ang {1} sa folder nito."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2541,6 +2645,48 @@ msgstr "Ihinto ang download?"
 #: source/ui/screens/settings.cpp
 msgid "Keep downloading"
 msgstr "Ituloy ang download"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "PKG Manager comes without game lists. Add your {1} list in one of these ways:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "1. Settings > Content sources > {1}: enter the address of a list (.tsv, .txt or .json)."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "2. A config.json file in the data folder, with the address under PREFERENCES > CONTENT_URLS:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1} (or {2})."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1}."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "The data folder:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager before you edit config.json or copy a list file, then start it again."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} titles also come from the {2} list when it has them."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No {1} list yet"
+msgstr ""
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"

@@ -7,6 +7,17 @@
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <limits>
 #include <memory>
 #include <mutex>
@@ -74,7 +85,20 @@ bool resize_file(const std::string& path, uint64_t size) {
     return truncate(path.c_str(), (off_t)size) == 0;
 }
 
+#ifdef _WIN32
+static int flush_to_disk(int fd) { return _commit(fd); }
+static int make_dir(const char* path) { return _mkdir(path); }
+#else
+static int flush_to_disk(int fd) { return fsync(fd); }
+static int make_dir(const char* path) { return mkdir(path, 0777); }
+#endif
+
 static bool replace_file(const char* from, const char* to) {
+#ifdef _WIN32
+    // Windows' rename() never replaces an existing file; MoveFileEx does, in one step. The app's manifest makes
+    // the ANSI code page UTF-8, so the -A call takes the UTF-8 paths as they are.
+    if (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+#endif
     if (rename(from, to) == 0) return true;
     if (!g_fs.rename_replaces && unlink(to) == 0 && rename(from, to) == 0) return true;
     return false;
@@ -123,8 +147,8 @@ bool write_file_atomic(const std::string& path, const std::string& data) {
     if (!f) return false;
     bool ok = fwrite(data.data(), 1, data.size(), f) == data.size();
     ok = fflush(f) == 0 && ok;
-    if (g_fs.fsync_reliable) ok = fsync(fileno(f)) == 0 && ok;
-    else fsync(fileno(f));
+    if (g_fs.fsync_reliable) ok = flush_to_disk(fileno(f)) == 0 && ok;
+    else flush_to_disk(fileno(f));
     ok = fclose(f) == 0 && ok;
     if (!ok) {
         unlink(temp.c_str());
@@ -190,7 +214,7 @@ bool make_dirs(const std::string& path) {
     const std::string parent = parent_dir(path);
     if (!parent.empty() && parent != path && !make_dirs(parent)) return false;
     if (usb_ext::handles(path)) return usb_ext::make_dir(path) || usb_ext::is_dir(path);
-    return mkdir(path.c_str(), 0777) == 0 || errno == EEXIST;
+    return make_dir(path.c_str()) == 0 || errno == EEXIST;
 }
 
 bool remove_file(const std::string& path) {
@@ -230,8 +254,13 @@ bool list_dir(const std::string& path, std::vector<DirEntry>& out, bool sizes) {
         if (name == "." || name == "..") continue;
         DirEntry entry;
         entry.name = name;
-        entry.inode = (uint64_t)e->d_fileno;
         const std::string full = join_path(path, name);
+#ifdef _WIN32
+        const bool listed_dir = dir_exists(full), type_known = true;
+#else
+        entry.inode = (uint64_t)e->d_fileno;
+        const bool listed_dir = e->d_type == DT_DIR, type_known = e->d_type != DT_UNKNOWN;
+#endif
         struct stat st;
         if (g_fs.stat_reliable) {
             if (stat(full.c_str(), &st) == 0) {
@@ -239,10 +268,10 @@ bool list_dir(const std::string& path, std::vector<DirEntry>& out, bool sizes) {
                 entry.size = (uint64_t)st.st_size;
                 entry.modified = (int64_t)st.st_mtime;
             } else {
-                entry.is_dir = e->d_type == DT_DIR;
+                entry.is_dir = listed_dir;
             }
         } else {
-            entry.is_dir = e->d_type == DT_DIR || (e->d_type == DT_UNKNOWN && dir_exists(full));
+            entry.is_dir = listed_dir || (!type_known && dir_exists(full));
             if (!entry.is_dir && sizes) entry.size = file_size(full);
         }
         out.push_back(std::move(entry));

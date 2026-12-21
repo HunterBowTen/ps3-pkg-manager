@@ -9,14 +9,21 @@ version (see LICENSE).
 PKG Manager is not affiliated with or endorsed by Sony Interactive
 Entertainment. "PlayStation" and "PS3" are trademarks of Sony Interactive
 Entertainment Inc. and are used only to name the console it runs on.
-PKG Manager comes with no content, no content-list addresses and no keys.
+PKG Manager comes with no content and no content-list addresses. The Keys
+section below says what each build holds.
 
 The PS3 backend is written against the PSL1GHT API; the display set-up
 follows PSL1GHT's rsxtest and blitting samples (MIT).
 
-No PS3 keys are distributed with PKG Manager. The RAP, RIF, package and EDAT
-keys are read at run time from a keys file the user supplies; the source holds
-only their SHA-256 digests (source/content/ps3/ps3_keys.*).
+Keys
+----
+The source holds no PS3 key values, only their SHA-256 digests
+(source/content/ps3/ps3_keys.*). The desktop apps (Linux, Windows, macOS)
+are built without any keys. The PS3 release package (PKGManager.pkg) has the
+two package keys and the seven keys that turn a RAP into a RIF built in at
+release time (tools/make-builtin-keys.py; docs/DEVELOPMENT.md, Built-in
+keys). The EDAT keys are in no build: they are read at run time from a keys
+file the user supplies, which can also replace the built-in ones.
 
 RIF signing (source/content/ps3/ps3_license_signer.*) uses mbedTLS, under
 Apache-2.0, for RFC 6979 deterministic ECDSA, verification and fixed-width
@@ -87,3 +94,25 @@ FatFs R0.16 (ChaN, https://elm-chan.org/fsw/ff/)          1-clause BSD-style (li
   writes exFAT USB drives with it. Its PS3 disk layer
   (source/platform/ps3_fatfs_disk.c) is PKG Manager's own and uses libntfs_ext's
   PS3 sector functions.
+
+Third-party components in the desktop apps
+------------------------------------------
+The desktop apps (Linux, Windows, macOS) use the components above except
+PSL1GHT and the ps3dev toolchain, the PS3 builds of libcurl and zlib,
+libntfs_ext and FatFs, and add these:
+
+SDL 2 (Sam Lantinga and contributors; https://libsdl.org)  zlib licence
+  Homebrew's and MSYS2's SDL 2 is sdl2-compat, which loads SDL 3 (zlib
+  licence); both are then in the bundle.
+libcurl (Daniel Stenberg and contributors)                 curl licence, MIT-style
+Mbed TLS 3.6 (libmbedcrypto, linked statically)            Apache-2.0 (licenses/mbedtls-LICENSE.txt)
+
+Linux: SDL 2 and libcurl come from the system and are not in the archive.
+macOS: SDL 2 (and SDL 3) are in PKG Manager.app/Contents/Frameworks, with
+  their licences in Contents/Resources/licenses; libcurl is the system's.
+Windows: the archive holds the MSYS2 UCRT64 DLLs the program loads: SDL 2
+  (and SDL 3), libcurl and the libraries libcurl is built with there, and the
+  GCC runtime (GPL-3.0 with the GCC Runtime Library Exception). They are
+  unmodified MSYS2 packages; each one's licence is in licenses/msys2/<package>,
+  and its source and build recipe are at https://packages.msys2.org
+  (https://github.com/msys2/MINGW-packages).

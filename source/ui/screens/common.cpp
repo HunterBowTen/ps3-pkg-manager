@@ -160,8 +160,15 @@ std::vector<Category> visible_categories(const Context& ctx) {
     std::vector<Category> out;
     const auto cat = ctx.store.catalog();
     if (!cat->loaded()) return out;
+    // Until a list other than the built-in homebrew catalog has titles, the game tabs stay, empty, to show how to add one.
+    bool lists = false;
+    for (int i = 0; i < (int)Category::Count && !lists; ++i)
+        lists = (Category)i != Category::Homebrew && !cat->items((Category)i).empty();
+    const auto setup_tab = [](Category c) {
+        return c == Category::Games || c == Category::PS2 || c == Category::PS1 || c == Category::PSP;
+    };
     for (Category c : ctx.content.tab_order())
-        if (!cat->items(c).empty()) out.push_back(c);
+        if (!cat->items(c).empty() || (!lists && setup_tab(c))) out.push_back(c);
     return out;
 }
 

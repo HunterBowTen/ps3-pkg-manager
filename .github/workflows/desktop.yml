@@ -1,0 +1,117 @@
+name: desktop
+
+# The vanilla desktop app (SDL) for Linux, Windows and macOS, packed by tools/desktop-package.sh: no built-in keys,
+# no config, nothing from a side build. Called by the release workflow; runs on pull requests that touch the desktop
+# build, and by hand (Actions > desktop > Run workflow) to try a build.
+# This workflow reads no secrets, so the PKGM_KEYS secret can never reach a desktop bundle.
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/desktop.yml
+      - Makefile
+      - mk/**
+      - packaging/desktop/**
+      - tools/desktop-*.sh
+      - source/core/**
+      - source/platform/**
+      - source/content/desktop/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-24.04
+          - os: windows
+            runner: windows-2022
+          - os: macos
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: ${{ matrix.os == 'windows' && 'msys2 {0}' || 'bash' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Linux tools and libraries
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build libsdl2-dev libcurl4-openssl-dev
+      - name: Windows tools and libraries (MSYS2 UCRT64)
+        if: matrix.os == 'windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make git zip unzip python
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-pkgconf
+      - name: macOS libraries
+        if: matrix.os == 'macos'
+        run: brew install sdl2 sdl3 mbedtls@3
+
+      - name: mbedTLS 3.6 (static)
+        if: matrix.os != 'macos'
+        run: echo "MBEDTLS_PREFIX=$(tools/desktop-mbedtls.sh)" >> "$GITHUB_ENV"
+      - name: mbedTLS 3 (static, Homebrew)
+        if: matrix.os == 'macos'
+        run: |
+          prefix="$(brew --prefix mbedtls@3)"
+          echo "MBEDTLS_PREFIX=$prefix" >> "$GITHUB_ENV"
+          echo "HOST_CRYPTO_LIBS=$prefix/lib/libmbedcrypto.a" >> "$GITHUB_ENV"
+
+      - name: Build and pack (vanilla)
+        run: |
+          if [ "${{ matrix.os }}" != macos ]; then export HOST_CRYPTO_LIBS="$MBEDTLS_PREFIX/lib/libmbedcrypto.a"; fi
+          tools/desktop-package.sh ${{ matrix.os }}
+
+      - name: Setup test (first start, setup help, the three ways to add a list)
+        env:
+          SETUP_TEST_DEFAULT_DATA: 1  # a fresh runner: also check the platform's own data folder
+        run: |
+          dir="$(cygpath -u "$RUNNER_TEMP" 2> /dev/null || echo "$RUNNER_TEMP")/setup-test"
+          mkdir -p "$dir/app"
+          case "${{ matrix.os }}" in
+            linux)
+              sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
+              tar -xzf dist/desktop/*.tar.gz -C "$dir/app"
+              xvfb-run -a -s "-screen 0 1280x720x24" tools/desktop-setup-test.sh "$(echo "$dir"/app/PKGManager-*/pkg-manager)" "$dir/out" ;;
+            windows)
+              unzip -q dist/desktop/*.zip -d "$dir/app"
+              tools/desktop-setup-test.sh "$(echo "$dir"/app/PKGManager-*/PKGManager.exe)" "$dir/out" ;;
+            macos)
+              ditto -x -k dist/desktop/*.zip "$dir/app"
+              tools/desktop-setup-test.sh "$dir/app/PKG Manager.app/Contents/MacOS/pkg-manager" "$dir/out" ;;
+          esac
+      - name: Setup test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-test-${{ matrix.os }}
+          path: ${{ runner.temp }}/setup-test/out
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: dist/desktop/*
+          if-no-files-found: error
+          retention-days: 7

@@ -38,14 +38,17 @@ uint32_t key_bits(SDL_Keycode key) {
     case SDLK_KP_ENTER: return kCross;
     case SDLK_ESCAPE:
     case SDLK_BACKSPACE: return kCircle;
-    case SDLK_DELETE: return kSquare;
+    case SDLK_DELETE:
+    case SDLK_s: return kSquare;
     case SDLK_SPACE: return kTriangle;
     case SDLK_PAGEUP:
     case SDLK_q: return kL1;
     case SDLK_PAGEDOWN:
     case SDLK_e: return kR1;
-    case SDLK_HOME: return kL2;
-    case SDLK_END: return kR2;
+    case SDLK_HOME:
+    case SDLK_z: return kL2;
+    case SDLK_END:
+    case SDLK_c: return kR2;
     case SDLK_TAB:
     case SDLK_F1: return kStart;
     case SDLK_F2: return kSelect;
@@ -482,7 +485,7 @@ public:
     }
 
 private:
-    pal::ButtonLabels keys_{"TAB", "F2"};
+    pal::ButtonLabels keys_{"TAB", "F2", "ENTER", "ESC", "S", "SPACE", "Q", "E", "Z", "C"};
     pal::ButtonLabels pad_{"START", "BACK"};
 };
 

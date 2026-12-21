@@ -14,6 +14,8 @@ struct Row {
     Item item;
     bool from_job = false;
     bool waiting_xmb = false;
+    bool on_drive = false;      // a package found on a USB drive (root or packages folder), not a download
+    bool licence_on_usb = false;
     store::Job job;
     store::Downloads::FileState file = store::Downloads::FileState::None;
     std::string path;
@@ -37,6 +39,15 @@ public:
             h.push_back({kCross, N_("How to install")});
             return h;
         }
+        const DriveInstall drive = drive_install(r.path);
+        if (drive.active) {
+            h.push_back({kSquare, N_("Stop")});
+            return h;
+        }
+        if (r.on_drive) {
+            h.push_back({kCross, store::is_installed(r.item) && !store::update_available(r.item) ? N_("Reinstall") : N_("Install")});
+            return h;
+        }
         const bool running = r.from_job &&
                              (r.job.state == store::JobState::Queued || r.job.state == store::JobState::Downloading);
         const bool paused = r.from_job && r.job.state == store::JobState::Paused;
@@ -55,7 +66,7 @@ public:
         const bool installed = install.state == store::InstallTaskState::Complete ||
                                (r.from_job && r.job.install_state == store::DownloadInstallState::Installed);
         if (r.file == store::Downloads::FileState::Complete)
-            h.push_back({kCross, !installed && ctx.content.on_fat32_drive(package) ? N_("How to install") : install_label(ctx, installed)});
+            h.push_back({kCross, install_label(ctx, installed)});
         else if (r.file == store::Downloads::FileState::Partial && !r.item.url.empty()) h.push_back({kCross, N_("Continue")});
         else if (r.from_job && (r.job.state == store::JobState::Failed || r.job.state == store::JobState::Cancelled) &&
                  !r.item.url.empty()) h.push_back({kCross, N_("Retry")});
@@ -93,6 +104,17 @@ public:
         const Row r = rows_[nav_.index];
         if (r.waiting_xmb) {
             if (in.press(kCross)) show_install_help(ctx, r.item);
+            return;
+        }
+        if (drive_install(r.path).active) {
+            if (in.press(kSquare)) stop_drive_install(r.path);
+            return;
+        }
+        if (r.on_drive) {
+            if (in.press(kCross)) {
+                install_from_drive(ctx, r.path, r.item);
+                scan();
+            }
             return;
         }
         const bool running = r.from_job &&
@@ -196,7 +218,25 @@ public:
             std::string state;
             Color state_color = t.muted;
             float progress = -1;
-            if (r.waiting_xmb) {
+            const DriveInstall drive = drive_install(r.path);
+            if (drive.known) {
+                if (drive.active) {
+                    progress = drive.total ? (float)((double)drive.done / drive.total) : 0.f;
+                    state = std::string(T(drive.copying ? N_("Copying to the console") : N_("Installing"))) + "  \xC2\xB7  " +
+                            (drive.total ? std::to_string((int)(progress * 100)) + "%  \xC2\xB7  " : std::string()) +
+                            Tf("{1} of {2}", {lib::format_bytes(drive.done), lib::format_bytes(drive.total)});
+                    state_color = t.accent;
+                } else {
+                    state = drive.message;
+                    state_color = drive.ok ? t.success : t.warning;
+                }
+            } else if (r.on_drive) {
+                const bool installed = store::is_installed(r.item) && !store::update_available(r.item);
+                state = std::string(T(installed ? N_("Installed") : N_("Ready to install"))) + "  \xC2\xB7  " +
+                        lib::format_bytes(r.size) +
+                        (r.licence_on_usb || (!ctx.content.license_absent(r.item.rap)) ? std::string("  \xC2\xB7  ") + T(N_("licence")) : std::string());
+                state_color = installed ? t.success : t.warning;
+            } else if (r.waiting_xmb) {
                 const char* emulator_waiting = ctx.content.strings().emulator_waiting;
                 state = ctx.system().emulated() && emulator_waiting
                             ? T(emulator_waiting)
@@ -295,11 +335,11 @@ public:
                 if (r.item.url.empty()) state += std::string(" ") + T("(not in your content lists, cannot continue)");
                 state_color = gfx::rgb(0xE59A5C);
             }
-            if (ctx.content.caps().licenses && ctx.content.license_missing(r.item.rap)) {
+            if (!r.on_drive && ctx.content.caps().licenses && ctx.content.license_missing(r.item.rap)) {
                 state += std::string(" - ") + T("licence missing from list");
                 state_color = t.warning;
             }
-            if (ctx.content.caps().usb_destination)
+            if (ctx.content.caps().usb_destination || r.on_drive)
                 state = download_location_name(r.from_job ? r.job.path : r.path) + "  \xC2\xB7  " + state;
             gfx::draw_text(c, Face::SansSemiBold, m.small_px, tx, row.y + 68, gfx::ellipsize(Face::SansSemiBold, m.small_px, state, tw),
                            state_color);
@@ -311,7 +351,7 @@ public:
 
 private:
     bool ready(const Row& r) const {
-        if (!ctx.content.caps().installs || r.waiting_xmb || r.path.empty()) return false;
+        if (!ctx.content.caps().installs || r.waiting_xmb || r.on_drive || r.path.empty()) return false;
         if (r.file != store::Downloads::FileState::Complete) return false;
         if (r.from_job && (r.job.state != store::JobState::Done ||
                            r.job.install_state == store::DownloadInstallState::Installed))
@@ -374,6 +414,8 @@ private:
         std::vector<FolderFile> files;
         std::map<std::string, uint64_t> sizes;
         std::vector<content::PendingInstall> pending;
+        std::shared_ptr<store::Catalog> list;
+        std::vector<store::UsbPackage> usb;
     };
 
     static ScanData read_disk(const Context& ctx, ScanData d, const std::string& console) {
@@ -433,6 +475,8 @@ private:
         }
         }
         d.pending = ctx.content.pending_installs();
+        if (ctx.content.caps().installs) d.usb = store::find_usb_packages(d.list);
+        d.list.reset();
         return d;
     }
 
@@ -448,6 +492,7 @@ private:
         d.jobs = ctx.store.downloads().snapshot();
         d.dir = ctx.store.catalog()->config().download_path;
         d.sizes = sizes_;
+        d.list = ctx.store.catalog();
         const std::string console = store::console_download_path();
         lib::async<ScanData>(
             token_, [d = std::move(d), console, &ctx = ctx]() mutable { return read_disk(ctx, std::move(d), console); },
@@ -560,6 +605,28 @@ private:
                 r.item.title_id = title;
                 r.item.name = title == ctx.content.self_title_id() ? std::string("PKG Manager") : pending.content_id;
             }
+            rows_.push_back(std::move(r));
+        }
+        for (const auto& package : d.usb) {
+            // A package in a drive's root named like PKG Manager's downloads has a download's row already: it
+            // becomes the drive's row. One cleared as a finished download is listed again: USB packages stay listed.
+            bool merged = false;
+            for (auto& r : rows_)
+                if (!r.from_job && !r.waiting_xmb && r.path == package.path) {
+                    r.on_drive = true;
+                    r.item = package.item;
+                    r.licence_on_usb = package.licence_on_usb;
+                    merged = true;
+                }
+            if (merged || (!paths.insert(package.path).second && !ctx.store.downloads().file_cleared(package.path, package.item.size)))
+                continue;
+            Row r;
+            r.on_drive = true;
+            r.item = package.item;
+            r.path = package.path;
+            r.size = package.item.size;
+            r.file = store::Downloads::FileState::Complete;
+            r.licence_on_usb = package.licence_on_usb;
             rows_.push_back(std::move(r));
         }
         nav_.index = old_index;

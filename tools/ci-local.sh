@@ -2,7 +2,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-ALL=(layers desktop cmake scripts linux-gcc ps3)
+ALL=(layers desktop cmake scripts linux-gcc drives ps3)
 JOBS="${JOBS:-$( (sysctl -n hw.ncpu || nproc) 2>/dev/null || echo 4)}"
 PS3DK_REF="${PS3DK_REF:-$(sed -n 's/^ARG PS3DK_REF=//p' tools/ps3-build.Dockerfile)}"
 IMAGE="${PS3_IMAGE:-pkg-manager-ps3-build:$PS3DK_REF}"
@@ -12,7 +12,7 @@ usage() {
     cat <<'TXT'
 usage: tools/ci-local.sh [--quick] [STEP ...]
 Runs CI's checks locally; logs go to build/ci-local/.
-  steps: layers desktop cmake scripts linux-gcc ps3 (default: all)
+  steps: layers desktop cmake scripts linux-gcc drives ps3 (default: all)
   --quick   layers desktop cmake scripts (no Docker)
   env: JOBS, PS3DK_REF, PS3_IMAGE
 TXT
@@ -23,7 +23,7 @@ for arg in "$@"; do
     case "$arg" in
         --quick) steps=(layers desktop cmake scripts) ;;
         -h|--help) usage; exit 0 ;;
-        layers|desktop|cmake|scripts|linux-gcc|ps3) steps+=("$arg") ;;
+        layers|desktop|cmake|scripts|linux-gcc|drives|ps3) steps+=("$arg") ;;
         *) echo "ci-local: unknown step or option: $arg (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -66,10 +66,16 @@ step_linux_gcc() {
             elif grep -q "warning:" /tmp/gcc.log; then
                 echo "warnings in $f:"; grep -m5 "warning:" /tmp/gcc.log
             fi
-        done < <(find source tests -name "*.cpp" -not -path "*/ps3/*" -not -path "*/sdl/*" \
+        done < <(find source tests -name "*.cpp" -not -path "*/ps3/*" -not -path "*/sdl/*" -not -path "tests/drives/*" \
                      -not -name "*ps3*" -not -name "rsx*" -not -name "*_curl.cpp" | sort)
         echo "$(g++ --version | head -1): $n files"
         exit $fail'
+}
+
+# The exFAT and NTFS drive code on synthetic disk images (tests/drives), in Docker.
+step_drives() {
+    have_docker || { echo "Docker is not running"; return 3; }
+    tools/drive-tests.sh
 }
 
 step_ps3() {

@@ -5,10 +5,12 @@
 #include <atomic>
 #include <string>
 
+#include "core/fs.h"
 #include "core/log.h"
 #include "core/text.h"
 #include "net/http.h"
 #include "net/url.h"
+#include "pal/services.h"
 #include "platform/curl_transfer.h"
 
 namespace lib {
@@ -84,6 +86,10 @@ HttpRawResult http_perform(const std::string& method, const std::string& url, co
     curl_easy_reset(curl);
     CurlSettings settings;
     settings.closing = &g_closing;
+#ifdef _WIN32
+    static const std::string ca = lib::join_path(pal::storage().assets_root(), "cacert.pem");
+    if (lib::file_exists(ca)) settings.ca_file = ca.c_str();
+#endif
     CurlOutcome outcome;
     result = curl_transfer(curl, method, url, body, headers, timeout_seconds, sink, head, settings, outcome);
     if (outcome.failed) result.error = failure(outcome.code, url, outcome.detail);

@@ -116,6 +116,41 @@ msgstr "{1}을(를) XMB에서 설치할 수 있습니다: {2}."
 
 #: source/content/ps3/installer_ps3.cpp
 #, c-format
+msgid "not enough free space on the console: it needs {1}, {2} is free"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Could not read {1}."
+msgstr "{1}을(를) 읽을 수 없습니다."
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Installing {1} stopped."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "Could not install {1}: {2}."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed, but the XMB will not list it: {2}"
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
+msgid "{1} is installed. To show it in the XMB, install it in {2} (it takes a second)."
+msgstr ""
+
+#: source/content/ps3/installer_ps3.cpp
+#, c-format
 msgid "No PKG of {1} is waiting in the XMB."
 msgstr "XMB에서 대기 중인 {1}의 PKG가 없습니다."
 
@@ -334,6 +369,38 @@ msgstr "기존 라이선스를 유지했습니다"
 #, c-format
 msgid "{1} of {2} accounts"
 msgstr "계정 {2}개 중 {1}개"
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a PSP package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "not a PS3 package"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "this kind of package installs through the XMB"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it is a retail package and the console has no package keys"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its content ID is not valid"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has files outside its folder"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "its game folder is not known"
+msgstr ""
+
+#: source/content/ps3/ps3_pkg_install.cpp
+msgid "it has no files"
+msgstr ""
 
 #: source/content/ps3/ps3_psn_art.cpp
 msgid "Avatar and theme pictures need the keys file; see the README."
@@ -1925,6 +1992,14 @@ msgstr "완료 항목 지우기"
 msgid "Install all"
 msgstr "모두 설치"
 
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Reinstall"
+msgstr "재설치"
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/install_flow.cpp
+msgid "Install"
+msgstr "설치"
+
 #: source/ui/screens/downloads_screen.cpp
 msgid "Delete file"
 msgstr "파일 삭제"
@@ -1971,6 +2046,18 @@ msgid "Open a title and choose Download. Downloads can be paused, resumed and st
 msgstr "타이틀을 열고 다운로드를 선택하십시오. 다운로드는 일시 정지, 재개, 중지할 수 있으며 멈춘 곳부터 계속됩니다."
 
 #: source/ui/screens/downloads_screen.cpp
+msgid "Copying to the console"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
+msgid "Ready to install"
+msgstr "설치 준비 완료"
+
+#: source/ui/screens/downloads_screen.cpp
+msgid "licence"
+msgstr ""
+
+#: source/ui/screens/downloads_screen.cpp
 msgid "Waiting in XMB - Package Manager > PlayStation Network Content"
 msgstr "XMB에서 대기 중 - Package Manager > PlayStation Network Content"
 
@@ -1991,10 +2078,6 @@ msgstr "대기 중 · 다음"
 #: source/ui/screens/downloads_screen.cpp
 msgid "Downloaded - installation failed; PKG kept"
 msgstr "다운로드됨 - 설치 실패, PKG 유지"
-
-#: source/ui/screens/downloads_screen.cpp source/ui/screens/settings.cpp
-msgid "Ready to install"
-msgstr "설치 준비 완료"
 
 #: source/ui/screens/downloads_screen.cpp
 msgid "(not in your content lists, cannot continue)"
@@ -2028,14 +2111,6 @@ msgid "Install update"
 msgstr "업데이트 설치"
 
 #: source/ui/screens/install_flow.cpp
-msgid "Reinstall"
-msgstr "재설치"
-
-#: source/ui/screens/install_flow.cpp
-msgid "Install"
-msgstr "설치"
-
-#: source/ui/screens/install_flow.cpp
 msgid "After installing, select the theme in Settings > Theme Settings."
 msgstr "설치한 후 설정 > 테마 설정에서 테마를 선택하십시오."
 
@@ -2065,11 +2140,6 @@ msgstr "{1}은(는) 이미 본체로 복사 중입니다."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
-msgid "Could not read {1}."
-msgstr "{1}을(를) 읽을 수 없습니다."
-
-#: source/ui/screens/install_flow.cpp
-#, c-format
 msgid "Not enough free space on the console to copy {1}: it needs {2}, {3} is free."
 msgstr "본체에 {1}을(를) 복사할 여유 공간이 부족합니다. {2}이(가) 필요하지만 {3}만 남아 있습니다."
 
@@ -2079,12 +2149,21 @@ msgid "Copying {1} ({2}) to the console for the XMB..."
 msgstr "XMB용으로 {1}({2})을(를) 본체에 복사하는 중..."
 
 #: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} cannot be unpacked here ({2}): copying it to the console for the XMB..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
 msgid "the PKG on the USB drive could not be opened"
 msgstr "USB 드라이브의 PKG를 열 수 없음"
 
 #: source/ui/screens/install_flow.cpp
 msgid "the console's packages folder could not be written"
 msgstr "본체의 packages 폴더에 쓸 수 없음"
+
+#: source/ui/screens/install_flow.cpp
+msgid "stopped"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "writing to the console failed"
@@ -2110,8 +2189,33 @@ msgstr "{1}을(를) 본체에 복사할 수 없습니다: {2}."
 
 #: source/ui/screens/install_flow.cpp
 #, c-format
+msgid "Copied: waiting in the XMB under {1}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Copied ({1}): waiting in the XMB under {2}"
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
 msgid "Showing {1} in its folder."
 msgstr "{1}을(를) 폴더에서 표시합니다."
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is already being installed."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "Installing {1} from the USB drive..."
+msgstr ""
+
+#: source/ui/screens/install_flow.cpp
+#, c-format
+msgid "{1} is installed"
+msgstr ""
 
 #: source/ui/screens/install_flow.cpp
 msgid "Try releasing the task again"
@@ -2538,6 +2642,48 @@ msgstr "다운로드를 중지하시겠습니까?"
 #: source/ui/screens/settings.cpp
 msgid "Keep downloading"
 msgstr "계속 다운로드"
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "PKG Manager comes without game lists. Add your {1} list in one of these ways:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "1. Settings > Content sources > {1}: enter the address of a list (.tsv, .txt or .json)."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "2. A config.json file in the data folder, with the address under PREFERENCES > CONTENT_URLS:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1} (or {2})."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "3. A list file in the data folder's ContentJSONs folder, named {1}."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "The data folder:"
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+msgid "Quit PKG Manager before you edit config.json or copy a list file, then start it again."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "{1} titles also come from the {2} list when it has them."
+msgstr ""
+
+#: source/ui/screens/store_grid.cpp
+#, c-format
+msgid "No {1} list yet"
+msgstr ""
 
 #: source/ui/screens/store_grid.cpp
 msgid "Open · needs a real PS3"

@@ -31,6 +31,10 @@ const char* env(const char* name) {
 }
 
 std::string without_slash(std::string path) {
+#ifdef _WIN32
+    for (char& c : path)
+        if (c == '\\') c = '/';
+#endif
     while (path.size() > 1 && path.back() == '/') path.pop_back();
     return path;
 }
@@ -78,7 +82,14 @@ public:
         const time_t now = time(nullptr);
         tm local{};
         localtime_r(&now, &local);
+#ifdef _WIN32
+        tm utc{};
+        gmtime_r(&now, &utc);
+        utc.tm_isdst = local.tm_isdst;
+        info.utc_offset_s = (int)(now - mktime(&utc));
+#else
         info.utc_offset_s = (int)local.tm_gmtoff;
+#endif
         info.clock_24h = true;
         return info;
     }
