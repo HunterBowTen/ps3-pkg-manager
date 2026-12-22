@@ -1,5 +1,7 @@
 # PKG Manager for PS3
 
+[![Downloads][img_downloads]][app_downloads] [![Release][img_latest]][app_latest] [![License][img_license]][app_license]
+
 Browse homebrew, check for updates and install packages on your PS3. The built-in Homebrew catalog needs no extra lists.
 
 **[Download PKGManager.pkg][pkg]** · [Desktop downloads and release notes][app_latest] · [Video tour](https://youtu.be/VIXc48DAbrs)
@@ -42,3 +44,8 @@ Open **Settings → Content → Content sources**, choose a tab and enter your l
 
 [pkg]: https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest/download/PKGManager.pkg
 [app_latest]: https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest
+[app_downloads]: https://github.com/HunterBowTen/ps3-pkg-manager/releases
+[app_license]: LICENSE
+[img_downloads]: https://img.shields.io/github/downloads/HunterBowTen/ps3-pkg-manager/total.svg?maxAge=3600
+[img_latest]: https://img.shields.io/github/release/HunterBowTen/ps3-pkg-manager.svg?maxAge=3600
+[img_license]: https://img.shields.io/github/license/HunterBowTen/ps3-pkg-manager.svg?maxAge=2592000
