@@ -1,6 +1,6 @@
 # PKG Manager for PS3: developer guide
 
-Start with the [README](../README.md) for installation and controls. See [Lists and settings](CONFIG.md) for configuration examples and [DETAILS.md](DETAILS.md) for implementation details.
+Start with the [README](../README.md) for installation. See [Controls](#controls) for controller shortcuts, [Lists and settings](CONFIG.md) for configuration examples and [DETAILS.md](DETAILS.md) for implementation details.
 
 The Homebrew tab uses the [homebrew catalog](https://github.com/HunterBowTen/ps3-homebrew-catalog) by default. The address is defined in `source/store/endpoints.h` as `kHomebrewCatalog`. Other tabs use lists supplied by the user.
 
