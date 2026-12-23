@@ -71,6 +71,43 @@ class Lists(unittest.TestCase):
         self.assertEqual((got[0]["title_id"], got[0]["name"], got[0]["region"]),
                          ("NPEB00113", "Call of Duty Classic", "EU"))
 
+    def test_tsv_with_a_contentid_header(self):
+        got = rm.parse_list("contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum\n"
+                            "EP0002-NPEB00113_00-CALLOFDUTYCLSCFR\t1\tCall of Duty Classic\t\t\thttp://x\t1\t\n")
+        self.assertEqual([(t["title_id"], t["name"]) for t in got], [("NPEB00113", "Call of Duty Classic")])
+
+    def test_placeholder_names_are_no_names(self):
+        self.assertEqual(rm.list_name("(no name found) JP0106-NPJH50864_00-5139852497316001"), "")
+        self.assertEqual(rm.list_name("This file is no longer needed. Re-download the License file"), "")
+        self.assertEqual(rm.list_name('"Canabalt"'), "Canabalt")
+
+    def test_names_of_puts_latin_names_first(self):
+        ts = [title("JP9000-NPJA90248_00-SOUNDSHAPESDEMO1", "サウンドシェイプ体験版"),
+              title("JP9000-NPJA90248_00-SOUNDSHAPESDEMO1", "Sound Shapes Demo"),
+              title("JP9000-NPJA00001_00-NONAME0000000001", "")]
+        got = rm.names_of(ts)
+        self.assertEqual(got["NPJA90248"], ["Sound Shapes Demo", "サウンドシェイプ体験版"])
+        self.assertEqual(got["NPJA00001"], [""])
+
+    def test_a_number_left_of_a_japanese_name_is_no_key(self):
+        self.assertEqual(rm.keys_for("無双 2"), [])
+        self.assertEqual(rm.keys_for("N+"), ["n"])
+
+    def test_saved_lists(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(rm.saved_lists(d), [])
+            os.makedirs(os.path.join(d, "ContentJSONs"))
+            for name in ("GAMES", "DLC", "OTHER"):
+                open(os.path.join(d, "ContentJSONs", name + ".web.json"), "w").close()
+            self.assertEqual([os.path.basename(p) for p in rm.saved_lists(d)], ["GAMES.web.json", "OTHER.web.json"])
+
+    def test_classic_and_disc_platforms(self):
+        for tid, platform in (("NPEE00008", "ps1"), ("NPEF00131", "ps1"), ("NPUF30033", "ps3"), ("NPUC97123", "ps2"),
+                              ("SLUS00713", "ps1"), ("SLUS20591", "ps2"), ("SCUS94154", "ps1"), ("SCUS97128", "ps2"),
+                              ("SLES02895", "ps1"), ("SLES50650", "ps2"), ("SLPS25527", "ps2"), ("SLPM86291", "ps1"),
+                              ("SCPS15115", "ps2"), ("ULED90040", "psp"), ("BCED00001", "ps3")):
+            self.assertEqual(rm.platform_of(tid), platform, tid)
+
     def test_platforms(self):
         self.assertEqual(rm.platform_of("NPUB30638"), "ps3")
         self.assertEqual(rm.platform_of("NPUD20123"), "ps2")
@@ -104,6 +141,22 @@ class Regions(unittest.TestCase):
         g = rm.region_groups(ts)
         self.assertEqual(g["NPJB00001"], g["NPEB00001"])
         self.assertNotEqual(g["NPJB00002"], g["NPJB00003"])
+
+    def test_a_title_id_with_many_games_joins_nothing(self):
+        demos = ["Naruto Storm Demo", "MotorStorm Demo", "Flock Demo", "Dirt 2 Demo", "Vanquish Demo", "Terrover Demo",
+                 "Calling All Cars Demo"]
+        ts = [title(f"UP9000-NPUA80191_00-DEMO{i}FORQORE0000", n) for i, n in enumerate(demos)]
+        ts += [title("UP0700-NPUB90107_00-NARUTOSTORM00001", "Naruto Storm Demo"),
+               title("EP9000-NPEA90030_00-MOTORSTORM000001", "MotorStorm Demo")]
+        g = rm.region_groups(ts)
+        self.assertEqual(g["NPUB90107"], {"NPUB90107"})
+        self.assertEqual(g["NPUA80191"], {"NPUA80191"})
+
+    def test_an_unrelated_second_name_joins_nothing(self):
+        ts = [title("HP0102-NPHB00157_00-FINALFIGHT000001", "Final Fight: Double Impact"),
+              title("HP0102-NPHB00157_00-MOTOGP15COMPACT1", "MotoGP 15 Compact"),
+              title("EP4008-NPEB02209_00-MOTOGP15COMPACT2", "MotoGP 15 Compact")]
+        self.assertEqual(rm.region_groups(ts)["NPEB02209"], {"NPEB02209"})
 
     def test_store_rating_is_shared(self):
         ts = [title("UP4040-NPUB30001_00-SWITCHBALL000001", "Switchball (US)"),

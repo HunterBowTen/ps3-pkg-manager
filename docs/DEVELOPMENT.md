@@ -235,7 +235,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 ### Releases
 
-1. Set `app_version` in `version.json` and add `changelog/<version>.md`. Use a version without an existing release tag. For updated ratings, merge the ratings workflow's pull request first.
+1. Set `app_version` in `version.json` and add `changelog/<version>.md`. Use a version without an existing release tag. For updated ratings, run `tools/ratings-maps.py` first (below), or merge the ratings workflow's pull request.
 2. Preview the notes locally. Use the version from `version.json`.
 
    ```sh
@@ -266,7 +266,15 @@ The landing page, <https://hunterbowten.github.io/ps3-pkg-manager/>, is what pla
 
 The app's updater (Settings > System > Software update) takes the first `.pkg` of the latest release, so a release carries exactly one. RPCS3 installs the same package (File > Install Packages/Raps/Edats): there is no separate build for the emulator.
 
-The scores in `assets/ratings.tsv` are refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) on the 1st of each month (and by hand), as a pull request. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
+The scores ship in the package (`assets/ratings.tsv`); the app downloads none. Refresh them before a release, from the lists the desktop app saved in its data folder (open it once so that it has them). `--data` can be repeated, so one file covers the lists of several set-ups:
+
+```bash
+python3 -I tools/ratings-maps.py --data "$HOME/Library/Application Support/HunterBowTen/PKG Manager" --max-age 180 --compact assets/ratings.tsv
+```
+
+Answers are kept in `build/ratings/cache`: the first run takes about half an hour or more, later ones ask only for new titles and old answers. `python3 -I tools/ratings-diff.py OLD NEW` shows what changed.
+
+They can also be refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) on the 1st of each month (and by hand), as a pull request. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
 
 The console and RSX debugging tools (`ps3-run.sh`, `rsx-scenario.sh`, `rsx-numbers.py`, `rsx-scenario-covers.py`, `run-metrics.py`) are not in this repository: they live in a `debugToolChain` folder next to the checkout (`../debugToolChain`), with its own README. They find the checkout as `../pkg-manager-ps3` from their own folder, or through `PKGM_REPO`. The smoke test, `tools/mac-run.sh`, the RPCS3 Docker set-up and the build tools stay here.
 
