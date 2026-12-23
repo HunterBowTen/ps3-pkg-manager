@@ -342,10 +342,6 @@ msgid "No licence was found. The package is kept, but it may not start without o
 msgstr "Không tìm thấy giấy phép. Gói vẫn được giữ, nhưng có thể không chạy nếu thiếu giấy phép."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's licence is not valid."
-msgstr "Giấy phép trong danh sách không hợp lệ."
-
-#: source/content/ps3/ps3_license.cpp
 msgid "The list's licence does not match a content ID."
 msgstr "Giấy phép trong danh sách không khớp với ID nội dung nào."
 

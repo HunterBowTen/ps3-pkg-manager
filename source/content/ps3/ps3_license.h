@@ -9,6 +9,7 @@ using Key = std::array<uint8_t, 16>;
 bool valid_content_id(const std::string& id);
 bool rap_absent(const std::string& text);
 bool rap_missing(const std::string& text);
+bool rap_not_required(const std::string& text);
 bool decode_rap(const std::string& text, Key& rap);
 bool rap_to_key(const Key& rap, Key& key);
 struct Recovery {

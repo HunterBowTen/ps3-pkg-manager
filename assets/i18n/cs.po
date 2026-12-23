@@ -342,10 +342,6 @@ msgid "No licence was found. The package is kept, but it may not start without o
 msgstr "Žádná licence nebyla nalezena. Balíček zůstane, ale bez licence se nemusí spustit."
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's licence is not valid."
-msgstr "Licence v seznamu je neplatná."
-
-#: source/content/ps3/ps3_license.cpp
 msgid "The list's licence does not match a content ID."
 msgstr "Licence v seznamu neodpovídá žádnému ID obsahu."
 

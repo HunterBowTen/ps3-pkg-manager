@@ -342,10 +342,6 @@ msgid "No licence was found. The package is kept, but it may not start without o
 msgstr "ライセンスが見つかりません。パッケージは保持されますが、ライセンスがないと起動しない場合があります。"
 
 #: source/content/ps3/ps3_license.cpp
-msgid "The list's licence is not valid."
-msgstr "リストのライセンスが無効です。"
-
-#: source/content/ps3/ps3_license.cpp
 msgid "The list's licence does not match a content ID."
 msgstr "リストのライセンスがどのコンテンツIDとも一致しません。"
 

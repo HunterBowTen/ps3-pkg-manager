@@ -43,3 +43,28 @@ TEST(licenses_for_every_account_and_never_overwritten) {
     prepare_at(item, raps, home, idps);
     CHECK(lib::file_size(raps + "/" + item.content_id + ".rap") == 16);
 }
+
+TEST(text_in_place_of_a_licence_does_not_stop_the_download) {
+    using namespace store;
+    using namespace store::license;
+    const std::string root = test::temp_dir() + "/licence-text", raps = root + "/exdata";
+    Item item;
+    item.title_id = "SLUS00001";
+    item.content_id = "UP0000-SLUS00001_00-PS2CLASSICS00000";
+    auto idps = [](Key&) { return false; };
+    for (const char* text : {"THIS=TEXT!IS_NOT_A_LICENCE_KEY!!", "UNLOCK/LICENSE BY DLC", "00de0f00", "MISSING"}) {
+        item.rap = text;
+        CHECK(rap_absent(text) && rap_missing(text) && !rap_not_required(text));
+        const Result r = prepare_at(item, raps, root + "/home", idps);
+        CHECK(r.ok && !r.message.empty());
+    }
+    for (const char* text : {"NOT REQUIRED", "not needed", "NO RAP REQUIRED"}) {
+        item.rap = text;
+        CHECK(rap_absent(text) && !rap_missing(text) && rap_not_required(text));
+        const Result r = prepare_at(item, raps, root + "/home", idps);
+        CHECK(r.ok && r.message.empty());
+    }
+    CHECK(rap_absent("") && !rap_missing(""));
+    CHECK(!rap_absent("0123456789ABCDEF0123456789ABCDEF") && !rap_missing("0123456789ABCDEF0123456789ABCDEF"));
+    CHECK(!lib::file_exists(raps + "/" + item.content_id + ".rap"));
+}
