@@ -107,6 +107,14 @@ def read_text(src):
         return f.read()
 
 
+PLACEHOLDER = re.compile(r"^\s*(\(no name found\).*|this file is no longer needed\b.*)$", re.I)
+
+
+def list_name(name):
+    name = name.strip().strip('"')
+    return "" if PLACEHOLDER.match(name) else name
+
+
 def parse_list(text):
     out = []
     t = text.lstrip("﻿").strip()
@@ -116,13 +124,13 @@ def parse_list(text):
         for url, e in (entries.items() if isinstance(entries, dict) else []):
             if isinstance(e, dict):
                 out.append({"content_id": e.get("content_id", ""), "title_id": e.get("title_id", ""),
-                            "name": e.get("name", ""), "region": e.get("region", "")})
+                            "name": list_name(e.get("name", "")), "region": e.get("region", "")})
         return out
     lines = t.splitlines()
     if lines and "\t" in lines[0]:
         head = [h.strip().lower() for h in lines[0].split("\t")]
         col = {h: i for i, h in enumerate(head)}
-        cid_at, name_at = col.get("content id", 5), col.get("name", 2)
+        cid_at, name_at = col.get("content id", col.get("contentid", 5)), col.get("name", 2)
         region_at = col.get("region", 1)
         for line in lines[1:]:
             parts = line.split("\t")
@@ -130,7 +138,7 @@ def parse_list(text):
             if not re.match(r"^[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d{2}-", cid):
                 continue
             out.append({"content_id": cid, "title_id": cid[7:16],
-                        "name": parts[name_at].strip().strip('"') if len(parts) > name_at else "",
+                        "name": list_name(parts[name_at]) if len(parts) > name_at else "",
                         "region": parts[region_at].strip() if len(parts) > region_at else ""})
         return out
     for line in lines:
@@ -140,7 +148,7 @@ def parse_list(text):
         cid = parts[0].strip()
         if not re.match(r"^[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d{2}-", cid):
             continue
-        out.append({"content_id": cid, "title_id": cid[7:16], "name": parts[2].strip() if len(parts) > 2 else "",
+        out.append({"content_id": cid, "title_id": cid[7:16], "name": list_name(parts[2]) if len(parts) > 2 else "",
                     "region": ""})
     return out
 
@@ -152,18 +160,44 @@ def lists_from_config(path):
     return [u for k, u in urls.items() if k in keep and u]
 
 
+SAVED_LISTS = ("GAMES", "PS1", "PS2", "PSP", "OTHER", "DEMOS")
+
+
+def saved_lists(data_dir):
+    folder = os.path.join(os.path.expanduser(data_dir), "ContentJSONs")
+    paths = [os.path.join(folder, name + ".web.json") for name in SAVED_LISTS]
+    return [p for p in paths if os.path.exists(p)]
+
+
+def disc_platform(serial):
+    kind, number = serial[:4], int(serial[4:]) if serial[4:].isdigit() else 0
+    if kind == "SCUS":
+        return "ps2" if 97000 <= number < 98000 else "ps1"
+    if kind in ("SLUS", "SLPS"):
+        return "ps2" if 20000 <= number < 80000 else "ps1"
+    if kind in ("SLES", "SCES"):
+        return "ps2" if 50000 <= number < 60000 else "ps1"
+    if kind == "SCPS":
+        return "ps2" if 11000 <= number < 20000 or 50000 <= number < 60000 else "ps1"
+    if kind == "SLPM":
+        return "ps2" if 55000 <= number < 80000 else "ps1"
+    return "ps2"
+
+
 def platform_of(title_id):
-    kind = title_id[3:4]
-    if kind == "D":
-        return "ps2"
-    if kind in ("J", "I"):
-        return "ps1"
-    if kind in ("Z", "G", "H"):
-        return "psp"
     if title_id[:2] in ("UL", "UC"):
         return "psp"
     if title_id[:2] in ("SL", "SC"):
+        return disc_platform(title_id)
+    if title_id[:2] != "NP":
+        return "ps3"
+    kind = title_id[3:4]
+    if kind in ("C", "D"):
         return "ps2"
+    if kind in ("E", "I", "J") or title_id[:4] == "NPEF":
+        return "ps1"
+    if kind in ("Z", "G", "H"):
+        return "psp"
     return "ps3"
 
 
@@ -208,10 +242,18 @@ def strip_editions(name):
     return s
 
 
+CJK = re.compile(r"[぀-ヿ一-鿿가-힯]")
+
+
+def is_latin(name):
+    return bool(re.search(r"[A-Za-z]{3}", name)) and not CJK.search(name)
+
+
 def keys_for(name):
     out = []
+    shortest = 4 if CJK.search(name) else 1
     for k in (norm(name), norm(name, True), norm(strip_editions(name), True)):
-        if k and k not in out:
+        if len(k) >= shortest and k not in out:
             out.append(k)
     return out
 
@@ -353,6 +395,28 @@ def search_candidates(fetch, name, platform):
     return {i["slug"]: i["title"] for i in items}, {i["slug"]: i for i in items}
 
 
+def names_of(titles):
+    out = {}
+    for t in titles:
+        if t["title_id"]:
+            names = out.setdefault(t["title_id"], [])
+            if t["name"] and t["name"] not in names:
+                names.append(t["name"])
+    return {tid: sorted(names, key=lambda n: not is_latin(n)) or [""] for tid, names in out.items()}
+
+
+MAX_NAMES = 6
+
+
+def is_container(names):
+    return len({norm(n, True) for n in names if is_latin(n)}) > MAX_NAMES
+
+
+def same_game(a, b):
+    a, b = norm(a, True), norm(b, True)
+    return a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() >= 0.6
+
+
 def match_titles(fetch, titles, catalogues, workers):
     by_platform = {p: {slug: g["title"] for slug, g in games.items()} for p, games in catalogues.items()}
     index = {}
@@ -363,26 +427,26 @@ def match_titles(fetch, titles, catalogues, workers):
                 idx.setdefault(k, slug)
         index[p] = idx
     out, missing = {}, {}
-    for t in titles:
-        tid, platform = t["title_id"], platform_of(t["title_id"])
-        if not tid or tid in out or platform not in index:
+    for tid, names in names_of(titles).items():
+        platform = platform_of(tid)
+        if platform not in index or is_container(names):
             continue
-        hit = None
-        for i, k in enumerate(keys_for(t["name"])):
-            if k in index[platform]:
-                hit = (index[platform][k], "exact" if i == 0 else "loose")
-                break
-        if hit:
-            out[tid] = (platform, hit[0], hit[1])
+        hits = [(not same_game(names[0], name), i > 0, index[platform][k]) for name in names for i, k in enumerate(keys_for(name)) if k in index[platform]]
+        if hits:
+            _, loose, slug = min(hits, key=lambda h: h[:2])
+            out[tid] = (platform, slug, "loose" if loose else "exact")
         else:
-            missing[tid] = (platform, t["name"])
+            missing[tid] = (platform, [n for n in names if is_latin(n)][:3] or names[:1])
     print(f"  matched by catalogue: {len(out)}, searching for {len(missing)}", file=sys.stderr)
 
     def look(item):
-        tid, (platform, name) = item
-        cands, raw = search_candidates(fetch, name, platform)
-        hit = best_match(name, cands) if cands else None
-        return tid, platform, hit, raw
+        tid, (platform, names) = item
+        for name in names:
+            cands, raw = search_candidates(fetch, name, platform)
+            hit = best_match(name, cands) if cands else None
+            if hit:
+                return tid, platform, hit, raw
+        return tid, platform, None, {}
 
     with cf.ThreadPoolExecutor(workers) as ex:
         for i, (tid, platform, hit, raw) in enumerate(ex.map(look, missing.items()), 1):
@@ -417,7 +481,7 @@ def build_metacritic(fetch, titles, workers):
         games[f"{slug}@{p}"] = dict(title=g["title"], slug=slug, platform=p,
                                     popularity_rank=g.get("_popularity_rank"),
                                     platform_games=len(catalogues[p]), **d)
-    names = {t["title_id"]: t["name"] for t in titles}
+    names = {tid: ns[0] for tid, ns in names_of(titles).items()}
     for tid, (p, slug, method) in sorted(matches.items()):
         if f"{slug}@{p}" in games:
             by_title[tid] = {"game": f"{slug}@{p}", "match": method, "name": names.get(tid, "")}
@@ -431,6 +495,8 @@ GENERIC_LABEL = re.compile(r"^(0+|[A-Z]*0{6,}\d*|FULLGAME\w*|GAME0+\d*)$")
 
 def region_groups(titles):
     parent = {}
+    all_names = names_of(titles)
+    containers = {tid for tid, names in all_names.items() if is_container(names)}
 
     def find(x):
         while parent.setdefault(x, x) != x:
@@ -454,18 +520,20 @@ def region_groups(titles):
         if k and t["title_id"]:
             per_region.setdefault((k[2:], t["content_id"][:2]), set()).add(t["title_id"])
     reused = {k for (k, _), tids in per_region.items() if len(tids) > 1}
-    latin = lambda s: bool(re.search(r"[A-Za-z]{3}", s)) and not re.search(r"[぀-ヿ一-鿿가-힯]", s)
+    latin = is_latin
     by_label = {}
     for t in titles:
         tid = t["title_id"]
         if not tid:
             continue
         find(tid)
+        if tid in containers:
+            continue
         k = label_key(t)
         if k and k[2:] not in reused:
             by_label.setdefault(k, []).append(t)
         key = norm(t["name"], True)
-        if latin(t["name"]) and len(key) >= 4:
+        if latin(t["name"]) and len(key) >= 4 and same_game(all_names[tid][0], t["name"]):
             union(tid, ("name", platform_of(tid), is_demo(t["name"]), key))
     for k, ts in by_label.items():
         first = ts[0]
@@ -513,7 +581,7 @@ def share_store_ratings(titles, items):
 
 def share_metacritic(titles, by_title):
     groups = region_groups(titles)
-    names = {t["title_id"]: t["name"] for t in titles}
+    names = {tid: ns[0] for tid, ns in names_of(titles).items()}
     shared = 0
     for tid in names:
         if not tid or tid in by_title:
@@ -591,10 +659,10 @@ def popularity(counts):
 
 
 def compact_rows(titles, store_items, mc_games, mc_titles):
-    cids_of, names = {}, {}
+    cids_of = {}
+    names = {tid: ns[0] for tid, ns in names_of(titles).items()}
     for t in titles:
         if t["title_id"]:
-            names.setdefault(t["title_id"], t["name"])
             if t["content_id"]:
                 cids_of.setdefault(t["title_id"], []).append(t["content_id"])
     rows = {}
@@ -669,6 +737,8 @@ def write_json(path, data):
 def main():
     ap = argparse.ArgumentParser(description="Builds the PS Store and Metacritic rating maps for the titles in the content lists.")
     ap.add_argument("--list", action="append", default=[], help="content list path or URL (repeatable)")
+    ap.add_argument("--data", action="append", default=[], metavar="DIR",
+                    help="PKG Manager data folder: the game and demo lists it saved are read (repeatable)")
     ap.add_argument("--config", help="PKG Manager config.json: its CONTENT_URLS are read")
     ap.add_argument("-o", "--out", default="build/ratings")
     ap.add_argument("--only", choices=("store", "metacritic", "none"),
@@ -681,9 +751,12 @@ def main():
     ap.add_argument("--rate", type=float, default=4.0, help="requests per second per host")
     a = ap.parse_args()
 
-    sources = list(a.list) + (lists_from_config(a.config) if a.config else [])
+    for d in a.data:
+        if not saved_lists(d):
+            ap.error(f"no saved lists in {d}: open the app once so that it downloads them")
+    sources = list(a.list) + [p for d in a.data for p in saved_lists(d)] + (lists_from_config(a.config) if a.config else [])
     if not sources:
-        ap.error("give --list or --config")
+        ap.error("give --list, --data or --config")
     titles = []
     for s in sources:
         got = parse_list(read_text(s))
