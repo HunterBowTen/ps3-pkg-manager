@@ -84,12 +84,18 @@ bool save(const std::string& path, const std::string& data, std::string& problem
 }
 
 bool rap_absent(const std::string& text) {
+    Key rap{};
+    return !decode_rap(text, rap);
+}
+
+bool rap_not_required(const std::string& text) {
     const std::string value = lib::trim(text);
-    return value.empty() || lib::iequals(value, "MISSING") || lib::iequals(value, "NOT REQUIRED");
+    return lib::iequals(value, "NOT REQUIRED") || lib::iequals(value, "NOT NEEDED") ||
+           lib::iequals(value, "NO RAP REQUIRED");
 }
 
 bool rap_missing(const std::string& text) {
-    return lib::iequals(lib::trim(text), "MISSING");
+    return !lib::trim(text).empty() && rap_absent(text) && !rap_not_required(text);
 }
 
 bool valid_content_id(const std::string& id) {
@@ -329,9 +335,8 @@ Result prepare_at(const Item& item, const std::string& rap_folder, const std::st
             return {true, lib::T("No licence was found. The package is kept, but it may not start without one.") +
                           (recovered.problem.empty() ? "" : " " + lib::T(recovered.problem))};
     }
-    if (rap_absent(item.rap)) return result;
     Key rap{};
-    if (!decode_rap(item.rap,rap)) return {false,N_("The list's licence is not valid.")};
+    if (!decode_rap(item.rap,rap)) return result;
     if (!valid_content_id(item.content_id) || item.content_id.substr(7,9)!=item.title_id)
         return {false,N_("The list's licence does not match a content ID.")};
     std::string problem;
