@@ -40,6 +40,8 @@ Open **Settings → Content → Content sources**, choose a tab and enter your l
 
 [PKGi PS3](https://github.com/bucanero/pkgi-ps3) inspired the app, which also reads its list format. The interface follows the layout of [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3) by [jw-notes](https://github.com/jw-notes). See [credits](docs/DEVELOPMENT.md#credits-and-licence) and [third-party licences](NOTICE).
 
+Brewology forum: [HunterBowTen](https://www.brewology.com/forum/memberlist.php?mode=viewprofile&u=405726)
+
 [GNU GPL v3](LICENSE) · PKG Manager is not affiliated with or endorsed by Sony Interactive Entertainment.
 
 [pkg]: https://github.com/HunterBowTen/ps3-pkg-manager/releases/latest/download/PKGManager.pkg
