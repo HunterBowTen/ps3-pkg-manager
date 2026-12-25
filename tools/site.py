@@ -71,8 +71,14 @@ SCREENSHOTS = (
     ("docs/screenshots/sound.png",
      "Look & sound: theme, colours, grid size, music and sound effects"),
 )
-VIDEO_URL = "https://youtu.be/VIXc48DAbrs"
-VIDEO_LABEL = "Watch the PKG Manager 2.0 tour on YouTube"
+VIDEO_ID = "VIXc48DAbrs"
+VIDEO_TITLE = "PKG Manager 2.0 for PS3 and RPCS3: Homebrew edition"
+VIDEO_DESCRIPTION = ("A 90-second tour of PKG Manager 2.0, the Homebrew edition: a free, open-source homebrew app that "
+                     "downloads and installs .pkg files on a PS3 with HEN or CFW, and in the RPCS3 emulator.")
+VIDEO_UPLOADED = "2026-12-13T21:49:59-08:00"
+VIDEO_DURATION = "PT1M34S"
+VIDEO_PLAY_LABEL = "Play the PKG Manager 2.0 tour"
+VIDEO_LINK_LABEL = "Watch the PKG Manager 2.0 tour on YouTube"
 VIDEO_POSTER = "site/video-poster.jpg"
 ICON = "assets/ps3/ICON0.PNG"
 COPIED = ((ICON, VIDEO_POSTER, HERO_SHOT[0]) + tuple(path for path, *_ in HIGHLIGHTS)
@@ -328,9 +334,10 @@ def cta_block(info, repo):
     else:
         target = info["asset_url"] or info["url"] or releases
         label = f"Download {info['version']}"
+    tour = '<a class="button ghost" href="#video">Watch the tour</a>' if VIDEO_ID else ""
     return ('<p class="cta">'
             f'<a class="button" href="{esc(target)}">{esc(label)}</a>'
-            '<a class="button ghost" href="#video">Watch the tour</a></p>\n'
+            f'{tour}</p>\n'
             '<p class="fine">Free and open source. For a PS3 with HEN or CFW, and the RPCS3 emulator.</p>')
 
 
@@ -361,13 +368,33 @@ def highlights_block(info):
             f'\n<h3 class="more-title">And more</h3>\n<ul class="more-new">\n{more}\n</ul>\n{link}</section>')
 
 
-def video_block():
-    poster = os.path.basename(VIDEO_POSTER)
+def video_schema(poster_url, embed_url):
+    data = {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": VIDEO_TITLE,
+        "description": VIDEO_DESCRIPTION,
+        "thumbnailUrl": poster_url,
+        "uploadDate": VIDEO_UPLOADED,
+        "duration": VIDEO_DURATION,
+        "embedUrl": embed_url,
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+
+
+def video_block(url):
+    if not VIDEO_ID:
+        return ""
+    poster = f"img/{os.path.basename(VIDEO_POSTER)}"
+    watch_url = f"https://youtu.be/{VIDEO_ID}"
+    embed_url = f"https://www.youtube-nocookie.com/embed/{VIDEO_ID}"
     return ('<section id="video">\n<h2>Video</h2>\n'
-            f'<a class="video" href="{esc(VIDEO_URL)}">'
-            f'<img src="img/{esc(poster)}" alt="{esc(VIDEO_LABEL)}" width="1280" height="720" loading="lazy">'
+            f'<a class="video" href="{esc(watch_url)}" data-embed="{esc(embed_url)}" data-title="{esc(VIDEO_TITLE)}">'
+            f'<img src="{esc(poster)}" alt="{esc(VIDEO_PLAY_LABEL)}" width="1280" height="720" loading="lazy">'
             '<span class="play" aria-hidden="true"></span></a>\n'
-            f'<p class="more"><a href="{esc(VIDEO_URL)}">{esc(VIDEO_LABEL)}</a></p>\n</section>')
+            f'<p class="more"><a href="{esc(watch_url)}">{esc(VIDEO_LINK_LABEL)}</a></p>\n'
+            f'<script type="application/ld+json">\n{video_schema(url + poster, embed_url)}\n</script>\n'
+            '<script src="video.js" defer></script>\n</section>')
 
 
 def screenshots_block():
@@ -406,7 +433,7 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
         hero_shot=hero_shot_block(),
         highlights=highlights_block(info),
         download=download_block(info, repo),
-        video=video_block(),
+        video=video_block(url),
         whats_new=whats_new_block(info, notes_html, repo, copies),
         screenshots=screenshots_block(),
         readme=body,
@@ -422,7 +449,8 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
             raise Error(f"two images would both be img/{os.path.basename(path)}: {other} and {path}")
     for path in copies:
         shutil.copyfile(os.path.join(ROOT, path), os.path.join(out_dir, "img", os.path.basename(path)))
-    shutil.copyfile(os.path.join(TEMPLATE_DIR, "style.css"), os.path.join(out_dir, "style.css"))
+    for name in ("style.css", "video.js"):
+        shutil.copyfile(os.path.join(TEMPLATE_DIR, name), os.path.join(out_dir, name))
     with open(os.path.join(out_dir, ".nojekyll"), "w", encoding="utf-8"):
         pass
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:

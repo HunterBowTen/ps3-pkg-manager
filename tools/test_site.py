@@ -7,6 +7,7 @@ import re
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("pages_site", os.path.join(HERE, "site.py"))
@@ -42,7 +43,8 @@ class Release(Build):
         self.page = self.build(self.release, data("notes.html"))
 
     def test_files(self):
-        for name in ("index.html", "sitemap.xml", "style.css", ".nojekyll", "img/ICON0.PNG", "img/video-poster.jpg",
+        for name in ("index.html", "sitemap.xml", "style.css", "video.js", ".nojekyll", "img/ICON0.PNG",
+                     "img/video-poster.jpg",
                      "img/homebrew-catalog.png", "img/homebrew-update.png", "img/homebrew-categories.png",
                      "img/downloads-install-all.png", "img/theme-ember.png", "img/settings.png",
                      "img/store-grid.png", "img/game-details.png", "img/downloads.png"):
@@ -75,11 +77,34 @@ class Release(Build):
         positions = [self.page.index(m) for m in marks]
         self.assertEqual(positions, sorted(positions))
 
-    def test_video_links_out_without_embedding(self):
+    def test_video_plays_in_the_page_after_a_click(self):
         video = self.page[self.page.index('id="video"'):self.page.index('id="whats-new"')]
         self.assertEqual(video.count('href="https://youtu.be/VIXc48DAbrs"'), 2)
         self.assertIn('src="img/video-poster.jpg"', video)
+        self.assertIn('data-embed="https://www.youtube-nocookie.com/embed/VIXc48DAbrs"', video)
+        self.assertIn(f'data-title="{site.VIDEO_TITLE}"', video)
+        self.assertIn('<script src="video.js" defer></script>', video)
         self.assertNotIn("<iframe", self.page)
+
+    def test_video_schema(self):
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.page, re.S)
+        self.assertEqual(len(blocks), 1)
+        schema = json.loads(blocks[0])
+        self.assertEqual(schema["@type"], "VideoObject")
+        self.assertEqual(schema["name"], site.VIDEO_TITLE)
+        self.assertEqual(schema["thumbnailUrl"],
+                         "https://hunterbowten.github.io/ps3-pkg-manager/img/video-poster.jpg")
+        self.assertEqual(schema["embedUrl"], "https://www.youtube-nocookie.com/embed/VIXc48DAbrs")
+        self.assertRegex(schema["uploadDate"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
+        self.assertRegex(schema["duration"], r"^PT(\d+M)?\d+S$")
+
+    def test_page_without_a_video(self):
+        with mock.patch.object(site, "VIDEO_ID", ""):
+            page = self.build(self.release, data("notes.html"))
+        self.assertNotIn('id="video"', page)
+        self.assertNotIn('href="#video"', page)
+        self.assertNotIn("<script", page)
+        self.assertIn('id="download"', page)
 
     def test_head(self):
         self.assertIn("<title>PKG Manager for PS3: homebrew package manager and PKG installer</title>", self.page)
@@ -96,14 +121,15 @@ class Release(Build):
         self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/docs/DEVELOPMENT.md'
                       '#making-your-own-lists"', self.page)
         for url in re.findall(r'(?:href|src)="([^"]*)"', self.page):
-            self.assertTrue(url.startswith(("#", "https://", "img/", "style.css")), url)
+            self.assertTrue(url.startswith(("#", "https://", "img/", "style.css", "video.js")), url)
 
     def test_no_third_party_requests(self):
         for tag in re.findall(r"<(?:img|link|script|iframe|source)\b[^>]*>", self.page):
             if 'rel="canonical"' in tag:
                 continue
             self.assertNotRegex(tag, r'(?:src|href)="(?:https?:)?//', tag)
-        self.assertNotIn("<script", self.page)
+        self.assertEqual(re.findall(r"<script\b[^>]*>", self.page),
+                         ['<script type="application/ld+json">', '<script src="video.js" defer>'])
         self.assertNotIn("camo.githubusercontent", self.page)
         self.assertNotIn("@import", data_css())
 
