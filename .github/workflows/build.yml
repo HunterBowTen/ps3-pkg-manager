@@ -111,7 +111,7 @@ jobs:
           PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
           PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh eboot
       - name: Compiler cache stats, keep only the newest cache
-        if: env.ON_MAC != 'true'
+        if: env.ON_MAC != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
