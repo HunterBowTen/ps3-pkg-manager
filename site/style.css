@@ -179,6 +179,7 @@ details[open] summary { margin-bottom: 8px; }
   overflow: hidden;
 }
 .video img { display: block; width: 100%; height: auto; }
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 #video { margin-bottom: 32px; }
 .video .play {
   position: absolute;
