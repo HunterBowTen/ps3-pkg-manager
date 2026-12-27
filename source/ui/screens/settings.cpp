@@ -28,42 +28,121 @@ void import_sources_from_usb(const Context& ctx) {
     ctx.app.toast(Tf("No {1} at the root of a USB drive.", {store::kSourcesFile}));
 }
 
-void edit_source_url(const Context& ctx, std::shared_ptr<store::Catalog> cat, int i, const std::string& start) {
-    const auto category = (Category)i;
-    open_keyboard(ctx, Tf("{1} content list URL (empty: local files)", {T(store::category_name(category))}), start,
-        KeyboardKind::Url, [cat, i, &ctx = ctx](const std::string& value) {
-            const std::string url = lib::trim(value);
-            if (!url.empty() && !lib::is_web_url(url)) {
+namespace {
+
+void save_sources(const Context& ctx, Category category, const std::vector<store::ContentSource>& sources) {
+    auto cat = ctx.store.catalog();
+    cat->config().set_sources(category, sources);
+    cat->save_config();
+    reload_catalog(ctx);
+}
+
+std::string source_label(const store::ContentSource& source) {
+    if (source.url == store::endpoints::kHomebrewCatalog) return T("Built-in catalog");
+    lib::Url url;
+    if (!lib::parse_url(source.url, url)) return T("Web source");
+    return url.origin() + url.path.substr(0, url.path.find('?'));
+}
+
+void edit_source_url(const Context& ctx, Category category, size_t index, const std::string& start) {
+    open_keyboard(ctx, Tf("{1} content list URL", {T(store::category_name(category))}), start,
+        KeyboardKind::Url, [&ctx, category, index](const std::string& value) {
+            const auto url = lib::trim(value);
+            if (url.empty()) return;
+            lib::Url parsed;
+            if (!lib::parse_url(url, parsed)) {
                 ctx.app.toast(N_("Enter an http:// or https:// URL."));
-                edit_source_url(ctx, cat, i, value);
+                edit_source_url(ctx, category, index, value);
                 return;
             }
-            cat->config().content_urls[i] = url;
-            cat->save_config();
-            reload_catalog(ctx);
+            auto sources = ctx.store.catalog()->config().sources(category);
+            if (index > sources.size()) return;
+            for (size_t i = 0; i < sources.size(); ++i) {
+                if (i != index && sources[i].url == url) {
+                    ctx.app.toast(N_("This list is already in this category."));
+                    return;
+                }
+            }
+            if (index == sources.size()) sources.push_back({url});
+            else sources[index].url = url;
+            save_sources(ctx, category, sources);
         });
 }
 
+void source_actions(const Context& ctx, Category category, size_t index) {
+    const auto sources = ctx.store.catalog()->config().sources(category);
+    if (index >= sources.size()) return;
+    const auto& source = sources[index];
+    const auto label = source_label(source);
+    std::vector<MenuItem> actions;
+    actions.push_back({N_("Edit source"), nullptr, [&ctx, category, index, url = source.url] {
+        edit_source_url(ctx, category, index, url);
+    }, nullptr});
+    actions.push_back({source.enabled ? N_("Disable source") : N_("Enable source"), nullptr,
+        [&ctx, category, index] {
+            auto current = ctx.store.catalog()->config().sources(category);
+            if (index >= current.size()) return;
+            current[index].enabled = !current[index].enabled;
+            save_sources(ctx, category, current);
+        }, nullptr});
+    actions.push_back({N_("Remove source"), nullptr, [&ctx, category, index, label] {
+        confirm(ctx, N_("Remove source?"), label, N_("Remove source"), [&ctx, category, index] {
+            auto current = ctx.store.catalog()->config().sources(category);
+            if (index >= current.size()) return;
+            current.erase(current.begin() + index);
+            save_sources(ctx, category, current);
+        });
+    }, nullptr, false, true});
+    open_menu(ctx, label, std::move(actions));
+}
+
+void category_sources(const Context& ctx, Category category) {
+    const auto sources = ctx.store.catalog()->config().sources(category);
+    std::vector<MenuItem> items;
+    items.push_back({N_("Add source"), nullptr, [&ctx, category, count = sources.size()] {
+        edit_source_url(ctx, category, count, "");
+    }, nullptr});
+    for (size_t i = 0; i < sources.size(); ++i) {
+        const auto& source = sources[i];
+        items.push_back({std::to_string(i + 1) + ". " + source_label(source),
+            [enabled = source.enabled] { return enabled ? N_("Enabled") : N_("Disabled"); },
+            [&ctx, category, i] { source_actions(ctx, category, i); }, nullptr, false, false, true});
+    }
+    open_menu(ctx, store::category_name(category), std::move(items),
+              Tf("Add a list URL or put local lists in {1}.", {std::string("ContentJSONs/") + store::category_key(category) + "/"}));
+}
+
+}
+
 void open_content_sources(const Context& ctx) {
-    auto cat = ctx.store.catalog();
     std::vector<MenuItem> items;
     items.push_back({N_("Import from USB"), nullptr, [&ctx = ctx] { import_sources_from_usb(ctx); }, nullptr});
     for (int i = 0; i < (int)Category::Count; ++i) {
         const auto category = (Category)i;
         items.push_back({store::category_name(category),
-            [cat, i] {
-                const std::string& url = cat->config().content_urls[i];
-                return url.empty() ? N_("Local files")
-                       : url == store::endpoints::kHomebrewCatalog ? N_("Built-in catalog") : N_("Web source");
+            [i, &ctx]() -> std::string {
+                const auto cat = ctx.store.catalog();
+                const auto& config = cat->config();
+                const auto& extra = config.additional_sources[i];
+                if (extra.empty()) {
+                    if (config.content_urls[i].empty()) return T("Local files");
+                    if (config.primary_disabled[i]) return T("Disabled");
+                    return config.content_urls[i] == store::endpoints::kHomebrewCatalog ? T("Built-in catalog") : T("Web source");
+                }
+                const auto active = std::count_if(extra.begin(), extra.end(), [](const auto& s) { return s.enabled; });
+                return std::to_string(active + !config.primary_disabled[i]) + " / " + std::to_string(extra.size() + 1);
             },
-            [cat, i, &ctx = ctx] { edit_source_url(ctx, cat, i, cat->config().content_urls[i]); }, nullptr, true});
+            [category, &ctx] { category_sources(ctx, category); }, nullptr, true, false, true});
     }
-    items.push_back({N_("Use the built-in homebrew catalog"), nullptr, [cat, &ctx = ctx] {
-                         cat->config().content_urls[(int)Category::Homebrew] = store::endpoints::kHomebrewCatalog;
-                         cat->save_config();
-                         reload_catalog(ctx);
-                     }, nullptr});
-    items.push_back({N_("Reload content lists"), [cat] { return titles_text(cat->total()); },
+    items.push_back({N_("Use the built-in homebrew catalog"), nullptr, [&ctx] {
+        auto sources = ctx.store.catalog()->config().sources(Category::Homebrew);
+        const std::string builtin = store::endpoints::kHomebrewCatalog;
+        auto it = std::find_if(sources.begin(), sources.end(), [&](const auto& s) { return s.url == builtin; });
+        if (it == sources.end()) sources.push_back({builtin});
+        else it->enabled = true;
+        save_sources(ctx, Category::Homebrew, sources);
+    }, nullptr});
+    items.push_back({N_("Reload content lists"), [&ctx] { return titles_text(ctx.store.catalog()->total()); },
                      [&ctx = ctx] { reload_catalog(ctx); ctx.app.toast(N_("Reloading\xE2\x80\xA6")); }, nullptr});
     open_menu(ctx, N_("Content sources"), std::move(items),
               N_("Use your own content lists. The Homebrew tab starts with the built-in homebrew catalog: apps from "

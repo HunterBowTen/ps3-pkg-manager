@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "No hay {1} en la raíz de ninguna unidad USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Catálogo integrado"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Fuente web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL de la lista de contenido de {1} (vacío: archivos locales)"
+msgid "{1} content list URL"
+msgstr "URL de la lista de {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Escriba una URL http:// o https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Esta lista ya está en la categoría."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Editar fuente"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Desactivar fuente"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Activar fuente"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Eliminar fuente"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "¿Eliminar fuente?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Añadir fuente"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Activada"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Desactivada"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Añade la URL de una lista o guarda las listas locales en {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "Importar de USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Archivos locales"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Catálogo integrado"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Fuente web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

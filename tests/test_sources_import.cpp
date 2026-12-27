@@ -44,3 +44,18 @@ TEST(sources_import_rejects) {
     CHECK(store::import_content_urls("not json at all", c, problem) == -1 && problem == "not valid JSON");
     CHECK(store::import_content_urls(R"({"games": ""})", c, problem) == 0 && !problem.empty());
 }
+
+TEST(importing_multiple_sources_preserves_legacy_settings) {
+    store::Config config;
+    const auto emulators = store::Category::Emulators;
+    std::string problem;
+    CHECK(store::import_content_urls(R"({"emulators":["https://a.test/a","https://b.test/b"],"games":"https://g.test"})",
+                                     config, problem) == 3);
+    CHECK(config.content_urls[(int)emulators] == "https://a.test/a");
+    CHECK(store::import_content_urls(R"({"emulators":"https://c.test/c"})", config, problem) == 1);
+    const auto sources = config.sources(emulators);
+    CHECK(sources.size() == 2 && sources[0].url == "https://c.test/c" && sources[1].url == "https://b.test/b");
+    CHECK(store::import_content_urls(R"({"emulators":["ftp://invalid"]})", config, problem) == 0);
+    CHECK(config.sources(emulators).size() == 2);
+    CHECK(config.content_urls[(int)store::Category::Games] == "https://g.test");
+}

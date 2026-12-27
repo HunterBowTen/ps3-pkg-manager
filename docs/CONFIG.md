@@ -30,14 +30,18 @@ All files below live in PKG Manager's data folder on the console, `/dev_hdd0/gam
 
 | Way | How |
 | --- | --- |
-| On the console | **Settings > Content > Content sources**, pick a tab, type the list's address. |
+| On the console | Open **Settings > Content > Content sources**, pick a tab and select **Add source**. |
 | From a USB drive | Put [`pkg-manager-sources.json`](#import-from-usb-pkg-manager-sourcesjson) at the root of a FAT32 USB drive, then **Content sources > Import from USB**. |
 | From PKGi-PS3 | Nothing to do: its addresses and lists are [taken automatically](#pkgi-ps3-import). |
 | Local files | Copy [list files](#local-list-files) to `ContentJSONs/` over FTP, then **Content sources > Reload content lists**. |
 
 ## Source names
 
-Each tab has one source. These are its names in `config.json` and in the USB import file (the import also accepts any letter case):
+Each tab can combine several lists. Select an existing web source to edit, disable, enable or remove it. Disabling keeps the address for later. Removing the last web source returns the tab to local files.
+
+PKG Manager reads enabled web sources in the order shown, then files in the tab's [local folder](#local-list-files) in filename order. When two lists contain the same package, the earlier list takes priority. PKG Manager checks the download URL and content ID, keeping different regions and versions separate. The usual catalog memory limits still apply.
+
+Use the following names in `config.json` and the USB import file. USB import accepts any letter case.
 
 | Name | Tab | Local file | PKGi file and key |
 | --- | --- | --- | --- |
@@ -83,7 +87,7 @@ Each tab has one source. These are its names in `config.json` and in the USB imp
 }
 ```
 
-- `CONTENT_URLS`: one address per [source name](#source-names); an empty string means no address. Only `http://` and `https://` addresses are used.
+- `CONTENT_URLS` accepts a single address or an array of addresses per [source name](#source-names). Existing settings need no changes. When saving, the app keeps the first address as a string for older versions and writes extra addresses to `PREFERENCES.ADDITIONAL_CONTENT_URLS`. Disabled addresses appear in `PREFERENCES.DISABLED_CONTENT_URLS`. Older versions only read the first address, even if disabled.
 - `DOWNLOADS`: where packages are saved. `downloadPath` is `/dev_hdd0/packages/` or the root of a USB drive such as `/dev_usb000/`.
 - `HTTP_HEADERS`, `HTTP_HEADERS_BY_HOST`: see [Servers that need a cookie or token](#servers-that-need-a-cookie-or-token).
 - `FILTERING.REGIONS`: the regions shown, any of `Asia`, `Europe`, `Japan` and `USA`.
@@ -99,7 +103,15 @@ Everything else in the file (theme, language, sort, music and so on, mostly unde
 "DLC":   "https://example.com/lists/PS3_DLCS.tsv"
 ```
 
-Only `http://` and `https://` addresses are taken. Sources left out keep the address they have.
+Only `http://` and `https://` addresses are imported. A single URL updates the first address and keeps additional sources. An array replaces the sources for that category. Categories left out keep their settings.
+
+To combine two emulator lists, save this as `pkg-manager-sources.json` with your own URLs.
+
+```json
+{
+  "emulators": ["https://example.com/emulators.tsv", "https://example.org/ports.json"]
+}
+```
 
 ## PKGi-PS3 import
 
@@ -112,11 +124,13 @@ Each address and file is taken only once: one you remove in PKG Manager is not a
 
 ## Local list files
 
+To combine local files, create a folder under `ContentJSONs/` using the lowercase source name. For example, put `arcade.tsv` and `consoles.tsv` in `ContentJSONs/emulators/`, then select **Content sources > Reload content lists**. The app reads `.tsv`, `.csv`, `.txt` and `.json` files in that folder even when web sources are enabled.
+
 Copy lists to `ContentJSONs/` in the data folder, named as in the [table](#source-names), then choose **Content sources > Reload content lists**. When a tab has both a `.json` and a `pkgi_*.txt` file, the `.json` file is used. A list may be up to 16 MB; on the PS3 a JSON list may be up to 4 MB.
 
 ## List formats
 
-PKG Manager works out a list's format from its contents, not from its name. Rows with no download link (`MISSING`), no size, or (in JSON) no title ID or name are skipped.
+PKG Manager detects the format from the file contents. Rows without a download link or a name are skipped. JSON entries also need a title ID and a size. Text lists can show packages with unknown sizes.
 
 ### PKGi-PS3 database
 
@@ -129,6 +143,8 @@ UP0000-ABCD00000_00-0000000000000000;0;Package name;Description;;https://example
 The fifth field is the licence (RAP, 32 hex digits).
 
 ### Title lists (TSV or CSV)
+
+For TSV files without a header, the standard layout puts the size in column nine. A shorter layout can put the size in bytes in column seven after the content ID. A value that looks like a date, such as `20250301`, is read as a size when other rows near the top of the list hold sizes in that column. If every such value looks like a date, add a `File Size` header to make the meaning clear. The app also recognizes `File Size (Bytes)`, `Size (Bytes)` and `Filesize`.
 
 Tab- or comma-separated, with a header row (first column `Title ID`) or with the title ID in the first column:
 

@@ -2459,13 +2459,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "V kořeni USB disku není {1}."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Vestavěný katalog"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Webový zdroj"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL seznamu obsahu {1} (prázdné: místní soubory)"
+msgid "{1} content list URL"
+msgstr "URL seznamu {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Zadejte URL http:// nebo https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Tento seznam už v kategorii je."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Upravit zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Zakázat zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Povolit zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Odebrat zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Odebrat zdroj?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Přidat zdroj"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Povoleno"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Zakázáno"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Přidejte URL seznamu nebo vložte místní seznamy do {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2474,14 +2523,6 @@ msgstr "Import z USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Místní soubory"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Vestavěný katalog"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Webový zdroj"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

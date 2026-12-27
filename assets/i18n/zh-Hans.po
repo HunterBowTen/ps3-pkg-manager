@@ -2453,13 +2453,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "USB 存储设备根目录中没有 {1}。"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "内置目录"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "网络来源"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "{1} 内容列表 URL（留空：本地文件）"
+msgid "{1} content list URL"
+msgstr "{1} 列表网址"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "请输入 http:// 或 https:// URL。"
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "此列表已在该分类中。"
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "修改来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "停用来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "启用来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "移除来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "移除来源？"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "添加来源"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "已启用"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "已停用"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "添加列表网址，或将本地列表放入 {1}。"
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2468,14 +2517,6 @@ msgstr "从 USB 导入"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "本地文件"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "内置目录"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "网络来源"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

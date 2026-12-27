@@ -12,6 +12,8 @@
 #include <algorithm>
 #include <atomic>
 #include <functional>
+#include <iterator>
+#include <string_view>
 #include <unordered_map>
 
 #include "core/fs.h"
@@ -329,6 +331,45 @@ size_t list_bytes(const std::vector<Item>& items) {
     return n;
 }
 
+void merge_source(std::vector<Item>& items, std::vector<Item>& incoming, bool& titles_left_out) {
+    if (items.empty()) {
+        items.swap(incoming);
+        return;
+    }
+    if (incoming.empty()) return;
+    {
+        std::unordered_multimap<std::string_view, const Item*> seen;
+        for (const auto& item : items) {
+            seen.emplace(item.url, &item);
+            if (!item.content_id.empty()) seen.emplace(item.content_id, &item);
+        }
+        auto duplicate = [&](const Item& item, const std::string& key) {
+            if (key.empty()) return false;
+            const auto range = seen.equal_range(key);
+            for (auto it = range.first; it != range.second; ++it) {
+                const auto& prior = *it->second;
+                if (prior.region != item.region || prior.version != item.version ||
+                    prior.details().package_version != item.details().package_version ||
+                    (!prior.details().sha256.empty() && !item.details().sha256.empty() &&
+                     prior.details().sha256 != item.details().sha256)) continue;
+                if (prior.url == item.url) return true;
+                if (prior.content_id == item.content_id && prior.release == item.release &&
+                    (!prior.size || !item.size || prior.size == item.size)) return true;
+            }
+            return false;
+        };
+        incoming.erase(std::remove_if(incoming.begin(), incoming.end(), [&](const Item& item) {
+            return duplicate(item, item.url) || duplicate(item, item.content_id);
+        }), incoming.end());
+    }
+    if (incoming.size() > kMaxListTitles - items.size()) {
+        incoming.resize(kMaxListTitles - items.size());
+        titles_left_out = true;
+    }
+    items.reserve(items.size() + incoming.size());
+    items.insert(items.end(), std::make_move_iterator(incoming.begin()), std::make_move_iterator(incoming.end()));
+}
+
 }
 
 bool region_shown(const Config& config, const std::string& region) {
@@ -359,6 +400,48 @@ void Catalog::load(bool refresh) {
     problems_.push_back(N_("Not enough memory to load the lists"));
     loaded_ = true;
     LOG("catalog: not enough memory to load the lists (%s)", pal::system().memory_report().c_str());
+}
+
+void Catalog::load_category(Category c) {
+    const auto dir = lib::join_path(pal::storage().data_root(), "ContentJSONs");
+    const auto file = lib::join_path(dir, category_file(c));
+    const auto folder = lib::join_path(dir, category_key(c));
+    std::vector<lib::DirEntry> entries;
+    lib::list_dir(folder, entries, false);
+    std::vector<std::string> files;
+    for (const auto& entry : entries) {
+        if (entry.is_dir || entry.name.empty() || entry.name[0] == '.') continue;
+        const auto name = lib::lower(entry.name);
+        if (lib::ends_with(name, ".json") || lib::ends_with(name, ".tsv") ||
+            lib::ends_with(name, ".csv") || lib::ends_with(name, ".txt")) files.push_back(entry.name);
+    }
+    std::sort(files.begin(), files.end());
+    const auto sources = config_.sources(c);
+    const std::string label = lib::T(category_name(c));
+    auto& items = items_[(int)c];
+    const size_t budget = list_room_bytes_;
+    auto append = [&](const std::string& url, const std::string& path, bool primary, const std::string& name) {
+        if (budget != SIZE_MAX) {
+            const auto used = list_bytes(items);
+            list_room_bytes_ = used < budget && budget - used >= sizeof(Item) ? budget - used : 0;
+        }
+        if (lib::ran_out_of_memory([&] {
+                std::vector<Item> incoming;
+                load_source(c, url, path, primary, name, incoming);
+                merge_source(items, incoming, titles_left_out_);
+            })) {
+            out_of_memory_ = true;
+            titles_left_out_ = true;
+            problems_.push_back(name + ": not enough memory to load this list");
+        }
+    };
+    if (sources.empty()) append("", file, true, label);
+    for (size_t i = 0; i < sources.size(); ++i) {
+        if (!sources[i].enabled) continue;
+        const auto name = sources.size() == 1 ? label : label + " #" + std::to_string(i + 1);
+        append(sources[i].url, file, i == 0, name);
+    }
+    for (const auto& name : files) append("", lib::join_path(folder, name), false, name);
 }
 
 void Catalog::load_lists(bool refresh) {

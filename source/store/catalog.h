@@ -94,6 +94,11 @@ constexpr int kIdleDimChoices[] = {0, 2, 5, 10, 30};
 int idle_dim_choice(int minutes);
 int next_idle_dim(int minutes, int step);
 
+struct ContentSource {
+    std::string url;
+    bool enabled = true;
+};
+
 struct Config {
     std::string download_path;
     bool download_to_usb = false;
@@ -123,6 +128,10 @@ struct Config {
     bool regions_chosen = false;
     bool sort_chosen = false;
     std::string content_urls[(int)Category::Count];
+    std::vector<ContentSource> additional_sources[(int)Category::Count];
+    bool primary_disabled[(int)Category::Count] = {};
+    std::vector<ContentSource> sources(Category category) const;
+    void set_sources(Category category, const std::vector<ContentSource>& sources);
     bool homebrew_catalog_offered = false;
     using HttpHeader = lib::ScopedHeader;
     std::vector<HttpHeader> http_headers;
@@ -164,6 +173,8 @@ private:
     void mark_shared_title_ids();
     void load_lists(bool refresh);
     void load_category(Category c);
+    void load_source(Category c, const std::string& url, const std::string& file, bool primary,
+                     const std::string& label, std::vector<Item>& out);
 
     uint64_t generation_ = 0;
     bool loaded_ = false;

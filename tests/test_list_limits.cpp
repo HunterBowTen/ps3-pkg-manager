@@ -237,6 +237,29 @@ TEST(catalog_budget_keeps_ps3_games_and_leaves_out_later_lists) {
     CHECK(!unlimited.titles_left_out());
 }
 
+TEST(multiple_lists_in_one_category_share_the_catalog_budget) {
+    LocalLists local("same-category-budget");
+    local.write("EMULATORS.json", rows(1, 1000));
+    RestoreLimitServices restore;
+    pal::Services services = platform::services();
+    LimitStorage storage(*services.storage, local.data);
+    services.storage = &storage;
+    pal::Limits limits = pal::limits();
+    services.limits = &limits;
+    pal::install(services);
+    store::Catalog original;
+    original.load();
+    limits.catalog_budget_bytes = original.memory_bytes() * 3 / 2;
+    lib::make_dirs(lib::join_path(local.lists, "emulators"));
+    local.write("emulators/extra.tsv", rows(10001, 1000));
+    store::Catalog merged;
+    merged.load();
+    const auto& items = merged.items(store::Category::Emulators);
+    CHECK(items.size() > 1000 && items.size() < 2000);
+    CHECK(merged.titles_left_out() && !merged.out_of_memory());
+    CHECK(merged.memory_bytes() <= limits.catalog_budget_bytes + 4096);
+}
+
 TEST(json_list_past_the_platform_cap_is_refused) {
     LocalLists local("json-cap-data");
     std::string json = "{\"DATA\":{";

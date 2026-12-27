@@ -157,6 +157,51 @@ static std::string system_interface_language() {
     return lang.empty() ? "en" : lang;
 }
 
+std::vector<ContentSource> Config::sources(Category category) const {
+    const int i = (int)category;
+    std::vector<ContentSource> result;
+    if (!content_urls[i].empty()) result.push_back({content_urls[i], !primary_disabled[i]});
+    result.insert(result.end(), additional_sources[i].begin(), additional_sources[i].end());
+    return result;
+}
+
+void Config::set_sources(Category category, const std::vector<ContentSource>& sources) {
+    const int i = (int)category;
+    content_urls[i].clear();
+    primary_disabled[i] = false;
+    auto& extra = additional_sources[i];
+    extra.clear();
+    for (const auto& source : sources) {
+        const auto url = proper_url(source.url);
+        if (url.empty() || url == content_urls[i]) continue;
+        if (content_urls[i].empty()) {
+            content_urls[i] = url;
+            primary_disabled[i] = !source.enabled;
+        } else if (std::none_of(extra.begin(), extra.end(), [&](const ContentSource& s) { return s.url == url; })) {
+            extra.push_back({url, source.enabled});
+        }
+    }
+}
+
+static std::vector<ContentSource> read_sources(const lib::Json& value, const lib::Json& prefs, int i) {
+    const char* key = kConfigSpelling[i];
+    std::vector<ContentSource> result;
+    auto append = [&](const lib::Json& entry) {
+        const auto url = proper_url(entry.str());
+        if (lib::is_web_url(url)) result.push_back({url});
+    };
+    if (value.is_array()) {
+        for (const auto& entry : value.items()) append(entry);
+    } else {
+        append(value);
+        for (const auto& entry : prefs["ADDITIONAL_CONTENT_URLS"][key].items()) append(entry);
+    }
+    for (const auto& disabled : prefs["DISABLED_CONTENT_URLS"][key].items())
+        for (auto& source : result)
+            if (source.url == disabled.str()) source.enabled = false;
+    return result;
+}
+
 void Catalog::load_config() {
     config_.language = system_interface_language();
     config_.download_path = console_download_path();
@@ -228,9 +273,9 @@ void Catalog::load_config() {
     }
     const lib::Json& urls = prefs["CONTENT_URLS"];
     for (int i = 0; i < (int)Category::Count; ++i) {
-        std::string url = urls[kConfigSpelling[i]].str();
-        if (url.empty()) url = urls[kCategories[i].key].str();
-        config_.content_urls[i] = url.empty() ? "" : proper_url(url);
+        const auto& value = urls[kConfigSpelling[i]];
+        const auto& entry = value.is_array() || !value.str().empty() ? value : urls[kCategories[i].key];
+        config_.set_sources((Category)i, read_sources(entry, prefs, i));
     }
     config_.homebrew_catalog_offered = config_json_[kOwnKey]["homebrewCatalogOffered"].boolean(false);
     config_.http_headers = parse_http_headers(prefs, &problems_);
@@ -313,7 +358,23 @@ void Catalog::save_config() {
     lib::Json app = prefs["APPLICATION"].is_object() ? prefs["APPLICATION"] : lib::Json::object();
     prefs.set("APPLICATION", app);
     lib::Json urls = lib::Json::object();
-    for (int i = 0; i < (int)Category::Count; ++i) urls.set(kConfigSpelling[i], config_.content_urls[i]);
+    lib::Json extra = lib::Json::object(), disabled = lib::Json::object();
+    for (int i = 0; i < (int)Category::Count; ++i) {
+        const auto key = kConfigSpelling[i];
+        urls.set(key, config_.content_urls[i]);
+        lib::Json more = lib::Json::array(), off = lib::Json::array();
+        if (config_.primary_disabled[i]) off.push(config_.content_urls[i]);
+        for (const auto& source : config_.additional_sources[i]) {
+            more.push(source.url);
+            if (!source.enabled) off.push(source.url);
+        }
+        if (more.size()) extra.set(key, more);
+        if (off.size()) disabled.set(key, off);
+    }
+    prefs.erase("ADDITIONAL_CONTENT_URLS");
+    prefs.erase("DISABLED_CONTENT_URLS");
+    if (extra.size()) prefs.set("ADDITIONAL_CONTENT_URLS", extra);
+    if (disabled.size()) prefs.set("DISABLED_CONTENT_URLS", disabled);
     prefs.set("CONTENT_URLS", urls);
     root.set("PREFERENCES", prefs);
     lib::Json plus = root[kOwnKey].is_object() ? root[kOwnKey] : lib::Json::object();
@@ -399,12 +460,20 @@ int import_content_urls(const std::string& text, Config& config, std::string& pr
     else if (root["CONTENT_URLS"].is_object()) urls = &root["CONTENT_URLS"];
     int set = 0;
     for (const auto& [name, value] : urls->members()) {
-        const std::string url = lib::trim(value.str());
-        if (!lib::is_web_url(url)) continue;
         for (int i = 0; i < (int)Category::Count; ++i) {
             if (!lib::iequals(name, kConfigSpelling[i]) && !lib::iequals(name, kCategories[i].key)) continue;
-            config.content_urls[i] = proper_url(url);
-            ++set;
+            const auto& prefs = root["PREFERENCES"];
+            auto sources = read_sources(value, prefs, i);
+            if (sources.empty()) break;
+            const auto category = (Category)i;
+            if (!value.is_array() && !prefs["ADDITIONAL_CONTENT_URLS"].has(kConfigSpelling[i])) {
+                const auto& extra = config.additional_sources[i];
+                sources.insert(sources.end(), extra.begin(), extra.end());
+                ++set;
+            } else {
+                set += (int)sources.size();
+            }
+            config.set_sources(category, sources);
             break;
         }
     }

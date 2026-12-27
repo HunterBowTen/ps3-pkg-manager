@@ -2457,13 +2457,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "У корені USB-накопичувача немає {1}."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Вбудований каталог"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Веб-джерело"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL списку «{1}» (порожньо — локальні файли)"
+msgid "{1} content list URL"
+msgstr "URL списку «{1}»"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Введіть URL з http:// або https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Цей список уже є в цій категорії."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Змінити джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Вимкнути джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Увімкнути джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Видалити джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Видалити джерело?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Додати джерело"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Увімкнено"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Вимкнено"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Додайте URL списку або скопіюйте локальні списки до {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2472,14 +2521,6 @@ msgstr "Імпорт з USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Локальні файли"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Вбудований каталог"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Веб-джерело"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

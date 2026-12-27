@@ -2453,13 +2453,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "Tidak ada {1} di root drive USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Katalog bawaan"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Sumber web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL daftar konten {1} (kosong: file lokal)"
+msgid "{1} content list URL"
+msgstr "URL daftar {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Masukkan URL http:// atau https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Daftar ini sudah ada di kategori ini."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Edit sumber"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Nonaktifkan sumber"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Aktifkan sumber"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Hapus sumber"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Hapus sumber?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Tambah sumber"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Aktif"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Nonaktif"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Tambahkan URL daftar atau simpan daftar lokal di {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2468,14 +2517,6 @@ msgstr "Impor dari USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "File lokal"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Katalog bawaan"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Sumber web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

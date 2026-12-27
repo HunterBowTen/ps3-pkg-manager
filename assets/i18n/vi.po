@@ -2453,13 +2453,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "Không tìm thấy {1} ở thư mục gốc của ổ USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Danh mục tích hợp"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Nguồn web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL danh sách nội dung {1} (để trống: tệp cục bộ)"
+msgid "{1} content list URL"
+msgstr "URL danh sách {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Hãy nhập URL http:// hoặc https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Danh sách này đã có trong danh mục."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Sửa nguồn"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Tắt nguồn"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Bật nguồn"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Xóa nguồn"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Xóa nguồn?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Thêm nguồn"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Đã bật"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Đã tắt"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Thêm URL danh sách hoặc lưu danh sách cục bộ vào {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2468,14 +2517,6 @@ msgstr "Nhập từ USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Tệp cục bộ"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Danh mục tích hợp"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Nguồn web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
