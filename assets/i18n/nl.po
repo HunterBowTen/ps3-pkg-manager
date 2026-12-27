@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "Geen {1} in de hoofdmap van een USB-stick."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Ingebouwde catalogus"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Webbron"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL inhoudslijst {1} (leeg: lokale bestanden)"
+msgid "{1} content list URL"
+msgstr "Lijst-URL voor {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Voer een http://- of https://-URL in."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Deze lijst staat al in deze categorie."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Bron bewerken"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Bron uitschakelen"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Bron inschakelen"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Bron verwijderen"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Bron verwijderen?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Bron toevoegen"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Aan"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Uit"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Voeg een lijst-URL toe of zet lokale lijsten in {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "Importeren van USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Lokaal"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Ingebouwde catalogus"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Webbron"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

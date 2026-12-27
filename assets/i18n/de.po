@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "{1} fehlt im Stammverzeichnis des USB-Laufwerks."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Integrierter Katalog"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Webquelle"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "{1}: URL der Inhaltsliste (leer: lokale Dateien)"
+msgid "{1} content list URL"
+msgstr "URL der Liste für {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Eine http://- oder https://-URL eingeben."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Diese Liste ist bereits in dieser Kategorie."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Quelle bearbeiten"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Quelle deaktivieren"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Quelle aktivieren"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Quelle entfernen"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Quelle entfernen?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Quelle hinzufügen"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Aktiv"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Inaktiv"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Füge eine Listen-URL hinzu oder speichere lokale Listen in {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "Von USB importieren"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Lokale Dateien"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Integrierter Katalog"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Webquelle"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

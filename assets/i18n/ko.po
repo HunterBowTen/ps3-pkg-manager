@@ -2453,13 +2453,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "USB 드라이브의 루트에 {1}이(가) 없습니다."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "내장 카탈로그"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "웹 소스"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "{1} 콘텐츠 목록 URL(비우면 로컬 파일)"
+msgid "{1} content list URL"
+msgstr "{1} 목록 URL"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "http:// 또는 https:// URL을 입력하십시오."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "이 카테고리에 이미 있는 목록입니다."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "소스 편집"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "소스 비활성화"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "소스 활성화"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "소스 삭제"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "소스를 삭제할까요?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "소스 추가"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "사용 중"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "사용 안 함"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "목록 URL을 추가하거나 로컬 목록을 {1}에 저장하세요."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2468,14 +2517,6 @@ msgstr "USB에서 가져오기"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "로컬 파일"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "내장 카탈로그"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "웹 소스"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

@@ -2453,13 +2453,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "USBドライブのルートに{1}がありません。"
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "内蔵カタログ"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Webソース"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "{1}のコンテンツリストURL（空欄：ローカル）"
+msgid "{1} content list URL"
+msgstr "{1} のリストのURL"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "http://またはhttps://のURLを入力してください。"
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "このリストはすでにこのカテゴリにあります。"
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "ソースを変更"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "ソースを無効にする"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "ソースを有効にする"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "ソースを削除"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "ソースを削除しますか？"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "ソースを追加"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "有効"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "無効"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "リストのURLを追加するか、ローカルリストを {1} に保存してください。"
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2468,14 +2517,6 @@ msgstr "USBからインポート"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "ローカル"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "内蔵カタログ"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Webソース"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

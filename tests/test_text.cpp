@@ -52,6 +52,63 @@ TEST(pkgi_db_lists_with_comments_and_byte_order_mark) {
     }
 }
 
+TEST(emulator_tsv_sizes_respect_headers_dates_and_legacy_rows) {
+    const std::string columns = "Title ID\tRegion\tName\tURL\tRAP\tContent ID\t";
+    const std::string row = "ABCD00001\tUS\tEmulator\thttps://example.org/a.pkg\t\tUP0001-ABCD00001_00-0000000000000001\t";
+    auto check = [&](const std::string& header, const std::string& tail, uint64_t bytes, const std::string& date) {
+        const std::string list = (header.empty() ? "" : columns + header + "\r\n") + row + tail + "\r\n";
+        std::vector<store::Item> items;
+        std::string problem;
+        CHECK(store::parse_content(list, store::Category::Emulators, items, problem));
+        CHECK(items.size() == 1 && problem.empty());
+        if (items.empty()) return;
+        CHECK(items[0].size == bytes && items[0].size_exact == (bytes != 0));
+        CHECK(items[0].release == date);
+    };
+    check("", "12345678", 12345678, "");
+    check("", "12345678\t\t", 12345678, "");
+    check("", "12345678\t0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", 12345678, "");
+    check("", "2025-03-01", 0, "2025-03-01");
+    check("", "20250301", 0, "20250301");
+    check("", "20250301\t\t4294967300", 4294967300ULL, "20250301");
+    check("File Size (Bytes)", "20250301", 20250301, "");
+    check("Last Modification Date", "12345678", 0, "12345678");
+    check("Size\tLast Modification Date\tOther", "500\t2025-03-01\t625", 500, "2025-03-01");
+}
+
+TEST(seven_column_tsv_reads_date_like_sizes_when_other_rows_hold_sizes) {
+    auto row = [](int n, const std::string& tail) {
+        const std::string id = "ABCD0000" + std::to_string(n);
+        return id + "\tALL\tEmulator " + std::to_string(n) + "\thttps://example.org/" + std::to_string(n) +
+               ".pkg\t\tUP0001-" + id + "_00-0000000000000000\t" + tail + "\n";
+    };
+    auto parse = [](const std::string& list) {
+        std::vector<store::Item> items;
+        std::string problem;
+        CHECK(store::parse_content(list, store::Category::Emulators, items, problem));
+        return items;
+    };
+    const auto mixed = parse(row(1, "20250301") + row(2, "164160") + row(3, "20991231"));
+    CHECK(mixed.size() == 3);
+    if (mixed.size() == 3) {
+        CHECK(mixed[0].size == 20250301 && mixed[0].release.empty());
+        CHECK(mixed[1].size == 164160 && mixed[1].release.empty());
+        CHECK(mixed[2].size == 20991231 && mixed[2].release.empty());
+    }
+    const auto dates = parse(row(1, "20250301") + row(2, "20240115"));
+    CHECK(dates.size() == 2);
+    if (dates.size() == 2) {
+        CHECK(dates[0].size == 0 && dates[0].release == "20250301");
+        CHECK(dates[1].size == 0 && dates[1].release == "20240115");
+    }
+    const auto dashed = parse(row(1, "2025-03-01") + row(2, "164160"));
+    CHECK(dashed.size() == 2);
+    if (dashed.size() == 2) {
+        CHECK(dashed[0].size == 0 && dashed[0].release == "2025-03-01");
+        CHECK(dashed[1].size == 164160);
+    }
+}
+
 TEST(tab_separated_content_id_lists) {
     const std::string header = "contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum\r\n";
     const std::string row = "EP0001-ABCD00001_00-0000000000000001\t1\tExample\t\t\thttps://example.org/a.pkg\t12345\t\r\n";

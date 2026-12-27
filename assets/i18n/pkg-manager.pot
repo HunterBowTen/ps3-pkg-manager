@@ -2458,12 +2458,61 @@ msgid "No {1} at the root of a USB drive."
 msgstr ""
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
+msgid "{1} content list URL"
 msgstr ""
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr ""
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
 msgstr ""
 
 #: source/ui/screens/settings.cpp
@@ -2472,14 +2521,6 @@ msgstr ""
 
 #: source/ui/screens/settings.cpp
 msgid "Local files"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr ""
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
 msgstr ""
 
 #: source/ui/screens/settings.cpp

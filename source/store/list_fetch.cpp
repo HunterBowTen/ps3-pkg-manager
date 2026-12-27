@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include <algorithm>
-#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
@@ -83,18 +82,23 @@ std::string file_digest(const std::string& path) {
 
 }
 
-void Catalog::load_category(Category c) {
-    const std::string dir = lib::join_path(pal::storage().data_root(), "ContentJSONs");
-    const std::string file = lib::join_path(dir, category_file(c));
-    const std::string web_copy = file.substr(0, file.size() - 5) + ".web.json";
+void Catalog::load_source(Category c, const std::string& url, const std::string& file, bool primary,
+                          const std::string& label, std::vector<Item>& out) {
+    std::string web_copy;
+    if (!url.empty()) {
+        const std::string stem = file.substr(0, file.size() - 5);
+        lib::Sha256 hash;
+        hash.update(url.data(), url.size());
+        const auto keyed = stem + "." + hash.hex() + ".web.json";
+        web_copy = primary && !lib::file_exists(keyed) ? stem + ".web.json" : keyed;
+    }
     std::string text, problem;
-    const std::string& url = config_.content_urls[(int)c];
     bool from_web = false;
     bool have_fetched = false;
     std::vector<Item> fetched;
     std::string fetched_problem;
     size_t fetched_bytes = 0;
-    const std::string url_file = web_copy.substr(0, web_copy.size() - 5) + ".url";
+    const std::string url_file = url.empty() ? "" : web_copy.substr(0, web_copy.size() - 5) + ".url";
     if (list_room_bytes_ == 0 && (!url.empty() || lib::file_exists(file))) {
         titles_left_out_ = true;
         problems_.push_back(std::string(category_name(c)) + ": left out, not enough memory");
@@ -107,7 +111,7 @@ void Catalog::load_category(Category c) {
     ListRoom room;
     room.bytes = list_room_bytes_;
     std::string saved, saved_url;
-    const uint64_t saved_size = lib::file_size(web_copy);
+    const uint64_t saved_size = url.empty() ? 0 : lib::file_size(web_copy);
     const bool have_copy = saved_size > 0 && saved_size <= kMaxListBytes && lib::read_file(url_file, saved_url, 4096) &&
                            lib::trim(saved_url) == url;
     const auto read_saved = [&web_copy]() {
@@ -125,13 +129,13 @@ void Catalog::load_category(Category c) {
         if (!version.etag.empty()) request.headers.emplace_back("If-None-Match", version.etag);
         if (!version.last_modified.empty()) request.headers.emplace_back("If-Modified-Since", version.last_modified);
         lib::HttpResponse response = lib::http_request(request);
-        const std::string list = lib::Tf("{1} list", {lib::T(category_name(c))});
+        const std::string list = lib::Tf("{1} list", {label});
         if (response.status == 304 && have_copy) {
             text = read_saved();
             from_web = true;
             refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
         } else if (response.ok() && !parse_content(response.body, c, fetched, fetched_problem, &room)) {
-            problems_.push_back(url + ": " + fetched_problem);
+            problems_.push_back(label + ": " + fetched_problem);
             if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::T(fetched_problem)}));
             fetched.clear();
             room.used = 0;
@@ -179,15 +183,21 @@ void Catalog::load_category(Category c) {
             std::string().swap(saved);
             std::string().swap(text);
         } else {
-            problems_.push_back(std::string(category_name(c)) + ": " + lib::describe_failure(response));
+            problems_.push_back(label + ": " + lib::describe_failure(response));
             if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::describe_failure(response)}));
-            if (have_copy) text = read_saved();
+            if (have_copy) {
+                text = read_saved();
+                from_web = true;
+            }
         }
     }
-    std::string source = from_web ? url : std::string(category_file(c));
+    std::string source = from_web || !primary ? label : std::string(category_file(c));
+    if (!primary && !url.empty() && !have_fetched && text.empty()) return;
     if (!have_fetched && text.empty() && !lib::read_file(file, text, kMaxListBytes)) {
         if (lib::file_size(file) > kMaxListBytes)
-            problems_.push_back(std::string(category_file(c)) + ": larger than 16 MB, not read");
+            problems_.push_back(source + ": larger than 16 MB, not read");
+        if (!primary) return;
+        const auto dir = lib::parent_dir(file);
         const char* pkgi = category_pkgi_file(c);
         if (pkgi && lib::read_file(lib::join_path(dir, pkgi), text, kMaxListBytes)) {
             source = pkgi;
@@ -196,13 +206,9 @@ void Catalog::load_category(Category c) {
             return;
         }
     }
-    std::vector<Item>& out = items_[(int)c];
     const uint64_t parse_started = pal::clock().now_ms();
-    if (have_fetched && out.empty()) {
+    if (have_fetched) {
         out.swap(fetched);
-        problem = fetched_problem;
-    } else if (have_fetched) {
-        out.insert(out.end(), std::make_move_iterator(fetched.begin()), std::make_move_iterator(fetched.end()));
         problem = fetched_problem;
     } else if (!parse_content(text, c, out, problem, &room)) {
         problems_.push_back(source + ": " + problem);

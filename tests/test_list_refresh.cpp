@@ -151,3 +151,142 @@ TEST(list_refresh_sends_its_version_and_cleans_up) {
     const std::vector<std::string> expected{"GAMES.web.json", "GAMES.web.meta", "GAMES.web.url"};
     CHECK(names_in(lists) == expected);
 }
+
+TEST(multiple_sources_merge_and_refresh_independently) {
+    const auto data = lib::join_path(test::temp_dir(), "multi-source");
+    const auto folder = lib::join_path(data, "ContentJSONs");
+    lib::make_dirs(folder);
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    ListStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const auto category = store::Category::Emulators;
+    const std::string a = "http://multiple.test/a", b = "http://multiple.test/b";
+    struct State {
+        int first = 0, second = 0;
+        bool refresh = false, validator = false;
+    };
+    auto state = std::make_shared<State>();
+    lib::http_register_local_request("http://multiple.test", [=](const std::string& url, const lib::RequestHeaders& headers,
+                                                                lib::HttpRawResult& head, std::string& body) {
+        head.status = 200;
+        head.content_type = "text/plain";
+        if (url == a) {
+            ++state->first;
+            head.etag = "\"primary\"";
+            if (state->refresh) head.status = 404;
+            else body = pkgi_list(2);
+        } else {
+            ++state->second;
+            head.etag = "\"extra\"";
+            for (const auto& h : headers)
+                if (h.first == "If-None-Match" && h.second == head.etag) state->validator = true;
+            std::string mirror = pkgi_line(0);
+            mirror.replace(mirror.find("127.0.0.1"), 9, "mirror.test");
+            body = mirror + pkgi_line(1) + pkgi_line(2);
+            if (state->refresh) body += pkgi_line(3);
+        }
+    });
+    const auto path = lib::join_path(data, "config.json");
+    CHECK(lib::write_file_atomic(path, R"({"PREFERENCES":{"CONTENT_URLS":{"emulators":"http://multiple.test/a"}}})"));
+    store::Catalog original;
+    original.load();
+    CHECK(original.items(category).size() == 2 && state->first == 1);
+    original.config().set_sources(category, {{a}, {b}, {a}});
+    original.save_config();
+    std::string saved;
+    CHECK(lib::read_file(path, saved));
+    CHECK(lib::Json::parse(saved)["PREFERENCES"]["CONTENT_URLS"]["emulators"].str() == a);
+    store::Catalog merged;
+    merged.load();
+    CHECK(merged.items(category).size() == 3 && state->first == 1 && state->second == 1);
+    if (!merged.items(category).empty()) CHECK(merged.items(category)[0].url.find("mirror") == std::string::npos);
+    state->refresh = true;
+    store::Catalog refreshed;
+    refreshed.load(true);
+    CHECK(refreshed.items(category).size() == 4 && refreshed.refresh_changed());
+    CHECK(state->validator && state->first == 2 && state->second == 2);
+    CHECK(!refreshed.problems().empty());
+    refreshed.config().set_sources(category, {{a}, {b, false}});
+    refreshed.save_config();
+    store::Catalog disabled;
+    disabled.load();
+    CHECK(disabled.items(category).size() == 2);
+    disabled.config().set_sources(category, {{a, false}, {b}});
+    disabled.save_config();
+    store::Catalog secondary;
+    secondary.load();
+    CHECK(secondary.items(category).size() == 4);
+    secondary.config().set_sources(category, {{b}});
+    secondary.save_config();
+    store::Catalog promoted;
+    promoted.load();
+    CHECK(promoted.items(category).size() == 4 && state->second == 2 && state->first == 2);
+}
+
+TEST(local_emulator_files_combine_seven_and_nine_column_lists) {
+    const auto data = lib::join_path(test::temp_dir(), "local-emu");
+    const auto folder = lib::join_path(data, "ContentJSONs/emulators");
+    lib::make_dirs(folder);
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    ListStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    std::string rows;
+    for (int i = 0; i < 43; ++i) {
+        const auto n = std::to_string(10000 + i);
+        rows += "EMUL" + n + "\tUS\tEmulator " + n + "\thttp://emu.test/" + n + ".pkg\t\t\t" + n + "\n";
+    }
+    CHECK(lib::write_file_atomic(lib::join_path(folder, "a.tsv"), rows));
+    CHECK(lib::write_file_atomic(lib::join_path(folder, "b.TSV"),
+        "EMUL10000\tUS\tSame\thttp://emu.test/10000.pkg\t\t\t2026-01-01\t\t10000\n"
+        "EMUL10000\tEU\tEU\thttp://emu.test/eu.pkg\t\t\t2026-01-01\t\t56789\n"));
+    CHECK(lib::write_file_atomic(lib::join_path(folder, "broken.json"), "broken"));
+    CHECK(lib::write_file_atomic(lib::join_path(folder, "ignored.bak"), pkgi_line(0)));
+    store::Catalog cat;
+    cat.load();
+    const auto& items = cat.items(store::Category::Emulators);
+    CHECK(items.size() == 44);
+    CHECK(!cat.problems().empty());
+    if (items.size() != 44) return;
+    for (size_t i = 0; i < 43; ++i) CHECK(items[i].size == 10000 + i && items[i].size_exact);
+    CHECK(items.back().size == 56789 && items.back().region == "EUR");
+}
+
+TEST(homebrew_sources_preserve_distinct_versions_regions_and_apps) {
+    const auto data = lib::join_path(test::temp_dir(), "homebrew-sources");
+    const auto folder = lib::join_path(data, "ContentJSONs/homebrew");
+    lib::make_dirs(folder);
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    ListStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const auto category = store::Category::Homebrew;
+    CHECK(lib::write_file_atomic(lib::join_path(data, "config.json"),
+        R"({"PREFERENCES":{"CONTENT_URLS":{"homebrew":["https://brew.test/broken","https://brew.test/good"]}}})"));
+    lib::http_register_local_request("https://brew.test", [](const std::string& url, const lib::RequestHeaders&,
+                                                            lib::HttpRawResult& head, std::string& body) {
+        head.status = 200;
+        if (url == "https://brew.test/broken") body = "{";
+        else body = R"({"DATA":{"https://brew.test/a.pkg":{"title_id":"EMU000001","name":"Emu","size":50,"region":"US","content_id":"UP0001-EMU000001_00-0000000000000001","app_ver":"01.00"}}})";
+    });
+    CHECK(lib::write_file_atomic(lib::join_path(folder, "ports.json"), R"({"DATA":{
+        "https://brew.test/mirror.pkg":{"title_id":"EMU000001","name":"Mirror","size":50,"region":"US","content_id":"UP0001-EMU000001_00-0000000000000001","app_ver":"01.00"},
+        "https://brew.test/v2.pkg":{"title_id":"EMU000001","name":"Emu","size":50,"region":"US","content_id":"UP0001-EMU000001_00-0000000000000001","app_ver":"02.00"},
+        "https://brew.test/eu.pkg":{"title_id":"EMU000001","name":"Emu","size":50,"region":"EU","content_id":"UP0001-EMU000001_00-0000000000000001","app_ver":"01.00"},
+        "https://brew.test/b.pkg":{"title_id":"EMU000002","name":"Emu","size":50,"region":"US","app_ver":"01.00"}
+    }})"));
+    store::Catalog cat;
+    cat.load();
+    CHECK(!cat.problems().empty());
+    const auto& items = cat.items(category);
+    CHECK(items.size() == 4);
+    if (items.size() != 4) return;
+    CHECK(items[0].url == "https://brew.test/a.pkg");
+    CHECK(items[1].details().package_version == "02.00");
+    CHECK(items[2].region == "EUR");
+    CHECK(items[3].title_id == "EMU000002");
+}

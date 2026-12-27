@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "Walang {1} sa root ng USB drive."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Built-in na catalogue"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Mula sa web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL ng {1} content list (blangko: mga lokal na file)"
+msgid "{1} content list URL"
+msgstr "URL ng listahan ng {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Maglagay ng http:// o https:// URL."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Nasa kategoryang ito na ang listahan."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "I-edit ang source"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "I-disable ang source"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "I-enable ang source"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Alisin ang source"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Alisin ang source?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Magdagdag ng source"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Naka-enable"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Naka-disable"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Ilagay ang URL ng listahan o ang mga lokal na listahan sa {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "I-import mula sa USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Mga lokal na file"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Built-in na catalogue"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Mula sa web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

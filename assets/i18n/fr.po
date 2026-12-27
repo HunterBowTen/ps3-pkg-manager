@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "Aucun {1} à la racine d'une clé USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Catalogue intégré"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Source web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL de la liste {1} (vide : fichiers locaux)"
+msgid "{1} content list URL"
+msgstr "URL de la liste {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Saisissez une URL http:// ou https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Cette liste figure déjà dans la catégorie."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Modifier la source"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Désactiver la source"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Activer la source"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Supprimer la source"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Supprimer la source ?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Ajouter une source"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Activée"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Désactivée"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Ajoutez une URL de liste ou placez les listes locales dans {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "Importer (USB)"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Fichiers locaux"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Catalogue intégré"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Source web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"

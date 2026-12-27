@@ -2456,13 +2456,62 @@ msgid "No {1} at the root of a USB drive."
 msgstr "{1} não está na raiz de nenhuma unidade USB."
 
 #: source/ui/screens/settings.cpp
+msgid "Built-in catalog"
+msgstr "Catálogo integrado"
+
+#: source/ui/screens/settings.cpp
+msgid "Web source"
+msgstr "Fonte web"
+
+#: source/ui/screens/settings.cpp
 #, c-format
-msgid "{1} content list URL (empty: local files)"
-msgstr "URL da lista de conteúdo de {1} (vazio: ficheiros locais)"
+msgid "{1} content list URL"
+msgstr "URL da lista de {1}"
 
 #: source/ui/screens/settings.cpp
 msgid "Enter an http:// or https:// URL."
 msgstr "Introduza um URL http:// ou https://."
+
+#: source/ui/screens/settings.cpp
+msgid "This list is already in this category."
+msgstr "Esta lista já existe nesta categoria."
+
+#: source/ui/screens/settings.cpp
+msgid "Edit source"
+msgstr "Editar fonte"
+
+#: source/ui/screens/settings.cpp
+msgid "Disable source"
+msgstr "Desativar fonte"
+
+#: source/ui/screens/settings.cpp
+msgid "Enable source"
+msgstr "Ativar fonte"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source"
+msgstr "Remover fonte"
+
+#: source/ui/screens/settings.cpp
+msgid "Remove source?"
+msgstr "Remover fonte?"
+
+#: source/ui/screens/settings.cpp
+msgid "Add source"
+msgstr "Adicionar fonte"
+
+#: source/ui/screens/settings.cpp
+msgid "Enabled"
+msgstr "Ativada"
+
+#: source/ui/screens/settings.cpp
+msgid "Disabled"
+msgstr "Desativada"
+
+#: source/ui/screens/settings.cpp
+#, c-format
+msgid "Add a list URL or put local lists in {1}."
+msgstr "Adiciona o URL da lista ou coloca as listas locais em {1}."
 
 #: source/ui/screens/settings.cpp
 msgid "Import from USB"
@@ -2471,14 +2520,6 @@ msgstr "Importar de USB"
 #: source/ui/screens/settings.cpp
 msgid "Local files"
 msgstr "Ficheiros locais"
-
-#: source/ui/screens/settings.cpp
-msgid "Built-in catalog"
-msgstr "Catálogo integrado"
-
-#: source/ui/screens/settings.cpp
-msgid "Web source"
-msgstr "Fonte web"
 
 #: source/ui/screens/settings.cpp
 msgid "Use the built-in homebrew catalog"
