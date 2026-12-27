@@ -153,3 +153,31 @@ TEST(settings_right_that_enters_a_section_does_not_change_the_language) {
     ui::apply_appearance(app.context(), store.catalog()->config());
     app.close_all();
 }
+
+TEST(search_finds_an_imported_classic_grouped_with_another_version) {
+    const std::string data = lib::join_path(test::temp_dir(), "classic-search");
+    RestoreFixesServices restore;
+    pal::Services services = platform::services();
+    FixesStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const auto lists = lib::join_path(data, "ContentJSONs");
+    lib::make_dirs(lists);
+    CHECK(lib::write_file_atomic(lib::join_path(lists, "pkgi_games.txt"),
+                                 "contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum\n"
+                                 "UP0000-NPUD20001_00-0000000000000001\t1\tExample\t\t\thttp://example.org/a\t100\t\n"
+                                 "UP0000-SLUS20152_00-PS2CLASSICS00000\t1\tExample (Vault)\t\t\thttp://example.org/b\t50\t\n"));
+    auto catalog = std::make_shared<store::Catalog>();
+    catalog->load();
+    const auto& items = catalog->items(store::Category::PS2);
+    CHECK(items.size() == 2 && items[1].other_version);
+    auto& backend = content::platform_backend();
+    store::Store store(services, backend);
+    store.set_catalog(catalog);
+    ui::App app(services, backend, store);
+    ui::detail::g_search = "vault";
+    app.open();
+    app.handle(ui::Input());
+    CHECK(app.top() && app.top()->subject() == "Example (Vault)");
+    ui::detail::g_search.clear();
+}

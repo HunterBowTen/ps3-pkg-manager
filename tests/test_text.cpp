@@ -52,6 +52,25 @@ TEST(pkgi_db_lists_with_comments_and_byte_order_mark) {
     }
 }
 
+TEST(tab_separated_content_id_lists) {
+    const std::string header = "contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum\r\n";
+    const std::string row = "EP0001-ABCD00001_00-0000000000000001\t1\tExample\t\t\thttps://example.org/a.pkg\t12345\t\r\n";
+    for (const auto& prefix : {header, std::string("\xEF\xBB\xBF# list\r\n") + header}) {
+        std::vector<store::Item> items;
+        std::string problem;
+        CHECK(store::parse_content(prefix + row, store::Category::Games, items, problem));
+        CHECK(problem.empty() && items.size() == 1);
+        if (items.empty()) continue;
+        CHECK(items[0].title_id == "ABCD00001" && items[0].region == "EUR");
+        CHECK(items[0].name == "Example" && items[0].url == "https://example.org/a.pkg");
+        CHECK(items[0].size == 12345);
+    }
+    std::vector<store::Item> items;
+    std::string problem;
+    CHECK(store::parse_content(header, store::Category::Emulators, items, problem));
+    CHECK(problem.empty() && items.empty());
+}
+
 TEST(comma_separated_lists_in_every_layout) {
     const std::string db =
         "UP0000-ABCD00001_00-0000000000000001,1,\"Name, with comma\",Desc,,http://h/a.pkg,1234,\n"

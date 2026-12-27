@@ -87,6 +87,29 @@ TEST(content_package_headers_are_the_ps3s) {
     CHECK(!content::ps3::parse_package_header(std::string("\x7F" "PKG", 4), header));
 }
 
+TEST(imported_classics_are_games_even_with_non_network_title_ids) {
+    using content::ps3::classify_game;
+    Item disc = titled("Example (Vault)", "SLUS20152");
+    disc.content_id = "UP0000-SLUS20152_00-PS2CLASSICS00000";
+    CHECK(classify_game(disc) == Category::PS2);
+    CHECK(content::ps3::box(disc) == content::Box::PS2);
+    Item custom = titled("Example", "CUSTOM123");
+    custom.content_id = "UP0000-CUSTOM123_00-PS2CLASSICS00000";
+    CHECK(classify_game(custom) == Category::PS2);
+    Item original = titled("Example", "SCUS94423");
+    original.content_id = "UP9000-SCUS94423_00-0000000000000001";
+    CHECK(classify_game(original) == Category::PS1);
+    CHECK(content::ps3::box(original) == content::Box::PS1);
+    Item app = titled("Utility", "CUSTOM123");
+    app.content_id = "UP9000-CUSTOM123_00-0000000000000001";
+    CHECK(classify_game(app) == Category::Apps);
+    app.name = "Example (PSVault)";
+    CHECK(classify_game(app) == Category::PS1);
+    Item game = titled("Example", "NPUB30001");
+    game.content_id = "UP9000-NPUB30001_00-0000000000000001";
+    CHECK(classify_game(game) == Category::Games);
+}
+
 TEST(content_ps3_games_list_is_split_into_tabs) {
     using content::ps3::classify_game;
     CHECK(classify_game(titled("Crash Bandicoot (PSX)", "NPUJ00143")) == Category::PS1);

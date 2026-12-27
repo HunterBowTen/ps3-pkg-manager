@@ -62,6 +62,30 @@ std::vector<std::string> names_in(const std::string& dir) {
 
 }
 
+TEST(imported_tab_separated_list_survives_a_missing_web_list) {
+    const std::string data = lib::join_path(test::temp_dir(), "imported-list-fallback");
+    const std::string lists = lib::join_path(data, "ContentJSONs");
+    lib::make_dirs(lists);
+    CHECK(lib::write_file_atomic(lib::join_path(data, "config.json"),
+                                 "{\"PREFERENCES\":{\"CONTENT_URLS\":{\"games\":\"http://missing.test/games\"}}}"));
+    CHECK(lib::write_file_atomic(lib::join_path(lists, "pkgi_games.txt"),
+                                 "contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum\n"
+                                 "UP0001-NPUB90001_00-0000000000000001\t1\tExample\t\t\thttp://example.org/a.pkg\t42\t\n"));
+    lib::http_register_local_request("http://missing.test", [](const std::string&, const lib::RequestHeaders&,
+                                                               lib::HttpRawResult& head, std::string&) {
+        head.status = 404;
+    });
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    ListStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    store::Catalog catalog;
+    catalog.load();
+    CHECK(!catalog.problems().empty());
+    CHECK(catalog.items(store::Category::Games).size() == 1);
+}
+
 TEST(list_refresh_sends_its_version_and_cleans_up) {
     const std::string data = lib::join_path(test::temp_dir(), "list-refresh-data");
     const std::string lists = lib::join_path(data, "ContentJSONs");

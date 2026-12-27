@@ -641,6 +641,7 @@ private:
             built_score_key_ = score_key;
         }
         const std::string q = lib::lower(g_search);
+        const bool search_versions = !q.empty() && (category_ == Category::PS1 || category_ == Category::PS2);
         const bool scored = has_scores(category_);
         const store::InstalledFilter installed =
             store::install_detectable(category_) ? cfg.installed_filter : store::InstalledFilter::Any;
@@ -648,7 +649,7 @@ private:
         int after_place = 0, after_search = 0, after_scores = 0, search_elsewhere = 0;
         for (int i = 0; i < (int)items.size(); ++i) {
             const Item& it = items[i];
-            if (it.other_version) continue;
+            if (it.other_version && !search_versions) continue;
             if (category_ == Category::Homebrew && cfg.homebrew_category != "All" &&
                 it.details().homebrew_category != cfg.homebrew_category) continue;
             const bool found = q.empty() || lib::icontains(it.name, q) || lib::starts_with(lib::lower(it.title_id), q);

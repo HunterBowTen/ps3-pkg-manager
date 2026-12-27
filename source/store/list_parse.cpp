@@ -331,8 +331,14 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     return true;
 }
 
+static bool content_id_header(std::string_view line) {
+    constexpr std::string_view header = "contentid\ttype\tname\tdescription\trap\turl\tsize\tchecksum";
+    return lib::iequals(line, header);
+}
+
 static char pkgi_db_separator(const std::string& body) {
     const std::string first = first_list_line(body);
+    if (content_id_header(first)) return '\t';
     if (first.size() > 37 && first[6] == '-' && first[16] == '_' && first[19] == '-' &&
         (first[36] == ';' || first[36] == ','))
         return first[36];
@@ -357,6 +363,7 @@ static bool parse_pkgi_db(const std::string& body, char sep, Category c, std::ve
         const sv line = trim_sv(sv(body).substr(at, end - at));
         at = end + 1;
         if (line.empty() || line.front() == ';' || line.front() == '#') continue;
+        if (sep == '\t' && content_id_header(line)) continue;
         const int count = split_fields(line, sep, f, kColumns);
         for (int i = 0; i < kColumns; ++i) f[i] = i < count ? trim_sv(f[i]) : sv();
         const sv content_id = strip_quotes(f[0]), name = f[2], url = strip_quotes(f[5]), size = strip_quotes(f[6]);
@@ -409,7 +416,11 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
     const bool bom = lib::starts_with(text, "\xEF\xBB\xBF");
     const std::string stripped = bom ? text.substr(3) : std::string();
     const std::string& body = bom ? stripped : text;
-    if (const char sep = pkgi_separator(body)) return parse_pkgi(body, sep, c, out, problem, space);
+    if (const char sep = pkgi_separator(body)) {
+        if (sep == '\t' && content_id_header(first_list_line(body)))
+            return parse_pkgi_db(body, sep, c, out, problem, space);
+        return parse_pkgi(body, sep, c, out, problem, space);
+    }
     if (const char sep = pkgi_db_separator(body)) return parse_pkgi_db(body, sep, c, out, problem, space);
     const uint64_t json_cap = pal::limits().json_list_max_bytes;
     if (json_cap && body.size() > json_cap) {
