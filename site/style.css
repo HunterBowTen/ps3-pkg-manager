@@ -218,6 +218,50 @@ details[open] summary { margin-bottom: 8px; }
 }
 .shots figcaption { margin-top: 6px; font-size: .9rem; color: var(--muted); }
 
+a[aria-haspopup="dialog"] { cursor: zoom-in; }
+.lightbox-open { overflow: hidden; scrollbar-gutter: stable; }
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 64px 16px;
+  border: 0;
+  background: transparent;
+}
+.lightbox[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.lightbox::backdrop { background: rgba(4, 7, 16, .88); }
+.lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  font: 1.6rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.lightbox-close:hover { background: var(--panel-2); color: #fff; }
+.lightbox-close:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
 .readme ul, .markdown-body ul, .readme ol { padding-left: 1.4em; }
 .readme li, .markdown-body li { margin: .25em 0; }
 code {
@@ -226,6 +270,7 @@ code {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: .1em .35em;
+  overflow-wrap: break-word;
 }
 pre {
   background: var(--code-bg);
@@ -267,6 +312,10 @@ footer {
   font-size: .92rem;
 }
 footer p { margin: .3em 0; }
+
+@media (max-height: 500px) {
+  .lightbox { padding: 12px 64px; }
+}
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 36px; }

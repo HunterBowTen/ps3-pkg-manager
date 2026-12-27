@@ -4,6 +4,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
@@ -43,7 +45,7 @@ class Release(Build):
         self.page = self.build(self.release, data("notes.html"))
 
     def test_files(self):
-        for name in ("index.html", "sitemap.xml", "style.css", "video.js", ".nojekyll", "img/ICON0.PNG",
+        for name in ("index.html", "sitemap.xml", "style.css", "video.js", "lightbox.js", ".nojekyll", "img/ICON0.PNG",
                      "img/video-poster.jpg",
                      "img/homebrew-catalog.png", "img/homebrew-update.png", "img/homebrew-categories.png",
                      "img/downloads-install-all.png", "img/theme-ember.png", "img/settings.png",
@@ -103,7 +105,8 @@ class Release(Build):
             page = self.build(self.release, data("notes.html"))
         self.assertNotIn('id="video"', page)
         self.assertNotIn('href="#video"', page)
-        self.assertNotIn("<script", page)
+        self.assertNotIn("video.js", page)
+        self.assertNotIn("application/ld+json", page)
         self.assertIn('id="download"', page)
 
     def test_head(self):
@@ -121,7 +124,7 @@ class Release(Build):
         self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/docs/DEVELOPMENT.md'
                       '#making-your-own-lists"', self.page)
         for url in re.findall(r'(?:href|src)="([^"]*)"', self.page):
-            self.assertTrue(url.startswith(("#", "https://", "img/", "style.css", "video.js")), url)
+            self.assertTrue(url.startswith(("#", "https://", "img/", "style.css", "video.js", "lightbox.js")), url)
 
     def test_no_third_party_requests(self):
         for tag in re.findall(r"<(?:img|link|script|iframe|source)\b[^>]*>", self.page):
@@ -129,7 +132,7 @@ class Release(Build):
                 continue
             self.assertNotRegex(tag, r'(?:src|href)="(?:https?:)?//', tag)
         self.assertEqual(re.findall(r"<script\b[^>]*>", self.page),
-                         ['<script type="application/ld+json">', '<script src="video.js" defer>'])
+                         ['<script src="lightbox.js" defer>', '<script type="application/ld+json">', '<script src="video.js" defer>'])
         self.assertNotIn("camo.githubusercontent", self.page)
         self.assertNotIn("@import", data_css())
 
@@ -166,6 +169,21 @@ class Release(Build):
         self.assertIn('<h2 id="install" dir="auto">Install</h2>', self.page)
         self.assertIn('id="three-ways-to-add-a-list"', self.page)
         self.assertEqual(len(re.findall(r'\bid="install"', self.page)), 1)
+
+
+class Lightbox(Build):
+    def test_every_screenshot_keeps_its_link_and_description(self):
+        page = self.build(None)
+        links = re.findall(r'<a\b[^>]*href="(img/[^"]+)"[^>]*><img src="([^"]+)" alt="([^"]+)"', page)
+        self.assertEqual(len(links), 1 + len(site.HIGHLIGHTS) + len(site.SCREENSHOTS))
+        for target, source, _ in links:
+            self.assertEqual(target, source)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_interaction(self):
+        result = subprocess.run(["node", "--test", os.path.join(HERE, "testdata", "site", "lightbox.test.js")],
+                                capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 def data_css():
