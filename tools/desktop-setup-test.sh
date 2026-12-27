@@ -5,7 +5,7 @@
 #   help    the PS3 and PSP tabs show the setup help (screenshots)
 #   way 3   a list file in ContentJSONs: GAMES.json, pkgi_games.txt, PSP.json
 #   way 2   config.json with a list URL (games, PSP)
-#   way 1   Settings > Content > Content sources > PS3: the URL typed, Enter; saved and loaded without a restart
+#   way 1   Settings > Content > Content sources > PS3 > Add source: the URL typed, Enter; saved and loaded without a restart
 #   https   the built-in homebrew catalog loads over HTTPS (on Windows through the bundled cacert.pem)
 #   restart the way-1 folder started again keeps its link and loads the list
 #   download a title with a licence downloads into <data>/Downloads, its RAP saved in exdata/<content id>.rap
@@ -108,8 +108,8 @@ for n in config-games config-psp; do run $n "wait:3000 idle quit"; done
 if logged config-games "catalog: PS3: [1-9][0-9]* titles from the web"; then pass "way 2: games URL"; else fail "way 2: games URL"; fi
 if logged config-psp "catalog: PSP: [1-9][0-9]* titles from the web"; then pass "way 2: PSP URL"; else fail "way 2: PSP URL"; fi
 
-# way 1: Settings (Homebrew, PS3, PS2, PS1, PSP, Downloads, Settings), Content, Content sources, PS3 (the fifth row)
-run settings "wait:2500 idle r1 r1 r1 r1 r1 r1 wait:600 idle down x wait:400 x wait:600 down down down down x wait:800 type:$url wait:400 shot:settings-typed key:Return wait:5000 idle shot:settings-saved quit"
+# way 1: Settings (Homebrew, PS3, PS2, PS1, PSP, Downloads, Settings), Content, Content sources, PS3 (the fifth row), Add source
+run settings "wait:2500 idle r1 r1 r1 r1 r1 r1 wait:600 idle down x wait:400 x wait:600 down down down down x wait:600 x wait:800 type:$url wait:400 shot:settings-typed key:Return wait:5000 idle shot:settings-saved quit"
 if grep -q "\"games\": *\"$url\"" "$out/settings/config.json" 2> /dev/null; then pass "way 1: URL saved"; else fail "way 1: URL saved in config.json"; fi
 if logged settings "catalog: PS3: [1-9][0-9]* titles from the web"; then pass "way 1: list loaded without a restart"; else fail "way 1: list loaded"; fi
 
