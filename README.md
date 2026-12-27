@@ -1,18 +1,24 @@
-# PKG Manager for PS3
+# PKG Manager
 
 [![Downloads][img_downloads]][app_downloads] [![Release][img_latest]][app_latest] [![License][img_license]][app_license]
 
-Browse homebrew, check for updates and install packages on your PS3. The built-in Homebrew catalog needs no extra lists.
+Browse the built-in Homebrew catalog, add your own lists and download PS3 packages on your console or computer.
 
 **[Download PKGManager.pkg][pkg]** · [Desktop downloads and release notes][app_latest] · [Video tour](https://youtu.be/VIXc48DAbrs)
 
 Inspired by [PKGi](https://github.com/bucanero/pkgi-ps3) and [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3).
 
+## Supported platforms
+
+- **PS3** — Download and install packages directly on a console running HEN or CFW.
+- **[RPCS3](docs/PLAY-ON-RPCS3.md)** — Install the same [PKGManager.pkg][pkg] in the PS3 emulator.
+- **[Windows, Linux and macOS](docs/DOWNLOADS.md#download-on-a-computer)** — Use the desktop app to download packages and copy them to a USB drive for your PS3.
+
 ![Homebrew catalog in PKG Manager](docs/screenshots/homebrew-catalog.png)
 
 ## Install
 
-You’ll need a PS3 running HEN or CFW and a network connection for downloads.
+On a PS3 running HEN or CFW, follow these steps to install PKG Manager.
 
 1. Copy [PKGManager.pkg][pkg] to the root of a FAT32 USB drive or upload it to `/dev_hdd0/packages/` over FTP.
 2. On the XMB, open **Game → Package Manager → Install Package Files** and select the package.
@@ -34,7 +40,7 @@ Open **Settings → Content → Content sources**, choose a tab and enter your l
 
 - [Downloads, USB installation and troubleshooting](docs/DOWNLOADS.md) · [Controller shortcuts](docs/DEVELOPMENT.md#controls)
 - [List formats, imports and settings](docs/CONFIG.md) · [Avatar and theme previews](docs/DEVELOPMENT.md#keys-file)
-- [Windows, macOS and Linux](docs/DOWNLOADS.md#download-on-a-computer) · [RPCS3](docs/PLAY-ON-RPCS3.md) · [Build from source](docs/DEVELOPMENT.md#building-from-source)
+- [Build from source](docs/DEVELOPMENT.md#building-from-source)
 
 ## Credits
 
