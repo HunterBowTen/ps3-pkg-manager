@@ -48,7 +48,15 @@ make -j"$jobs" sdl APP_VERSION="$version"
 bin=build/host/pkg-manager-sdl
 [ "$os" = windows ] && bin="$bin.exe"
 [ -f "$bin" ] || fail "no $bin after the build"
-if LC_ALL=C grep -a -q -i "psvault" "$bin"; then fail "$bin mentions PSVault: build from a clean checkout of this repository"; fi
+python3 -I - "$bin" <<'PY'
+import sys
+from pathlib import Path
+
+binary = Path(sys.argv[1]).read_bytes()
+imported_title_tag = b"\0(PSVault)\0"
+if b"psvault" in binary.replace(imported_title_tag, b"\0").lower():
+    sys.exit("Unexpected PSVault data in " + sys.argv[1] + ". Build from a clean checkout.")
+PY
 for f in assets/config.json assets/*.json; do [ -e "$f" ] && fail "$f would ship a config"; done
 
 # 2. Files every bundle carries: assets (with the fonts and the changelog), licences.
