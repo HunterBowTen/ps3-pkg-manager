@@ -22,8 +22,8 @@ namespace store {
 
 namespace {
 
-bool is_sha256_hex(const std::string& s) {
-    return s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
+bool is_sha256_hex(std::string_view s) {
+    return s.size() == 64 && s.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
 }
 
 int b64_value(char c) {
@@ -248,6 +248,17 @@ static std::string limit_note(size_t dropped) {
     return std::to_string(dropped) + " entries past the limit of " + std::to_string(kMaxListTitles) + " were left out";
 }
 
+static bool all_digits(std::string_view value) {
+    return !value.empty() && value.find_first_not_of("0123456789") == std::string_view::npos;
+}
+
+static bool compact_size(std::string_view value) {
+    if (!all_digits(value)) return false;
+    if (value.size() != 8 || value < "19000101" || value > "21991231") return true;
+    const auto month = value.substr(4, 2), day = value.substr(6, 2);
+    return month < "01" || month > "12" || day < "01" || day > "31";
+}
+
 static bool parse_pkgi(const std::string& body, char sep, Category c, std::vector<Item>& out, std::string& problem,
                        ListRoom& room) {
     using sv = std::string_view;
@@ -260,8 +271,25 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
     int col_id = 0, col_region = 1, col_name = 2, col_url = 3, col_rap = 4, col_content = 5, col_date = 6, col_rap_url = 7, col_size = 8;
     reserve_what_fits(out, out.size() + rows_to_reserve(body, room), room);
     size_t skipped = 0, dropped = 0, at = 0;
-    bool first = true;
+    bool first = true, named_columns = false;
     sv fields[kMaxColumns];
+    auto short_shape = [&](int count) {
+        auto cell = [&](int i) { return i < count ? strip_quotes(fields[i]) : sv(); };
+        return sep == '\t' && count >= 7 && count <= 9 && cell(8).empty() &&
+               (cell(7).empty() || is_sha256_hex(cell(7)));
+    };
+    bool sizes_in_seventh = false;
+    for (size_t peek = 0, lines = 0; sep == '\t' && peek < body.size() && lines < 64 && !sizes_in_seventh;) {
+        size_t end = body.find('\n', peek);
+        if (end == std::string::npos) end = body.size();
+        const sv line = trim_sv(sv(body).substr(peek, end - peek));
+        peek = end + 1;
+        if (line.empty()) continue;
+        ++lines;
+        const int count = split_fields(line, sep, fields, kMaxColumns);
+        for (int i = 0; i < count; ++i) fields[i] = trim_sv(fields[i]);
+        sizes_in_seventh = short_shape(count) && compact_size(strip_quotes(fields[6]));
+    }
     while (at < body.size()) {
         size_t end = body.find('\n', at);
         if (end == std::string::npos) end = body.size();
@@ -273,6 +301,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         if (first) {
             first = false;
             if (lib::iequals(strip_quotes(fields[0]), "Title ID")) {
+                named_columns = true;
                 col_rap = col_content = col_date = col_rap_url = -1;
                 for (int i = 0; i < count; ++i) {
                     const std::string h = lib::lower(strip_quotes(fields[i]));
@@ -284,18 +313,23 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
                     else if (h == "rap") col_rap = i;
                     else if (h == "download .rap file" || h == "rap url") col_rap_url = i;
                     else if (h == "last modification date") col_date = i;
-                    else if (h == "file size" || h == "size") col_size = i;
+                    else if (h == "file size" || h == "size" || h == "file size (bytes)" ||
+                             h == "size (bytes)" || h == "filesize") col_size = i;
                 }
                 continue;
             }
         }
         auto field = [&](int i) { return i >= 0 && i < count ? strip_quotes(fields[i]) : sv(); };
-        const sv url = field(col_url), id = field(col_id), size = field(col_size);
+        const bool short_row = !named_columns && short_shape(count) &&
+                               (sizes_in_seventh ? all_digits(field(6)) : compact_size(field(6)));
+        const sv url = field(col_url), id = field(col_id), size = field(short_row ? 6 : col_size);
         const sv name = col_name >= 0 && col_name < count ? fields[col_name] : sv();
         uint64_t bytes = 0;
         for (char ch : size) {
             if (ch < '0' || ch > '9') { bytes = 0; break; }
-            bytes = bytes * 10 + (uint64_t)(ch - '0');
+            const uint64_t digit = ch - '0';
+            if (bytes > (UINT64_MAX - digit) / 10) { bytes = 0; break; }
+            bytes = bytes * 10 + digit;
         }
         if (id.empty() || name.empty() || !lib::is_web_url(url) || placeholder_row(id, name, c)) {
             ++skipped;
@@ -322,7 +356,7 @@ static bool parse_pkgi(const std::string& body, char sep, Category c, std::vecto
         const std::string rap_url(field(col_rap_url));
         if (lib::is_web_url(rap_url))
             item.edit_details().rap_url = rap_url;
-        item.release.assign(field(col_date).substr(0, 10));
+        if (!short_row) item.release.assign(field(col_date).substr(0, 10));
         item.category = c;
         room.take(item);
     }
