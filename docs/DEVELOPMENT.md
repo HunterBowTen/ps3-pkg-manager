@@ -134,7 +134,7 @@ Where lists come from, the settings file, the PKGi import, every list format, `m
 | --- | --- |
 | Download destination | **Console** (`/dev_hdd0/packages/`) or **USB drive** (the drive's top folder): ← and → switch between them, ✕ opens the list. If several drives are connected, you choose one. After a title downloaded to a USB drive is installed, PKG Manager asks once whether to delete its PKG from the drive. |
 | Content sources | The content-list URL for each category. Leave a URL empty to use local files. **Reload content lists** there reads all lists again. |
-| Update lists now | Downloads the lists' changes. |
+| Update lists now | Downloads the lists' changes at once. PKG Manager also checks each saved list when it starts, at most once every 6 hours. |
 | App icon | PKG Manager's XMB icon: Gamepad box (default), Gear or Box. The XMB shows a new choice after you quit PKG Manager. |
 | Theme | Wave (default, in Blue), Obsidian, Ember, Tide, Retro Grey, Black Tower or Handheld. |
 | Colours | The theme's colour sets, and **Custom** when the data folder has a [colours.json](CONFIG.md#your-own-colours-coloursjson). |

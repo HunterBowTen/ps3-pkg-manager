@@ -183,6 +183,7 @@ private:
     size_t list_room_bytes_ = SIZE_MAX;
     size_t memory_bytes_ = 0;
     bool refresh_ = false;
+    bool sync_offline_ = false;
     std::vector<std::string> refresh_notes_, refresh_changes_;
     Config config_;
     lib::Json config_json_;

@@ -34,7 +34,7 @@ To update the app, go to **Settings → System → Software update**.
 
 ## Add your lists
 
-Open **Settings → Content → Content sources**, choose a tab and select **Add source**. Repeat to combine several lists in one tab. Press **△** and choose **Update lists now** to refresh saved lists. Only add content you have permission to download and install.
+Open **Settings → Content → Content sources**, choose a tab and select **Add source**. Repeat to combine several lists in one tab. PKG Manager checks saved lists for changes when it starts, at most once every 6 hours; press **△** and choose **Update lists now** to check at once. Only add content you have permission to download and install.
 
 ## Guides
 

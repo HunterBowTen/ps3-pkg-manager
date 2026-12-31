@@ -152,6 +152,83 @@ TEST(list_refresh_sends_its_version_and_cleans_up) {
     CHECK(names_in(lists) == expected);
 }
 
+TEST(saved_list_is_checked_again_once_it_is_old) {
+    const std::string data = lib::join_path(test::temp_dir(), "list-sync-data");
+    const std::string lists = lib::join_path(data, "ContentJSONs");
+    lib::make_dirs(lists);
+    const std::string url = "http://sync.test/pkgi_games.txt";
+    CHECK(lib::write_file_atomic(lib::join_path(data, "config.json"),
+                                 "{\"PREFERENCES\":{\"CONTENT_URLS\":{\"games\":\"" + url + "\"}}}"));
+    struct State {
+        std::string etag = "\"v1\"", body = pkgi_list(2);
+        int requests = 0, bodies = 0;
+        bool down = false;
+    };
+    auto state = std::make_shared<State>();
+    lib::http_register_local_request("http://sync.test", [state](const std::string&, const lib::RequestHeaders& headers,
+                                                                 lib::HttpRawResult& head, std::string& body) {
+        ++state->requests;
+        if (state->down) {
+            head.status = 503;
+            return;
+        }
+        head.etag = state->etag;
+        for (const auto& h : headers)
+            if (lib::lower(h.first) == "if-none-match" && h.second == state->etag) {
+                head.status = 304;
+                return;
+            }
+        head.status = 200;
+        head.content_type = "text/plain";
+        body = state->body;
+        ++state->bodies;
+    });
+    RestoreServices restore;
+    pal::Services services = platform::services();
+    ListStorage storage(*services.storage, data);
+    services.storage = &storage;
+    pal::install(services);
+    const std::string meta_path = lib::join_path(lists, "GAMES.web.meta");
+    const auto make_old = [&](const std::string& etag) {
+        CHECK(lib::write_file_atomic(meta_path, "{\"etag\":\"\\\"" + etag + "\\\"\",\"last_modified\":\"\",\"checked\":1000}"));
+    };
+    const auto checked = [&] {
+        std::string meta;
+        lib::read_file(meta_path, meta);
+        return (long long)lib::Json::parse(meta)["checked"].integer(0);
+    };
+
+    store::Catalog first;
+    first.load();
+    CHECK(first.items(store::Category::Games).size() == 2 && state->requests == 1);
+    CHECK(checked() > 1000);
+
+    store::Catalog fresh;
+    fresh.load();
+    CHECK(fresh.items(store::Category::Games).size() == 2 && state->requests == 1);
+
+    make_old("v1");
+    store::Catalog unchanged;
+    unchanged.load();
+    CHECK(unchanged.items(store::Category::Games).size() == 2);
+    CHECK(state->requests == 2 && state->bodies == 1 && checked() > 1000);
+
+    make_old("v1");
+    state->etag = "\"v2\"";
+    state->body = pkgi_list(5);
+    store::Catalog newer;
+    newer.load();
+    CHECK(newer.items(store::Category::Games).size() == 5 && newer.problems().empty());
+    CHECK(state->bodies == 2 && checked() > 1000);
+
+    make_old("v2");
+    state->down = true;
+    store::Catalog offline;
+    offline.load();
+    CHECK(offline.items(store::Category::Games).size() == 5 && offline.problems().empty());
+    CHECK(checked() == 1000);
+}
+
 TEST(multiple_sources_merge_and_refresh_independently) {
     const auto data = lib::join_path(test::temp_dir(), "multi-source");
     const auto folder = lib::join_path(data, "ContentJSONs");
