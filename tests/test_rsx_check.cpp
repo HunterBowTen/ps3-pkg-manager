@@ -208,6 +208,24 @@ TEST(rsx_check_surface_1080p) {
     CHECK(has(check_display_buffer(0x00100000, 7000, 1920, 1080), "DISP-BUFFER"));
 }
 
+TEST(rsx_check_surface_every_video_mode) {
+    const uint32_t modes[][2] = {{720, 480}, {720, 576}, {1280, 720}, {1920, 1080}};
+    for (const auto& mode : modes) {
+        Surface s;
+        s.depth_format = kZetaZ16;
+        s.depth_offset = 0x00900000;
+        s.width = mode[0];
+        s.height = mode[1];
+        s.color_pitch = mode[0] * 4;
+        s.depth_pitch = surface_pitch(mode[0], 2);
+        CHECK(check_surface(s).empty());
+        CHECK(check_display_buffer(0, s.color_pitch, s.width, s.height).empty());
+    }
+    CHECK(surface_pitch(720, 2) == 1472);
+    CHECK(surface_pitch(1280, 2) == 2560);
+    CHECK(surface_pitch(1920, 2) == 3840);
+}
+
 TEST(rsx_check_vertex_and_draw) {
     CHECK(check_vertex_array(0, 0x00200000, kLocationMain, 32, 2, kVertexF32).empty());
     CHECK(check_vertex_array(8, 0x00200008, kLocationMain, 32, 2, kVertexF32).empty());
