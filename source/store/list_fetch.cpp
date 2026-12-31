@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include <algorithm>
 #include <map>
@@ -32,8 +33,16 @@ namespace {
 
 struct ListVersion {
     std::string etag, last_modified;
+    int64_t checked = 0;
     bool any() const { return !etag.empty() || !last_modified.empty(); }
 };
+
+constexpr int64_t kListCheckSeconds = 6 * 3600;
+
+bool list_check_due(const ListVersion& version) {
+    const int64_t now = (int64_t)time(nullptr);
+    return version.checked <= 0 || now < version.checked || now - version.checked >= kListCheckSeconds;
+}
 
 std::string list_version_path(const std::string& web_copy) {
     return web_copy.substr(0, web_copy.size() - 5) + ".meta";
@@ -48,6 +57,7 @@ ListVersion read_list_version(const std::string& web_copy) {
     if (!ok || !j.is_object()) return v;
     v.etag = j["etag"].str();
     v.last_modified = j["last_modified"].str();
+    v.checked = (int64_t)j["checked"].integer(0);
     for (std::string* s : {&v.etag, &v.last_modified})
         for (unsigned char ch : *s)
             if (ch < 0x20 || ch == 0x7F) {
@@ -57,16 +67,16 @@ ListVersion read_list_version(const std::string& web_copy) {
     return v;
 }
 
-void write_list_version(const std::string& web_copy, const lib::HttpResponse& response) {
-    const std::string path = list_version_path(web_copy);
-    if (response.etag.empty() && response.last_modified.empty()) {
-        lib::remove_file(path);
-        return;
-    }
+void write_list_version(const std::string& web_copy, const std::string& etag, const std::string& last_modified) {
     lib::Json j = lib::Json::object();
-    j.set("etag", response.etag);
-    j.set("last_modified", response.last_modified);
-    lib::write_file_atomic(path, j.dump());
+    j.set("etag", etag);
+    j.set("last_modified", last_modified);
+    j.set("checked", (double)time(nullptr));
+    lib::write_file_atomic(list_version_path(web_copy), j.dump());
+}
+
+void write_list_version(const std::string& web_copy, const lib::HttpResponse& response) {
+    write_list_version(web_copy, response.etag, response.last_modified);
 }
 
 std::string file_digest(const std::string& path) {
@@ -119,13 +129,14 @@ void Catalog::load_source(Category c, const std::string& url, const std::string&
         lib::read_file(web_copy, copy, kMaxListBytes);
         return copy;
     };
-    if (!url.empty() && have_copy && !refresh_) {
+    const ListVersion version = have_copy ? read_list_version(web_copy) : ListVersion{};
+    const bool sync = have_copy && !refresh_ && !sync_offline_ && list_check_due(version);
+    if (!url.empty() && have_copy && !refresh_ && !sync) {
         text = read_saved();
         from_web = true;
     } else if (!url.empty()) {
         lib::HttpRequest request = lib::make_request(lib::Fetch::List, url);
         request.scoped_headers = config_.http_headers;
-        const ListVersion version = have_copy ? read_list_version(web_copy) : ListVersion{};
         if (!version.etag.empty()) request.headers.emplace_back("If-None-Match", version.etag);
         if (!version.last_modified.empty()) request.headers.emplace_back("If-Modified-Since", version.last_modified);
         lib::HttpResponse response = lib::http_request(request);
@@ -133,9 +144,12 @@ void Catalog::load_source(Category c, const std::string& url, const std::string&
         if (response.status == 304 && have_copy) {
             text = read_saved();
             from_web = true;
+            write_list_version(web_copy, version.etag, version.last_modified);
             refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
         } else if (response.ok() && !parse_content(response.body, c, fetched, fetched_problem, &room)) {
-            problems_.push_back(label + ": " + fetched_problem);
+            if (sync) LOG("catalog: %s: the newer list could not be read (%s); the saved one stays", label.c_str(),
+                          fetched_problem.c_str());
+            else problems_.push_back(label + ": " + fetched_problem);
             if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::T(fetched_problem)}));
             fetched.clear();
             room.used = 0;
@@ -158,12 +172,14 @@ void Catalog::load_source(Category c, const std::string& url, const std::string&
                 refresh_notes_.push_back(lib::Tf("{1}: unchanged", {list}));
                 write_list_version(web_copy, response);
             } else {
-                if (have_copy) saved = read_saved();
+                if (have_copy && refresh_) saved = read_saved();
                 lib::write_file_atomic(web_copy, text);
                 lib::write_file_atomic(url_file, url);
                 write_list_version(web_copy, response);
                 std::string().swap(text);
-                if (have_copy) {
+                if (sync) {
+                    LOG("catalog: %s: a newer list was downloaded", label.c_str());
+                } else if (have_copy) {
                     std::vector<Item> before;
                     std::string ignored;
                     ListRoom before_room;
@@ -183,7 +199,13 @@ void Catalog::load_source(Category c, const std::string& url, const std::string&
             std::string().swap(saved);
             std::string().swap(text);
         } else {
-            problems_.push_back(label + ": " + lib::describe_failure(response));
+            if (sync) {
+                if (response.status < 100) sync_offline_ = true;
+                LOG("catalog: %s: not checked for a newer list (%s); the saved one stays", label.c_str(),
+                    lib::describe_failure(response).c_str());
+            } else {
+                problems_.push_back(label + ": " + lib::describe_failure(response));
+            }
             if (refresh_) refresh_notes_.push_back(lib::Tf("{1}: not refreshed ({2})", {list, lib::describe_failure(response)}));
             if (have_copy) {
                 text = read_saved();
