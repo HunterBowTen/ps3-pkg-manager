@@ -2950,6 +2950,10 @@ msgstr[0] "{1} випадкова гра"
 msgstr[1] "{1} випадкові гри"
 msgstr[2] "{1} випадкових ігор"
 
+#: source/ui/screens/store_grid.cpp
+msgid "Featured"
+msgstr ""
+
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Магазин"

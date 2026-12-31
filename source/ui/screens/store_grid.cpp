@@ -721,6 +721,8 @@ private:
             std::stable_sort(order_.begin(), order_.end(), [&](int a, int b) {
                 return ascending ? key_less(a, b) : key_less(b, a);
             });
+        if (category_ == Category::Homebrew && cfg.homebrew_category != "All" && q.empty())
+            std::stable_partition(order_.begin(), order_.end(), [&](int i) { return items[i].details().featured; });
         if (g_lucky) {
             uint32_t x = (g_lucky ^ ((uint32_t)category_ + 1) * 2654435761u) | 1u;
             auto pick = [&x] {
@@ -877,6 +879,11 @@ private:
         draw_chip(c, r.x + 12, top, std::to_string(v), gfx::rgb(0x101010), bg, px);
     }
 
+    void draw_featured_chip(Canvas& c, const Rect& r, const Item& it, int top) {
+        if (it.category != Category::Homebrew || !it.details().featured) return;
+        draw_chip(c, r.x + 12, top, T("Featured"), gfx::rgb(0x101010), gfx::rgb(0xF5C542), std::max(16, r.w / 14));
+    }
+
     void draw_region_chip(Canvas& c, const Rect& r, const Item& it, int bottom) {
         const auto& cfg = ctx.store.catalog()->config();
         if (cfg.regions.size() < 2 && !(cfg.installed_filter == store::InstalledFilter::Installed && store::install_detectable(category_))) return;
@@ -906,6 +913,7 @@ private:
         if (s.status == Status::Downloading || s.status == Status::Queued)
             draw_progress(c, {r.x + 10, r.bottom() - 18, r.w - 20, 8}, s.progress);
         draw_score_chip(c, r, it, r.y + r.w * 135 / 1000 + 10);
+        draw_featured_chip(c, r, it, r.y + r.w * 135 / 1000 + 10);
         draw_region_chip(c, r, it, r.bottom() - (s.status == Status::Downloading || s.status == Status::Queued ? 26 : 12));
         const int px = focused ? 24 : 22;
         const Face face = focused ? Face::SansBold : Face::SansSemiBold;
@@ -936,6 +944,7 @@ private:
         }
         draw_badge(c, r.right() - 24, r.y + 24, 14, s.status);
         draw_score_chip(c, r, it, r.y + 12);
+        draw_featured_chip(c, r, it, r.y + 12);
         if (!on_art)
             draw_region_chip(c, r, it, r.bottom() - (s.status == Status::Downloading || s.status == Status::Queued ? 28 : 12));
         if (s.status == Status::Downloading || s.status == Status::Queued)

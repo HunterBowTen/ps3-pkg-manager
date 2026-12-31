@@ -35,6 +35,7 @@ struct ItemDetails {
     std::string sha256;
     std::string package_version;
     bool console_only = false;
+    bool featured = false;
     bool shared_title_id = false;
     int new_rank = 0, month_rank = 0;
     uint32_t downloads = 0;

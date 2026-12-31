@@ -2934,6 +2934,10 @@ msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "무작위 {1}개"
 
+#: source/ui/screens/store_grid.cpp
+msgid "Featured"
+msgstr ""
+
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "스토어"

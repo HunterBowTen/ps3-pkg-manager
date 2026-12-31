@@ -2952,6 +2952,10 @@ msgstr[0] "{1} náhodný titul"
 msgstr[1] "{1} náhodné tituly"
 msgstr[2] "{1} náhodných titulů"
 
+#: source/ui/screens/store_grid.cpp
+msgid "Featured"
+msgstr ""
+
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Obchod"

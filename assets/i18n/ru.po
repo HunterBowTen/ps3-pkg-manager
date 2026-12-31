@@ -2952,6 +2952,10 @@ msgstr[0] "{1} случайный элемент"
 msgstr[1] "{1} случайных элемента"
 msgstr[2] "{1} случайных элементов"
 
+#: source/ui/screens/store_grid.cpp
+msgid "Featured"
+msgstr ""
+
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Магазин"

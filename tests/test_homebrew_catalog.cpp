@@ -13,7 +13,7 @@ namespace {
 const char* kResolvedList = R"({"DATA": {
   "https://github.com/bucanero/pkgi-ps3/releases/download/v1.3.0/pkgi-ps3.pkg": {
     "title_id": "NP00PKGI3", "content_id": "UP0001-NP00PKGI3_00-0000000000000000", "region": "ALL",
-    "name": "PKGi", "version": "1.3.0", "app_ver": "01.30", "size": 1709152, "homebrew_category": "Utilities",
+    "name": "PKGi", "version": "1.3.0", "app_ver": "01.30", "size": 1709152, "homebrew_category": "Utilities", "featured": true,
     "sha256": "0D23CF2C0A7845E0C046AB8E314FDBC852D2C111FD2E1FDFDACA73F3ED0776D2",
     "release_date": "2025-12-20", "developer": "bucanero"},
   "https://github.com/someone/app/releases/download/v2/app.pkg": {
@@ -36,6 +36,7 @@ TEST(homebrew_list_carries_checksum_and_package_version) {
     CHECK(pkgi != nullptr);
     if (!pkgi) return;
     CHECK(pkgi->details().sha256 == "0d23cf2c0a7845e0c046ab8e314fdbc852d2c111fd2e1fdfdaca73f3ed0776d2");
+    CHECK(pkgi->details().featured);
     CHECK(pkgi->details().package_version == "01.30");
     const store::Item* other = named(items, "Unresolved app");
     CHECK(other != nullptr);

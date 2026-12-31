@@ -159,6 +159,7 @@ lib::Json item_json(const Item& item) {
     j.set("sha256", d.sha256);
     j.set("package_version", d.package_version);
     if (d.console_only) j.set("console_only", true);
+    if (d.featured) j.set("featured", true);
     j.set("size", (int64_t)item.size);
     if (!item.size_exact) j.set("size_exact", false);
     j.set("category", (int)item.category);
@@ -214,6 +215,7 @@ const char* item_from_json(const lib::Json& j, Item& item) {
         if (!value.empty()) item.edit_details().*f.field = std::move(value);
     }
     if (j["console_only"].boolean(false)) item.edit_details().console_only = true;
+    if (j["featured"].boolean(false)) item.edit_details().featured = true;
     if (!ok) return "control characters in the title's details";
     if (!lib::is_web_url(item.url) || item.url.size() < 10 ||
         item.url.size() > 4096 || item.url.find_first_of(" \n\t") != std::string::npos)
