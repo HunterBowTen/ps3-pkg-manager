@@ -1,7 +1,7 @@
 {
   "page_title": "PKG Manager для PS3: каталог homebrew і встановлення PKG",
   "description": "Переглядайте вбудований каталог homebrew, додавайте власні списки й завантажуйте пакети PS3 на консолі чи комп’ютері.",
-  "new_name": "Версія Homebrew",
+  "new_name": "Видання Homebrew",
   "new_lead": "Велике оновлення. Вкладка Homebrew тепер має власний каталог, встановлений homebrew отримує оновлення, а завантаження перевіряються за контрольною сумою SHA-256, якщо вона є.",
   "hero_alt": "PKG Manager 2.0: розділ «Емулятори» на вкладці Homebrew, зі ScummVM, Cell64, PPSSPP, pSNES та іншими",
   "highlights": [
