@@ -2934,6 +2934,10 @@ msgid "{1} random title"
 msgid_plural "{1} random titles"
 msgstr[0] "{1} judul acak"
 
+#: source/ui/screens/store_grid.cpp
+msgid "Featured"
+msgstr ""
+
 #: source/ui/screens/tabs.cpp
 msgid "Store"
 msgstr "Toko"

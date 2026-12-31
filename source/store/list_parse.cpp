@@ -498,6 +498,7 @@ bool parse_content(const std::string& text, Category c, std::vector<Item>& out, 
         if (std::string package_version = lib::trim(text_of(v["app_ver"])); !package_version.empty())
             item.edit_details().package_version = std::move(package_version);
         if (v["console_only"].boolean(false)) item.edit_details().console_only = true;
+        if (v["featured"].boolean(false)) item.edit_details().featured = true;
         if (c == Category::Homebrew) {
             const lib::Json& entry = v;
             const auto count = [&entry](const char* key, int64_t most) {
