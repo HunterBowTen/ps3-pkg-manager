@@ -4,7 +4,7 @@
 
 Browse the built-in Homebrew catalog, add your own lists and download PS3 packages on your console or computer.
 
-**[Download PKGManager.pkg][pkg]** · [Desktop downloads and release notes][app_latest] · [Video tour](https://youtu.be/VIXc48DAbrs)
+**[Download PKGManager.pkg][pkg]** · [Desktop downloads and release notes][app_latest] · [Video tour](https://youtu.be/m9YGpDkvAw0)
 
 Inspired by [PKGi](https://github.com/bucanero/pkgi-ps3) and [FPKGi+](https://github.com/jw-notes/FPKGiPLUS-PS3).
 

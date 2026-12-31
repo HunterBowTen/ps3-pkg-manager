@@ -81,9 +81,9 @@ class Release(Build):
 
     def test_video_plays_in_the_page_after_a_click(self):
         video = self.page[self.page.index('id="video"'):self.page.index('id="whats-new"')]
-        self.assertEqual(video.count('href="https://youtu.be/VIXc48DAbrs"'), 2)
+        self.assertEqual(video.count('href="https://youtu.be/m9YGpDkvAw0"'), 2)
         self.assertIn('src="img/video-poster.jpg"', video)
-        self.assertIn('data-embed="https://www.youtube-nocookie.com/embed/VIXc48DAbrs"', video)
+        self.assertIn('data-embed="https://www.youtube-nocookie.com/embed/m9YGpDkvAw0"', video)
         self.assertIn(f'data-title="{site.VIDEO_TITLE}"', video)
         self.assertIn('<script src="video.js" defer></script>', video)
         self.assertNotIn("<iframe", self.page)
@@ -96,7 +96,7 @@ class Release(Build):
         self.assertEqual(schema["name"], site.VIDEO_TITLE)
         self.assertEqual(schema["thumbnailUrl"],
                          "https://hunterbowten.github.io/ps3-pkg-manager/img/video-poster.jpg")
-        self.assertEqual(schema["embedUrl"], "https://www.youtube-nocookie.com/embed/VIXc48DAbrs")
+        self.assertEqual(schema["embedUrl"], "https://www.youtube-nocookie.com/embed/m9YGpDkvAw0")
         self.assertRegex(schema["uploadDate"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
         self.assertRegex(schema["duration"], r"^PT(\d+M)?\d+S$")
 

@@ -71,14 +71,15 @@ SCREENSHOTS = (
     ("docs/screenshots/sound.png",
      "Look & sound: theme, colours, grid size, music and sound effects"),
 )
-VIDEO_ID = "VIXc48DAbrs"
-VIDEO_TITLE = "PKG Manager 2.0 for PS3 and RPCS3: Homebrew edition"
-VIDEO_DESCRIPTION = ("A 90-second tour of PKG Manager 2.0, the Homebrew edition: a free, open-source homebrew app that "
-                     "downloads and installs .pkg files on a PS3 with HEN or CFW, and in the RPCS3 emulator.")
-VIDEO_UPLOADED = "2026-12-13T21:49:59-08:00"
-VIDEO_DURATION = "PT1M34S"
-VIDEO_PLAY_LABEL = "Play the PKG Manager 2.0 tour"
-VIDEO_LINK_LABEL = "Watch the PKG Manager 2.0 tour on YouTube"
+VIDEO_ID = "m9YGpDkvAw0"
+VIDEO_TITLE = "PKG Manager 2.7 | The PS3 Homebrew Store, Now on Your PC (Trailer)"
+VIDEO_DESCRIPTION = ("A two-minute trailer for PKG Manager 2.7, a free, open-source homebrew app for a PS3 with HEN or "
+                     "CFW: browse the Homebrew catalog, download packages on a computer, copy them to a USB drive "
+                     "and install them on the console.")
+VIDEO_UPLOADED = "2026-12-30T18:44:26-08:00"
+VIDEO_DURATION = "PT2M4S"
+VIDEO_PLAY_LABEL = "Play the PKG Manager 2.7 trailer"
+VIDEO_LINK_LABEL = "Watch the PKG Manager 2.7 trailer on YouTube"
 VIDEO_POSTER = "site/video-poster.jpg"
 ICON = "assets/ps3/ICON0.PNG"
 COPIED = ((ICON, VIDEO_POSTER, HERO_SHOT[0]) + tuple(path for path, *_ in HIGHLIGHTS)
