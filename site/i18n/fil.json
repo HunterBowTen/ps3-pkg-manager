@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager para sa PS3: homebrew manager at PKG installer",
+  "description": "I-browse ang built-in na Homebrew catalog, idagdag ang sarili mong mga listahan at mag-download ng PS3 packages sa console o computer mo.",
+  "new_name": "Homebrew edition",
+  "new_lead": "Malaking update ito. May sarili nang catalog ang Homebrew tab, nakakatanggap na ng update ang homebrew na meron ka, at chine-check ang mga download gamit ang SHA-256 checksum kapag mayroon.",
+  "hero_alt": "PKG Manager 2.0: ang Emulators ng Homebrew tab, kasama ang ScummVM, Cell64, PPSSPP, pSNES at iba pa",
+  "highlights": [
+    {
+      "title": "Homebrew catalog, built-in na",
+      "text": "Pagbukas mo ng Homebrew tab, nandoon na ang mga libreng homebrew app, emulator at game, galing mismo sa mga release ng kani-kanilang author at nire-refresh kada 6 na oras. Walang listahang hahanapin, walang address na ita-type.",
+      "alt": "Ang Homebrew tab sa Baga theme: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN at Movian"
+    },
+    {
+      "title": "Mga update para sa homebrew mo",
+      "text": "Lumalabas ang May update sa mga naka-install na app kapag may mas bagong version. Makikita sa page ng app ang version na meron ka, at doon din ang I-download ang update.",
+      "alt": "Ang page ng Apollo Save Tool: May update, version 2.4.0 kumpara sa naka-install na 02.10"
+    },
+    {
+      "title": "Mag-browse ayon sa kategorya",
+      "text": "Mga utility, media, emulator, game at iba pa, mula sa Sort at filter. Sa RPCS3, may markang Totoong PS3 ang mga app na kailangan ng totoong console.",
+      "alt": "Mga kategorya ng homebrew: Lahat, Mga utility, Media, Emulators, Games at Iba pa, kasama kung ilang app ang nasa bawat isa"
+    },
+    {
+      "title": "Chine-check ang mga download, isang pindot lang ang install",
+      "text": "Kapag may SHA-256 checksum ang isang listahan, gaya ng halos buong catalog, doon ikinukumpara ang download at binubura ito kapag hindi tugma. Sa START, sabay-sabay nang ini-install ang lahat ng tapos nang download.",
+      "alt": "Ang Downloads tab: Apollo Save Tool at ezRemote Client na handa nang i-install, at I-install lahat sa START"
+    },
+    {
+      "title": "Bagong itsura, mas simpleng settings",
+      "text": "Isang column na ng mga icon ang mga tab, may icon ayon sa uri ng app ang homebrew na walang cover, at apat na section na lang ang Mga Setting. Sa XMB, may bagong icon, background at music preview ang PKG Manager, at ikaw ang pipili ng icon: Kahon ng gamepad, Gear o Kahon.",
+      "alt": "Mga Setting na may apat na section: Pangkalahatan, Content, Hitsura at tunog at Sistema"
+    }
+  ],
+  "more": [
+    {
+      "title": "Sort at filter:",
+      "text": "iisang listahan ng I-sort ayon sa, filter na Status ng install at I-clear ang mga filter."
+    },
+    {
+      "title": "Search:",
+      "text": "nasa □, at katabi ng search field ang Sinuswerte ako."
+    },
+    {
+      "title": "Free space:",
+      "text": "makikita sa store at sa mga title page, kulay pula kapag hindi kasya ang isang title."
+    },
+    {
+      "title": "Mga USB drive:",
+      "text": "piliin ang console o isang USB drive gamit ang ← at →, at burahin ang PKG kapag na-install na."
+    },
+    {
+      "title": "Diagnostics:",
+      "text": "temperatura ng CPU at RSX, frame rate, bilis ng fan at bilis ng download, kita agad sa screen."
+    },
+    {
+      "title": "Mga title page:",
+      "text": "mahahalagang detalye sa ilalim ng cover, mga larawang magkakahilera, at kung ilang kritiko at player ang nag-rate sa isang game."
+    },
+    {
+      "title": "Update check:",
+      "text": "inaalok ng PKG Manager ang sarili nitong mga bagong version ilang sandali matapos itong magbukas."
+    },
+    {
+      "title": "Mas mabilis:",
+      "text": "instant na ang pagbukas ulit ng tab, at hindi na nagla-lag ang Japanese, Chinese at Korean na text."
+    }
+  ],
+  "screenshots": [
+    "Sa ibang mga tab makikita ang mga listahang idinagdag mo, may mga cover (gawa-gawa lang ang mga title dito)",
+    "Ang page ng isang title: overview, publisher, petsa ng release, genre at mga manlalaro",
+    "Sort at filter: iisang listahan ng I-sort ayon sa, at mga filter para sa rehiyon, genre, score at status ng install",
+    "Downloads: 4 na connection kada file, at pilang puwede mong ayusin ang pagkakasunod-sunod",
+    "Ang Alon theme, isa sa 7",
+    "Hitsura at tunog: tema, kulay, laki ng grid, musika at mga sound effect"
+  ],
+  "video_play_label": "I-play ang trailer ng PKG Manager 2.7",
+  "video_link_label": "Panoorin ang trailer ng PKG Manager 2.7 sa YouTube",
+  "ui": {
+    "download": "I-download",
+    "download_named": "I-download ang {name}",
+    "no_release": "Wala pang release",
+    "first_release_html": "Makikita ang unang version sa <a href=\"{releases}\">Releases page</a>.",
+    "all_releases": "Lahat ng release",
+    "nightly": "Mga test build (nightly)",
+    "needs": "Gumagana sa PS3 na may HEN o CFW, at sa RPCS3 emulator.",
+    "version": "Version",
+    "released": "Ni-release",
+    "size": "Laki",
+    "whats_new": "Ano'ng bago sa {version}",
+    "every_change": "Lahat ng pagbabago sa version na ito",
+    "every_change_release": "Lahat ng pagbabago sa release na ito",
+    "no_notes": "Walang notes para sa version na ito.",
+    "release_on_github": "Ang release na ito sa GitHub",
+    "see_releases": "Tingnan ang mga release",
+    "watch_tour": "Panoorin ang tour",
+    "fine": "Libre at open source. Para sa PS3 na may HEN o CFW, at sa RPCS3 emulator.",
+    "new": "Bago",
+    "badge": "Version {version}: {name}",
+    "new_in": "Bago sa {version}: {name}",
+    "and_more": "At marami pang iba",
+    "video": "Video",
+    "screenshots": "Mga screenshot",
+    "languages": "Mga wika",
+    "footer_license_html": "Free software sa ilalim ng <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Source sa GitHub</a>.",
+    "footer_legal": "Wala itong kasamang games: ang tanging built-in na listahan nito ay ang libreng homebrew catalog. Hindi konektado sa Sony Interactive Entertainment at hindi nito ineendorso."
+  },
+  "months": [
+    "Enero",
+    "Pebrero",
+    "Marso",
+    "Abril",
+    "Mayo",
+    "Hunyo",
+    "Hulyo",
+    "Agosto",
+    "Setyembre",
+    "Oktubre",
+    "Nobyembre",
+    "Disyembre"
+  ],
+  "date": "{month} {day}, {year}"
+}

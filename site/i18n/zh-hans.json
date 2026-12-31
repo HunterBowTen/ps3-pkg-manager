@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager：PS3 自制软件包管理器，下载并安装 PKG",
+  "description": "浏览内置的 Homebrew 自制软件目录，添加自己的列表，在主机或电脑上下载 PS3 安装包。",
+  "new_name": "自制软件版",
+  "new_lead": "一次重大更新。Homebrew 标签页现在自带目录，已安装的自制软件可以收到更新，下载的文件只要有 SHA-256 校验和就会进行校验。",
+  "hero_alt": "PKG Manager 2.0：Homebrew 标签页的“模拟器”分类，有 ScummVM、Cell64、PPSSPP、pSNES 等",
+  "highlights": [
+    {
+      "title": "内置自制软件目录",
+      "text": "Homebrew 标签页一打开就有免费的自制应用、模拟器和游戏，全部取自作者自己发布的版本，每 6 小时刷新一次。不用找列表，也不用输入地址。",
+      "alt": "余烬主题下的 Homebrew 标签页：multiMAN、webMAN MOD、Apollo Save Tool、IRISMAN 和 Movian"
+    },
+    {
+      "title": "自制软件也能更新",
+      "text": "已安装的应用有新版本时会显示“有可用更新”。应用页面会显示你现有的版本，并提供“下载更新”。",
+      "alt": "Apollo Save Tool 的页面：有可用更新，新版本 2.4.0，已安装 02.10"
+    },
+    {
+      "title": "按分类浏览",
+      "text": "实用工具、媒体、模拟器、游戏等等，在“排序与筛选”里选择。在 RPCS3 中，需要真实主机才能运行的应用会标为“真机 PS3”。",
+      "alt": "自制软件分类：全部、实用工具、媒体、模拟器、游戏和其他，以及各分类的应用数量"
+    },
+    {
+      "title": "下载有校验，安装一步到位",
+      "text": "列表提供 SHA-256 校验和时（目录中的大多数项目都有），下载的文件会与之比对，不一致就删除。按 START 可一次安装所有已完成的下载。",
+      "alt": "“下载”标签页：Apollo Save Tool 和 ezRemote Client 已可安装，按 START 可“全部安装”"
+    },
+    {
+      "title": "全新外观，更简单的设置",
+      "text": "标签页变成了一列图标，没有封面的自制软件会按应用类型显示图标，“设置”分为四个部分。在 XMB 上，PKG Manager 有了新的图标、背景和音乐预览，图标由你来选：手柄纸箱、齿轮或纸箱。",
+      "alt": "分为四个部分的设置：通用、内容、外观与声音和系统"
+    }
+  ],
+  "more": [
+    {
+      "title": "排序与筛选：",
+      "text": "一个“排序”列表、一个“安装状态”筛选器，还有“清除筛选”。"
+    },
+    {
+      "title": "搜索：",
+      "text": "按 □ 打开，搜索框旁边有“手气不错”。"
+    },
+    {
+      "title": "可用空间：",
+      "text": "显示在商店页面和详情页上，空间不够时变成红色。"
+    },
+    {
+      "title": "USB 存储设备：",
+      "text": "用 ← 和 → 选择主机或 USB 存储设备，PKG 安装完成后可以直接删除。"
+    },
+    {
+      "title": "诊断：",
+      "text": "在屏幕上显示 CPU 和 RSX 温度、帧率、风扇转速和下载速度。"
+    },
+    {
+      "title": "详情页：",
+      "text": "封面下方是关键信息，图片排成一行，还能看到有多少媒体和玩家给游戏打过分。"
+    },
+    {
+      "title": "更新检查：",
+      "text": "PKG Manager 启动后不久就会提示自己的新版本。"
+    },
+    {
+      "title": "更快：",
+      "text": "重新打开标签页瞬间完成，日文、中文和韩文文字不再卡顿。"
+    }
+  ],
+  "screenshots": [
+    "其他标签页显示你添加的列表，带封面（这里的标题是虚构的）",
+    "详情页：简介、发行商、发售日期、类型和人数",
+    "排序与筛选：一个“排序”列表，以及地区、类型、评分和安装状态筛选器",
+    "下载：每个文件 4 个连接，队列可以调整顺序",
+    "潮汐主题，7 款主题之一",
+    "外观与声音：主题、颜色、网格大小、音乐和音效"
+  ],
+  "video_play_label": "播放 PKG Manager 2.7 预告片",
+  "video_link_label": "在 YouTube 上观看 PKG Manager 2.7 预告片",
+  "ui": {
+    "download": "下载",
+    "download_named": "下载 {name}",
+    "no_release": "尚未发布",
+    "first_release_html": "第一个版本将发布在<a href=\"{releases}\">发布页面</a>。",
+    "all_releases": "所有版本",
+    "nightly": "测试版（每夜构建）",
+    "needs": "可在装有 HEN 或 CFW 的 PS3 上运行，也可在 RPCS3 模拟器中运行。",
+    "version": "版本",
+    "released": "发布日期",
+    "size": "大小",
+    "whats_new": "{version} 的新功能",
+    "every_change": "此版本的全部更改",
+    "every_change_release": "本次发布的全部更改",
+    "no_notes": "此版本暂无说明。",
+    "release_on_github": "在 GitHub 上查看此版本",
+    "see_releases": "查看所有版本",
+    "watch_tour": "观看介绍视频",
+    "fine": "免费开源。适用于装有 HEN 或 CFW 的 PS3 以及 RPCS3 模拟器。",
+    "new": "新版",
+    "badge": "版本 {version}：{name}",
+    "new_in": "{version} 新增：{name}",
+    "and_more": "还有更多",
+    "video": "视频",
+    "screenshots": "截图",
+    "languages": "语言",
+    "footer_license_html": "基于 <a href=\"{license}\">GNU GPL v3</a> 的自由软件。<a href=\"{repo}\">源代码在 GitHub 上</a>。",
+    "footer_legal": "不附带任何游戏：唯一内置的列表是免费的自制软件目录。与 Sony Interactive Entertainment 无关，也未获其认可。"
+  },
+  "months": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+  ],
+  "date": "{year}年{month}{day}日"
+}

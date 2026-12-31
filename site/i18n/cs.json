@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager pro PS3: správce homebrew a instalace PKG balíčků",
+  "description": "Procházejte vestavěný katalog homebrew, přidávejte vlastní seznamy a stahujte balíčky pro PS3 do konzole nebo do počítače.",
+  "new_name": "Homebrew edice",
+  "new_lead": "Velká aktualizace. Karta Homebrew má teď vlastní katalog, homebrew, který už máte, dostává aktualizace a stažené soubory se ověřují kontrolním součtem SHA-256, pokud ho mají.",
+  "hero_alt": "PKG Manager 2.0: Emulátory na kartě Homebrew, mimo jiné ScummVM, Cell64, PPSSPP a pSNES",
+  "highlights": [
+    {
+      "title": "Katalog homebrew přímo v aplikaci",
+      "text": "Karta Homebrew začíná bezplatnými homebrew aplikacemi, emulátory a hrami, převzatými přímo z vydání jejich autorů a obnovovanými každých 6 hodin. Žádné hledání seznamů, žádné opisování adres.",
+      "alt": "Karta Homebrew v motivu Žár: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN a Movian"
+    },
+    {
+      "title": "Aktualizace vašeho homebrew",
+      "text": "U nainstalovaných aplikací se zobrazí „Je dostupná aktualizace“, jakmile vyjde novější verze. Na jejich stránce uvidíte verzi, kterou máte, a volbu „Stáhnout aktualizaci“.",
+      "alt": "Stránka aplikace Apollo Save Tool: Je dostupná aktualizace, verze 2.4.0 oproti nainstalované 02.10"
+    },
+    {
+      "title": "Procházení podle kategorií",
+      "text": "Nástroje, média, emulátory, hry a další, v nabídce „Řazení a filtr“. V RPCS3 jsou aplikace, které potřebují skutečnou konzoli, označené „Skutečná PS3“.",
+      "alt": "Kategorie homebrew: Vše, Nástroje, Média, Emulátory, Hry a Ostatní, u každé s počtem aplikací"
+    },
+    {
+      "title": "Ověřená stahování, instalace naráz",
+      "text": "Když seznam uvádí kontrolní součet SHA-256, jako většina katalogu, stažený soubor se podle něj ověří, a pokud nesouhlasí, smaže se. Tlačítkem START nainstalujete všechna dokončená stahování najednou.",
+      "alt": "Karta Stahování: Apollo Save Tool a ezRemote Client připravené k instalaci, s volbou Nainstalovat vše na tlačítku START"
+    },
+    {
+      "title": "Nový vzhled, jednodušší nastavení",
+      "text": "Karty tvoří sloupec ikon, homebrew bez obalu dostane ikonu podle druhu aplikace a Nastavení má čtyři části. Na XMB má PKG Manager novou ikonu, pozadí i hudební ukázku a ikonu si vyberete sami: Krabice s ovladačem, Ozubené kolo, nebo Krabice.",
+      "alt": "Nastavení ve čtyřech částech: Obecné, Obsah, Vzhled a zvuk a Systém"
+    }
+  ],
+  "more": [
+    {
+      "title": "Řazení a filtr:",
+      "text": "jediný seznam „Řadit podle“, filtr „Stav instalace“ a „Zrušit filtry“."
+    },
+    {
+      "title": "Hledání:",
+      "text": "na tlačítku □, s volbou „Zkusím štěstí“ vedle vyhledávacího pole."
+    },
+    {
+      "title": "Volné místo:",
+      "text": "na stránkách obchodu a titulů, červeně, když se titul nevejde."
+    },
+    {
+      "title": "USB disky:",
+      "text": "tlačítky ← a → zvolíte konzoli nebo USB disk a po instalaci můžete PKG smazat."
+    },
+    {
+      "title": "Diagnostika:",
+      "text": "teplota CPU a RSX, snímková frekvence, otáčky ventilátoru a rychlost stahování přímo na obrazovce."
+    },
+    {
+      "title": "Stránky titulů:",
+      "text": "hlavní údaje pod obalem, obrázky v řadě a počet kritiků a hráčů, kteří hru hodnotili."
+    },
+    {
+      "title": "Kontrola aktualizací:",
+      "text": "PKG Manager nabídne svou novou verzi krátce po spuštění."
+    },
+    {
+      "title": "Rychlejší:",
+      "text": "znovu otevřená karta se zobrazí okamžitě a japonský, čínský a korejský text už nezpůsobuje zasekávání."
+    }
+  ],
+  "screenshots": [
+    "Všechny ostatní karty zobrazují seznamy, které přidáte, i s obaly (tituly jsou tu smyšlené)",
+    "Stránka titulu: přehled, vydavatel, datum vydání, žánr a počet hráčů",
+    "Řazení a filtr: jediný seznam „Řadit podle“ a filtry podle regionu, žánru, skóre a stavu instalace",
+    "Stahování: 4 připojení na soubor a fronta, kterou si můžete přeskládat",
+    "Motiv Příliv, jeden ze 7",
+    "Vzhled a zvuk: motiv, barvy, velikost mřížky, hudba a zvukové efekty"
+  ],
+  "video_play_label": "Přehrát trailer PKG Manageru 2.7",
+  "video_link_label": "Podívat se na trailer PKG Manageru 2.7 na YouTube",
+  "ui": {
+    "download": "Stáhnout",
+    "download_named": "Stáhnout {name}",
+    "no_release": "Zatím žádné vydání",
+    "first_release_html": "První verze se objeví na <a href=\"{releases}\">stránce Releases</a>.",
+    "all_releases": "Všechna vydání",
+    "nightly": "Testovací sestavení (nightly)",
+    "needs": "Funguje na PS3 s HEN nebo CFW a v emulátoru RPCS3.",
+    "version": "Verze",
+    "released": "Vydáno",
+    "size": "Velikost",
+    "whats_new": "Co je nového ve verzi {version}",
+    "every_change": "Všechny změny v této verzi",
+    "every_change_release": "Všechny změny v tomto vydání",
+    "no_notes": "K této verzi nejsou žádné poznámky.",
+    "release_on_github": "Toto vydání na GitHubu",
+    "see_releases": "Zobrazit vydání",
+    "watch_tour": "Podívat se na prohlídku",
+    "fine": "Zdarma a s otevřeným zdrojovým kódem. Pro PS3 s HEN nebo CFW a pro emulátor RPCS3.",
+    "new": "Novinka",
+    "badge": "Verze {version}: {name}",
+    "new_in": "Novinky ve verzi {version}: {name}",
+    "and_more": "A další novinky",
+    "video": "Video",
+    "screenshots": "Snímky obrazovky",
+    "languages": "Jazyky",
+    "footer_license_html": "Svobodný software pod licencí <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Zdrojový kód na GitHubu</a>.",
+    "footer_legal": "Neobsahuje žádné hry: jediným vestavěným seznamem je bezplatný katalog homebrew. Není spojen se společností Sony Interactive Entertainment ani jí není podporován."
+  },
+  "months": [
+    "ledna",
+    "února",
+    "března",
+    "dubna",
+    "května",
+    "června",
+    "července",
+    "srpna",
+    "září",
+    "října",
+    "listopadu",
+    "prosince"
+  ],
+  "date": "{day}. {month} {year}"
+}

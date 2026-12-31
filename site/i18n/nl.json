@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager voor PS3: homebrew-pakketbeheer en PKG-installer",
+  "description": "Blader door de ingebouwde homebrew-catalogus, voeg je eigen lijsten toe en download PS3-pakketten op je console of computer.",
+  "new_name": "Homebrew-editie",
+  "new_lead": "Een grote update. Het tabblad Homebrew heeft nu een eigen catalogus, de homebrew die je al hebt krijgt updates, en downloads worden gecontroleerd met hun SHA-256-checksum als die er is.",
+  "hero_alt": "PKG Manager 2.0: de Emulators op het tabblad Homebrew, met ScummVM, Cell64, PPSSPP, pSNES en meer",
+  "highlights": [
+    {
+      "title": "Een homebrew-catalogus, standaard ingebouwd",
+      "text": "Het tabblad Homebrew begint met gratis homebrew-apps, emulators en games, rechtstreeks uit de releases van hun makers en elke 6 uur ververst. Geen lijst zoeken, geen adres intypen.",
+      "alt": "Het tabblad Homebrew in het thema Gloed: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN en Movian"
+    },
+    {
+      "title": "Updates voor je homebrew",
+      "text": "Bij geïnstalleerde apps staat Update beschikbaar zodra er een nieuwere versie is. Op hun pagina zie je welke versie je hebt en kun je kiezen voor Update downloaden.",
+      "alt": "De pagina van Apollo Save Tool: Update beschikbaar, versie 2.4.0 tegenover de geïnstalleerde 02.10"
+    },
+    {
+      "title": "Bladeren per categorie",
+      "text": "Tools, media, emulators, games en meer, via Sorteer & filter. In RPCS3 krijgen apps die een echte console nodig hebben het label Echte PS3.",
+      "alt": "Homebrew-categorieën: Alle, Tools, Media, Emulators, Games en Overig, met het aantal apps per categorie"
+    },
+    {
+      "title": "Gecontroleerde downloads, in één keer geïnstalleerd",
+      "text": "Geeft een lijst een SHA-256-checksum mee, zoals het grootste deel van de catalogus, dan wordt de download daarmee gecontroleerd en gewist als hij niet klopt. Met START installeer je alle voltooide downloads tegelijk.",
+      "alt": "Het tabblad Downloads: Apollo Save Tool en ezRemote Client klaar om te installeren, met Alles installeren onder START"
+    },
+    {
+      "title": "Een nieuw uiterlijk, eenvoudigere instellingen",
+      "text": "De tabbladen zijn een kolom met pictogrammen, homebrew zonder cover krijgt een pictogram dat bij het soort app past, en Instellingen heeft vier secties. Op de XMB heeft PKG Manager een nieuw pictogram, een nieuwe achtergrond en een nieuw muziekfragment, en het pictogram kies je zelf: Doos met controller, Tandwiel of Doos.",
+      "alt": "Instellingen in vier secties: Algemeen, Inhoud, Uiterlijk en geluid en Systeem"
+    }
+  ],
+  "more": [
+    {
+      "title": "Sorteer & filter:",
+      "text": "één lijst Sortering, een filter Installatiestatus en Filters wissen."
+    },
+    {
+      "title": "Zoeken:",
+      "text": "onder □, met Ik doe een gok naast het zoekveld."
+    },
+    {
+      "title": "Vrije ruimte:",
+      "text": "op de winkel- en titelpagina's, in het rood als een titel niet past."
+    },
+    {
+      "title": "USB-schijven:",
+      "text": "kies met ← en → de console of een USB-schijf, en verwijder een PKG zodra het is geïnstalleerd."
+    },
+    {
+      "title": "Diagnose:",
+      "text": "CPU- en RSX-temperatuur, framerate, ventilatorsnelheid en downloadsnelheid op het scherm."
+    },
+    {
+      "title": "Titelpagina's:",
+      "text": "de belangrijkste gegevens onder de cover, afbeeldingen op een rij, en hoeveel critici en spelers een game hebben beoordeeld."
+    },
+    {
+      "title": "Updatecontrole:",
+      "text": "PKG Manager biedt kort na het starten zijn eigen nieuwe versies aan."
+    },
+    {
+      "title": "Sneller:",
+      "text": "een tabblad opnieuw openen gaat direct, en Japanse, Chinese en Koreaanse tekst hapert niet meer."
+    }
+  ],
+  "screenshots": [
+    "Alle andere tabbladen tonen de lijsten die je toevoegt, met covers (hier met verzonnen titels)",
+    "De pagina van een titel: overzicht, uitgever, releasedatum, genre en spelers",
+    "Sorteer & filter: één lijst Sortering, en filters voor regio, genre, score en installatiestatus",
+    "Downloads: 4 verbindingen per bestand, en een wachtrij die je kunt herschikken",
+    "Het thema Getij, een van de 7",
+    "Uiterlijk en geluid: thema, kleuren, rastergrootte, muziek en geluidseffecten"
+  ],
+  "video_play_label": "Speel de trailer van PKG Manager 2.7 af",
+  "video_link_label": "Bekijk de trailer van PKG Manager 2.7 op YouTube",
+  "ui": {
+    "download": "Downloaden",
+    "download_named": "{name} downloaden",
+    "no_release": "Nog geen release",
+    "first_release_html": "De eerste versie komt op de <a href=\"{releases}\">Releases-pagina</a>.",
+    "all_releases": "Alle releases",
+    "nightly": "Testversies (nightly)",
+    "needs": "Werkt op een PS3 met HEN of CFW, en in de RPCS3-emulator.",
+    "version": "Versie",
+    "released": "Uitgebracht",
+    "size": "Grootte",
+    "whats_new": "Nieuw in {version}",
+    "every_change": "Alle wijzigingen in deze versie",
+    "every_change_release": "Alle wijzigingen in deze release",
+    "no_notes": "Geen notities voor deze versie.",
+    "release_on_github": "Deze release op GitHub",
+    "see_releases": "Bekijk de releases",
+    "watch_tour": "Bekijk de rondleiding",
+    "fine": "Gratis en open source. Voor een PS3 met HEN of CFW, en de RPCS3-emulator.",
+    "new": "Nieuw",
+    "badge": "Versie {version}: {name}",
+    "new_in": "Nieuw in {version}: {name}",
+    "and_more": "En meer",
+    "video": "Video",
+    "screenshots": "Screenshots",
+    "languages": "Talen",
+    "footer_license_html": "Vrije software onder de <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Broncode op GitHub</a>.",
+    "footer_legal": "Er zitten geen games bij: de enige ingebouwde lijst is de gratis homebrew-catalogus. Niet verbonden aan of goedgekeurd door Sony Interactive Entertainment."
+  },
+  "months": [
+    "januari",
+    "februari",
+    "maart",
+    "april",
+    "mei",
+    "juni",
+    "juli",
+    "augustus",
+    "september",
+    "oktober",
+    "november",
+    "december"
+  ],
+  "date": "{day} {month} {year}"
+}

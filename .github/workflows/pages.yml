@@ -104,3 +104,25 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      # IndexNow: one request tells Bing, Yandex, Naver and Seznam that the page changed, in every
+      # language (the addresses of its sitemap). The key is public: it is read here from the site,
+      # where the engines read it too. A refusal is a warning, not a failed deploy.
+      - name: Tell the search engines that the page changed
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          key="$(curl -fsSL --max-time 30 "${PAGE_URL}indexnow-key.txt" | tr -d '[:space:]')" || key=""
+          pages="$(curl -fsSL --max-time 30 "${PAGE_URL}sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<[^>]*>//g')" || pages=""
+          if [ -z "$key" ] || [ -z "$pages" ]; then
+            echo "::warning::${PAGE_URL}indexnow-key.txt or sitemap.xml is not on the site yet: IndexNow was not told"
+            exit 0
+          fi
+          host="${PAGE_URL#https://}"
+          body="$(printf '%s\n' "$pages" | jq -R . | jq -s --arg host "${host%%/*}" --arg key "$key" \
+            --arg where "${PAGE_URL}indexnow-key.txt" '{host: $host, key: $key, keyLocation: $where, urlList: .}')"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$body")" || status="no answer"
+          case "$status" in
+            200|202) echo "IndexNow took the page's addresses ($status)" ;;
+            *) echo "::warning::IndexNow answered $status for $PAGE_URL" ;;
+          esac

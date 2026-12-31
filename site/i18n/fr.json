@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager pour PS3 : installer des PKG et des homebrews",
+  "description": "Parcourez le catalogue Homebrew intégré, ajoutez vos listes et téléchargez des paquets PS3 sur votre console ou votre ordinateur.",
+  "new_name": "Édition Homebrew",
+  "new_lead": "Une mise à jour majeure. L’onglet Homebrew a désormais son propre catalogue, vos homebrews reçoivent des mises à jour et les téléchargements sont vérifiés par leur somme de contrôle SHA-256 quand il y en a une.",
+  "hero_alt": "PKG Manager 2.0 : les Émulateurs de l’onglet Homebrew, avec ScummVM, Cell64, PPSSPP, pSNES et d’autres",
+  "highlights": [
+    {
+      "title": "Un catalogue de homebrews intégré",
+      "text": "L’onglet Homebrew s’ouvre sur des applications, des émulateurs et des jeux homebrew gratuits, issus des publications de leurs auteurs et actualisés toutes les 6 heures. Aucune liste à chercher, aucune adresse à saisir.",
+      "alt": "L’onglet Homebrew avec le thème Braise : multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN et Movian"
+    },
+    {
+      "title": "Des mises à jour pour vos homebrews",
+      "text": "Les applications installées affichent Mise à jour disponible dès qu’une version plus récente est sortie. Leur page indique la version que vous avez et propose Télécharger la mise à jour.",
+      "alt": "La page d’Apollo Save Tool : Mise à jour disponible, version 2.4.0 contre la 02.10 installée"
+    },
+    {
+      "title": "Parcourez par catégorie",
+      "text": "Utilitaires, médias, émulateurs, jeux et plus encore, depuis Tri et filtre. Dans RPCS3, les applications qui demandent une vraie console portent la mention Vraie PS3.",
+      "alt": "Les catégories de homebrews : Tout, Utilitaires, Médias, Émulateurs, Jeux et Autre, avec le nombre d’applications de chacune"
+    },
+    {
+      "title": "Des téléchargements vérifiés, installés d’un coup",
+      "text": "Quand une liste fournit une somme de contrôle SHA-256, comme presque tout le catalogue, le téléchargement est vérifié et supprimé s’il ne correspond pas. START installe d’un coup tous les téléchargements terminés.",
+      "alt": "L’onglet Téléchargements : Apollo Save Tool et ezRemote Client prêts à installer, avec Tout installer sur START"
+    },
+    {
+      "title": "Un nouveau look, des paramètres plus simples",
+      "text": "Les onglets forment une colonne d’icônes, les homebrews sans jaquette reçoivent une icône selon leur type, et les Paramètres comptent quatre sections. Sur le XMB, PKG Manager a une nouvelle icône, un nouveau fond et un nouvel extrait musical, et c’est vous qui choisissez l’icône : Carton à manette, Engrenage ou Carton.",
+      "alt": "Les Paramètres en quatre sections : Général, Contenu, Apparence et son, Système"
+    }
+  ],
+  "more": [
+    {
+      "title": "Tri et filtre :",
+      "text": "une seule liste Trier par, un filtre État d'installation et Effacer les filtres."
+    },
+    {
+      "title": "Recherche :",
+      "text": "sur □, avec J'ai de la chance à côté du champ de recherche."
+    },
+    {
+      "title": "Espace libre :",
+      "text": "sur les pages de la boutique et des titres, en rouge quand un titre ne tient pas."
+    },
+    {
+      "title": "Clés USB :",
+      "text": "choisissez la console ou une clé USB avec ← et →, et supprimez un PKG une fois installé."
+    },
+    {
+      "title": "Diagnostic :",
+      "text": "température du CPU et du RSX, images par seconde, vitesse du ventilateur et débit de téléchargement à l’écran."
+    },
+    {
+      "title": "Pages des titres :",
+      "text": "l’essentiel sous la jaquette, les images sur une ligne, et le nombre de critiques et de joueurs qui ont noté un jeu."
+    },
+    {
+      "title": "Mises à jour :",
+      "text": "PKG Manager vous propose ses nouvelles versions peu après son démarrage."
+    },
+    {
+      "title": "Plus rapide :",
+      "text": "rouvrir un onglet est instantané, et les textes en japonais, chinois et coréen ne provoquent plus de ralentissements."
+    }
+  ],
+  "screenshots": [
+    "Tous les autres onglets affichent les listes que vous ajoutez, avec leurs jaquettes (titres fictifs ici)",
+    "La page d’un titre : présentation, éditeur, date de sortie, genre et joueurs",
+    "Tri et filtre : une seule liste Trier par, et des filtres par région, genre, note et état d’installation",
+    "Téléchargements : 4 connexions par fichier, et une file que vous pouvez réorganiser",
+    "Le thème Marée, l’un des 7",
+    "Apparence et son : thème, couleurs, taille de la grille, musique et effets sonores"
+  ],
+  "video_play_label": "Lire la bande-annonce de PKG Manager 2.7",
+  "video_link_label": "Regarder la bande-annonce de PKG Manager 2.7 sur YouTube",
+  "ui": {
+    "download": "Télécharger",
+    "download_named": "Télécharger {name}",
+    "no_release": "Pas encore de version",
+    "first_release_html": "La première version sera disponible sur la <a href=\"{releases}\">page des versions</a>.",
+    "all_releases": "Toutes les versions",
+    "nightly": "Versions de test (nightly)",
+    "needs": "Fonctionne sur une PS3 avec HEN ou CFW, et dans l’émulateur RPCS3.",
+    "version": "Version",
+    "released": "Sortie",
+    "size": "Taille",
+    "whats_new": "Nouveautés de la version {version}",
+    "every_change": "Tous les changements de cette version",
+    "every_change_release": "Tous les changements de cette version",
+    "no_notes": "Pas de notes pour cette version.",
+    "release_on_github": "Cette version sur GitHub",
+    "see_releases": "Voir les versions",
+    "watch_tour": "Regarder la présentation",
+    "fine": "Gratuit et open source. Pour une PS3 avec HEN ou CFW, et l’émulateur RPCS3.",
+    "new": "Nouveau",
+    "badge": "Version {version} : {name}",
+    "new_in": "Nouveau dans la version {version} : {name}",
+    "and_more": "Et aussi",
+    "video": "Vidéo",
+    "screenshots": "Captures d’écran",
+    "languages": "Langues",
+    "footer_license_html": "Logiciel libre sous licence <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Code source sur GitHub</a>.",
+    "footer_legal": "Aucun jeu n’est fourni : la seule liste intégrée est le catalogue de homebrews gratuits. Sans lien avec Sony Interactive Entertainment, qui n’a ni approuvé ni cautionné ce logiciel."
+  },
+  "months": [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre"
+  ],
+  "date": "{day} {month} {year}"
+}

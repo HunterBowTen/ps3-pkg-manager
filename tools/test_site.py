@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
@@ -35,7 +36,105 @@ class Build(unittest.TestCase):
         self.tmp.cleanup()
 
     def build(self, release, notes=""):
-        return site.build(data("README.md"), data("readme.html"), release, notes, self.out, REPO)
+        with redirect_stderr(io.StringIO()) as err:  # the saved README is older than the translations
+            page = site.build(data("README.md"), data("readme.html"), release, notes, self.out, REPO)
+        for line in err.getvalue().splitlines():
+            if "show them in English" not in line:
+                print(line, file=sys.stderr)
+        return page
+
+
+class Languages(Build):
+    """The page in the other languages: site/i18n/<folder>.json and <folder>.html."""
+    URL = "https://hunterbowten.github.io/ps3-pkg-manager/"
+
+    def setUp(self):
+        super().setUp()
+        self.release = site.load_release(os.path.join(DATA, "release.json"))
+        # The saved README is older than the translations: build them as if they were made from it.
+        with mock.patch.object(site, "readme_source", return_value=self.source()):
+            self.english = self.build(self.release, data("notes.html"))
+
+    @staticmethod
+    def source():
+        with open(os.path.join(site.I18N_DIR, "de.html"), encoding="utf-8") as f:
+            return re.search(r"source (\w+)", f.read()).group(1)
+
+    def page(self, folder):
+        with open(os.path.join(self.out, folder, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_every_language_has_its_page(self):
+        english = site.english_texts(site.readme_description(data("README.md")))
+        for folder, hreflang, name in site.LANGUAGES[1:]:
+            page, texts = self.page(folder), site.load_texts(folder, english)
+            self.assertIn(f'<html lang="{hreflang}">', page, folder)
+            self.assertIn(f"<title>{site.esc(texts['page_title'])}</title>", page, folder)
+            self.assertIn(f'<link rel="canonical" href="{self.URL}{folder}/">', page)
+            self.assertNotEqual(texts["page_title"], english["page_title"], folder)
+            self.assertNotIn("${", page, folder)
+            self.assertNotRegex(page, r"\{[a-z_]+\}", folder)
+            self.assertIn(f'aria-current="true">{name}</a>', page, folder)
+            self.assertNotIn('<section class="readme" lang="en">', page, folder)
+            self.assertEqual(page.count("<div"), page.count("</div>"), folder)
+            schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
+            self.assertEqual(schema["inLanguage"], hreflang)
+            self.assertEqual(schema["url"], f"{self.URL}{folder}/")
+            self.assertEqual(schema["description"], texts["description"])
+
+    def test_the_translations_are_of_this_readme(self):
+        with open(os.path.join(site.ROOT, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(site.check_languages(readme), 0, out.getvalue())
+
+    def test_a_language_page_finds_the_sites_files(self):
+        page = self.page("de")
+        self.assertIn('<link rel="stylesheet" href="../style.css">', page)
+        self.assertIn('<script src="../lightbox.js" defer></script>', page)
+        self.assertIn('src="../img/ICON0.PNG"', page)
+        self.assertIn('<a href=".././" lang="en" hreflang="en">English</a>', page)
+        self.assertIn('<a href="../fr/" lang="fr" hreflang="fr">Français</a>', page)
+        self.assertIn(' href="#video"', page)                         # links inside the page stay
+        self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/releases"', page)
+        for url in re.findall(r'\b(?:src|href)="(\.\./[^"#]*)"', page):  # and every file is there
+            self.assertTrue(os.path.exists(os.path.normpath(os.path.join(self.out, "de", url))), url)
+        with open(os.path.join(self.out, "lightbox.js"), encoding="utf-8") as f:
+            self.assertIn('a[href^="../img/"]', f.read())             # its pictures open in the viewer too
+
+    def test_every_page_names_the_others(self):
+        for page in (self.english, self.page("ja")):
+            links = re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
+            self.assertEqual(len(links), len(site.LANGUAGES) + 1)
+            self.assertIn(("x-default", self.URL), links)
+            self.assertIn(("zh-Hant", self.URL + "zh-hant/"), links)
+        self.assertIn('<a href="de/" lang="de" hreflang="de">Deutsch</a>', self.english)
+        self.assertIn('<a href="./" lang="en" hreflang="en" aria-current="true">English</a>', self.english)
+
+    def test_the_notes_stay_english_and_say_so(self):
+        self.assertIn('<div class="markdown-body" lang="en">', self.page("es"))
+        self.assertNotIn('<div class="markdown-body" lang="en">', self.english)
+
+    def test_sections_of_an_older_readme_are_shown_in_english(self):
+        with redirect_stderr(io.StringIO()) as err:
+            site.build(data("README.md"), data("readme.html"), self.release, data("notes.html"), self.out, REPO)
+        self.assertIn("show them in English", err.getvalue())
+        page = self.page("fr")
+        self.assertIn('<section class="readme" lang="en">', page)
+        self.assertIn('<html lang="fr">', page)
+
+    def test_a_translation_keeps_the_names_and_tags(self):
+        english = site.english_texts("d")
+        broken = json.loads(json.dumps(english))
+        broken["ui"]["new_in"] = "New"
+        problems = []
+        site.same_shape(english, broken, "", problems)
+        self.assertEqual(problems, ["ui.new_in: its {names} or tags differ from the English ones"])
+
+    def test_dates(self):
+        with mock.patch.object(site, "_t", {"months": [f"m{i}" for i in range(1, 13)], "date": "{year}/{month}/{day}"}):
+            self.assertEqual(site.local_date("2027-01-05T10:00:00Z"), "2027/m1/5")
+            self.assertEqual(site.local_date(""), "")
 
 
 class Release(Build):
@@ -46,13 +145,14 @@ class Release(Build):
 
     def test_files(self):
         for name in ("index.html", "sitemap.xml", "style.css", "video.js", "lightbox.js", ".nojekyll", "img/ICON0.PNG",
+                     "indexnow-key.txt", "de/index.html", "pt-br/index.html", "zh-hant/index.html",
                      "img/video-poster.jpg",
                      "img/homebrew-catalog.png", "img/homebrew-update.png", "img/homebrew-categories.png",
                      "img/downloads-install-all.png", "img/theme-ember.png", "img/settings.png",
                      "img/store-grid.png", "img/game-details.png", "img/downloads.png"):
             self.assertTrue(os.path.isfile(os.path.join(self.out, name)), name)
         total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(self.out) for f in fs)
-        self.assertLess(total, 1_500_000)
+        self.assertLess(total, 2_500_000)  # 19 languages of the page
 
     def test_download_button(self):
         self.assertIn('<a class="button" href="https://github.com/HunterBowTen/ps3-pkg-manager/releases/download/'
@@ -90,8 +190,8 @@ class Release(Build):
 
     def test_video_schema(self):
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.page, re.S)
-        self.assertEqual(len(blocks), 1)
-        schema = json.loads(blocks[0])
+        self.assertEqual(len(blocks), 2)  # the app, in the head, then the video
+        schema = json.loads(blocks[1])
         self.assertEqual(schema["@type"], "VideoObject")
         self.assertEqual(schema["name"], site.VIDEO_TITLE)
         self.assertEqual(schema["thumbnailUrl"],
@@ -100,13 +200,32 @@ class Release(Build):
         self.assertRegex(schema["uploadDate"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
         self.assertRegex(schema["duration"], r"^PT(\d+M)?\d+S$")
 
+    def test_the_app_for_search_engines(self):
+        head = self.page[:self.page.index("</head>")]
+        schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S).group(1))
+        info = site.release_info(self.release)
+        self.assertEqual(schema["@type"], "SoftwareApplication")
+        self.assertEqual(schema["name"], "PKG Manager for PS3")
+        self.assertEqual(schema["url"], "https://hunterbowten.github.io/ps3-pkg-manager/")
+        self.assertEqual(schema["softwareVersion"], info["version"])
+        self.assertEqual(schema["datePublished"], self.release["published_at"])
+        self.assertEqual(schema["downloadUrl"], info["asset_url"])
+        self.assertEqual(schema["offers"]["price"], "0")
+        self.assertEqual(schema["sameAs"], ["https://github.com/HunterBowTen/ps3-pkg-manager"])
+        self.assertTrue(schema["description"].startswith("A package manager for the PlayStation 3:"))
+
+    def test_the_indexnow_key(self):
+        # The engines accept 8 to 128 characters of a-z, A-Z, 0-9 and "-", and the file holds only the key.
+        with open(os.path.join(self.out, "indexnow-key.txt"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"\A[A-Za-z0-9-]{8,128}\n?\Z")
+
     def test_page_without_a_video(self):
         with mock.patch.object(site, "VIDEO_ID", ""):
             page = self.build(self.release, data("notes.html"))
         self.assertNotIn('id="video"', page)
         self.assertNotIn('href="#video"', page)
         self.assertNotIn("video.js", page)
-        self.assertNotIn("application/ld+json", page)
+        self.assertNotIn("VideoObject", page)
         self.assertIn('id="download"', page)
 
     def test_head(self):
@@ -124,15 +243,18 @@ class Release(Build):
         self.assertIn('href="https://github.com/HunterBowTen/ps3-pkg-manager/blob/main/docs/DEVELOPMENT.md'
                       '#making-your-own-lists"', self.page)
         for url in re.findall(r'(?:href|src)="([^"]*)"', self.page):
+            if url == "./" or url.rstrip("/") in [folder for folder, *_ in site.LANGUAGES]:
+                continue  # the page in another language
             self.assertTrue(url.startswith(("#", "https://", "img/", "style.css", "video.js", "lightbox.js")), url)
 
     def test_no_third_party_requests(self):
         for tag in re.findall(r"<(?:img|link|script|iframe|source)\b[^>]*>", self.page):
-            if 'rel="canonical"' in tag:
+            if 'rel="canonical"' in tag or 'rel="alternate"' in tag:
                 continue
             self.assertNotRegex(tag, r'(?:src|href)="(?:https?:)?//', tag)
         self.assertEqual(re.findall(r"<script\b[^>]*>", self.page),
-                         ['<script src="lightbox.js" defer>', '<script type="application/ld+json">', '<script src="video.js" defer>'])
+                         ['<script src="lightbox.js" defer>', '<script type="application/ld+json">',
+                          '<script type="application/ld+json">', '<script src="video.js" defer>'])
         self.assertNotIn("camo.githubusercontent", self.page)
         self.assertNotIn("@import", data_css())
 
@@ -213,6 +335,10 @@ class NoRelease(Build):
                       'See the releases</a>', page)
         self.assertNotIn("/releases/download/", page)
         self.assertIn('id="features"', page)
+        schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
+        self.assertEqual(schema["@type"], "SoftwareApplication")
+        for key in ("softwareVersion", "datePublished", "downloadUrl"):
+            self.assertNotIn(key, schema)
 
     def test_command_line(self):
         empty = os.path.join(self.tmp.name, "release.json")
@@ -338,9 +464,12 @@ class Units(unittest.TestCase):
 
     def test_sitemap(self):
         url = "https://hunterbowten.github.io/ps3-pkg-manager/"
-        self.assertIn(f"<url><loc>{url}</loc><lastmod>2026-12-03</lastmod></url>",
-                      site.sitemap(url, {"published_at": "2026-12-03T05:55:29Z"}))
-        self.assertIn(f"<url><loc>{url}</loc></url>", site.sitemap(url, None))
+        text = site.sitemap(url, {"published_at": "2026-12-03T05:55:29Z"})
+        self.assertIn(f"<url><loc>{url}</loc><lastmod>2026-12-03</lastmod>", text)
+        self.assertEqual(text.count("<loc>"), len(site.LANGUAGES))
+        self.assertIn(f"<loc>{url}pt-br/</loc>", text)
+        self.assertEqual(text.count(f'hreflang="pt-BR" href="{url}pt-br/"'), len(site.LANGUAGES))
+        self.assertIn(f"<url><loc>{url}</loc><xhtml:link", site.sitemap(url, None))
 
     def test_sizes(self):
         self.assertEqual(site.human_size(512), "512 bytes")

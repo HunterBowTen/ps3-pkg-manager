@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager para PS3: gerenciador de homebrew e instalador de PKG",
+  "description": "Navegue pelo catálogo de homebrew que já vem no app, adicione suas listas e baixe pacotes no seu PS3 desbloqueado ou no computador.",
+  "new_name": "Edição Homebrew",
+  "new_lead": "Uma atualização e tanto. A aba Homebrew agora tem catálogo próprio, o homebrew que você já tem recebe atualizações e os downloads são conferidos com o checksum SHA-256, quando houver.",
+  "hero_alt": "PKG Manager 2.0: os Emuladores da aba Homebrew, com ScummVM, Cell64, PPSSPP, pSNES e outros",
+  "highlights": [
+    {
+      "title": "Um catálogo de homebrew que já vem pronto",
+      "text": "A aba Homebrew já abre com apps, emuladores e jogos homebrew gratuitos, tirados dos lançamentos dos próprios autores e atualizados a cada 6 horas. Nada de procurar lista nem digitar endereço.",
+      "alt": "A aba Homebrew no tema Brasa: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN e Movian"
+    },
+    {
+      "title": "Atualizações para o seu homebrew",
+      "text": "Os apps instalados mostram Atualização disponível quando sai uma versão mais nova. A página de cada um mostra a versão que você tem e oferece Baixar atualização.",
+      "alt": "A página do Apollo Save Tool: Atualização disponível, versão 2.4.0 contra a 02.10 instalada"
+    },
+    {
+      "title": "Navegue por categoria",
+      "text": "Utilitários, mídia, emuladores, jogos e mais, em Ordem e filtro. No RPCS3, os apps que precisam de um console de verdade vêm marcados com PS3 real.",
+      "alt": "Categorias homebrew: Todos, Utilitários, Mídia, Emuladores, Jogos e Outros, com a quantidade de apps em cada uma"
+    },
+    {
+      "title": "Downloads conferidos, instalados de uma vez",
+      "text": "Quando a lista traz um checksum SHA-256, como em quase todo o catálogo, o download é conferido com ele e apagado se não bater. O START instala de uma vez todos os downloads concluídos.",
+      "alt": "A aba Downloads: Apollo Save Tool e ezRemote Client prontos para instalar, com Instalar tudo no START"
+    },
+    {
+      "title": "Visual novo, ajustes mais simples",
+      "text": "As abas viraram uma coluna de ícones, o homebrew sem capa ganha um ícone do seu tipo de app e os Ajustes têm quatro seções. No XMB, o PKG Manager tem ícone, fundo e prévia de música novos, e o ícone é você quem escolhe: Caixa com controle, Engrenagem ou Caixa.",
+      "alt": "Os Ajustes em quatro seções: Geral, Conteúdo, Aparência e som e Sistema"
+    }
+  ],
+  "more": [
+    {
+      "title": "Ordem e filtro:",
+      "text": "uma só lista Ordenar, um filtro Status de instalação e Limpar filtros."
+    },
+    {
+      "title": "Busca:",
+      "text": "no □, com Estou com sorte ao lado do campo de busca."
+    },
+    {
+      "title": "Espaço livre:",
+      "text": "nas páginas da loja e dos títulos, em vermelho quando um título não cabe."
+    },
+    {
+      "title": "Drives USB:",
+      "text": "escolha o console ou um drive USB com ← e →, e apague o PKG depois de instalar."
+    },
+    {
+      "title": "Diagnóstico:",
+      "text": "temperatura da CPU e do RSX, taxa de quadros, velocidade do cooler e velocidade de download na tela."
+    },
+    {
+      "title": "Páginas dos títulos:",
+      "text": "os dados principais embaixo da capa, imagens lado a lado e quantos críticos e jogadores avaliaram o jogo."
+    },
+    {
+      "title": "Busca por atualizações:",
+      "text": "o PKG Manager oferece suas próprias versões novas logo depois de abrir."
+    },
+    {
+      "title": "Mais rápido:",
+      "text": "reabrir uma aba é instantâneo, e textos em japonês, chinês e coreano não travam mais."
+    }
+  ],
+  "screenshots": [
+    "As outras abas mostram as listas que você adiciona, com capas (aqui, títulos inventados)",
+    "A página de um título: visão geral, editora, data de lançamento, gênero e jogadores",
+    "Ordem e filtro: uma só lista Ordenar e filtros de região, gênero, nota e status de instalação",
+    "Downloads: 4 conexões por arquivo e uma fila que você pode reordenar",
+    "O tema Maré, um dos 7",
+    "Aparência e som: tema, cores, tamanho da grade, música e efeitos sonoros"
+  ],
+  "video_play_label": "Reproduzir o trailer do PKG Manager 2.7",
+  "video_link_label": "Assistir ao trailer do PKG Manager 2.7 no YouTube",
+  "ui": {
+    "download": "Baixar",
+    "download_named": "Baixar {name}",
+    "no_release": "Nenhuma versão ainda",
+    "first_release_html": "A primeira versão vai estar na <a href=\"{releases}\">página de lançamentos</a>.",
+    "all_releases": "Todas as versões",
+    "nightly": "Builds de teste (nightly)",
+    "needs": "Roda em PS3 com HEN ou CFW e no emulador RPCS3.",
+    "version": "Versão",
+    "released": "Lançamento",
+    "size": "Tamanho",
+    "whats_new": "Novidades da {version}",
+    "every_change": "Todas as mudanças desta versão",
+    "every_change_release": "Todas as mudanças deste lançamento",
+    "no_notes": "Esta versão não tem notas.",
+    "release_on_github": "Este lançamento no GitHub",
+    "see_releases": "Ver os lançamentos",
+    "watch_tour": "Assistir ao tour",
+    "fine": "Gratuito e de código aberto. Para PS3 com HEN ou CFW e para o emulador RPCS3.",
+    "new": "Novo",
+    "badge": "Versão {version}: {name}",
+    "new_in": "Novo na {version}: {name}",
+    "and_more": "E tem mais",
+    "video": "Vídeo",
+    "screenshots": "Capturas de tela",
+    "languages": "Idiomas",
+    "footer_license_html": "Software livre sob a <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Código-fonte no GitHub</a>.",
+    "footer_legal": "Não vem com jogos: a única lista integrada é o catálogo de homebrew gratuito. Sem vínculo com a Sony Interactive Entertainment nem endosso dela."
+  },
+  "months": [
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro"
+  ],
+  "date": "{day} de {month} de {year}"
+}

@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager na PS3: menedżer homebrew i instalator PKG",
+  "description": "Przeglądaj wbudowany katalog homebrew, dodawaj własne listy i pobieraj pakiety PS3 na konsoli lub komputerze.",
+  "new_name": "Wydanie Homebrew",
+  "new_lead": "Duża aktualizacja. Karta Homebrew ma teraz własny katalog, zainstalowany homebrew dostaje aktualizacje, a pobrane pliki są sprawdzane sumą kontrolną SHA-256, jeśli jest dostępna.",
+  "hero_alt": "PKG Manager 2.0: Emulatory na karcie Homebrew, a wśród nich ScummVM, Cell64, PPSSPP, pSNES i inne",
+  "highlights": [
+    {
+      "title": "Wbudowany katalog homebrew",
+      "text": "Karta Homebrew od razu zawiera darmowe aplikacje homebrew, emulatory i gry, wzięte z wydań ich autorów i odświeżane co 6 godzin. Nie musisz szukać list ani wpisywać adresów.",
+      "alt": "Karta Homebrew w motywie Żar: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN i Movian"
+    },
+    {
+      "title": "Aktualizacje twojego homebrew",
+      "text": "Gdy wyjdzie nowsza wersja, zainstalowana aplikacja dostaje oznaczenie „Dostępna aktualizacja”. Na jej stronie zobaczysz, którą wersję masz, i znajdziesz przycisk „Pobierz aktualizację”.",
+      "alt": "Strona Apollo Save Tool: „Dostępna aktualizacja”, wersja 2.4.0 wobec zainstalowanej 02.10"
+    },
+    {
+      "title": "Przeglądaj według kategorii",
+      "text": "Narzędzia, media, emulatory, gry i inne: w menu „Sortuj i filtruj”. W RPCS3 aplikacje, które wymagają prawdziwej konsoli, mają oznaczenie „Prawdziwa PS3”.",
+      "alt": "Kategorie homebrew: Wszystko, Narzędzia, Media, Emulatory, Gry i Inne, z liczbą aplikacji w każdej"
+    },
+    {
+      "title": "Sprawdzone pobrania, instalacja za jednym razem",
+      "text": "Gdy lista podaje sumę kontrolną SHA-256, jak większość katalogu, pobrany plik jest z nią porównywany i usuwany, jeśli suma się nie zgadza. START instaluje naraz wszystkie ukończone pobrania.",
+      "alt": "Karta Pobieranie: Apollo Save Tool i ezRemote Client gotowe do instalacji, „Zainstaluj wszystko” pod START"
+    },
+    {
+      "title": "Nowy wygląd, prostsze ustawienia",
+      "text": "Karty to teraz kolumna ikon, homebrew bez okładki dostaje ikonę swojego rodzaju aplikacji, a Ustawienia mają cztery sekcje. Na XMB PKG Manager ma nową ikonę, tło i muzykę, a ikonę wybierasz samodzielnie: „Pudełko z padem”, „Zębatka” albo „Pudełko”.",
+      "alt": "Ustawienia w czterech sekcjach: Ogólne, Zawartość, Wygląd i dźwięk oraz System"
+    }
+  ],
+  "more": [
+    {
+      "title": "Sortuj i filtruj:",
+      "text": "jedna lista „Sortuj wg”, filtr „Stan instalacji” i „Wyczyść filtry”."
+    },
+    {
+      "title": "Szukaj:",
+      "text": "pod przyciskiem □, a obok pola wyszukiwania jest „Szczęśliwy traf”."
+    },
+    {
+      "title": "Wolne miejsce:",
+      "text": "na stronach sklepu i tytułów, na czerwono, gdy tytuł się nie zmieści."
+    },
+    {
+      "title": "Dyski USB:",
+      "text": "wybierz konsolę albo dysk USB przyciskami ← i →, a po instalacji usuń plik PKG."
+    },
+    {
+      "title": "Diagnostyka:",
+      "text": "temperatura CPU i RSX, liczba klatek na sekundę, obroty wentylatora i prędkość pobierania na ekranie."
+    },
+    {
+      "title": "Strony tytułów:",
+      "text": "najważniejsze informacje pod okładką, obrazy w rzędzie oraz liczba ocen krytyków i graczy."
+    },
+    {
+      "title": "Sprawdzanie aktualizacji:",
+      "text": "PKG Manager proponuje własne nowe wersje krótko po uruchomieniu."
+    },
+    {
+      "title": "Szybciej:",
+      "text": "ponowne otwarcie karty jest natychmiastowe, a tekst japoński, chiński i koreański już się nie zacina."
+    }
+  ],
+  "screenshots": [
+    "Pozostałe karty pokazują dodane przez ciebie listy, z okładkami (tytuły tutaj są zmyślone)",
+    "Strona tytułu: opis, wydawca, data wydania, gatunek i liczba graczy",
+    "Sortuj i filtruj: jedna lista „Sortuj wg” oraz filtry regionu, gatunku, oceny i stanu instalacji",
+    "Pobieranie: 4 połączenia na plik i kolejka, której kolejność możesz zmieniać",
+    "Motyw Pływ, jeden z 7",
+    "Wygląd i dźwięk: motyw, kolory, rozmiar siatki, muzyka i efekty dźwiękowe"
+  ],
+  "video_play_label": "Odtwórz zwiastun PKG Manager 2.7",
+  "video_link_label": "Obejrzyj zwiastun PKG Manager 2.7 w YouTube",
+  "ui": {
+    "download": "Pobierz",
+    "download_named": "Pobierz {name}",
+    "no_release": "Nie ma jeszcze wydania",
+    "first_release_html": "Pierwsza wersja pojawi się na <a href=\"{releases}\">stronie wydań</a>.",
+    "all_releases": "Wszystkie wydania",
+    "nightly": "Wersje testowe (nightly)",
+    "needs": "Działa na PS3 z HEN lub CFW oraz w emulatorze RPCS3.",
+    "version": "Wersja",
+    "released": "Data wydania",
+    "size": "Rozmiar",
+    "whats_new": "Co nowego w {version}",
+    "every_change": "Wszystkie zmiany w tej wersji",
+    "every_change_release": "Wszystkie zmiany w tym wydaniu",
+    "no_notes": "Brak informacji o tej wersji.",
+    "release_on_github": "To wydanie na GitHub",
+    "see_releases": "Zobacz wydania",
+    "watch_tour": "Obejrzyj prezentację",
+    "fine": "Darmowy i otwartoźródłowy. Na PS3 z HEN lub CFW oraz emulator RPCS3.",
+    "new": "Nowość",
+    "badge": "Wersja {version}: {name}",
+    "new_in": "Nowości w {version}: {name}",
+    "and_more": "I jeszcze",
+    "video": "Wideo",
+    "screenshots": "Zrzuty ekranu",
+    "languages": "Języki",
+    "footer_license_html": "Wolne oprogramowanie na licencji <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Kod źródłowy na GitHub</a>.",
+    "footer_legal": "Nie zawiera żadnych gier: jedyna wbudowana lista to katalog darmowego homebrew. Projekt nie jest powiązany z Sony Interactive Entertainment ani przez nią wspierany."
+  },
+  "months": [
+    "stycznia",
+    "lutego",
+    "marca",
+    "kwietnia",
+    "maja",
+    "czerwca",
+    "lipca",
+    "sierpnia",
+    "września",
+    "października",
+    "listopada",
+    "grudnia"
+  ],
+  "date": "{day} {month} {year}"
+}

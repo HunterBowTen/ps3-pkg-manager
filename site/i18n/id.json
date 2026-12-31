@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager untuk PS3: pengelola homebrew dan penginstal PKG",
+  "description": "Jelajahi katalog Homebrew bawaan, tambahkan daftar sendiri, dan unduh paket PS3 di konsol atau komputer.",
+  "new_name": "Edisi Homebrew",
+  "new_lead": "Pembaruan besar. Tab Homebrew kini punya katalog sendiri, homebrew yang sudah terpasang mendapat pembaruan, dan unduhan dicocokkan dengan checksum SHA-256 bila tersedia.",
+  "hero_alt": "PKG Manager 2.0: kategori Emulator di tab Homebrew, dengan ScummVM, Cell64, PPSSPP, pSNES, dan lainnya",
+  "highlights": [
+    {
+      "title": "Katalog homebrew bawaan",
+      "text": "Tab Homebrew langsung berisi aplikasi, emulator, dan game homebrew gratis, diambil dari rilis resmi pembuatnya dan diperbarui setiap 6 jam. Tak perlu mencari daftar, tak perlu mengetik alamat.",
+      "alt": "Tab Homebrew dengan tema Bara: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN, dan Movian"
+    },
+    {
+      "title": "Pembaruan untuk homebrew Anda",
+      "text": "Aplikasi yang terpasang menampilkan Pembaruan tersedia saat ada versi yang lebih baru. Halamannya menunjukkan versi yang Anda miliki dan menawarkan Unduh pembaruan.",
+      "alt": "Halaman Apollo Save Tool: Pembaruan tersedia, versi 2.4.0 dibanding versi terpasang 02.10"
+    },
+    {
+      "title": "Jelajahi per kategori",
+      "text": "Utilitas, media, emulator, game, dan lainnya, lewat Urut & filter. Di RPCS3, aplikasi yang butuh konsol sungguhan ditandai PS3 asli.",
+      "alt": "Kategori homebrew: Semua, Utilitas, Media, Emulator, Game, dan Lainnya, beserta jumlah aplikasi di tiap kategori"
+    },
+    {
+      "title": "Unduhan diperiksa, diinstal sekaligus",
+      "text": "Jika sebuah daftar menyertakan checksum SHA-256, seperti sebagian besar isi katalog, unduhan dicocokkan dengannya dan dihapus bila tidak cocok. START menginstal semua unduhan yang selesai sekaligus.",
+      "alt": "Tab Unduhan: Apollo Save Tool dan ezRemote Client siap diinstal, dengan Instal semua di START"
+    },
+    {
+      "title": "Tampilan baru, pengaturan lebih simpel",
+      "text": "Tab kini berupa deretan ikon, homebrew tanpa sampul mendapat ikon sesuai jenis aplikasinya, dan Pengaturan terbagi menjadi empat bagian. Di XMB, PKG Manager punya ikon, latar belakang, dan pratinjau musik baru, dan Anda bisa memilih ikonnya: Kotak gamepad, Roda gigi, atau Kotak.",
+      "alt": "Pengaturan dalam empat bagian: Umum, Konten, Tampilan & suara, dan Sistem"
+    }
+  ],
+  "more": [
+    {
+      "title": "Urut & filter:",
+      "text": "satu daftar Urutkan, filter Status instalasi, dan Hapus filter."
+    },
+    {
+      "title": "Pencarian:",
+      "text": "di □, dengan Saya lagi beruntung di samping kolom pencarian."
+    },
+    {
+      "title": "Ruang kosong:",
+      "text": "di halaman toko dan halaman judul, berwarna merah bila sebuah judul tidak muat."
+    },
+    {
+      "title": "Drive USB:",
+      "text": "pilih konsol atau drive USB dengan ← dan →, dan hapus PKG setelah terinstal."
+    },
+    {
+      "title": "Diagnostik:",
+      "text": "suhu CPU dan RSX, frame rate, kecepatan kipas, dan kecepatan unduh di layar."
+    },
+    {
+      "title": "Halaman judul:",
+      "text": "info penting di bawah sampul, gambar berjajar, dan jumlah kritikus serta pemain yang menilai sebuah game."
+    },
+    {
+      "title": "Pemeriksaan pembaruan:",
+      "text": "PKG Manager menawarkan versi barunya sendiri tak lama setelah dibuka."
+    },
+    {
+      "title": "Lebih cepat:",
+      "text": "membuka kembali tab kini instan, dan teks Jepang, Mandarin, dan Korea tidak lagi tersendat."
+    }
+  ],
+  "screenshots": [
+    "Tab lainnya menampilkan daftar yang Anda tambahkan, lengkap dengan sampul (judul di sini hanya rekaan)",
+    "Halaman sebuah judul: ringkasan, penerbit, tanggal rilis, genre, dan jumlah pemain",
+    "Urut & filter: satu daftar Urutkan, serta filter wilayah, genre, skor, dan status instalasi",
+    "Unduhan: 4 koneksi per file, dan antrean yang bisa diatur ulang",
+    "Tema Arus, satu dari 7 tema",
+    "Tampilan & suara: tema, warna, ukuran grid, musik, dan efek suara"
+  ],
+  "video_play_label": "Putar trailer PKG Manager 2.7",
+  "video_link_label": "Tonton trailer PKG Manager 2.7 di YouTube",
+  "ui": {
+    "download": "Unduh",
+    "download_named": "Unduh {name}",
+    "no_release": "Belum ada rilis",
+    "first_release_html": "Versi pertama akan tersedia di <a href=\"{releases}\">halaman Rilis</a>.",
+    "all_releases": "Semua rilis",
+    "nightly": "Build uji coba (nightly)",
+    "needs": "Berjalan di PS3 dengan HEN atau CFW, dan di emulator RPCS3.",
+    "version": "Versi",
+    "released": "Dirilis",
+    "size": "Ukuran",
+    "whats_new": "Yang baru di {version}",
+    "every_change": "Semua perubahan di versi ini",
+    "every_change_release": "Semua perubahan di rilis ini",
+    "no_notes": "Tidak ada catatan untuk versi ini.",
+    "release_on_github": "Rilis ini di GitHub",
+    "see_releases": "Lihat semua rilis",
+    "watch_tour": "Tonton turnya",
+    "fine": "Gratis dan open source. Untuk PS3 dengan HEN atau CFW, dan emulator RPCS3.",
+    "new": "Baru",
+    "badge": "Versi {version}: {name}",
+    "new_in": "Baru di {version}: {name}",
+    "and_more": "Dan masih ada lagi",
+    "video": "Video",
+    "screenshots": "Tangkapan layar",
+    "languages": "Bahasa",
+    "footer_license_html": "Perangkat lunak bebas berlisensi <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Kode sumber di GitHub</a>.",
+    "footer_legal": "Tidak menyertakan game: satu-satunya daftar bawaannya adalah katalog homebrew gratis. Tidak berafiliasi dengan atau didukung oleh Sony Interactive Entertainment."
+  },
+  "months": [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember"
+  ],
+  "date": "{day} {month} {year}"
+}

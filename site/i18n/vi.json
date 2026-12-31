@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager cho PS3: quản lý homebrew và cài đặt gói PKG",
+  "description": "Duyệt danh mục Homebrew tích hợp, thêm danh sách của riêng bạn và tải gói PS3 ngay trên máy console hoặc máy tính.",
+  "new_name": "Phiên bản Homebrew",
+  "new_lead": "Một bản cập nhật lớn. Tab Homebrew giờ có danh mục riêng, homebrew bạn đang có sẽ nhận được bản cập nhật, và các bản tải xuống được đối chiếu với checksum SHA-256 nếu có.",
+  "hero_alt": "PKG Manager 2.0: mục Giả lập của tab Homebrew, với ScummVM, Cell64, PPSSPP, pSNES và nhiều ứng dụng khác",
+  "highlights": [
+    {
+      "title": "Danh mục homebrew có sẵn",
+      "text": "Tab Homebrew có sẵn các ứng dụng homebrew, trình giả lập và trò chơi miễn phí, lấy từ bản phát hành của chính tác giả và được làm mới mỗi 6 giờ. Không cần tìm danh sách, không cần gõ địa chỉ.",
+      "alt": "Tab Homebrew với chủ đề Than hồng: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN và Movian"
+    },
+    {
+      "title": "Cập nhật cho homebrew của bạn",
+      "text": "Ứng dụng đã cài sẽ hiện Có bản cập nhật khi có phiên bản mới hơn. Trang của ứng dụng cho biết phiên bản bạn đang dùng và có nút Tải bản cập nhật.",
+      "alt": "Trang của Apollo Save Tool: Có bản cập nhật, phiên bản 2.4.0 so với bản 02.10 đã cài"
+    },
+    {
+      "title": "Duyệt theo loại",
+      "text": "Tiện ích, đa phương tiện, giả lập, trò chơi và nhiều loại khác, chọn trong Sắp xếp & lọc. Trên RPCS3, những ứng dụng cần máy thật được gắn nhãn PS3 thật.",
+      "alt": "Các loại homebrew: Tất cả, Tiện ích, Đa phương tiện, Giả lập, Trò chơi và Khác, kèm số ứng dụng của từng loại"
+    },
+    {
+      "title": "Tải xuống có kiểm tra, cài đặt một lượt",
+      "text": "Khi danh sách có checksum SHA-256, như phần lớn danh mục, bản tải xuống sẽ được đối chiếu với nó và bị xóa nếu không khớp. Nhấn START để cài mọi bản tải đã xong cùng một lúc.",
+      "alt": "Tab Tải xuống: Apollo Save Tool và ezRemote Client đã sẵn sàng để cài, với Cài đặt tất cả trên nút START"
+    },
+    {
+      "title": "Giao diện mới, cài đặt gọn hơn",
+      "text": "Các tab giờ là một cột biểu tượng, homebrew không có ảnh bìa được gắn biểu tượng theo loại ứng dụng, và Cài đặt có bốn mục. Trên XMB, PKG Manager có biểu tượng, hình nền và nhạc xem trước mới, và bạn tự chọn biểu tượng: Hộp tay cầm, Bánh răng hoặc Hộp.",
+      "alt": "Cài đặt gồm bốn mục: Chung, Nội dung, Giao diện & âm thanh và Hệ thống"
+    }
+  ],
+  "more": [
+    {
+      "title": "Sắp xếp & lọc:",
+      "text": "một danh sách Sắp xếp theo duy nhất, bộ lọc Trạng thái cài đặt và nút Xóa bộ lọc."
+    },
+    {
+      "title": "Tìm kiếm:",
+      "text": "trên nút □, với Thử vận may ngay cạnh ô tìm kiếm."
+    },
+    {
+      "title": "Dung lượng trống:",
+      "text": "hiện trên trang cửa hàng và trang của từng mục, chuyển sang màu đỏ khi không đủ chỗ."
+    },
+    {
+      "title": "Ổ USB:",
+      "text": "chọn máy hoặc ổ USB bằng ← và →, và xóa tệp PKG sau khi cài xong."
+    },
+    {
+      "title": "Chẩn đoán:",
+      "text": "nhiệt độ CPU và RSX, tốc độ khung hình, tốc độ quạt và tốc độ tải ngay trên màn hình."
+    },
+    {
+      "title": "Trang của từng mục:",
+      "text": "thông tin chính ngay dưới ảnh bìa, hình ảnh xếp thành một hàng, và số nhà phê bình cùng người chơi đã chấm điểm trò chơi."
+    },
+    {
+      "title": "Kiểm tra cập nhật:",
+      "text": "PKG Manager báo cho bạn phiên bản mới của chính nó ngay sau khi khởi động."
+    },
+    {
+      "title": "Nhanh hơn:",
+      "text": "mở lại một tab là hiện ngay, và chữ tiếng Nhật, tiếng Trung, tiếng Hàn không còn bị khựng."
+    }
+  ],
+  "screenshots": [
+    "Các tab còn lại hiện những danh sách bạn thêm, kèm ảnh bìa (tên trong ảnh là tên bịa)",
+    "Trang của một mục: tổng quan, nhà phát hành, ngày phát hành, thể loại và số người chơi",
+    "Sắp xếp & lọc: một danh sách Sắp xếp theo, cùng bộ lọc theo khu vực, thể loại, điểm và trạng thái cài đặt",
+    "Tải xuống: 4 kết nối cho mỗi tệp, và hàng đợi có thể sắp xếp lại",
+    "Chủ đề Thủy triều, một trong 7 chủ đề",
+    "Giao diện & âm thanh: chủ đề, màu sắc, cỡ lưới, âm nhạc và hiệu ứng âm thanh"
+  ],
+  "video_play_label": "Phát trailer PKG Manager 2.7",
+  "video_link_label": "Xem trailer PKG Manager 2.7 trên YouTube",
+  "ui": {
+    "download": "Tải xuống",
+    "download_named": "Tải {name}",
+    "no_release": "Chưa có bản phát hành",
+    "first_release_html": "Phiên bản đầu tiên sẽ có trên <a href=\"{releases}\">trang Bản phát hành</a>.",
+    "all_releases": "Tất cả bản phát hành",
+    "nightly": "Bản thử nghiệm (hằng đêm)",
+    "needs": "Chạy trên PS3 có HEN hoặc CFW, và trong trình giả lập RPCS3.",
+    "version": "Phiên bản",
+    "released": "Ngày phát hành",
+    "size": "Dung lượng",
+    "whats_new": "Có gì mới trong {version}",
+    "every_change": "Mọi thay đổi trong phiên bản này",
+    "every_change_release": "Mọi thay đổi trong bản phát hành này",
+    "no_notes": "Phiên bản này chưa có ghi chú.",
+    "release_on_github": "Bản phát hành này trên GitHub",
+    "see_releases": "Xem các bản phát hành",
+    "watch_tour": "Xem video giới thiệu",
+    "fine": "Miễn phí và mã nguồn mở. Dành cho PS3 có HEN hoặc CFW, và trình giả lập RPCS3.",
+    "new": "Mới",
+    "badge": "Phiên bản {version}: {name}",
+    "new_in": "Mới trong {version}: {name}",
+    "and_more": "Và còn nữa",
+    "video": "Video",
+    "screenshots": "Ảnh chụp màn hình",
+    "languages": "Ngôn ngữ",
+    "footer_license_html": "Phần mềm tự do theo giấy phép <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Mã nguồn trên GitHub</a>.",
+    "footer_legal": "Không kèm trò chơi nào: danh sách có sẵn duy nhất là danh mục homebrew miễn phí. Không liên kết với Sony Interactive Entertainment và không được công ty này bảo trợ."
+  },
+  "months": [
+    "tháng 1",
+    "tháng 2",
+    "tháng 3",
+    "tháng 4",
+    "tháng 5",
+    "tháng 6",
+    "tháng 7",
+    "tháng 8",
+    "tháng 9",
+    "tháng 10",
+    "tháng 11",
+    "tháng 12"
+  ],
+  "date": "{day} {month}, {year}"
+}

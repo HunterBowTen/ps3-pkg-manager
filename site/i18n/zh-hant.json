@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager：PS3 自製軟體套件管理器，下載並安裝 PKG",
+  "description": "瀏覽內建的 Homebrew 自製軟體目錄、加入自己的清單，在主機或電腦上下載 PS3 套件。",
+  "new_name": "自製軟體版",
+  "new_lead": "一次重大更新。Homebrew 分頁現在內建自己的目錄，已安裝的自製軟體可以收到更新，下載的檔案只要有 SHA-256 校驗碼就會加以驗證。",
+  "hero_alt": "PKG Manager 2.0：Homebrew 分頁的「模擬器」分類，有 ScummVM、Cell64、PPSSPP、pSNES 等",
+  "highlights": [
+    {
+      "title": "內建自製軟體目錄",
+      "text": "Homebrew 分頁一打開就有免費的自製應用程式、模擬器和遊戲，全部取自作者自己發行的版本，每 6 小時更新一次。不用找清單，也不用輸入網址。",
+      "alt": "餘燼主題下的 Homebrew 分頁：multiMAN、webMAN MOD、Apollo Save Tool、IRISMAN 和 Movian"
+    },
+    {
+      "title": "自製軟體也能更新",
+      "text": "已安裝的應用程式有新版本時會顯示「有可用更新」。應用程式頁面會顯示你目前的版本，並提供「下載更新」。",
+      "alt": "Apollo Save Tool 的頁面：有可用更新，新版本 2.4.0，已安裝 02.10"
+    },
+    {
+      "title": "依分類瀏覽",
+      "text": "工具、媒體、模擬器、遊戲等等，都在「排序與篩選」裡選。在 RPCS3 中，需要實體主機才能執行的應用程式會標示為「真機 PS3」。",
+      "alt": "自製軟體分類：全部、工具、媒體、模擬器、遊戲和其他，以及各分類的應用程式數量"
+    },
+    {
+      "title": "下載有驗證，安裝一次搞定",
+      "text": "清單提供 SHA-256 校驗碼時（目錄中大多數項目都有），下載的檔案會與它比對，不符就刪除。按 START 可一次安裝所有已完成的下載。",
+      "alt": "「下載」分頁：Apollo Save Tool 和 ezRemote Client 已可安裝，按 START 可「全部安裝」"
+    },
+    {
+      "title": "全新外觀，更簡單的設定",
+      "text": "分頁變成一排直列圖示，沒有封面的自製軟體會依應用程式類型顯示圖示，「設定」分成四個區塊。在 XMB 上，PKG Manager 有了新的圖示、背景和音樂預覽，圖示由你來選：手把紙箱、齒輪或紙箱。",
+      "alt": "分成四個區塊的設定：通用、內容、外觀與聲音和系統"
+    }
+  ],
+  "more": [
+    {
+      "title": "排序與篩選：",
+      "text": "一份「排序」清單、一個「安裝狀態」篩選器，還有「清除篩選」。"
+    },
+    {
+      "title": "搜尋：",
+      "text": "按 □ 開啟，搜尋欄旁邊有「好手氣」。"
+    },
+    {
+      "title": "可用空間：",
+      "text": "顯示在商店頁面和詳細資料頁面上，空間不夠時會變成紅色。"
+    },
+    {
+      "title": "USB 隨身碟：",
+      "text": "用 ← 和 → 選擇主機或 USB 隨身碟，PKG 安裝完成後可以直接刪除。"
+    },
+    {
+      "title": "診斷：",
+      "text": "在螢幕上顯示 CPU 和 RSX 溫度、畫面更新率、風扇轉速和下載速度。"
+    },
+    {
+      "title": "詳細資料頁面：",
+      "text": "封面下方是重點資訊，圖片排成一列，還能看到有多少媒體和玩家為遊戲評過分。"
+    },
+    {
+      "title": "檢查更新：",
+      "text": "PKG Manager 啟動後不久就會提示自己的新版本。"
+    },
+    {
+      "title": "更快：",
+      "text": "重新開啟分頁瞬間完成，日文、中文和韓文文字不再卡頓。"
+    }
+  ],
+  "screenshots": [
+    "其他分頁顯示你加入的清單，附有封面（這裡的標題是虛構的）",
+    "詳細資料頁面：簡介、發行商、發售日期、類型和人數",
+    "排序與篩選：一份「排序」清單，以及地區、類型、評分和安裝狀態篩選器",
+    "下載：每個檔案 4 條連線，佇列可以調整順序",
+    "潮汐主題，7 款主題之一",
+    "外觀與聲音：主題、配色、網格大小、音樂和音效"
+  ],
+  "video_play_label": "播放 PKG Manager 2.7 預告片",
+  "video_link_label": "在 YouTube 上觀看 PKG Manager 2.7 預告片",
+  "ui": {
+    "download": "下載",
+    "download_named": "下載 {name}",
+    "no_release": "尚未發行",
+    "first_release_html": "第一個版本將會放在<a href=\"{releases}\">版本發行頁面</a>。",
+    "all_releases": "所有版本",
+    "nightly": "測試版（每日建置）",
+    "needs": "可在裝有 HEN 或 CFW 的 PS3 上執行，也可在 RPCS3 模擬器中執行。",
+    "version": "版本",
+    "released": "發行日期",
+    "size": "大小",
+    "whats_new": "{version} 的新功能",
+    "every_change": "此版本的所有變更",
+    "every_change_release": "本次發行的所有變更",
+    "no_notes": "此版本沒有說明。",
+    "release_on_github": "在 GitHub 上查看此版本",
+    "see_releases": "查看所有版本",
+    "watch_tour": "觀看介紹影片",
+    "fine": "免費且開放原始碼。適用於裝有 HEN 或 CFW 的 PS3 以及 RPCS3 模擬器。",
+    "new": "新版",
+    "badge": "版本 {version}：{name}",
+    "new_in": "{version} 新增：{name}",
+    "and_more": "還有更多",
+    "video": "影片",
+    "screenshots": "螢幕截圖",
+    "languages": "語言",
+    "footer_license_html": "採用 <a href=\"{license}\">GNU GPL v3</a> 授權的自由軟體。<a href=\"{repo}\">原始碼在 GitHub 上</a>。",
+    "footer_legal": "不附帶任何遊戲：唯一內建的清單是免費的自製軟體目錄。與 Sony Interactive Entertainment 無關，亦未獲其認可。"
+  },
+  "months": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+  ],
+  "date": "{year}年{month}{day}日"
+}

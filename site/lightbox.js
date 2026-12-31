@@ -1,4 +1,6 @@
-const imageLinks = [...document.querySelectorAll('a[href^="img/"]')].filter((link) => link.querySelector("img"));
+// A language's page is one folder down, so its pictures are in "../img/".
+const imageLinks = [...document.querySelectorAll('a[href^="img/"], a[href^="../img/"]')].filter((link) =>
+  link.querySelector("img"));
 
 if (imageLinks.length && window.HTMLDialogElement) {
   const closeButton = document.createElement("button");

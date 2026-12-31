@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1020">
 <link rel="canonical" href="${site_url}">
+${alternates}
 <meta name="google-site-verification" content="RdJ_dRvm2sZc4qtpxU64-zBmHcnvYCo3qQ6_FBjYc1I">
 <link rel="icon" type="image/png" href="img/ICON0.PNG">
 <link rel="stylesheet" href="style.css">
@@ -20,6 +21,9 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+${app_schema}
+</script>
 </head>
 <body>
 <main>
@@ -39,7 +43,7 @@ ${highlights}
 ${video}
 
 <section id="download" class="card">
-<h2>Download</h2>
+<h2>${download_title}</h2>
 ${download}
 </section>
 
@@ -51,8 +55,9 @@ ${readme}
 </main>
 
 <footer>
-  <p>Free software under the <a href="${license_url}">GNU GPL v3</a>. <a href="${repo_url}">Source on GitHub</a>.</p>
-  <p>It comes with no games: its only built-in list is the free homebrew catalog. Not affiliated with or endorsed by Sony Interactive Entertainment.</p>
+  <p>${footer_license}</p>
+  <p>${footer_legal}</p>
+  ${languages}
 </footer>
 </body>
 </html>

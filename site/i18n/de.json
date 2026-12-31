@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager für PS3: Homebrew-Paketmanager und PKG-Installer",
+  "description": "Stöbere im integrierten Homebrew-Katalog, füge eigene Listen hinzu und lade PS3-Pakete auf deine Konsole oder deinen Computer herunter.",
+  "new_name": "Homebrew-Edition",
+  "new_lead": "Ein großes Update. Der Homebrew-Tab bringt jetzt einen eigenen Katalog mit, deine installierte Homebrew bekommt Updates, und Downloads werden anhand ihrer SHA-256-Prüfsumme geprüft, sofern es eine gibt.",
+  "hero_alt": "PKG Manager 2.0: die Emulatoren im Homebrew-Tab, mit ScummVM, Cell64, PPSSPP, pSNES und weiteren",
+  "highlights": [
+    {
+      "title": "Ein Homebrew-Katalog, gleich eingebaut",
+      "text": "Der Homebrew-Tab startet mit kostenlosen Homebrew-Apps, Emulatoren und Spielen, direkt aus den Releases ihrer Autoren und alle 6 Stunden aktualisiert. Keine Liste suchen, keine Adresse eintippen.",
+      "alt": "Der Homebrew-Tab im Design Glut: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN und Movian"
+    },
+    {
+      "title": "Updates für deine Homebrew",
+      "text": "Installierte Apps zeigen „Update verfügbar“, sobald es eine neuere Version gibt. Auf ihrer Seite siehst du deine installierte Version und kannst „Update herunterladen“ wählen.",
+      "alt": "Die Seite von Apollo Save Tool: Update verfügbar, Version 2.4.0 gegenüber der installierten 02.10"
+    },
+    {
+      "title": "Nach Kategorie stöbern",
+      "text": "Tools, Medien, Emulatoren, Spiele und mehr, über „Sortieren/Filter“. In RPCS3 sind Apps, die eine echte Konsole brauchen, mit „Echte PS3“ markiert.",
+      "alt": "Homebrew-Kategorien: Alle, Tools, Medien, Emulatoren, Spiele und Andere, jeweils mit der Anzahl der Apps"
+    },
+    {
+      "title": "Geprüfte Downloads, in einem Rutsch installiert",
+      "text": "Gibt eine Liste eine SHA-256-Prüfsumme an, wie der Großteil des Katalogs, wird der Download damit geprüft und gelöscht, wenn sie nicht stimmt. START installiert alle fertigen Downloads auf einmal.",
+      "alt": "Der Tab Downloads: Apollo Save Tool und ezRemote Client bereit zur Installation, mit „Alle installieren“ auf START"
+    },
+    {
+      "title": "Neuer Look, einfachere Einstellungen",
+      "text": "Die Tabs sind jetzt eine Spalte aus Symbolen, Homebrew ohne Cover bekommt ein Symbol passend zur Art der App, und die Einstellungen haben vier Bereiche. Auf der XMB hat PKG Manager ein neues Symbol, einen neuen Hintergrund und eine neue Musikvorschau, und das Symbol suchst du dir aus: Gamepad-Karton, Zahnrad oder Karton.",
+      "alt": "Einstellungen in vier Bereichen: Allgemein, Inhalte, Aussehen und Ton sowie System"
+    }
+  ],
+  "more": [
+    {
+      "title": "Sortieren/Filter:",
+      "text": "eine einzige Liste „Sortieren“, ein Filter „Installationsstatus“ und „Filter zurücksetzen“."
+    },
+    {
+      "title": "Suche:",
+      "text": "auf □, mit „Auf gut Glück“ neben dem Suchfeld."
+    },
+    {
+      "title": "Freier Speicher:",
+      "text": "auf den Store- und Titelseiten, in Rot, wenn ein Titel nicht mehr passt."
+    },
+    {
+      "title": "USB-Laufwerke:",
+      "text": "wähle mit ← und → die Konsole oder ein USB-Laufwerk und lösche ein PKG, sobald es installiert ist."
+    },
+    {
+      "title": "Diagnose:",
+      "text": "CPU- und RSX-Temperatur, Bildrate, Lüfterdrehzahl und Download-Geschwindigkeit auf dem Bildschirm."
+    },
+    {
+      "title": "Titelseiten:",
+      "text": "die wichtigsten Fakten unter dem Cover, Bilder in einer Reihe und wie viele Kritiker und Spieler ein Spiel bewertet haben."
+    },
+    {
+      "title": "Update-Prüfung:",
+      "text": "PKG Manager bietet dir kurz nach dem Start seine eigenen neuen Versionen an."
+    },
+    {
+      "title": "Schneller:",
+      "text": "ein Tab öffnet sich beim zweiten Mal sofort, und japanischer, chinesischer und koreanischer Text hakt nicht mehr."
+    }
+  ],
+  "screenshots": [
+    "Alle anderen Tabs zeigen die Listen, die du hinzufügst, mit Covern (hier mit erfundenen Titeln)",
+    "Die Seite eines Titels: Übersicht, Publisher, Erscheinungsdatum, Genre und Spieler",
+    "Sortieren/Filter: eine einzige Liste „Sortieren“ und Filter für Region, Genre, Wertung und Installationsstatus",
+    "Downloads: 4 Verbindungen pro Datei und eine Warteschlange, die du umsortieren kannst",
+    "Das Design Flut, eines von 7",
+    "Aussehen und Ton: Design, Farben, Rastergröße, Musik und Soundeffekte"
+  ],
+  "video_play_label": "Trailer zu PKG Manager 2.7 abspielen",
+  "video_link_label": "Trailer zu PKG Manager 2.7 auf YouTube ansehen",
+  "ui": {
+    "download": "Herunterladen",
+    "download_named": "{name} herunterladen",
+    "no_release": "Noch kein Release",
+    "first_release_html": "Die erste Version erscheint auf der <a href=\"{releases}\">Releases-Seite</a>.",
+    "all_releases": "Alle Releases",
+    "nightly": "Testversionen (Nightly)",
+    "needs": "Läuft auf einer PS3 mit HEN oder CFW und im Emulator RPCS3.",
+    "version": "Version",
+    "released": "Veröffentlicht",
+    "size": "Größe",
+    "whats_new": "Neu in {version}",
+    "every_change": "Alle Änderungen in dieser Version",
+    "every_change_release": "Alle Änderungen in diesem Release",
+    "no_notes": "Keine Hinweise zu dieser Version.",
+    "release_on_github": "Dieses Release auf GitHub",
+    "see_releases": "Zu den Releases",
+    "watch_tour": "Rundgang ansehen",
+    "fine": "Kostenlos und Open Source. Für eine PS3 mit HEN oder CFW und für den Emulator RPCS3.",
+    "new": "Neu",
+    "badge": "Version {version}: {name}",
+    "new_in": "Neu in {version}: {name}",
+    "and_more": "Und außerdem",
+    "video": "Video",
+    "screenshots": "Screenshots",
+    "languages": "Sprachen",
+    "footer_license_html": "Freie Software unter der <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Quellcode auf GitHub</a>.",
+    "footer_legal": "Es sind keine Spiele dabei: Die einzige integrierte Liste ist der kostenlose Homebrew-Katalog. Steht in keiner Verbindung zu Sony Interactive Entertainment und wird von Sony Interactive Entertainment nicht unterstützt."
+  },
+  "months": [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember"
+  ],
+  "date": "{day}. {month} {year}"
+}

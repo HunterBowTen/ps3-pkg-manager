@@ -312,6 +312,9 @@ footer {
   font-size: .92rem;
 }
 footer p { margin: .3em 0; }
+.langs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; font-size: .88rem; }
+.langs a { color: var(--muted); text-decoration: none; }
+.langs a:hover, .langs a[aria-current] { color: var(--text); }
 
 @media (max-height: 500px) {
   .lightbox { padding: 12px 64px; }

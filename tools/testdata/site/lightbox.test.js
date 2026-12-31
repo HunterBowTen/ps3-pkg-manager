@@ -69,7 +69,7 @@ function load({ dialogSupported = true } = {}) {
     body: page.body,
     createElement: (tag) => new Element(tag),
     querySelectorAll: (selector) => {
-      assert.equal(selector, 'a[href^="img/"]');
+      assert.equal(selector, 'a[href^="img/"], a[href^="../img/"]');
       return [...page.links, textLink];
     },
   };

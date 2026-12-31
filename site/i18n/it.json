@@ -1,0 +1,122 @@
+{
+  "page_title": "PKG Manager per PS3: catalogo homebrew e installazione di PKG",
+  "description": "Sfoglia il catalogo Homebrew integrato, aggiungi i tuoi elenchi e scarica pacchetti PS3 sulla console o sul computer.",
+  "new_name": "Edizione Homebrew",
+  "new_lead": "Un aggiornamento importante. La scheda Homebrew ora ha un catalogo tutto suo, gli homebrew che hai ricevono aggiornamenti e i download vengono verificati con il loro checksum SHA-256, quando c’è.",
+  "hero_alt": "PKG Manager 2.0: gli Emulatori della scheda Homebrew, con ScummVM, Cell64, PPSSPP, pSNES e altri",
+  "highlights": [
+    {
+      "title": "Un catalogo di homebrew integrato",
+      "text": "La scheda Homebrew parte con app, emulatori e giochi homebrew gratuiti, presi dalle release dei loro autori e aggiornati ogni 6 ore. Nessun elenco da cercare, nessun indirizzo da digitare.",
+      "alt": "La scheda Homebrew con il tema Brace: multiMAN, webMAN MOD, Apollo Save Tool, IRISMAN e Movian"
+    },
+    {
+      "title": "Aggiornamenti per i tuoi homebrew",
+      "text": "Le app installate mostrano Aggiornamento disponibile quando esce una versione più recente. La loro pagina indica la versione che hai e propone Scarica aggiornamento.",
+      "alt": "La pagina di Apollo Save Tool: Aggiornamento disponibile, versione 2.4.0 contro la 02.10 installata"
+    },
+    {
+      "title": "Sfoglia per categoria",
+      "text": "Utilità, media, emulatori, giochi e altro, da Ordina e filtra. In RPCS3, le app che richiedono una console vera sono contrassegnate PS3 reale.",
+      "alt": "Le categorie di homebrew: Tutti, Utilità, Media, Emulatori, Giochi e Altro, con il numero di app di ciascuna"
+    },
+    {
+      "title": "Download verificati, installati in un colpo solo",
+      "text": "Quando un elenco fornisce un checksum SHA-256, come fa quasi tutto il catalogo, il download viene verificato ed eliminato se non corrisponde. START installa in una volta tutti i download completati.",
+      "alt": "La scheda Download: Apollo Save Tool ed ezRemote Client pronti da installare, con Installa tutto su START"
+    },
+    {
+      "title": "Un nuovo look, impostazioni più semplici",
+      "text": "Le schede sono una colonna di icone, gli homebrew senza copertina ricevono un’icona in base al tipo di app e le Impostazioni hanno quattro sezioni. Sull’XMB, PKG Manager ha una nuova icona, un nuovo sfondo e una nuova anteprima musicale, e l’icona la scegli tu: Scatola con controller, Ingranaggio o Scatola.",
+      "alt": "Le Impostazioni in quattro sezioni: Generali, Contenuti, Aspetto e audio, Sistema"
+    }
+  ],
+  "more": [
+    {
+      "title": "Ordina e filtra:",
+      "text": "un unico elenco Ordina per, un filtro Stato installazione e Azzera filtri."
+    },
+    {
+      "title": "Ricerca:",
+      "text": "su □, con Mi sento fortunato accanto al campo di ricerca."
+    },
+    {
+      "title": "Spazio libero:",
+      "text": "nelle pagine dello store e dei titoli, in rosso quando un titolo non ci sta."
+    },
+    {
+      "title": "Unità USB:",
+      "text": "scegli la console o un’unità USB con ← e →, ed elimina un PKG una volta installato."
+    },
+    {
+      "title": "Diagnostica:",
+      "text": "temperatura di CPU e RSX, frame rate, velocità della ventola e velocità di download sullo schermo."
+    },
+    {
+      "title": "Pagine dei titoli:",
+      "text": "i dati principali sotto la copertina, le immagini in fila e quanti critici e giocatori hanno votato un gioco."
+    },
+    {
+      "title": "Controllo aggiornamenti:",
+      "text": "PKG Manager ti propone le sue nuove versioni poco dopo l’avvio."
+    },
+    {
+      "title": "Più veloce:",
+      "text": "riaprire una scheda è immediato, e il testo in giapponese, cinese e coreano non provoca più rallentamenti."
+    }
+  ],
+  "screenshots": [
+    "Tutte le altre schede mostrano gli elenchi che aggiungi, con le copertine (qui i titoli sono inventati)",
+    "La pagina di un titolo: panoramica, editore, data di uscita, genere e giocatori",
+    "Ordina e filtra: un unico elenco Ordina per, e filtri per regione, genere, voto e stato di installazione",
+    "Download: 4 connessioni per file e una coda che puoi riordinare",
+    "Il tema Marea, uno dei 7",
+    "Aspetto e audio: tema, colori, dimensione della griglia, musica ed effetti sonori"
+  ],
+  "video_play_label": "Riproduci il trailer di PKG Manager 2.7",
+  "video_link_label": "Guarda il trailer di PKG Manager 2.7 su YouTube",
+  "ui": {
+    "download": "Scarica",
+    "download_named": "Scarica {name}",
+    "no_release": "Ancora nessuna versione",
+    "first_release_html": "La prima versione sarà nella <a href=\"{releases}\">pagina delle versioni</a>.",
+    "all_releases": "Tutte le versioni",
+    "nightly": "Build di prova (nightly)",
+    "needs": "Funziona su una PS3 con HEN o CFW e nell’emulatore RPCS3.",
+    "version": "Versione",
+    "released": "Pubblicata",
+    "size": "Dimensione",
+    "whats_new": "Novità della versione {version}",
+    "every_change": "Tutte le modifiche di questa versione",
+    "every_change_release": "Tutte le modifiche di questa versione",
+    "no_notes": "Nessuna nota per questa versione.",
+    "release_on_github": "Questa versione su GitHub",
+    "see_releases": "Vedi le versioni",
+    "watch_tour": "Guarda il tour",
+    "fine": "Gratuito e open source. Per PS3 con HEN o CFW e per l’emulatore RPCS3.",
+    "new": "Novità",
+    "badge": "Versione {version}: {name}",
+    "new_in": "Novità della versione {version}: {name}",
+    "and_more": "E inoltre",
+    "video": "Video",
+    "screenshots": "Screenshot",
+    "languages": "Lingue",
+    "footer_license_html": "Software libero con licenza <a href=\"{license}\">GNU GPL v3</a>. <a href=\"{repo}\">Codice sorgente su GitHub</a>.",
+    "footer_legal": "Non include giochi: l’unico elenco integrato è il catalogo di homebrew gratuiti. Non è affiliato a Sony Interactive Entertainment né approvato da quest’ultima."
+  },
+  "months": [
+    "gennaio",
+    "febbraio",
+    "marzo",
+    "aprile",
+    "maggio",
+    "giugno",
+    "luglio",
+    "agosto",
+    "settembre",
+    "ottobre",
+    "novembre",
+    "dicembre"
+  ],
+  "date": "{day} {month} {year}"
+}
