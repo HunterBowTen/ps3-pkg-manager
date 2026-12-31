@@ -449,7 +449,7 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
             raise Error(f"two images would both be img/{os.path.basename(path)}: {other} and {path}")
     for path in copies:
         shutil.copyfile(os.path.join(ROOT, path), os.path.join(out_dir, "img", os.path.basename(path)))
-    for name in ("style.css", "video.js"):
+    for name in ("style.css", "video.js", "lightbox.js"):
         shutil.copyfile(os.path.join(TEMPLATE_DIR, name), os.path.join(out_dir, name))
     with open(os.path.join(out_dir, ".nojekyll"), "w", encoding="utf-8"):
         pass
