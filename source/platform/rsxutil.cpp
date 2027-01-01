@@ -7,6 +7,7 @@
 #include <sysutil/video.h>
 
 #include "core/log.h"
+#include "platform/rsx_check.h"
 
 namespace ps3video {
 
@@ -139,7 +140,7 @@ bool init(void* host_memory, u32 size, u32 max_frame_height, bool with_frame_buf
     frame_width = display_width;
     frame_height = display_height;
     if (with_frame_buffer && !make_frame_buffer(max_frame_height)) return false;
-    g_depth_pitch = display_width * 2;
+    g_depth_pitch = rsx_check::surface_pitch(display_width, 2);
     g_depth_buffer = (u32*)rsxMemalign(64, g_depth_pitch * display_height);
     if (!g_depth_buffer || rsxAddressToOffset(g_depth_buffer, &g_depth_offset) != 0) {
         LOG("video: no RSX memory for the depth surface");

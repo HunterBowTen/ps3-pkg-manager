@@ -77,6 +77,11 @@ struct Surface {
 };
 Violations check_surface(const Surface& s);
 
+constexpr uint32_t kSurfacePitchAlign = 64;
+constexpr uint32_t surface_pitch(uint32_t width, uint32_t bytes_per_pixel) {
+    return (width * bytes_per_pixel + kSurfacePitchAlign - 1) / kSurfacePitchAlign * kSurfacePitchAlign;
+}
+
 Violations check_display_buffer(uint32_t offset, uint32_t pitch, uint32_t width, uint32_t height);
 
 Violations check_vertex_array(uint32_t attr, uint32_t offset, uint32_t location, uint32_t stride, uint32_t elems,
