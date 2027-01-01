@@ -235,7 +235,7 @@ Add `JOBS=2` if Docker drops the container during the build; set `PS3_IMAGE` to 
 
 ### Releases
 
-1. Set `app_version` in `version.json` and add `changelog/<version>.md`. Use a version without an existing release tag. The release asks for fresh ratings itself (below).
+1. Set `app_version` in `version.json` and add `changelog/<version>.md`. Use a version without an existing release tag. For updated ratings, run `tools/ratings-maps.py` first (below), or merge the ratings workflow's pull request.
 2. Preview the notes locally. Use the version from `version.json`.
 
    ```sh
@@ -277,8 +277,6 @@ python3 -I tools/ratings-maps.py --data "$HOME/Library/Application Support/Hunte
 Answers are kept in `build/ratings/cache`: the first run takes about half an hour or more, later ones ask only for new titles and old answers. `python3 -I tools/ratings-diff.py OLD NEW` shows what changed.
 
 They can also be refreshed by [.github/workflows/ratings.yml](../.github/workflows/ratings.yml) when it is started by hand, as a pull request. It needs the secret `RATINGS_LISTS` (the content lists' addresses, one per line) and "Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General.
-
-A release refreshes them too: the `ratings` job of [.github/workflows/release.yml](../.github/workflows/release.yml) runs beside the tests and the desktop apps, asks for what is new or old for the lists of `RATINGS_LISTS`, and the PS3 package is built with the result. Titles those lists do not have keep their committed scores (`tools/ratings-merge.py`). It never stops a release: without the secret, or if the lists or a score source fail, the package ships the committed `assets/ratings.tsv`. The fresh file is not committed, and the desktop apps of the release keep the committed one.
 
 The console and RSX debugging tools (`ps3-run.sh`, `rsx-scenario.sh`, `rsx-numbers.py`, `rsx-scenario-covers.py`, `run-metrics.py`) are not in this repository: they live in a `debugToolChain` folder next to the checkout (`../debugToolChain`), with its own README. They find the checkout as `../pkg-manager-ps3` from their own folder, or through `PKGM_REPO`. The smoke test, `tools/mac-run.sh`, the RPCS3 Docker set-up and the build tools stay here.
 

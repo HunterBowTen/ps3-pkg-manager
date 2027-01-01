@@ -117,99 +117,6 @@ jobs:
           python3 -I tools/test_changelog.py
           python3 -I tools/test_site.py
 
-  ratings:
-    # Fresh scores for this release's package, asked for while the tests and the desktop apps run. It never stops a
-    # release: if the lists, a score source or this job fails, the package ships the committed assets/ratings.tsv.
-    # Titles the lists of RATINGS_LISTS do not have keep their committed scores.
-    needs: prepare
-    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true'
-    runs-on: ubuntu-24.04
-    continue-on-error: true
-    timeout-minutes: 75
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Content lists
-        id: lists
-        continue-on-error: true
-        env:
-          RATINGS_LISTS: ${{ secrets.RATINGS_LISTS }}
-        run: |
-          if [ -z "$RATINGS_LISTS" ]; then
-            echo "::warning::The secret RATINGS_LISTS is not set: the release ships the committed scores"
-            exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/lists"
-          n=0
-          while IFS= read -r url; do
-            url="$(printf '%s' "$url" | tr -d '\r' | xargs)"
-            [ -z "$url" ] && continue
-            echo "::add-mask::$url"
-            n=$((n + 1))
-            curl -fsSL --retry 3 -o "$RUNNER_TEMP/lists/$n" "$url"
-            echo "list $n: $(wc -c < "$RUNNER_TEMP/lists/$n") bytes"
-          done <<< "$RATINGS_LISTS"
-          [ "$n" -gt 0 ]
-      - name: Restore the cache (branch ratings-cache)
-        if: steps.lists.outcome == 'success'
-        continue-on-error: true
-        run: |
-          mkdir -p build/ratings
-          if git fetch --depth 1 origin ratings-cache 2>/dev/null; then
-            git show FETCH_HEAD:ratings-cache.tgz | tar xzf - -C build/ratings
-            echo "cache: $(find build/ratings/cache -type f | wc -l) answers"
-          else
-            echo "::notice::No ratings-cache branch yet: everything is asked for"
-          fi
-      - name: Ask for what is new or old
-        id: fresh
-        if: steps.lists.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 60
-        run: |
-          mkdir -p "$RUNNER_TEMP/fresh"
-          args=()
-          for f in "$RUNNER_TEMP"/lists/*; do args+=(--list "$f"); done
-          python3 -I tools/ratings-maps.py "${args[@]}" -o build/ratings --max-age 180 \
-            --compact "$RUNNER_TEMP/fresh/ratings.tsv"
-      - name: Keep the cache (branch ratings-cache)
-        if: always() && steps.lists.outcome == 'success'
-        continue-on-error: true
-        run: |
-          [ -d build/ratings/cache ] || exit 0
-          tar czf "$RUNNER_TEMP/ratings-cache.tgz" -C build/ratings cache
-          blob="$(git hash-object -w "$RUNNER_TEMP/ratings-cache.tgz")"
-          tree="$(printf '100644 blob %s\tratings-cache.tgz\n' "$blob" | git mktree)"
-          commit="$(git -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit-tree "$tree" -m "Ratings cache ($(date -u +%Y-%m-%d), run $GITHUB_RUN_ID)")"
-          git push --force origin "$commit:refs/heads/ratings-cache"
-      - name: The scores this release ships
-        if: always()
-        run: |
-          mkdir -p "$RUNNER_TEMP/ratings"
-          out="$RUNNER_TEMP/ratings/ratings.tsv"
-          if [ "${{ steps.fresh.outcome }}" = success ] \
-             && python3 -I tools/ratings-merge.py assets/ratings.tsv "$RUNNER_TEMP/fresh/ratings.tsv" "$out"; then
-            {
-              echo "### Scores: fresh"
-              echo
-              python3 -I tools/ratings-diff.py assets/ratings.tsv "$out" || true
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            cp assets/ratings.tsv "$out"
-            echo "::warning::No fresh scores: the release ships the committed assets/ratings.tsv"
-            echo "### Scores: the committed assets/ratings.tsv (no fresh ones)" >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ratings
-          path: ${{ runner.temp }}/ratings/ratings.tsv
-          if-no-files-found: error
-          retention-days: 7
-
   desktop:
     # The vanilla desktop apps (Linux, Windows, macOS). A pull request into main builds them too, as a dry run.
     needs: prepare
@@ -217,8 +124,8 @@ jobs:
     uses: ./.github/workflows/desktop.yml
 
   publish:
-    needs: [prepare, tests, desktop, ratings]
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true' && needs.tests.result == 'success' && needs.desktop.result == 'success' }}
+    needs: [prepare, tests, desktop]
+    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.publish == 'true'
     runs-on: ${{ (vars.PS3_RUNNER == 'mac' && github.event_name != 'pull_request') && fromJSON('["self-hosted","ps3-native"]') || 'ubuntu-24.04' }}
     permissions:
       contents: write
@@ -286,12 +193,6 @@ jobs:
           printf '%s\n' "$PKGM_KEYS" > "$keys"
           python3 -I tools/make-builtin-keys.py "$keys"
           rm -f "$keys"
-      - name: Fresh scores (from the ratings job; the committed ones if it has none)
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: ratings
-          path: assets
       - name: Build the package (no debug log)
         run: DEBUG_LOG=0 PS3_IMAGE="${{ steps.img.outputs.ref }}" JOBS="$(getconf _NPROCESSORS_ONLN)" tools/build-ps3.sh pkg
       - name: Desktop apps (from the desktop job)
