@@ -252,6 +252,7 @@ class Release(Build):
         self.assertIn("<h1>PKG Manager for PS3</h1>", self.page)
         self.assertIn('<a class="badge" href="#new"><span>New</span> Version 2.0: Homebrew edition</a>', self.page)
         self.assertIn('<meta name="google-site-verification" content="', self.page)
+        self.assertIn('<meta name="msvalidate.01" content="', self.page)
         self.assertIn('<meta name="description" content="A package manager for the PlayStation 3:', self.page)
         self.assertIn('<meta property="og:image" content="https://hunterbowten.github.io/ps3-pkg-manager/'
                       'img/homebrew-catalog.png">', self.page)
