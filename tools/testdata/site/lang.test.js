@@ -5,7 +5,7 @@ const { test } = require("node:test");
 const vm = require("node:vm");
 
 const script = fs.readFileSync(process.env.LANG_JS, "utf8");
-const SITE = "https://main.example/";  // the main site, at a root; the page under test is in /app/
+const SITE = "https://example.github.io/app/";
 const FOLDERS = ["uk", "de", "fr", "es", "it", "pt-PT", "pt-BR", "pl", "cs", "nl", "ru", "ja", "ko", "zh-Hans", "zh-Hant",
   "vi", "fil", "id"];
 

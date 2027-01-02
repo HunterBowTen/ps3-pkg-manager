@@ -91,9 +91,6 @@ STATIC = ("style.css", "video.js", "lightbox.js", "lang.js", "indexnow-key.txt")
 APP_CATEGORY = "UtilitiesApplication"
 APP_SYSTEM = "PlayStation 3 with HEN or custom firmware (CFW)"
 APP_LICENSE_FILE = "LICENSE"
-# The app's main site. This page tells search engines that the same page there is the one to show
-# (canonical, hreflang, og:url, the app's url); its languages have the same folders as LANGUAGES.
-MAIN_SITE = "https://pkg-manager.pages.dev/"
 # The page's languages, the ones the app has: the folder on the site (English is the root), what search
 # engines read (hreflang) and the language's name in itself. Every language but English has
 # site/i18n/<folder>.json, the page's texts, and site/i18n/<folder>.html, the README's SECTIONS;
@@ -346,12 +343,14 @@ def readme_description(markdown):
 def sitemap(url, release):
     day = str((release or {}).get("published_at") or "")[:10]
     lastmod = f"<lastmod>{esc(day)}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else ""
-    # This site's own addresses, so that search engines read the pages again and find MAIN_SITE in them.
-    # The languages are paired (hreflang) on MAIN_SITE only.
-    pages = [url + ("" if folder == "en" else folder + "/") for folder, _, _ in LANGUAGES]
+    pages = [(hreflang, url + ("" if folder == "en" else folder + "/")) for folder, hreflang, _ in LANGUAGES]
+    # Every language's page names all the others, as search engines ask (hreflang).
+    others = "".join(f'<xhtml:link rel="alternate" hreflang="{esc(h)}" href="{esc(u)}"/>' for h, u in pages)
+    others += f'<xhtml:link rel="alternate" hreflang="x-default" href="{esc(url)}"/>'
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"<url><loc>{esc(u)}</loc>{lastmod}</url>\n" for u in pages) +
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "".join(f"<url><loc>{esc(u)}</loc>{lastmod}{others}</url>\n" for _, u in pages) +
             "</urlset>\n")
 
 
@@ -696,16 +695,16 @@ def build(readme_md, readme_html, release, notes_html, out_dir, repo=REPO):
                 parts, lang = translated, ""
             body = "\n".join(f'<section class="readme"{lang}>\n{prepare_fragment(s, repo, copies=copies)}\n</section>'
                              for s in parts)
-            main_url = MAIN_SITE if is_english else f"{MAIN_SITE}{folder}/"
+            page_url = url if is_english else f"{url}{folder}/"
             page = template.substitute(
                 lang=esc(hreflang),
                 title=esc(TITLE),
                 page_title=esc(_t["page_title"]),
                 description=esc(_t["description"]),
-                main_url=esc(main_url),
-                alternates=alternates_block(MAIN_SITE),
+                site_url=esc(page_url),
+                alternates=alternates_block(url),
                 og_image=esc(url + "img/" + os.path.basename(HERO_SHOT[0])),
-                app_schema=app_schema(_t["description"], url, info, release, repo, hreflang, main_url),
+                app_schema=app_schema(_t["description"], url, info, release, repo, hreflang, page_url),
                 badge=badge_block(),
                 cta=cta_block(info, repo),
                 hero_shot=hero_shot_block(),
