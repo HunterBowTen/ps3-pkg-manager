@@ -1,7 +1,8 @@
 // The page's languages.
 //
 // The English page sends a first-time visitor to their browser's language, when the page has it: the
-// versions are the <link rel="alternate" hreflang> tags above this script. A language chosen in the menu
+// versions are the <link rel="alternate" hreflang> tags above this script. They name the pages of the main
+// site; this site has the same folders, and the visitor stays on it. A language chosen in the menu
 // or in the footer is remembered, and after that nobody is sent anywhere. A page in another language
 // never moves: a link to it opens it, whoever follows the link.
 (function () {
@@ -44,8 +45,9 @@
     }
     var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
     var address = pick(languages, versions);
-    // The same page on this host, so a copy of the site on another host stays on it.
-    if (address) location.replace(new URL(address, location.href).pathname + location.search + location.hash);
+    // The same folder next to this page (the English page is the root), so a visitor stays on this site.
+    var folder = address && new URL(address, location.href).pathname.split("/").filter(Boolean).pop();
+    if (folder) location.replace(new URL(folder + "/", location.href).pathname + location.search + location.hash);
   }
 
   document.addEventListener("click", function (event) {

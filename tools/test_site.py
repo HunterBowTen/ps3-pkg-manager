@@ -46,7 +46,7 @@ class Build(unittest.TestCase):
 
 class Languages(Build):
     """The page in the other languages: site/i18n/<folder>.json and <folder>.html."""
-    URL = "https://hunterbowten.github.io/ps3-pkg-manager/"
+    MAIN = "https://pkg-manager.pages.dev/"  # the main site, which every page names as its canonical
 
     def setUp(self):
         super().setUp()
@@ -70,7 +70,8 @@ class Languages(Build):
             page, texts = self.page(folder), site.load_texts(folder, english)
             self.assertIn(f'<html lang="{hreflang}">', page, folder)
             self.assertIn(f"<title>{site.esc(texts['page_title'])}</title>", page, folder)
-            self.assertIn(f'<link rel="canonical" href="{self.URL}{folder}/">', page)
+            self.assertIn(f'<link rel="canonical" href="{self.MAIN}{folder}/">', page)
+            self.assertIn(f'<meta property="og:url" content="{self.MAIN}{folder}/">', page)
             self.assertNotEqual(texts["page_title"], english["page_title"], folder)
             self.assertNotIn("${", page, folder)
             self.assertNotRegex(page, r"\{[a-z_]+\}", folder)
@@ -79,7 +80,7 @@ class Languages(Build):
             self.assertEqual(page.count("<div"), page.count("</div>"), folder)
             schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
             self.assertEqual(schema["inLanguage"], hreflang)
-            self.assertEqual(schema["url"], f"{self.URL}{folder}/")
+            self.assertEqual(schema["url"], f"{self.MAIN}{folder}/")
             self.assertEqual(schema["description"], texts["description"])
 
     def test_the_translations_are_of_this_readme(self):
@@ -125,8 +126,9 @@ class Languages(Build):
         for page in (self.english, self.page("ja")):
             links = re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
             self.assertEqual(len(links), len(site.LANGUAGES) + 1)
-            self.assertIn(("x-default", self.URL), links)
-            self.assertIn(("zh-Hant", self.URL + "zh-hant/"), links)
+            self.assertIn(("x-default", self.MAIN), links)
+            self.assertIn(("zh-Hant", self.MAIN + "zh-hant/"), links)
+        self.assertIn(f'<link rel="canonical" href="{self.MAIN}">', self.english)
         self.assertIn('<a href="de/" lang="de" hreflang="de">Deutsch</a>', self.english)
         self.assertIn('<a href="./" lang="en" hreflang="en" aria-current="true">English</a>', self.english)
 
@@ -225,7 +227,7 @@ class Release(Build):
         info = site.release_info(self.release)
         self.assertEqual(schema["@type"], "SoftwareApplication")
         self.assertEqual(schema["name"], "PKG Manager for PS3")
-        self.assertEqual(schema["url"], "https://hunterbowten.github.io/ps3-pkg-manager/")
+        self.assertEqual(schema["url"], "https://pkg-manager.pages.dev/")
         self.assertEqual(schema["softwareVersion"], info["version"])
         self.assertEqual(schema["datePublished"], self.release["published_at"])
         self.assertEqual(schema["downloadUrl"], info["asset_url"])
@@ -488,8 +490,8 @@ class Units(unittest.TestCase):
         self.assertIn(f"<url><loc>{url}</loc><lastmod>2026-12-03</lastmod>", text)
         self.assertEqual(text.count("<loc>"), len(site.LANGUAGES))
         self.assertIn(f"<loc>{url}pt-br/</loc>", text)
-        self.assertEqual(text.count(f'hreflang="pt-BR" href="{url}pt-br/"'), len(site.LANGUAGES))
-        self.assertIn(f"<url><loc>{url}</loc><xhtml:link", site.sitemap(url, None))
+        self.assertNotIn("hreflang", text)  # the languages are paired on the main site
+        self.assertIn(f"<url><loc>{url}</loc></url>", site.sitemap(url, None))
 
     def test_sizes(self):
         self.assertEqual(site.human_size(512), "512 bytes")
